@@ -132,6 +132,9 @@ class CheckDetailCode(OpenStrEnum):
     MSSQL_GRANTS_OK = 'mssql_grants_ok'
     MSSQL_GRANTS_MISSING = 'mssql_grants_missing'
     CDC_SCHEMA_MISSING = 'cdc_schema_missing'
+    CLICKHOUSE_READONLY_PROFILE = 'clickhouse_readonly_profile'
+    CLICKHOUSE_PARTS_OK = 'clickhouse_parts_ok'
+    CLICKHOUSE_PARTS_MISSING = 'clickhouse_parts_missing'
 
 
 class TableCheckFix(ResponseModel):

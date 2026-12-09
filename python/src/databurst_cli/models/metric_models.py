@@ -10,6 +10,7 @@ from datetime import datetime
 from pydantic import Field
 
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
+from databurst_cli.models.shared import MeasureFilter, MeasureType, MetricFormat
 
 
 class CustomerModelSource(OpenStrEnum):
@@ -29,34 +30,6 @@ class DimensionType(OpenStrEnum):
     TIME = 'time'
     STRING = 'string'
     NUMBER = 'number'
-
-
-class MeasureFilterOp(OpenStrEnum):
-    EQ = '='
-    NE = '!='
-    GT = '>'
-    GE = '>='
-    LT = '<'
-    LE = '<='
-    IN = 'in'
-    IS_NULL = 'is_null'
-    IS_NOT_NULL = 'is_not_null'
-
-
-class MeasureType(OpenStrEnum):
-    SUM = 'sum'
-    COUNT = 'count'
-    COUNT_DISTINCT = 'count_distinct'
-    AVG = 'avg'
-    MIN = 'min'
-    MAX = 'max'
-    NUMBER = 'number'
-
-
-class MetricFormat(OpenStrEnum):
-    NUMBER = 'number'
-    CURRENCY = 'currency'
-    PERCENT = 'percent'
 
 
 class ModelChange(OpenStrEnum):
@@ -170,13 +143,6 @@ class GitModelError(ResponseModel):
     code: str
     commit: str
     errors: list[GitFileProblem]
-
-
-class MeasureFilter(ResponseModel):
-    column: str
-    op: MeasureFilterOp
-    value: int | float | str | None = None
-    values: list[int | float | str] | None = None
 
 
 class MetricEditOut(ResponseModel):

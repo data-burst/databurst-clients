@@ -89,6 +89,16 @@ class ChargebeeConnectedConfig(RequestModel):
     source_type: Literal['chargebee'] = 'chargebee'
 
 
+class ClickHouseConnectedConfig(RequestModel):
+    db_name: str
+    host: str
+    password: str = ''
+    port: int
+    source_type: Literal['clickhouse'] = 'clickhouse'
+    ssl_mode: str = 'disable'
+    username: str
+
+
 class FileParseSettings(RequestModel):
     delimiter: str | None = None
     encoding: str = 'utf-8'
@@ -278,7 +288,7 @@ class WooCommerceConnectedConfig(RequestModel):
 class ConnectedSourceCreate(RequestModel):
     acknowledge_org_visible: bool = False
     allow_incomplete: bool = False
-    config: Annotated[PostgresConnectedConfig | MySQLConnectedConfig | MSSQLConnectedConfig | MongoDBConnectedConfig | ShopifyConnectedConfig | MetaAdsConnectedConfig | GoogleAdsConnectedConfig | Ga4ConnectedConfig | InstagramConnectedConfig | LinkedInPagesConnectedConfig | StripeConnectedConfig | KlaviyoConnectedConfig | BrevoConnectedConfig | PaddleConnectedConfig | OmnisendConnectedConfig | TwilioConnectedConfig | RechargeConnectedConfig | PaypalConnectedConfig | WooCommerceConnectedConfig | ActiveCampaignConnectedConfig | FreshdeskConnectedConfig | JudgemeConnectedConfig | PipedriveConnectedConfig | ChargebeeConnectedConfig | MixpanelConnectedConfig | AmplitudeConnectedConfig | MatomoConnectedConfig | FileUploadConnectedConfig, Field(discriminator='source_type')]
+    config: Annotated[PostgresConnectedConfig | MySQLConnectedConfig | MSSQLConnectedConfig | MongoDBConnectedConfig | ClickHouseConnectedConfig | ShopifyConnectedConfig | MetaAdsConnectedConfig | GoogleAdsConnectedConfig | Ga4ConnectedConfig | InstagramConnectedConfig | LinkedInPagesConnectedConfig | StripeConnectedConfig | KlaviyoConnectedConfig | BrevoConnectedConfig | PaddleConnectedConfig | OmnisendConnectedConfig | TwilioConnectedConfig | RechargeConnectedConfig | PaypalConnectedConfig | WooCommerceConnectedConfig | ActiveCampaignConnectedConfig | FreshdeskConnectedConfig | JudgemeConnectedConfig | PipedriveConnectedConfig | ChargebeeConnectedConfig | MixpanelConnectedConfig | AmplitudeConnectedConfig | MatomoConnectedConfig | FileUploadConnectedConfig, Field(discriminator='source_type')]
     name: str
     publication_mode: PublicationMode | None = None
     setup_id: str | None = None
@@ -353,6 +363,7 @@ class ConnectedSourceDetailResponse(ResponseModel):
     source_type: SourceType
     ssl_modes: list[str] | None = None
     status: SourceStatus
+    table_prefix: str | None = None
     updated_at: datetime | None = None
     uuid: str
 

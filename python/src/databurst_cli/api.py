@@ -53,6 +53,9 @@ if TYPE_CHECKING:
     from databurst_cli.resources.feature import FeatureResource
     from databurst_cli.resources.google_ads_source import GoogleAdsSourceResource
     from databurst_cli.resources.google_analytics_source import GoogleAnalyticsSourceResource
+    from databurst_cli.resources.graph import GraphResource
+    from databurst_cli.resources.graph_preview import GraphPreviewResource
+    from databurst_cli.resources.graph_version import GraphVersionResource
     from databurst_cli.resources.instagram_account import InstagramAccountResource
     from databurst_cli.resources.instagram_source import InstagramSourceResource
     from databurst_cli.resources.linkedin_account import LinkedinAccountResource
@@ -107,6 +110,7 @@ if TYPE_CHECKING:
     from databurst_cli.resources.source_setup_choice import SourceSetupChoiceResource
     from databurst_cli.resources.source_stream import SourceStreamResource
     from databurst_cli.resources.source_table import SourceTableResource
+    from databurst_cli.resources.source_table_prefix import SourceTablePrefixResource
     from databurst_cli.resources.sql import SqlResource
     from databurst_cli.resources.transform_type import TransformTypeResource
     from databurst_cli.resources.usage import UsageResource
@@ -374,6 +378,24 @@ class Api:
         from databurst_cli.resources.google_analytics_source import GoogleAnalyticsSourceResource
 
         return GoogleAnalyticsSourceResource(self._session)
+
+    @cached_property
+    def graph(self) -> GraphResource:
+        from databurst_cli.resources.graph import GraphResource
+
+        return GraphResource(self._session)
+
+    @cached_property
+    def graph_preview(self) -> GraphPreviewResource:
+        from databurst_cli.resources.graph_preview import GraphPreviewResource
+
+        return GraphPreviewResource(self._session)
+
+    @cached_property
+    def graph_version(self) -> GraphVersionResource:
+        from databurst_cli.resources.graph_version import GraphVersionResource
+
+        return GraphVersionResource(self._session)
 
     @cached_property
     def instagram_account(self) -> InstagramAccountResource:
@@ -698,6 +720,12 @@ class Api:
         from databurst_cli.resources.source_table import SourceTableResource
 
         return SourceTableResource(self._session)
+
+    @cached_property
+    def source_table_prefix(self) -> SourceTablePrefixResource:
+        from databurst_cli.resources.source_table_prefix import SourceTablePrefixResource
+
+        return SourceTablePrefixResource(self._session)
 
     @cached_property
     def sql(self) -> SqlResource:

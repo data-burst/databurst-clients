@@ -58,6 +58,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'baseline_not_applicable': ErrorInfo('Skip the first definition; this destination cannot report it.', 'fix_and_retry', 'none', None),
     'baseline_table_missing': ErrorInfo('Wait until the pipe creates its table, then try again.', 'do_first', 'none', None),
     'baseline_unavailable': ErrorInfo('Retry in a moment.', 'retry', 'none', 3),
+    'batch_strategy_unsupported': ErrorInfo('Send one of the batch strategies the error lists, or omit batch_strategy where none is listed.', 'fix_and_retry', 'none', None),
     'being_removed': ErrorInfo('Retry in a few minutes; the account is still being removed.', 'retry', 'none', 3),
     'billing_close_busy': ErrorInfo('Wait for the other billing close to finish, then run it again.', 'retry', 'none', 3),
     'billing_not_offered': ErrorInfo('Contact us to change your plan or add a payment method.', 'ask_human', 'none', None),
@@ -121,6 +122,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'currency_codes_changed': ErrorInfo('Run the card again in a moment.', 'retry', 'none', 2),
     'currency_unreadable': ErrorInfo("This data's currencies can't be read; contact support.", 'ask_human', 'none', None),
     'current_version': ErrorInfo('Pick a version that is not current, or confirm retiring the current one.', 'fix_and_retry', 'none', None),
+    'cursor_column_invalid': ErrorInfo('Send cursor_column with an incremental read only, naming one of the time columns the error lists.', 'fix_and_retry', 'none', None),
     'custom_plan_delivery_failed': ErrorInfo('Retry, or email us.', 'retry', 'none', 2),
     'custom_plan_request_too_soon': ErrorInfo('Retry after the Retry-After interval.', 'retry', 'none', 1),
     'dashboard_query_failed': ErrorInfo('Retry; contact support if it keeps failing.', 'retry', 'none', 2),
@@ -164,11 +166,13 @@ REGISTRY: dict[str, ErrorInfo] = {
     'draft_render_missing': ErrorInfo('Run the preview again.', 'fix_and_retry', 'none', None),
     'effective_not_lowering': ErrorInfo('Send the change without an effective date; it applies now.', 'fix_and_retry', 'none', None),
     'elt_unavailable': ErrorInfo('The models could not be listed; retry in a moment.', 'retry', 'none', 3),
+    'email_not_deliverable': ErrorInfo('Sign up again with an email address you receive mail at.', 'ask_human', 'none', None),
     'email_not_verified': ErrorInfo('Open the link we emailed you, or send a new one from the sign-in page.', 'ask_human', 'none', None),
     'endpoint_removed': ErrorInfo('Call the replacement route detail names.', 'fix_and_retry', 'none', None),
     'entitlements_unavailable': ErrorInfo('Retry after the Retry-After interval.', 'retry', 'none', 3),
     'exists': ErrorInfo("Renew the connected account's credentials instead.", 'fix_and_retry', 'none', None),
     'external_plan': ErrorInfo('Change the plan in the Shopify app; this meter takes no override.', 'ask_human', 'none', None),
+    'external_sharing_disabled': ErrorInfo('Ask an organization admin to turn on sharing outside the organization.', 'ask_human', 'none', None),
     'extra_is_primary': ErrorInfo('Leave the primary property out of the extra properties.', 'fix_and_retry', 'none', None),
     'feature_not_in_plan': ErrorInfo('Ask an organization admin to move to a plan that includes this feature.', 'ask_human', 'none', None),
     'feature_not_rollout': ErrorInfo('Pick a rollout feature; only those can be set per organization.', 'fix_and_retry', 'none', None),
@@ -214,6 +218,27 @@ REGISTRY: dict[str, ErrorInfo] = {
     'github_app_not_configured': ErrorInfo('Connect with a deploy key or a token; this server has no GitHub App.', 'fix_and_retry', 'none', None),
     'github_app_permission_refused': ErrorInfo("Grant the server's GitHub App the permissions the server lists, then retry.", 'do_first', 'none', None),
     'github_unavailable': ErrorInfo('Retry in a moment; GitHub did not answer.', 'retry', 'none', 3),
+    'graph_build_failed': ErrorInfo("Read the version's failure, fix the graph, then publish again.", 'fix_and_retry', 'none', None),
+    'graph_build_timed_out': ErrorInfo('Publish again; if it keeps timing out, ask support.', 'ask_human', 'none', None),
+    'graph_check_missing': ErrorInfo('Preview the listed items so each carries a check, then save them again.', 'do_first', 'none', None),
+    'graph_confirmation_required': ErrorInfo('Ask the person to confirm the listed changes, then publish again with the confirmation.', 'ask_human', 'none', None),
+    'graph_construct_unknown': ErrorInfo('Leave the listed constructs out, or describe those items without a binding.', 'fix_and_retry', 'none', None),
+    'graph_data_hub_mismatch': ErrorInfo("Map the listed items to tables of the graph's own data hub.", 'fix_and_retry', 'none', None),
+    'graph_identity_group_cap': ErrorInfo('Narrow the match rule on the named attribute or leave its shared values out, then publish again.', 'fix_and_retry', 'none', None),
+    'graph_identity_not_converged': ErrorInfo('Narrow the match rules so fewer records chain together, then publish again.', 'fix_and_retry', 'none', None),
+    'graph_identity_source_empty': ErrorInfo('Check that the named source still lands its records, then publish or rebuild again.', 'fix_and_retry', 'none', None),
+    'graph_invalid': ErrorInfo('Fix each listed problem in the graph, then send it again.', 'fix_and_retry', 'none', None),
+    'graph_item_in_use': ErrorInfo('Keep the item, or ask a publisher to remove what uses it first.', 'ask_human', 'none', None),
+    'graph_learning_tables_unknown': ErrorInfo('Ask a person to make this change to the shared items, or save it as new items of your own.', 'ask_human', 'none', None),
+    'graph_preview_outdated': ErrorInfo('Preview what you publish as it is now, then publish that preview.', 'do_first', 'none', None),
+    'graph_preview_running': ErrorInfo('Wait for the running preview to finish, then start yours.', 'do_first', 'none', None),
+    'graph_preview_unavailable': ErrorInfo('Start a new preview of the graph.', 'retry', 'none', 1),
+    'graph_publish_blocked': ErrorInfo('Give each listed mapping an order that picks one row per key, then preview and publish again.', 'fix_and_retry', 'none', None),
+    'graph_stock_metric_over_time': ErrorInfo('Query this metric without a time dimension.', 'fix_and_retry', 'none', None),
+    'graph_version_building': ErrorInfo('Wait for the building version to finish, or cancel it, then publish again.', 'do_first', 'none', None),
+    'graph_version_models_changed': ErrorInfo('Send the models first sent for this version, and give a changed model a new name.', 'fix_and_retry', 'none', None),
+    'graph_version_not_revertable': ErrorInfo('List the versions and revert to one that was live before the live one.', 'fix_and_retry', 'none', None),
+    'graph_version_state_invalid': ErrorInfo('Read the state and the live version, then send the step that fits them.', 'fix_and_retry', 'none', None),
     'home_board_not_deletable': ErrorInfo("Set another dashboard as the project's Overview, then delete this one.", 'do_first', 'none', None),
     'home_conflict': ErrorInfo('Share the resource into the project instead; it already has a home project.', 'fix_and_retry', 'none', None),
     'host_not_allowed': ErrorInfo("Use your database's own address, a public hostname or a private address in your network.", 'fix_and_retry', 'none', None),
@@ -267,6 +292,8 @@ REGISTRY: dict[str, ErrorInfo] = {
     'member_not_found': ErrorInfo("List the organization's members and pick one of them.", 'fix_and_retry', 'none', None),
     'member_not_in_organization': ErrorInfo('Invite them to the organization first.', 'do_first', 'none', None),
     'member_role_unchanged': ErrorInfo('Pick a role the member does not hold yet.', 'fix_and_retry', 'none', None),
+    'memory_known': ErrorInfo('Delete the other preference with this text, or keep this one as it is.', 'fix_and_retry', 'none', None),
+    'memory_off': ErrorInfo("Turn the agent's memory on, then send the correction again.", 'do_first', 'none', None),
     'metric_card_invalid': ErrorInfo("Edit the card to use the metric's own dimensions.", 'fix_and_retry', 'none', None),
     'metric_cards_unavailable': ErrorInfo('Save the card with a SQL query instead of a metric.', 'fix_and_retry', 'none', None),
     'metric_needs_yaml': ErrorInfo("Edit this metric in the model's YAML and push the model.", 'fix_and_retry', 'none', None),
@@ -282,6 +309,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'model_data_hub_unusable': ErrorInfo('Pick a data hub this project uses and that is ready, then save again.', 'do_first', 'none', None),
     'model_in_git': ErrorInfo('Edit this model in its repository; the server syncs the change.', 'ask_human', 'none', None),
     'model_in_use': ErrorInfo('Change or delete the models listed in readers first, then delete this one.', 'fix_and_retry', 'none', None),
+    'model_managed_by_graph': ErrorInfo('Change the business graph that manages this model instead.', 'fix_and_retry', 'none', None),
     'model_managed_in_git': ErrorInfo("Edit the semantic files in the project's git repository instead.", 'fix_and_retry', 'none', None),
     'model_name_reserved': ErrorInfo('Pick a name without the reserved part.', 'fix_and_retry', 'none', None),
     'model_name_taken': ErrorInfo('Pick another name for the model.', 'fix_and_retry', 'none', None),
@@ -342,6 +370,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'org_visible_destination': ErrorInfo('Confirm with acknowledge_org_visible=true, or pick a destination of this project.', 'fix_and_retry', 'none', None),
     'organization_data_hub_unmapped': ErrorInfo('Contact support; the organization maps to no data hub database.', 'ask_human', 'none', None),
     'organization_required': ErrorInfo('Ask an admin to add you to an organization, then sign in again.', 'ask_human', 'none', None),
+    'otp_not_set': ErrorInfo('Nothing to reset: their next staff console sign-in asks them to set up a code.', 'fix_and_retry', 'none', None),
     'outbox_full': ErrorInfo('Retry in a moment; the service refuses writes while its event queue catches up.', 'retry', 'none', 3),
     'owner_answer_invalid': ErrorInfo('Ask an engineer to check that the staff console and the service run the same release.', 'ask_human', 'unknown', None),
     'owner_answer_mismatch': ErrorInfo("Ask an engineer to compare this request with the service's own audit log.", 'ask_human', 'unknown', None),
@@ -359,6 +388,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'payment_method_required': ErrorInfo('Add a payment method on the Billing page, then try again.', 'do_first', 'none', None),
     'permission_denied': ErrorInfo('Ask an admin for the role this action needs.', 'ask_human', 'none', None),
     'persona_unknown': ErrorInfo('Pick one of the live persona views that databurst view list shows.', 'fix_and_retry', 'none', None),
+    'personal_data_refused': ErrorInfo('Remove the email address or phone number from the named fields, then send it again.', 'fix_and_retry', 'none', None),
     'personal_login_dropping': ErrorInfo('Your previous login for this data hub is still being removed; try again in a minute.', 'retry', 'none', 3),
     'personal_login_exists': ErrorInfo('Rotate your existing login for this data hub to get a new password.', 'fix_and_retry', 'none', None),
     'personal_logins_disabled': ErrorInfo('Ask a project admin to turn on personal logins for this project.', 'ask_human', 'none', None),
@@ -421,6 +451,8 @@ REGISTRY: dict[str, ErrorInfo] = {
     'question_failed': ErrorInfo('Ask again, or write the query in the SQL editor.', 'retry', 'none', 2),
     'quota_exceeded': ErrorInfo('Wait until the hourly query limit resets, then try again.', 'do_first', 'none', None),
     'quota_reached': ErrorInfo('Delete one to make room, or ask whoever lift_by names to raise the limit in quota.', 'ask_human', 'none', None),
+    'read_mode_required': ErrorInfo('Send read_mode as one of the modes the error lists.', 'fix_and_retry', 'none', None),
+    'read_mode_unsupported': ErrorInfo('Send one of the read modes the error lists, or omit read_mode.', 'fix_and_retry', 'none', None),
     'reader_conflict': ErrorInfo("Ask your administrator to check this data hub's reader.", 'ask_human', 'none', None),
     'reader_engine_mismatch': ErrorInfo("Create the pipe without reader_id, or switch the reader to this pipe's engine first.", 'fix_and_retry', 'none', None),
     'reader_full': ErrorInfo('Create the pipe without reader_id to give it a reader of its own.', 'fix_and_retry', 'none', None),
@@ -483,7 +515,14 @@ REGISTRY: dict[str, ErrorInfo] = {
     'setup_step_unknown': ErrorInfo('Ask for one of the steps the answer lists.', 'fix_and_retry', 'none', None),
     'share_busy': ErrorInfo('Retry after the Retry-After interval.', 'retry', 'none', 3),
     'share_in_use': ErrorInfo('Delete or move those pipelines first; paused pipelines count too.', 'do_first', 'none', None),
+    'share_link_copy_unavailable': ErrorInfo('Change the link to get a new one; the old link stops working.', 'do_first', 'none', None),
+    'share_link_not_live': ErrorInfo('The link already stopped working, so there is nothing to revoke.', 'ask_human', 'none', None),
+    'share_link_unavailable': ErrorInfo('Ask the person who sent the link for a new one.', 'ask_human', 'none', None),
     'share_not_found': ErrorInfo("List the resource's shares and pick one of them.", 'fix_and_retry', 'none', None),
+    'share_numbers_unavailable': ErrorInfo('Try again later.', 'retry', 'none', 1),
+    'share_rate_limited': ErrorInfo('Wait for the Retry-After interval, then try again.', 'retry', 'none', 1),
+    'share_scope_unconfirmed': ErrorInfo('Confirm the listed charts in confirmed_cards or confirmed_pages, or make them use the fixed values.', 'fix_and_retry', 'none', None),
+    'shared_externally': ErrorInfo('Ask the person whether people outside the organization may see this change, then send it acknowledged.', 'ask_human', 'none', None),
     'shared_readers_disabled': ErrorInfo('Create the pipe without reader_id; it then gets a reader of its own.', 'fix_and_retry', 'none', None),
     'sheet_columns_limit_reached': ErrorInfo('Remove columns from the tab, then choose the spreadsheet again.', 'fix_and_retry', 'none', None),
     'sheet_header_invalid': ErrorInfo("Give every column in the tab's first row a unique, non-empty name, then choose the spreadsheet again.", 'fix_and_retry', 'none', None),
@@ -519,6 +558,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'source_check_run_active': ErrorInfo('Wait for the running check to finish, then read its result or check again.', 'retry', 'none', 3),
     'source_check_run_not_found': ErrorInfo('Check the source again to get a new result.', 'do_first', 'none', None),
     'source_check_unreachable': ErrorInfo('Retry once the source database can be reached.', 'retry', 'none', 3),
+    'source_column_type_unsupported': ErrorInfo("Select the table's other columns, leaving out the columns the error lists.", 'fix_and_retry', 'none', None),
     'source_connection_failed': ErrorInfo('Check the connection details and credentials for the failure detail names, then try again.', 'fix_and_retry', 'none', None),
     'source_currency_unknown': ErrorInfo("Try again once the store's data has synced; contact support if it persists.", 'do_first', 'none', None),
     'source_deleting': ErrorInfo('Pick another source; this one is being deleted.', 'fix_and_retry', 'none', None),
@@ -547,6 +587,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'source_setup_incomplete': ErrorInfo('Fix the setup checks in blocking_requirements on the source database, then check the source again.', 'ask_human', 'none', None),
     'source_setup_taken': ErrorInfo('Start a new setup to add another source.', 'fix_and_retry', 'none', None),
     'source_table_not_found': ErrorInfo('Pick a table the source database has.', 'fix_and_retry', 'none', None),
+    'source_table_prefix_missing': ErrorInfo("This source's tables cannot be named yet; contact support.", 'ask_human', 'none', None),
     'source_teardown_failed': ErrorInfo("Check the source's pipelines and its database, then delete the source again.", 'ask_human', 'partial', None),
     'source_type_not_offered': ErrorInfo('Pick a source type this deployment offers.', 'fix_and_retry', 'none', None),
     'source_uninstalled': ErrorInfo("Reinstall the source's app.", 'ask_human', 'none', None),
@@ -559,10 +600,12 @@ REGISTRY: dict[str, ErrorInfo] = {
     'staff_reauth_required': ErrorInfo('Sign in to the staff console again with your one-time code, then retry.', 'do_first', 'none', None),
     'staff_request_not_found': ErrorInfo('Check the request key: no staff change was made under it.', 'fix_and_retry', 'none', None),
     'staff_required': ErrorInfo('Sign in to the staff console and retry from there.', 'do_first', 'none', None),
+    'stored_secret_unreadable': ErrorInfo("Ask the operator to restore the server's secret key, or send the change again as a new version.", 'ask_human', 'none', None),
     'stream_not_found': ErrorInfo('Pick a stream the source has.', 'fix_and_retry', 'none', None),
     'subscription_changed': ErrorInfo('Retry; the subscription changed while this ran.', 'retry', 'none', 3),
     'support_delivery_failed': ErrorInfo('Retry; the message was not sent.', 'retry', 'none', 2),
     'surface_disabled': ErrorInfo('Contact support, or whoever runs your server, to turn project scoping on for this surface.', 'ask_human', 'none', None),
+    'sync_mode_conflicts_read_mode': ErrorInfo('Drop the full_refresh sync mode for a realtime read, or ask for a batch read where the type offers it.', 'fix_and_retry', 'none', None),
     'table_check_unavailable': ErrorInfo('The query was not run; retry in a moment.', 'retry', 'none', 3),
     'table_checks_failed': ErrorInfo('Run the SQL shown for each table named, or remove it from this set, then try again.', 'ask_human', 'none', None),
     'table_not_found': ErrorInfo('Pick a table the data hub has.', 'fix_and_retry', 'none', None),
@@ -596,6 +639,16 @@ REGISTRY: dict[str, ErrorInfo] = {
     'version_in_use': ErrorInfo('Move the subscriptions off this version first.', 'do_first', 'none', None),
     'version_published': ErrorInfo('Create a draft from this version and change that instead.', 'do_first', 'none', None),
     'version_retired': ErrorInfo("Use the plan's current version.", 'fix_and_retry', 'none', None),
+    'view_as_extension_used': ErrorInfo('Start a new session with a new reason to keep looking.', 'do_first', 'none', None),
+    'view_as_kind_not_offered': ErrorInfo('Start the kind of session your staff roles give.', 'fix_and_retry', 'none', None),
+    'view_as_metadata_only': ErrorInfo('Ask a staff member with an admin view-as session to look at this data.', 'ask_human', 'none', None),
+    'view_as_not_applicable': ErrorInfo('Use your own staff console sign-in for this; a view-as session cannot.', 'ask_human', 'none', None),
+    'view_as_not_configured': ErrorInfo("Ask an engineer to give this install's staff service its view-as signing key.", 'ask_human', 'none', None),
+    'view_as_read_only': ErrorInfo("Ask a staff member with an admin view-as session, or the organization's admin, to make this change.", 'ask_human', 'none', None),
+    'view_as_session_ended': ErrorInfo('Start a new session with a new reason to keep looking.', 'do_first', 'none', None),
+    'view_as_session_not_found': ErrorInfo('Start a new view-as session.', 'do_first', 'none', None),
+    'view_as_shopify_not_yet': ErrorInfo('View as works only for core orgs for now.', 'ask_human', 'none', None),
+    'view_as_staff_admin_only': ErrorInfo("Ask a staff admin, or the organization's admin, to do this.", 'ask_human', 'none', None),
     'webhook_body_invalid': ErrorInfo('Send the webhook with every required field.', 'fix_and_retry', 'none', None),
     'webhook_forbidden': ErrorInfo('Send alerts from this project instead.', 'fix_and_retry', 'none', None),
     'webhook_replay_unavailable': ErrorInfo('Send a new Idempotency-Key to create the webhook again.', 'fix_and_retry', 'none', None),
@@ -812,6 +865,10 @@ class BaselineTableMissingError(DataburstApiError):
 
 class BaselineUnavailableError(DataburstApiError):
     code = 'baseline_unavailable'
+
+
+class BatchStrategyUnsupportedError(DataburstApiError):
+    code = 'batch_strategy_unsupported'
 
 
 class BeingRemovedError(DataburstApiError):
@@ -1066,6 +1123,10 @@ class CurrentVersionError(DataburstApiError):
     code = 'current_version'
 
 
+class CursorColumnInvalidError(DataburstApiError):
+    code = 'cursor_column_invalid'
+
+
 class CustomPlanDeliveryFailedError(DataburstApiError):
     code = 'custom_plan_delivery_failed'
 
@@ -1238,6 +1299,10 @@ class EltUnavailableError(DataburstApiError):
     code = 'elt_unavailable'
 
 
+class EmailNotDeliverableError(DataburstApiError):
+    code = 'email_not_deliverable'
+
+
 class EmailNotVerifiedError(DataburstApiError):
     code = 'email_not_verified'
 
@@ -1256,6 +1321,10 @@ class ExistsError(DataburstApiError):
 
 class ExternalPlanError(DataburstApiError):
     code = 'external_plan'
+
+
+class ExternalSharingDisabledError(DataburstApiError):
+    code = 'external_sharing_disabled'
 
 
 class ExtraIsPrimaryError(DataburstApiError):
@@ -1436,6 +1505,90 @@ class GithubAppPermissionRefusedError(DataburstApiError):
 
 class GithubUnavailableError(DataburstApiError):
     code = 'github_unavailable'
+
+
+class GraphBuildFailedError(DataburstApiError):
+    code = 'graph_build_failed'
+
+
+class GraphBuildTimedOutError(DataburstApiError):
+    code = 'graph_build_timed_out'
+
+
+class GraphCheckMissingError(DataburstApiError):
+    code = 'graph_check_missing'
+
+
+class GraphConfirmationRequiredError(DataburstApiError):
+    code = 'graph_confirmation_required'
+
+
+class GraphConstructUnknownError(DataburstApiError):
+    code = 'graph_construct_unknown'
+
+
+class GraphDataHubMismatchError(DataburstApiError):
+    code = 'graph_data_hub_mismatch'
+
+
+class GraphIdentityGroupCapError(DataburstApiError):
+    code = 'graph_identity_group_cap'
+
+
+class GraphIdentityNotConvergedError(DataburstApiError):
+    code = 'graph_identity_not_converged'
+
+
+class GraphIdentitySourceEmptyError(DataburstApiError):
+    code = 'graph_identity_source_empty'
+
+
+class GraphInvalidError(DataburstApiError):
+    code = 'graph_invalid'
+
+
+class GraphItemInUseError(DataburstApiError):
+    code = 'graph_item_in_use'
+
+
+class GraphLearningTablesUnknownError(DataburstApiError):
+    code = 'graph_learning_tables_unknown'
+
+
+class GraphPreviewOutdatedError(DataburstApiError):
+    code = 'graph_preview_outdated'
+
+
+class GraphPreviewRunningError(DataburstApiError):
+    code = 'graph_preview_running'
+
+
+class GraphPreviewUnavailableError(DataburstApiError):
+    code = 'graph_preview_unavailable'
+
+
+class GraphPublishBlockedError(DataburstApiError):
+    code = 'graph_publish_blocked'
+
+
+class GraphStockMetricOverTimeError(DataburstApiError):
+    code = 'graph_stock_metric_over_time'
+
+
+class GraphVersionBuildingError(DataburstApiError):
+    code = 'graph_version_building'
+
+
+class GraphVersionModelsChangedError(DataburstApiError):
+    code = 'graph_version_models_changed'
+
+
+class GraphVersionNotRevertableError(DataburstApiError):
+    code = 'graph_version_not_revertable'
+
+
+class GraphVersionStateInvalidError(DataburstApiError):
+    code = 'graph_version_state_invalid'
 
 
 class HomeBoardNotDeletableError(DataburstApiError):
@@ -1650,6 +1803,14 @@ class MemberRoleUnchangedError(DataburstApiError):
     code = 'member_role_unchanged'
 
 
+class MemoryKnownError(DataburstApiError):
+    code = 'memory_known'
+
+
+class MemoryOffError(DataburstApiError):
+    code = 'memory_off'
+
+
 class MetricCardInvalidError(DataburstApiError):
     code = 'metric_card_invalid'
 
@@ -1708,6 +1869,10 @@ class ModelInGitError(DataburstApiError):
 
 class ModelInUseError(DataburstApiError):
     code = 'model_in_use'
+
+
+class ModelManagedByGraphError(DataburstApiError):
+    code = 'model_managed_by_graph'
 
 
 class ModelManagedInGitError(DataburstApiError):
@@ -1950,6 +2115,10 @@ class OrganizationRequiredError(DataburstApiError):
     code = 'organization_required'
 
 
+class OtpNotSetError(DataburstApiError):
+    code = 'otp_not_set'
+
+
 class OutboxFullError(DataburstApiError):
     code = 'outbox_full'
 
@@ -2016,6 +2185,10 @@ class PermissionDeniedError(DataburstApiError):
 
 class PersonaUnknownError(DataburstApiError):
     code = 'persona_unknown'
+
+
+class PersonalDataRefusedError(DataburstApiError):
+    code = 'personal_data_refused'
 
 
 class PersonalLoginDroppingError(DataburstApiError):
@@ -2266,6 +2439,14 @@ class QuotaReachedError(DataburstApiError):
     code = 'quota_reached'
 
 
+class ReadModeRequiredError(DataburstApiError):
+    code = 'read_mode_required'
+
+
+class ReadModeUnsupportedError(DataburstApiError):
+    code = 'read_mode_unsupported'
+
+
 class ReaderConflictError(DataburstApiError):
     code = 'reader_conflict'
 
@@ -2514,8 +2695,36 @@ class ShareInUseError(DataburstApiError):
     code = 'share_in_use'
 
 
+class ShareLinkCopyUnavailableError(DataburstApiError):
+    code = 'share_link_copy_unavailable'
+
+
+class ShareLinkNotLiveError(DataburstApiError):
+    code = 'share_link_not_live'
+
+
+class ShareLinkUnavailableError(DataburstApiError):
+    code = 'share_link_unavailable'
+
+
 class ShareNotFoundError(DataburstApiError):
     code = 'share_not_found'
+
+
+class ShareNumbersUnavailableError(DataburstApiError):
+    code = 'share_numbers_unavailable'
+
+
+class ShareRateLimitedError(DataburstApiError):
+    code = 'share_rate_limited'
+
+
+class ShareScopeUnconfirmedError(DataburstApiError):
+    code = 'share_scope_unconfirmed'
+
+
+class SharedExternallyError(DataburstApiError):
+    code = 'shared_externally'
 
 
 class SharedReadersDisabledError(DataburstApiError):
@@ -2658,6 +2867,10 @@ class SourceCheckUnreachableError(DataburstApiError):
     code = 'source_check_unreachable'
 
 
+class SourceColumnTypeUnsupportedError(DataburstApiError):
+    code = 'source_column_type_unsupported'
+
+
 class SourceConnectionFailedError(DataburstApiError):
     code = 'source_connection_failed'
 
@@ -2770,6 +2983,10 @@ class SourceTableNotFoundError(DataburstApiError):
     code = 'source_table_not_found'
 
 
+class SourceTablePrefixMissingError(DataburstApiError):
+    code = 'source_table_prefix_missing'
+
+
 class SourceTeardownFailedError(DataburstApiError):
     code = 'source_teardown_failed'
 
@@ -2818,6 +3035,10 @@ class StaffRequiredError(DataburstApiError):
     code = 'staff_required'
 
 
+class StoredSecretUnreadableError(DataburstApiError):
+    code = 'stored_secret_unreadable'
+
+
 class StreamNotFoundError(DataburstApiError):
     code = 'stream_not_found'
 
@@ -2832,6 +3053,10 @@ class SupportDeliveryFailedError(DataburstApiError):
 
 class SurfaceDisabledError(DataburstApiError):
     code = 'surface_disabled'
+
+
+class SyncModeConflictsReadModeError(DataburstApiError):
+    code = 'sync_mode_conflicts_read_mode'
 
 
 class TableCheckUnavailableError(DataburstApiError):
@@ -2966,6 +3191,46 @@ class VersionRetiredError(DataburstApiError):
     code = 'version_retired'
 
 
+class ViewAsExtensionUsedError(DataburstApiError):
+    code = 'view_as_extension_used'
+
+
+class ViewAsKindNotOfferedError(DataburstApiError):
+    code = 'view_as_kind_not_offered'
+
+
+class ViewAsMetadataOnlyError(DataburstApiError):
+    code = 'view_as_metadata_only'
+
+
+class ViewAsNotApplicableError(DataburstApiError):
+    code = 'view_as_not_applicable'
+
+
+class ViewAsNotConfiguredError(DataburstApiError):
+    code = 'view_as_not_configured'
+
+
+class ViewAsReadOnlyError(DataburstApiError):
+    code = 'view_as_read_only'
+
+
+class ViewAsSessionEndedError(DataburstApiError):
+    code = 'view_as_session_ended'
+
+
+class ViewAsSessionNotFoundError(DataburstApiError):
+    code = 'view_as_session_not_found'
+
+
+class ViewAsShopifyNotYetError(DataburstApiError):
+    code = 'view_as_shopify_not_yet'
+
+
+class ViewAsStaffAdminOnlyError(DataburstApiError):
+    code = 'view_as_staff_admin_only'
+
+
 class WebhookBodyInvalidError(DataburstApiError):
     code = 'webhook_body_invalid'
 
@@ -3047,6 +3312,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'baseline_not_applicable': BaselineNotApplicableError,
     'baseline_table_missing': BaselineTableMissingError,
     'baseline_unavailable': BaselineUnavailableError,
+    'batch_strategy_unsupported': BatchStrategyUnsupportedError,
     'being_removed': BeingRemovedError,
     'billing_close_busy': BillingCloseBusyError,
     'billing_not_offered': BillingNotOfferedError,
@@ -3110,6 +3376,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'currency_codes_changed': CurrencyCodesChangedError,
     'currency_unreadable': CurrencyUnreadableError,
     'current_version': CurrentVersionError,
+    'cursor_column_invalid': CursorColumnInvalidError,
     'custom_plan_delivery_failed': CustomPlanDeliveryFailedError,
     'custom_plan_request_too_soon': CustomPlanRequestTooSoonError,
     'dashboard_query_failed': DashboardQueryFailedError,
@@ -3153,11 +3420,13 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'draft_render_missing': DraftRenderMissingError,
     'effective_not_lowering': EffectiveNotLoweringError,
     'elt_unavailable': EltUnavailableError,
+    'email_not_deliverable': EmailNotDeliverableError,
     'email_not_verified': EmailNotVerifiedError,
     'endpoint_removed': EndpointRemovedError,
     'entitlements_unavailable': EntitlementsUnavailableError,
     'exists': ExistsError,
     'external_plan': ExternalPlanError,
+    'external_sharing_disabled': ExternalSharingDisabledError,
     'extra_is_primary': ExtraIsPrimaryError,
     'feature_not_in_plan': FeatureNotInPlanError,
     'feature_not_rollout': FeatureNotRolloutError,
@@ -3203,6 +3472,27 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'github_app_not_configured': GithubAppNotConfiguredError,
     'github_app_permission_refused': GithubAppPermissionRefusedError,
     'github_unavailable': GithubUnavailableError,
+    'graph_build_failed': GraphBuildFailedError,
+    'graph_build_timed_out': GraphBuildTimedOutError,
+    'graph_check_missing': GraphCheckMissingError,
+    'graph_confirmation_required': GraphConfirmationRequiredError,
+    'graph_construct_unknown': GraphConstructUnknownError,
+    'graph_data_hub_mismatch': GraphDataHubMismatchError,
+    'graph_identity_group_cap': GraphIdentityGroupCapError,
+    'graph_identity_not_converged': GraphIdentityNotConvergedError,
+    'graph_identity_source_empty': GraphIdentitySourceEmptyError,
+    'graph_invalid': GraphInvalidError,
+    'graph_item_in_use': GraphItemInUseError,
+    'graph_learning_tables_unknown': GraphLearningTablesUnknownError,
+    'graph_preview_outdated': GraphPreviewOutdatedError,
+    'graph_preview_running': GraphPreviewRunningError,
+    'graph_preview_unavailable': GraphPreviewUnavailableError,
+    'graph_publish_blocked': GraphPublishBlockedError,
+    'graph_stock_metric_over_time': GraphStockMetricOverTimeError,
+    'graph_version_building': GraphVersionBuildingError,
+    'graph_version_models_changed': GraphVersionModelsChangedError,
+    'graph_version_not_revertable': GraphVersionNotRevertableError,
+    'graph_version_state_invalid': GraphVersionStateInvalidError,
     'home_board_not_deletable': HomeBoardNotDeletableError,
     'home_conflict': HomeConflictError,
     'host_not_allowed': HostNotAllowedError,
@@ -3256,6 +3546,8 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'member_not_found': MemberNotFoundError,
     'member_not_in_organization': MemberNotInOrganizationError,
     'member_role_unchanged': MemberRoleUnchangedError,
+    'memory_known': MemoryKnownError,
+    'memory_off': MemoryOffError,
     'metric_card_invalid': MetricCardInvalidError,
     'metric_cards_unavailable': MetricCardsUnavailableError,
     'metric_needs_yaml': MetricNeedsYamlError,
@@ -3271,6 +3563,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'model_data_hub_unusable': ModelDataHubUnusableError,
     'model_in_git': ModelInGitError,
     'model_in_use': ModelInUseError,
+    'model_managed_by_graph': ModelManagedByGraphError,
     'model_managed_in_git': ModelManagedInGitError,
     'model_name_reserved': ModelNameReservedError,
     'model_name_taken': ModelNameTakenError,
@@ -3331,6 +3624,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'org_visible_destination': OrgVisibleDestinationError,
     'organization_data_hub_unmapped': OrganizationDataHubUnmappedError,
     'organization_required': OrganizationRequiredError,
+    'otp_not_set': OtpNotSetError,
     'outbox_full': OutboxFullError,
     'owner_answer_invalid': OwnerAnswerInvalidError,
     'owner_answer_mismatch': OwnerAnswerMismatchError,
@@ -3348,6 +3642,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'payment_method_required': PaymentMethodRequiredError,
     'permission_denied': PermissionDeniedError,
     'persona_unknown': PersonaUnknownError,
+    'personal_data_refused': PersonalDataRefusedError,
     'personal_login_dropping': PersonalLoginDroppingError,
     'personal_login_exists': PersonalLoginExistsError,
     'personal_logins_disabled': PersonalLoginsDisabledError,
@@ -3410,6 +3705,8 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'question_failed': QuestionFailedError,
     'quota_exceeded': QuotaExceededError,
     'quota_reached': QuotaReachedError,
+    'read_mode_required': ReadModeRequiredError,
+    'read_mode_unsupported': ReadModeUnsupportedError,
     'reader_conflict': ReaderConflictError,
     'reader_engine_mismatch': ReaderEngineMismatchError,
     'reader_full': ReaderFullError,
@@ -3472,7 +3769,14 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'setup_step_unknown': SetupStepUnknownError,
     'share_busy': ShareBusyError,
     'share_in_use': ShareInUseError,
+    'share_link_copy_unavailable': ShareLinkCopyUnavailableError,
+    'share_link_not_live': ShareLinkNotLiveError,
+    'share_link_unavailable': ShareLinkUnavailableError,
     'share_not_found': ShareNotFoundError,
+    'share_numbers_unavailable': ShareNumbersUnavailableError,
+    'share_rate_limited': ShareRateLimitedError,
+    'share_scope_unconfirmed': ShareScopeUnconfirmedError,
+    'shared_externally': SharedExternallyError,
     'shared_readers_disabled': SharedReadersDisabledError,
     'sheet_columns_limit_reached': SheetColumnsLimitReachedError,
     'sheet_header_invalid': SheetHeaderInvalidError,
@@ -3508,6 +3812,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'source_check_run_active': SourceCheckRunActiveError,
     'source_check_run_not_found': SourceCheckRunNotFoundError,
     'source_check_unreachable': SourceCheckUnreachableError,
+    'source_column_type_unsupported': SourceColumnTypeUnsupportedError,
     'source_connection_failed': SourceConnectionFailedError,
     'source_currency_unknown': SourceCurrencyUnknownError,
     'source_deleting': SourceDeletingError,
@@ -3536,6 +3841,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'source_setup_incomplete': SourceSetupIncompleteError,
     'source_setup_taken': SourceSetupTakenError,
     'source_table_not_found': SourceTableNotFoundError,
+    'source_table_prefix_missing': SourceTablePrefixMissingError,
     'source_teardown_failed': SourceTeardownFailedError,
     'source_type_not_offered': SourceTypeNotOfferedError,
     'source_uninstalled': SourceUninstalledError,
@@ -3548,10 +3854,12 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'staff_reauth_required': StaffReauthRequiredError,
     'staff_request_not_found': StaffRequestNotFoundError,
     'staff_required': StaffRequiredError,
+    'stored_secret_unreadable': StoredSecretUnreadableError,
     'stream_not_found': StreamNotFoundError,
     'subscription_changed': SubscriptionChangedError,
     'support_delivery_failed': SupportDeliveryFailedError,
     'surface_disabled': SurfaceDisabledError,
+    'sync_mode_conflicts_read_mode': SyncModeConflictsReadModeError,
     'table_check_unavailable': TableCheckUnavailableError,
     'table_checks_failed': TableChecksFailedError,
     'table_not_found': TableNotFoundError,
@@ -3585,6 +3893,16 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'version_in_use': VersionInUseError,
     'version_published': VersionPublishedError,
     'version_retired': VersionRetiredError,
+    'view_as_extension_used': ViewAsExtensionUsedError,
+    'view_as_kind_not_offered': ViewAsKindNotOfferedError,
+    'view_as_metadata_only': ViewAsMetadataOnlyError,
+    'view_as_not_applicable': ViewAsNotApplicableError,
+    'view_as_not_configured': ViewAsNotConfiguredError,
+    'view_as_read_only': ViewAsReadOnlyError,
+    'view_as_session_ended': ViewAsSessionEndedError,
+    'view_as_session_not_found': ViewAsSessionNotFoundError,
+    'view_as_shopify_not_yet': ViewAsShopifyNotYetError,
+    'view_as_staff_admin_only': ViewAsStaffAdminOnlyError,
     'webhook_body_invalid': WebhookBodyInvalidError,
     'webhook_forbidden': WebhookForbiddenError,
     'webhook_replay_unavailable': WebhookReplayUnavailableError,

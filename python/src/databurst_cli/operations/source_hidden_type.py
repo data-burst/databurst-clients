@@ -30,6 +30,7 @@ SOURCE_HIDDEN_TYPE_LIST = Operation(
                 'mysql',
                 'mssql',
                 'mongodb',
+                'clickhouse',
                 'shopify',
                 'meta_ads',
                 'google_ads',

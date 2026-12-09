@@ -588,6 +588,12 @@
    "side_effects": "unknown",
    "max_retries": null
   },
+  "source_read_timeout": {
+   "hint": "Wait for the next run; if it keeps timing out, copy only new rows by a time column or ask support to raise the limit.",
+   "action": "retry",
+   "side_effects": "partial",
+   "max_retries": 3
+  },
   "source_replica_identity_missing": {
    "hint": "Have the database admin give the table a primary key or a replica identity, then create the pipe again.",
    "action": "ask_human",
@@ -980,6 +986,12 @@
    "side_effects": "none",
    "max_retries": 3
   },
+  "batch_strategy_unsupported": {
+   "hint": "Send one of the batch strategies the error lists, or omit batch_strategy where none is listed.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "being_removed": {
    "hint": "Retry in a few minutes; the account is still being removed.",
    "action": "retry",
@@ -1358,6 +1370,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "cursor_column_invalid": {
+   "hint": "Send cursor_column with an incremental read only, naming one of the time columns the error lists.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "custom_plan_delivery_failed": {
    "hint": "Retry, or email us.",
    "action": "retry",
@@ -1616,6 +1634,12 @@
    "side_effects": "none",
    "max_retries": 3
   },
+  "email_not_deliverable": {
+   "hint": "Sign up again with an email address you receive mail at.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "email_not_verified": {
    "hint": "Open the link we emailed you, or send a new one from the sign-in page.",
    "action": "ask_human",
@@ -1642,6 +1666,12 @@
   },
   "external_plan": {
    "hint": "Change the plan in the Shopify app; this meter takes no override.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "external_sharing_disabled": {
+   "hint": "Ask an organization admin to turn on sharing outside the organization.",
    "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
@@ -1915,6 +1945,132 @@
    "action": "retry",
    "side_effects": "none",
    "max_retries": 3
+  },
+  "graph_build_failed": {
+   "hint": "Read the version's failure, fix the graph, then publish again.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_build_timed_out": {
+   "hint": "Publish again; if it keeps timing out, ask support.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_check_missing": {
+   "hint": "Preview the listed items so each carries a check, then save them again.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_confirmation_required": {
+   "hint": "Ask the person to confirm the listed changes, then publish again with the confirmation.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_construct_unknown": {
+   "hint": "Leave the listed constructs out, or describe those items without a binding.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_data_hub_mismatch": {
+   "hint": "Map the listed items to tables of the graph's own data hub.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_identity_group_cap": {
+   "hint": "Narrow the match rule on the named attribute or leave its shared values out, then publish again.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_identity_not_converged": {
+   "hint": "Narrow the match rules so fewer records chain together, then publish again.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_identity_source_empty": {
+   "hint": "Check that the named source still lands its records, then publish or rebuild again.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_invalid": {
+   "hint": "Fix each listed problem in the graph, then send it again.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_item_in_use": {
+   "hint": "Keep the item, or ask a publisher to remove what uses it first.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_learning_tables_unknown": {
+   "hint": "Ask a person to make this change to the shared items, or save it as new items of your own.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_preview_outdated": {
+   "hint": "Preview what you publish as it is now, then publish that preview.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_preview_running": {
+   "hint": "Wait for the running preview to finish, then start yours.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_preview_unavailable": {
+   "hint": "Start a new preview of the graph.",
+   "action": "retry",
+   "side_effects": "none",
+   "max_retries": 1
+  },
+  "graph_publish_blocked": {
+   "hint": "Give each listed mapping an order that picks one row per key, then preview and publish again.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_stock_metric_over_time": {
+   "hint": "Query this metric without a time dimension.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_version_building": {
+   "hint": "Wait for the building version to finish, or cancel it, then publish again.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_version_models_changed": {
+   "hint": "Send the models first sent for this version, and give a changed model a new name.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_version_not_revertable": {
+   "hint": "List the versions and revert to one that was live before the live one.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_version_state_invalid": {
+   "hint": "Read the state and the live version, then send the step that fits them.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
   },
   "home_board_not_deletable": {
    "hint": "Set another dashboard as the project's Overview, then delete this one.",
@@ -2234,6 +2390,18 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "memory_known": {
+   "hint": "Delete the other preference with this text, or keep this one as it is.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "memory_off": {
+   "hint": "Turn the agent's memory on, then send the correction again.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "metric_card_invalid": {
    "hint": "Edit the card to use the metric's own dimensions.",
    "action": "fix_and_retry",
@@ -2320,6 +2488,12 @@
   },
   "model_in_use": {
    "hint": "Change or delete the models listed in readers first, then delete this one.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "model_managed_by_graph": {
+   "hint": "Change the business graph that manages this model instead.",
    "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
@@ -2684,6 +2858,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "otp_not_set": {
+   "hint": "Nothing to reset: their next staff console sign-in asks them to set up a code.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "outbox_full": {
    "hint": "Retry in a moment; the service refuses writes while its event queue catches up.",
    "action": "retry",
@@ -2782,6 +2962,12 @@
   },
   "persona_unknown": {
    "hint": "Pick one of the live persona views that databurst view list shows.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "personal_data_refused": {
+   "hint": "Remove the email address or phone number from the named fields, then send it again.",
    "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
@@ -3158,6 +3344,18 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "read_mode_required": {
+   "hint": "Send read_mode as one of the modes the error lists.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "read_mode_unsupported": {
+   "hint": "Send one of the read modes the error lists, or omit read_mode.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "reader_conflict": {
    "hint": "Ask your administrator to check this data hub's reader.",
    "action": "ask_human",
@@ -3530,9 +3728,51 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "share_link_copy_unavailable": {
+   "hint": "Change the link to get a new one; the old link stops working.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "share_link_not_live": {
+   "hint": "The link already stopped working, so there is nothing to revoke.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "share_link_unavailable": {
+   "hint": "Ask the person who sent the link for a new one.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "share_not_found": {
    "hint": "List the resource's shares and pick one of them.",
    "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "share_numbers_unavailable": {
+   "hint": "Try again later.",
+   "action": "retry",
+   "side_effects": "none",
+   "max_retries": 1
+  },
+  "share_rate_limited": {
+   "hint": "Wait for the Retry-After interval, then try again.",
+   "action": "retry",
+   "side_effects": "none",
+   "max_retries": 1
+  },
+  "share_scope_unconfirmed": {
+   "hint": "Confirm the listed charts in confirmed_cards or confirmed_pages, or make them use the fixed values.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "shared_externally": {
+   "hint": "Ask the person whether people outside the organization may see this change, then send it acknowledged.",
+   "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
   },
@@ -3746,6 +3986,12 @@
    "side_effects": "none",
    "max_retries": 3
   },
+  "source_column_type_unsupported": {
+   "hint": "Select the table's other columns, leaving out the columns the error lists.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "source_connection_failed": {
    "hint": "Check the connection details and credentials for the failure detail names, then try again.",
    "action": "fix_and_retry",
@@ -3914,6 +4160,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "source_table_prefix_missing": {
+   "hint": "This source's tables cannot be named yet; contact support.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "source_teardown_failed": {
    "hint": "Check the source's pipelines and its database, then delete the source again.",
    "action": "ask_human",
@@ -3986,6 +4238,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "stored_secret_unreadable": {
+   "hint": "Ask the operator to restore the server's secret key, or send the change again as a new version.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "stream_not_found": {
    "hint": "Pick a stream the source has.",
    "action": "fix_and_retry",
@@ -4007,6 +4265,12 @@
   "surface_disabled": {
    "hint": "Contact support, or whoever runs your server, to turn project scoping on for this surface.",
    "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "sync_mode_conflicts_read_mode": {
+   "hint": "Drop the full_refresh sync mode for a realtime read, or ask for a batch read where the type offers it.",
+   "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
   },
@@ -4205,6 +4469,66 @@
   "version_retired": {
    "hint": "Use the plan's current version.",
    "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "view_as_extension_used": {
+   "hint": "Start a new session with a new reason to keep looking.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "view_as_kind_not_offered": {
+   "hint": "Start the kind of session your staff roles give.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "view_as_metadata_only": {
+   "hint": "Ask a staff member with an admin view-as session to look at this data.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "view_as_not_applicable": {
+   "hint": "Use your own staff console sign-in for this; a view-as session cannot.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "view_as_not_configured": {
+   "hint": "Ask an engineer to give this install's staff service its view-as signing key.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "view_as_read_only": {
+   "hint": "Ask a staff member with an admin view-as session, or the organization's admin, to make this change.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "view_as_session_ended": {
+   "hint": "Start a new session with a new reason to keep looking.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "view_as_session_not_found": {
+   "hint": "Start a new view-as session.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "view_as_shopify_not_yet": {
+   "hint": "View as works only for core orgs for now.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "view_as_staff_admin_only": {
+   "hint": "Ask a staff admin, or the organization's admin, to do this.",
+   "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
   },

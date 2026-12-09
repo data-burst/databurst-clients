@@ -127,6 +127,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `baseline_not_applicable` | 1 | fix_and_retry | none |  | Skip the first definition; this destination cannot report it. |
 | `baseline_table_missing` | 1 | do_first | none |  | Wait until the pipe creates its table, then try again. |
 | `baseline_unavailable` | 6 | retry | none | 3 | Retry in a moment. |
+| `batch_strategy_unsupported` | 1 | fix_and_retry | none |  | Send one of the batch strategies the error lists, or omit batch_strategy where none is listed. |
 | `being_removed` | 6 | retry | none | 3 | Retry in a few minutes; the account is still being removed. |
 | `billing_close_busy` | 6 | retry | none | 3 | Wait for the other billing close to finish, then run it again. |
 | `billing_not_offered` | 1 | ask_human | none |  | Contact us to change your plan or add a payment method. |
@@ -190,6 +191,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `currency_codes_changed` | 6 | retry | none | 2 | Run the card again in a moment. |
 | `currency_unreadable` | 1 | ask_human | none |  | This data's currencies can't be read; contact support. |
 | `current_version` | 1 | fix_and_retry | none |  | Pick a version that is not current, or confirm retiring the current one. |
+| `cursor_column_invalid` | 1 | fix_and_retry | none |  | Send cursor_column with an incremental read only, naming one of the time columns the error lists. |
 | `custom_plan_delivery_failed` | 6 | retry | none | 2 | Retry, or email us. |
 | `custom_plan_request_too_soon` | 6 | retry | none | 1 | Retry after the Retry-After interval. |
 | `dashboard_query_failed` | 6 | retry | none | 2 | Retry; contact support if it keeps failing. |
@@ -233,11 +235,13 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `draft_render_missing` | 1 | fix_and_retry | none |  | Run the preview again. |
 | `effective_not_lowering` | 1 | fix_and_retry | none |  | Send the change without an effective date; it applies now. |
 | `elt_unavailable` | 6 | retry | none | 3 | The models could not be listed; retry in a moment. |
+| `email_not_deliverable` | 1 | ask_human | none |  | Sign up again with an email address you receive mail at. |
 | `email_not_verified` | 1 | ask_human | none |  | Open the link we emailed you, or send a new one from the sign-in page. |
 | `endpoint_removed` | 1 | fix_and_retry | none |  | Call the replacement route detail names. |
 | `entitlements_unavailable` | 6 | retry | none | 3 | Retry after the Retry-After interval. |
 | `exists` | 1 | fix_and_retry | none |  | Renew the connected account's credentials instead. |
 | `external_plan` | 1 | ask_human | none |  | Change the plan in the Shopify app; this meter takes no override. |
+| `external_sharing_disabled` | 1 | ask_human | none |  | Ask an organization admin to turn on sharing outside the organization. |
 | `extra_is_primary` | 1 | fix_and_retry | none |  | Leave the primary property out of the extra properties. |
 | `feature_not_in_plan` | 1 | ask_human | none |  | Ask an organization admin to move to a plan that includes this feature. |
 | `feature_not_rollout` | 1 | fix_and_retry | none |  | Pick a rollout feature; only those can be set per organization. |
@@ -283,6 +287,27 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `github_app_not_configured` | 1 | fix_and_retry | none |  | Connect with a deploy key or a token; this server has no GitHub App. |
 | `github_app_permission_refused` | 1 | do_first | none |  | Grant the server's GitHub App the permissions the server lists, then retry. |
 | `github_unavailable` | 6 | retry | none | 3 | Retry in a moment; GitHub did not answer. |
+| `graph_build_failed` | 1 | fix_and_retry | none |  | Read the version's failure, fix the graph, then publish again. |
+| `graph_build_timed_out` | 1 | ask_human | none |  | Publish again; if it keeps timing out, ask support. |
+| `graph_check_missing` | 1 | do_first | none |  | Preview the listed items so each carries a check, then save them again. |
+| `graph_confirmation_required` | 1 | ask_human | none |  | Ask the person to confirm the listed changes, then publish again with the confirmation. |
+| `graph_construct_unknown` | 1 | fix_and_retry | none |  | Leave the listed constructs out, or describe those items without a binding. |
+| `graph_data_hub_mismatch` | 1 | fix_and_retry | none |  | Map the listed items to tables of the graph's own data hub. |
+| `graph_identity_group_cap` | 1 | fix_and_retry | none |  | Narrow the match rule on the named attribute or leave its shared values out, then publish again. |
+| `graph_identity_not_converged` | 1 | fix_and_retry | none |  | Narrow the match rules so fewer records chain together, then publish again. |
+| `graph_identity_source_empty` | 1 | fix_and_retry | none |  | Check that the named source still lands its records, then publish or rebuild again. |
+| `graph_invalid` | 1 | fix_and_retry | none |  | Fix each listed problem in the graph, then send it again. |
+| `graph_item_in_use` | 1 | ask_human | none |  | Keep the item, or ask a publisher to remove what uses it first. |
+| `graph_learning_tables_unknown` | 1 | ask_human | none |  | Ask a person to make this change to the shared items, or save it as new items of your own. |
+| `graph_preview_outdated` | 1 | do_first | none |  | Preview what you publish as it is now, then publish that preview. |
+| `graph_preview_running` | 1 | do_first | none |  | Wait for the running preview to finish, then start yours. |
+| `graph_preview_unavailable` | 6 | retry | none | 1 | Start a new preview of the graph. |
+| `graph_publish_blocked` | 1 | fix_and_retry | none |  | Give each listed mapping an order that picks one row per key, then preview and publish again. |
+| `graph_stock_metric_over_time` | 1 | fix_and_retry | none |  | Query this metric without a time dimension. |
+| `graph_version_building` | 1 | do_first | none |  | Wait for the building version to finish, or cancel it, then publish again. |
+| `graph_version_models_changed` | 1 | fix_and_retry | none |  | Send the models first sent for this version, and give a changed model a new name. |
+| `graph_version_not_revertable` | 1 | fix_and_retry | none |  | List the versions and revert to one that was live before the live one. |
+| `graph_version_state_invalid` | 1 | fix_and_retry | none |  | Read the state and the live version, then send the step that fits them. |
 | `home_board_not_deletable` | 1 | do_first | none |  | Set another dashboard as the project's Overview, then delete this one. |
 | `home_conflict` | 1 | fix_and_retry | none |  | Share the resource into the project instead; it already has a home project. |
 | `host_not_allowed` | 1 | fix_and_retry | none |  | Use your database's own address, a public hostname or a private address in your network. |
@@ -336,6 +361,8 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `member_not_found` | 1 | fix_and_retry | none |  | List the organization's members and pick one of them. |
 | `member_not_in_organization` | 1 | do_first | none |  | Invite them to the organization first. |
 | `member_role_unchanged` | 1 | fix_and_retry | none |  | Pick a role the member does not hold yet. |
+| `memory_known` | 1 | fix_and_retry | none |  | Delete the other preference with this text, or keep this one as it is. |
+| `memory_off` | 1 | do_first | none |  | Turn the agent's memory on, then send the correction again. |
 | `metric_card_invalid` | 1 | fix_and_retry | none |  | Edit the card to use the metric's own dimensions. |
 | `metric_cards_unavailable` | 1 | fix_and_retry | none |  | Save the card with a SQL query instead of a metric. |
 | `metric_needs_yaml` | 1 | fix_and_retry | none |  | Edit this metric in the model's YAML and push the model. |
@@ -351,6 +378,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `model_data_hub_unusable` | 1 | do_first | none |  | Pick a data hub this project uses and that is ready, then save again. |
 | `model_in_git` | 1 | ask_human | none |  | Edit this model in its repository; the server syncs the change. |
 | `model_in_use` | 1 | fix_and_retry | none |  | Change or delete the models listed in readers first, then delete this one. |
+| `model_managed_by_graph` | 1 | fix_and_retry | none |  | Change the business graph that manages this model instead. |
 | `model_managed_in_git` | 1 | fix_and_retry | none |  | Edit the semantic files in the project's git repository instead. |
 | `model_name_reserved` | 1 | fix_and_retry | none |  | Pick a name without the reserved part. |
 | `model_name_taken` | 1 | fix_and_retry | none |  | Pick another name for the model. |
@@ -411,6 +439,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `org_visible_destination` | 1 | fix_and_retry | none |  | Confirm with acknowledge_org_visible=true, or pick a destination of this project. |
 | `organization_data_hub_unmapped` | 1 | ask_human | none |  | Contact support; the organization maps to no data hub database. |
 | `organization_required` | 1 | ask_human | none |  | Ask an admin to add you to an organization, then sign in again. |
+| `otp_not_set` | 1 | fix_and_retry | none |  | Nothing to reset: their next staff console sign-in asks them to set up a code. |
 | `outbox_full` | 6 | retry | none | 3 | Retry in a moment; the service refuses writes while its event queue catches up. |
 | `owner_answer_invalid` | 1 | ask_human | unknown |  | Ask an engineer to check that the staff console and the service run the same release. |
 | `owner_answer_mismatch` | 1 | ask_human | unknown |  | Ask an engineer to compare this request with the service's own audit log. |
@@ -428,6 +457,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `payment_method_required` | 1 | do_first | none |  | Add a payment method on the Billing page, then try again. |
 | `permission_denied` | 1 | ask_human | none |  | Ask an admin for the role this action needs. |
 | `persona_unknown` | 1 | fix_and_retry | none |  | Pick one of the live persona views that databurst view list shows. |
+| `personal_data_refused` | 1 | fix_and_retry | none |  | Remove the email address or phone number from the named fields, then send it again. |
 | `personal_login_dropping` | 6 | retry | none | 3 | Your previous login for this data hub is still being removed; try again in a minute. |
 | `personal_login_exists` | 1 | fix_and_retry | none |  | Rotate your existing login for this data hub to get a new password. |
 | `personal_logins_disabled` | 1 | ask_human | none |  | Ask a project admin to turn on personal logins for this project. |
@@ -490,6 +520,8 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `question_failed` | 6 | retry | none | 2 | Ask again, or write the query in the SQL editor. |
 | `quota_exceeded` | 1 | do_first | none |  | Wait until the hourly query limit resets, then try again. |
 | `quota_reached` | 1 | ask_human | none |  | Delete one to make room, or ask whoever lift_by names to raise the limit in quota. |
+| `read_mode_required` | 1 | fix_and_retry | none |  | Send read_mode as one of the modes the error lists. |
+| `read_mode_unsupported` | 1 | fix_and_retry | none |  | Send one of the read modes the error lists, or omit read_mode. |
 | `reader_conflict` | 1 | ask_human | none |  | Ask your administrator to check this data hub's reader. |
 | `reader_engine_mismatch` | 1 | fix_and_retry | none |  | Create the pipe without reader_id, or switch the reader to this pipe's engine first. |
 | `reader_full` | 1 | fix_and_retry | none |  | Create the pipe without reader_id to give it a reader of its own. |
@@ -552,7 +584,14 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `setup_step_unknown` | 1 | fix_and_retry | none |  | Ask for one of the steps the answer lists. |
 | `share_busy` | 6 | retry | none | 3 | Retry after the Retry-After interval. |
 | `share_in_use` | 1 | do_first | none |  | Delete or move those pipelines first; paused pipelines count too. |
+| `share_link_copy_unavailable` | 1 | do_first | none |  | Change the link to get a new one; the old link stops working. |
+| `share_link_not_live` | 1 | ask_human | none |  | The link already stopped working, so there is nothing to revoke. |
+| `share_link_unavailable` | 1 | ask_human | none |  | Ask the person who sent the link for a new one. |
 | `share_not_found` | 1 | fix_and_retry | none |  | List the resource's shares and pick one of them. |
+| `share_numbers_unavailable` | 6 | retry | none | 1 | Try again later. |
+| `share_rate_limited` | 6 | retry | none | 1 | Wait for the Retry-After interval, then try again. |
+| `share_scope_unconfirmed` | 1 | fix_and_retry | none |  | Confirm the listed charts in confirmed_cards or confirmed_pages, or make them use the fixed values. |
+| `shared_externally` | 1 | ask_human | none |  | Ask the person whether people outside the organization may see this change, then send it acknowledged. |
 | `shared_readers_disabled` | 1 | fix_and_retry | none |  | Create the pipe without reader_id; it then gets a reader of its own. |
 | `sheet_columns_limit_reached` | 1 | fix_and_retry | none |  | Remove columns from the tab, then choose the spreadsheet again. |
 | `sheet_header_invalid` | 1 | fix_and_retry | none |  | Give every column in the tab's first row a unique, non-empty name, then choose the spreadsheet again. |
@@ -588,6 +627,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `source_check_run_active` | 6 | retry | none | 3 | Wait for the running check to finish, then read its result or check again. |
 | `source_check_run_not_found` | 1 | do_first | none |  | Check the source again to get a new result. |
 | `source_check_unreachable` | 6 | retry | none | 3 | Retry once the source database can be reached. |
+| `source_column_type_unsupported` | 1 | fix_and_retry | none |  | Select the table's other columns, leaving out the columns the error lists. |
 | `source_connection_failed` | 1 | fix_and_retry | none |  | Check the connection details and credentials for the failure detail names, then try again. |
 | `source_currency_unknown` | 1 | do_first | none |  | Try again once the store's data has synced; contact support if it persists. |
 | `source_deleting` | 1 | fix_and_retry | none |  | Pick another source; this one is being deleted. |
@@ -616,6 +656,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `source_setup_incomplete` | 1 | ask_human | none |  | Fix the setup checks in blocking_requirements on the source database, then check the source again. |
 | `source_setup_taken` | 1 | fix_and_retry | none |  | Start a new setup to add another source. |
 | `source_table_not_found` | 1 | fix_and_retry | none |  | Pick a table the source database has. |
+| `source_table_prefix_missing` | 1 | ask_human | none |  | This source's tables cannot be named yet; contact support. |
 | `source_teardown_failed` | 1 | ask_human | partial |  | Check the source's pipelines and its database, then delete the source again. |
 | `source_type_not_offered` | 1 | fix_and_retry | none |  | Pick a source type this deployment offers. |
 | `source_uninstalled` | 1 | ask_human | none |  | Reinstall the source's app. |
@@ -628,10 +669,12 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `staff_reauth_required` | 1 | do_first | none |  | Sign in to the staff console again with your one-time code, then retry. |
 | `staff_request_not_found` | 1 | fix_and_retry | none |  | Check the request key: no staff change was made under it. |
 | `staff_required` | 1 | do_first | none |  | Sign in to the staff console and retry from there. |
+| `stored_secret_unreadable` | 1 | ask_human | none |  | Ask the operator to restore the server's secret key, or send the change again as a new version. |
 | `stream_not_found` | 1 | fix_and_retry | none |  | Pick a stream the source has. |
 | `subscription_changed` | 6 | retry | none | 3 | Retry; the subscription changed while this ran. |
 | `support_delivery_failed` | 6 | retry | none | 2 | Retry; the message was not sent. |
 | `surface_disabled` | 1 | ask_human | none |  | Contact support, or whoever runs your server, to turn project scoping on for this surface. |
+| `sync_mode_conflicts_read_mode` | 1 | fix_and_retry | none |  | Drop the full_refresh sync mode for a realtime read, or ask for a batch read where the type offers it. |
 | `table_check_unavailable` | 6 | retry | none | 3 | The query was not run; retry in a moment. |
 | `table_checks_failed` | 1 | ask_human | none |  | Run the SQL shown for each table named, or remove it from this set, then try again. |
 | `table_not_found` | 1 | fix_and_retry | none |  | Pick a table the data hub has. |
@@ -665,6 +708,16 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `version_in_use` | 1 | do_first | none |  | Move the subscriptions off this version first. |
 | `version_published` | 1 | do_first | none |  | Create a draft from this version and change that instead. |
 | `version_retired` | 1 | fix_and_retry | none |  | Use the plan's current version. |
+| `view_as_extension_used` | 1 | do_first | none |  | Start a new session with a new reason to keep looking. |
+| `view_as_kind_not_offered` | 1 | fix_and_retry | none |  | Start the kind of session your staff roles give. |
+| `view_as_metadata_only` | 1 | ask_human | none |  | Ask a staff member with an admin view-as session to look at this data. |
+| `view_as_not_applicable` | 1 | ask_human | none |  | Use your own staff console sign-in for this; a view-as session cannot. |
+| `view_as_not_configured` | 1 | ask_human | none |  | Ask an engineer to give this install's staff service its view-as signing key. |
+| `view_as_read_only` | 1 | ask_human | none |  | Ask a staff member with an admin view-as session, or the organization's admin, to make this change. |
+| `view_as_session_ended` | 1 | do_first | none |  | Start a new session with a new reason to keep looking. |
+| `view_as_session_not_found` | 1 | do_first | none |  | Start a new view-as session. |
+| `view_as_shopify_not_yet` | 1 | ask_human | none |  | View as works only for core orgs for now. |
+| `view_as_staff_admin_only` | 1 | ask_human | none |  | Ask a staff admin, or the organization's admin, to do this. |
 | `webhook_body_invalid` | 1 | fix_and_retry | none |  | Send the webhook with every required field. |
 | `webhook_forbidden` | 1 | fix_and_retry | none |  | Send alerts from this project instead. |
 | `webhook_replay_unavailable` | 1 | fix_and_retry | none |  | Send a new Idempotency-Key to create the webhook again. |
@@ -777,6 +830,7 @@ A pipe that fails records one of these in `error_code`; a wait that ends on the 
 | `source_host_not_allowed` | fix_and_retry | unknown |  | Point the source at your database's own public or private address, then retry the pipe. |
 | `source_host_not_public` | fix_and_retry | none |  | Connect the store again with the public domain it answers on, with or without www. |
 | `source_permission_denied` | ask_human | unknown |  | Ask the database administrator to grant the privilege the error names, then retry the pipe. |
+| `source_read_timeout` | retry | partial | 3 | Wait for the next run; if it keeps timing out, copy only new rows by a time column or ask support to raise the limit. |
 | `source_replica_identity_missing` | ask_human | none |  | Have the database admin give the table a primary key or a replica identity, then create the pipe again. |
 | `source_replication_slots_exhausted` | ask_human | none |  | Have the database admin raise max_replication_slots or free a slot, then restart the pipe. |
 | `source_tls_rejected` | fix_and_retry | unknown |  | Check the source's SSL mode and certificate, then retry the pipe. |

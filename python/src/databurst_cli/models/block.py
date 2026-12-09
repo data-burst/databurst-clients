@@ -38,6 +38,9 @@ class Feature(OpenStrEnum):
     CDC_SHARED_READERS = 'cdc_shared_readers'
     CUSTOM_DASHBOARDS = 'custom_dashboards'
     AGENT = 'agent'
+    EXTERNAL_SHARING = 'external_sharing'
+    EXTERNAL_EMBEDS = 'external_embeds'
+    BUSINESS_GRAPH = 'business_graph'
 
 
 class LockedUntil(OpenStrEnum):

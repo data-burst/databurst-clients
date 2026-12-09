@@ -24,6 +24,8 @@ class CardList(ResponseModel):
 
 
 class CardPatch(RequestModel):
+    acknowledge_external: bool = False
+    confirmed_pages: list[str] | None = None
     data_hub_id: str | None = None
     revision: int
     spec: dict[str, Any] | None = None

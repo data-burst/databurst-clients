@@ -501,7 +501,7 @@ PAGE_PIN_CARD = Operation(
     method='post',
     path='/api/insights/projects/{project_id}/pages/{page_id}/cards',
     summary='Pin Page Card',
-    description="Pin a card to the page for everyone: a new card with its own chart, shown only on this page, and a `card` block for it at `position` on the project layer, placed as a save places it. It applies at the page's current revision and writes a version. The same key with the same title, data hub and spec answers the card it pinned, `changed: false`. Undo: save the page without the block, which detaches the card.\n\n- 403 `project_forbidden`: only people who can edit the project, or a private page's creator, pin to it;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is not a persona Home;\n- 409 `layout_revision_conflict`: another change landed while this one was written; retry;\n- 422 `request_invalid`: the body or the spec's shape does not parse; `project_key_layer`, `key_taken`, `outside_grid`, `below_min_width`, `below_min_height`, `blocks` `cap`;\n- 422 `invalid_spec`: the SQL or the chart is not a card a page can show;\n- 422 `filter_type_conflict`: the card reads one of the page's variables as another type;\n- 422 `data_hub_not_in_project`: the data hub is not one of the project's;\n- 503 `workspace_unavailable` / `semantic_unavailable`: retry;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page.",
+    description="Pin a card to the page for everyone: a new card with its own chart, shown only on this page, and a `card` block for it at `position` on the project layer, placed as a save places it. It applies at the page's current revision and writes a version. The same key with the same title, data hub and spec answers the card it pinned, `changed: false`. Undo: save the page without the block, which detaches the card.\n\n- 403 `project_forbidden`: only people who can edit the project, or a private page's creator, pin to it;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is not a persona Home;\n- 409 `layout_revision_conflict`: another change landed while this one was written; retry;\n- 422 `request_invalid`: the body or the spec's shape does not parse; `project_key_layer`, `key_taken`, `outside_grid`, `below_min_width`, `below_min_height`, `blocks` `cap`;\n- 422 `invalid_spec`: the SQL or the chart is not a card a page can show;\n- 422 `filter_type_conflict`: the card reads one of the page's variables as another type;\n- 422 `data_hub_not_in_project`: the data hub is not one of the project's;\n- 503 `workspace_unavailable` / `semantic_unavailable`: retry;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page.\n\nAn AI connector's call is checked the same way and answers 202: the pin waits for the person to accept it.",
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -525,6 +525,21 @@ PAGE_PIN_CARD = Operation(
     body=Body(
         schema='PinCardRequest',
         fields=(
+            Param(
+                name='acknowledge_external',
+                location='body',
+                kind='boolean',
+                required=False,
+                description="True once the person agreed the change reaches people outside the organization through a page's share link; without it such a change answers 409 `shared_externally`.",
+            ),
+            Param(
+                name='confirmed_pages',
+                location='body',
+                kind='list',
+                required=False,
+                description="Shared pages whose link may show the charts this change leaves ignoring one of the link's fixed values, as 422 `share_scope_unconfirmed` lists them under `pages`.",
+                item_kind='string',
+            ),
             Param(
                 name='data_hub_id',
                 location='body',
@@ -597,7 +612,7 @@ PAGE_PIN_CARD = Operation(
     ),
     response=Response(
         kind='json',
-        model='page:PinCardOut',
+        model='shared:PinCardOut',
         shape='object',
     ),
     examples=(
@@ -891,6 +906,21 @@ PAGE_RESTORE = Operation(
         schema='PageRestoreRequest',
         fields=(
             Param(
+                name='acknowledge_external',
+                location='body',
+                kind='boolean',
+                required=False,
+                description="True once the person agreed the change reaches people outside the organization through a page's share link; without it such a change answers 409 `shared_externally`.",
+            ),
+            Param(
+                name='confirmed_pages',
+                location='body',
+                kind='list',
+                required=False,
+                description="Shared pages whose link may show the charts this change leaves ignoring one of the link's fixed values, as 422 `share_scope_unconfirmed` lists them under `pages`.",
+                item_kind='string',
+            ),
+            Param(
                 name='revision',
                 location='body',
                 kind='integer',
@@ -1011,6 +1041,21 @@ PAGE_SAVE = Operation(
     body=Body(
         schema='PageSaveRequest',
         fields=(
+            Param(
+                name='acknowledge_external',
+                location='body',
+                kind='boolean',
+                required=False,
+                description="True once the person agreed the change reaches people outside the organization through a page's share link; without it such a change answers 409 `shared_externally`.",
+            ),
+            Param(
+                name='confirmed_pages',
+                location='body',
+                kind='list',
+                required=False,
+                description="Shared pages whose link may show the charts this change leaves ignoring one of the link's fixed values, as 422 `share_scope_unconfirmed` lists them under `pages`.",
+                item_kind='string',
+            ),
             Param(
                 name='filters',
                 location='body',

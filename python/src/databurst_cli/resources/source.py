@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from pydantic import SecretStr
 
     from databurst_cli.models.shared import ConnectedSourceResponse
-    from databurst_cli.models.source import ActiveCampaignConnectedConfig, AmplitudeConnectedConfig, BrevoConnectedConfig, ChargebeeConnectedConfig, ConnectedSourceDetailResponse, FileUploadConnectedConfig, FreshdeskConnectedConfig, Ga4ConnectedConfig, GoogleAdsConnectedConfig, InstagramConnectedConfig, JudgemeConnectedConfig, KlaviyoConnectedConfig, LinkedInPagesConnectedConfig, MSSQLConnectedConfig, MatomoConnectedConfig, MetaAdsConnectedConfig, MixpanelConnectedConfig, MongoDBConnectedConfig, MySQLConnectedConfig, OmnisendConnectedConfig, PaddleConnectedConfig, PaypalConnectedConfig, PipedriveConnectedConfig, PostgresConnectedConfig, PrecheckReportView, RechargeConnectedConfig, ShopifyConnectedConfig, SourceCascadeDeleteResponse, SourceForceDeleteResponse, SourceListResponse, StripeConnectedConfig, SyncAppOut, TwilioConnectedConfig, WooCommerceConnectedConfig
+    from databurst_cli.models.source import ActiveCampaignConnectedConfig, AmplitudeConnectedConfig, BrevoConnectedConfig, ChargebeeConnectedConfig, ClickHouseConnectedConfig, ConnectedSourceDetailResponse, FileUploadConnectedConfig, FreshdeskConnectedConfig, Ga4ConnectedConfig, GoogleAdsConnectedConfig, InstagramConnectedConfig, JudgemeConnectedConfig, KlaviyoConnectedConfig, LinkedInPagesConnectedConfig, MSSQLConnectedConfig, MatomoConnectedConfig, MetaAdsConnectedConfig, MixpanelConnectedConfig, MongoDBConnectedConfig, MySQLConnectedConfig, OmnisendConnectedConfig, PaddleConnectedConfig, PaypalConnectedConfig, PipedriveConnectedConfig, PostgresConnectedConfig, PrecheckReportView, RechargeConnectedConfig, ShopifyConnectedConfig, SourceCascadeDeleteResponse, SourceForceDeleteResponse, SourceListResponse, StripeConnectedConfig, SyncAppOut, TwilioConnectedConfig, WooCommerceConnectedConfig
 
 
 class SourceResource(Resource):
@@ -32,7 +32,7 @@ class SourceResource(Resource):
         self,
         *,
         name: str,
-        config: ActiveCampaignConnectedConfig | AmplitudeConnectedConfig | BrevoConnectedConfig | ChargebeeConnectedConfig | FileUploadConnectedConfig | FreshdeskConnectedConfig | Ga4ConnectedConfig | GoogleAdsConnectedConfig | InstagramConnectedConfig | JudgemeConnectedConfig | KlaviyoConnectedConfig | LinkedInPagesConnectedConfig | MatomoConnectedConfig | MetaAdsConnectedConfig | MixpanelConnectedConfig | MongoDBConnectedConfig | MSSQLConnectedConfig | MySQLConnectedConfig | OmnisendConnectedConfig | PaddleConnectedConfig | PaypalConnectedConfig | PipedriveConnectedConfig | PostgresConnectedConfig | RechargeConnectedConfig | ShopifyConnectedConfig | StripeConnectedConfig | TwilioConnectedConfig | WooCommerceConnectedConfig | dict[str, Any],
+        config: ActiveCampaignConnectedConfig | AmplitudeConnectedConfig | BrevoConnectedConfig | ChargebeeConnectedConfig | ClickHouseConnectedConfig | FileUploadConnectedConfig | FreshdeskConnectedConfig | Ga4ConnectedConfig | GoogleAdsConnectedConfig | InstagramConnectedConfig | JudgemeConnectedConfig | KlaviyoConnectedConfig | LinkedInPagesConnectedConfig | MatomoConnectedConfig | MetaAdsConnectedConfig | MixpanelConnectedConfig | MongoDBConnectedConfig | MSSQLConnectedConfig | MySQLConnectedConfig | OmnisendConnectedConfig | PaddleConnectedConfig | PaypalConnectedConfig | PipedriveConnectedConfig | PostgresConnectedConfig | RechargeConnectedConfig | ShopifyConnectedConfig | StripeConnectedConfig | TwilioConnectedConfig | WooCommerceConnectedConfig | dict[str, Any],
         acknowledge_org_visible: bool | Unset = UNSET,
         allow_incomplete: bool | Unset = UNSET,
         publication_mode: str | None | Unset = UNSET,
@@ -80,7 +80,7 @@ class SourceResource(Resource):
     def precheck(
         self,
         *,
-        body: MongoDBConnectedConfig | MSSQLConnectedConfig | MySQLConnectedConfig | PostgresConnectedConfig | dict[str, Any],
+        body: ClickHouseConnectedConfig | MongoDBConnectedConfig | MSSQLConnectedConfig | MySQLConnectedConfig | PostgresConnectedConfig | dict[str, Any],
         publication_mode: str | Unset = UNSET,
     ) -> PrecheckReportView:
         """Connected Source Precheck. ``databurst source precheck``."""
