@@ -30,6 +30,7 @@ NET_SALES = {
     "dimensions": [],
     "time_dimension": "day",
     "grains": ["day", "week", "month", "quarter", "year"],
+    "grain_dimensions": None,
     "filter_ops": ["equals", "notEquals", "gt", "gte", "lt", "lte", "set", "notSet"],
 }
 LISTED = {"model_version": 3, "policy_revision": "r-1", "state": "ready", "reason": None, "metrics": [NET_SALES]}
