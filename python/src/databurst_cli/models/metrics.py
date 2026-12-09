@@ -39,6 +39,7 @@ class Grain(OpenStrEnum):
 class MetricSource(OpenStrEnum):
     BUILTIN = 'builtin'
     CUSTOMER = 'customer'
+    GRAPH = 'graph'
 
 
 class MetricState(OpenStrEnum):
@@ -101,6 +102,7 @@ class MetricOut(ResponseModel):
     description: str
     dimensions: list[str]
     filter_ops: list[FilterOp]
+    grain_dimensions: list[str] | None
     grains: list[Grain]
     name: str
     reason: str | None

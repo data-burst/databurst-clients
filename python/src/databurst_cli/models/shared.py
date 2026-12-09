@@ -67,10 +67,21 @@ class BackfillRunState(OpenStrEnum):
     REJECTED = 'rejected'
 
 
+class BatchStrategy(OpenStrEnum):
+    FULL_REFRESH = 'full_refresh'
+    INCREMENTAL = 'incremental'
+
+
 class BlockLayer(OpenStrEnum):
     DATABAY = 'databay'
     PROJECT = 'project'
     PERSONAL = 'personal'
+
+
+class ChangeKind(OpenStrEnum):
+    ADDITIVE = 'additive'
+    DEFINITION = 'definition'
+    BREAKING = 'breaking'
 
 
 class CheckRowStatus(OpenStrEnum):
@@ -129,6 +140,659 @@ class DataHubErrorCode(OpenStrEnum):
     UNKNOWN = 'unknown'
 
 
+class ErrorCode(OpenStrEnum):
+    REQUEST_INVALID = 'request_invalid'
+    TOKEN_INVALID = 'token_invalid'
+    TOKEN_STALE = 'token_stale'
+    AUTH_UNAVAILABLE = 'auth_unavailable'
+    SERVICE_UPDATING = 'service_updating'
+    SERVICE_NOT_AVAILABLE = 'service_not_available'
+    SERVICE_RETIRED = 'service_retired'
+    PERMISSION_DENIED = 'permission_denied'
+    AMBIGUOUS_ORG = 'ambiguous_org'
+    ORG_CLAIM_INVALID = 'org_claim_invalid'
+    ORG_REQUIRED = 'org_required'
+    PROJECT_FORBIDDEN = 'project_forbidden'
+    API_KEY_NOT_ALLOWED = 'api_key_not_allowed'
+    RESOURCE_NOT_VISIBLE = 'resource_not_visible'
+    PROJECT_REVISION_CONFLICT = 'project_revision_conflict'
+    LAYOUT_REVISION_CONFLICT = 'layout_revision_conflict'
+    PERSONA_UNKNOWN = 'persona_unknown'
+    TEMPLATE_DRAFT_CONFLICT = 'template_draft_conflict'
+    AGENT_RATE_LIMITED = 'agent_rate_limited'
+    PROJECT_LIVE_GRAPH_IMMUTABLE = 'project_live_graph_immutable'
+    PIPE_NOT_RETRIABLE = 'pipe_not_retriable'
+    PIPE_RETRY_TOO_SOON = 'pipe_retry_too_soon'
+    PIPE_ALREADY_EXISTS = 'pipe_already_exists'
+    DESTINATION_TABLE_INCOMPATIBLE = 'destination_table_incompatible'
+    DESTINATION_CHECK_REFUSED = 'destination_check_refused'
+    MANAGED_DATA_HUB_SINK_LOCKED = 'managed_data_hub_sink_locked'
+    SINK_NOT_READY = 'sink_not_ready'
+    IDEMPOTENCY_KEY_REUSED = 'idempotency_key_reused'
+    IDEMPOTENCY_KEY_REQUIRED = 'idempotency_key_required'
+    SOURCE_SETUP_INCOMPLETE = 'source_setup_incomplete'
+    SOURCE_NEEDS_ATTENTION = 'source_needs_attention'
+    SOURCE_NO_STORED_PASS = 'source_no_stored_pass'
+    HOST_NOT_ALLOWED = 'host_not_allowed'
+    COLUMNS_ON_SCHEMALESS_STREAM = 'columns_on_schemaless_stream'
+    MASK_COLUMNS_NOT_SELECTED = 'mask_columns_not_selected'
+    KEYLESS_SELECTION_NEEDS_KEY = 'keyless_selection_needs_key'
+    BACKFILL_ALREADY_RUNNING = 'backfill_already_running'
+    REBUILD_IN_PROGRESS = 'rebuild_in_progress'
+    REBUILD_SOURCE_INVALID = 'rebuild_source_invalid'
+    RESYNC_REQUIRED = 'resync_required'
+    SHARED_READERS_DISABLED = 'shared_readers_disabled'
+    READER_ENGINE_MISMATCH = 'reader_engine_mismatch'
+    ATTACH_UNSUPPORTED_SOURCE = 'attach_unsupported_source'
+    REPLICATION_KEY_OUTSIDE_IDENTITY = 'replication_key_outside_identity'
+    READER_FULL = 'reader_full'
+    READER_PARTITION_CONFLICT = 'reader_partition_conflict'
+    READER_SCOPE_REQUIRED = 'reader_scope_required'
+    PIPE_SHARES_READER = 'pipe_shares_reader'
+    PIPE_DELETING = 'pipe_deleting'
+    PIPE_BUSY = 'pipe_busy'
+    LEFTOVER_NOT_FOUND = 'leftover_not_found'
+    LEFTOVER_SOURCE_GONE = 'leftover_source_gone'
+    LEFTOVER_CHECK_UNAVAILABLE = 'leftover_check_unavailable'
+    ROW_COUNT_UNAVAILABLE = 'row_count_unavailable'
+    PIPE_NOT_READY = 'pipe_not_ready'
+    PIPE_NOT_SCHEDULED = 'pipe_not_scheduled'
+    PIPE_RESTART_UNSUPPORTED = 'pipe_restart_unsupported'
+    SOURCE_TABLE_NOT_FOUND = 'source_table_not_found'
+    SOURCE_READ_TIMEOUT = 'source_read_timeout'
+    SOURCE_DELETING = 'source_deleting'
+    SOURCE_UPDATING = 'source_updating'
+    COLUMNS_NOT_IN_SOURCE = 'columns_not_in_source'
+    BACKFILL_TRIGGER_FAILED = 'backfill_trigger_failed'
+    BACKFILL_UNSUPPORTED = 'backfill_unsupported'
+    BACKFILL_OPTION_UNSUPPORTED = 'backfill_option_unsupported'
+    BACKFILL_FILTER_REJECTED = 'backfill_filter_rejected'
+    ACTIVATION_UNAVAILABLE = 'activation_unavailable'
+    OUTBOX_FULL = 'outbox_full'
+    DATABASE_CONNECTION_FAILED = 'database_connection_failed'
+    DATABASE_HEALTH_CHECK_FAILED = 'database_health_check_failed'
+    TABLE_NOT_FOUND = 'table_not_found'
+    CONFIG_REJECTED = 'config_rejected'
+    SOURCE_HOST_CHANGED_LIVE_PIPE = 'source_host_changed_live_pipe'
+    SOURCE_WAL_LEVEL_NOT_LOGICAL = 'source_wal_level_not_logical'
+    SOURCE_REPLICA_IDENTITY_MISSING = 'source_replica_identity_missing'
+    SOURCE_PARTITIONED_TABLE_UNSUPPORTED = 'source_partitioned_table_unsupported'
+    SOURCE_PARTITION_CHECK_UNAVAILABLE = 'source_partition_check_unavailable'
+    READ_MODE_UNSUPPORTED = 'read_mode_unsupported'
+    READ_MODE_REQUIRED = 'read_mode_required'
+    BATCH_STRATEGY_UNSUPPORTED = 'batch_strategy_unsupported'
+    CURSOR_COLUMN_INVALID = 'cursor_column_invalid'
+    SYNC_MODE_CONFLICTS_READ_MODE = 'sync_mode_conflicts_read_mode'
+    SOURCE_COLUMN_TYPE_UNSUPPORTED = 'source_column_type_unsupported'
+    TABLE_CHECKS_FAILED = 'table_checks_failed'
+    SOURCE_CHECK_UNREACHABLE = 'source_check_unreachable'
+    SOURCE_REPLICATION_SLOTS_EXHAUSTED = 'source_replication_slots_exhausted'
+    DEST_SCHEMA_REJECTED = 'dest_schema_rejected'
+    DEST_UNREACHABLE = 'dest_unreachable'
+    QUOTA_REACHED = 'quota_reached'
+    ENTITLEMENTS_UNAVAILABLE = 'entitlements_unavailable'
+    SURFACE_DISABLED = 'surface_disabled'
+    WORKSPACE_UNAVAILABLE = 'workspace_unavailable'
+    SEMANTIC_UNAVAILABLE = 'semantic_unavailable'
+    ACCESS_CHECK_UNAVAILABLE = 'access_check_unavailable'
+    MODEL_VERSION_UNAVAILABLE = 'model_version_unavailable'
+    DRAFT_RENDER_MISSING = 'draft_render_missing'
+    ELT_UNAVAILABLE = 'elt_unavailable'
+    INSIGHTS_UNAVAILABLE = 'insights_unavailable'
+    NUMBERS_UPDATING = 'numbers_updating'
+    CURRENCY_UNREADABLE = 'currency_unreadable'
+    TABLE_CHECK_UNAVAILABLE = 'table_check_unavailable'
+    METRIC_NOT_FOUND = 'metric_not_found'
+    METRIC_NOT_GRANTED = 'metric_not_granted'
+    METRIC_CARDS_UNAVAILABLE = 'metric_cards_unavailable'
+    METRIC_CARD_INVALID = 'metric_card_invalid'
+    POLICY_APPLY_FAILED = 'policy_apply_failed'
+    AMBIGUOUS_DATA_HUB = 'ambiguous_data_hub'
+    METRIC_QUERY_FAILED = 'metric_query_failed'
+    DATA_HUB_CREDENTIAL_REJECTED = 'data_hub_credential_rejected'
+    MODEL_REJECTED = 'model_rejected'
+    MODEL_NOT_PUBLISHED = 'model_not_published'
+    DRAFT_CHANGED = 'draft_changed'
+    MODEL_MANAGED_IN_GIT = 'model_managed_in_git'
+    METRIC_NEEDS_YAML = 'metric_needs_yaml'
+    PROJECT_CONFLICT = 'project_conflict'
+    PROJECT_REQUIRED = 'project_required'
+    PROJECT_NOT_FOUND = 'project_not_found'
+    CROSS_ORG = 'cross_org'
+    SERVICE_REQUIRED = 'service_required'
+    ACTOR_REQUIRED = 'actor_required'
+    STAFF_REQUIRED = 'staff_required'
+    STAFF_REAUTH_REQUIRED = 'staff_reauth_required'
+    VIEW_AS_READ_ONLY = 'view_as_read_only'
+    VIEW_AS_METADATA_ONLY = 'view_as_metadata_only'
+    VIEW_AS_STAFF_ADMIN_ONLY = 'view_as_staff_admin_only'
+    VIEW_AS_NOT_APPLICABLE = 'view_as_not_applicable'
+    CONNECTOR_NOT_ALLOWED = 'connector_not_allowed'
+    PROPOSAL_NOT_OPEN = 'proposal_not_open'
+    ORGANIZATION_REQUIRED = 'organization_required'
+    RESOURCE_NOT_SHARED = 'resource_not_shared'
+    NOT_HOME = 'not_home'
+    ORG_VISIBLE_DESTINATION = 'org_visible_destination'
+    BINDING_REMOVING = 'binding_removing'
+    DATA_HUB_ACCESS_UNAVAILABLE = 'data_hub_access_unavailable'
+    DATA_HUB_NOT_VISIBLE = 'data_hub_not_visible'
+    DATA_HUB_NOT_QUERYABLE = 'data_hub_not_queryable'
+    DATA_HUB_ADMIN_REFUSED = 'data_hub_admin_refused'
+    READER_CONFLICT = 'reader_conflict'
+    READER_PASSWORD_MISSING = 'reader_password_missing'
+    DATA_HUB_NAME_UNSAFE = 'data_hub_name_unsafe'
+    LINEAGE_WINDOW_TOO_LARGE = 'lineage_window_too_large'
+    LINEAGE_UNREADABLE = 'lineage_unreadable'
+    FEATURE_NOT_IN_PLAN = 'feature_not_in_plan'
+    DATA_HUBS_NOT_READY = 'data_hubs_not_ready'
+    DATA_HUB_SETUP_INVALID = 'data_hub_setup_invalid'
+    QUALIFIER_REWRITE_FAILED = 'qualifier_rewrite_failed'
+    UNKNOWN_DATA_HUB = 'unknown_data_hub'
+    CHANGE_EVENT_NOT_FOUND = 'change_event_not_found'
+    ENDPOINT_REMOVED = 'endpoint_removed'
+    LOGOUT_FAILED = 'logout_failed'
+    TOKEN_REFRESH_FAILED = 'token_refresh_failed'
+    WRONG_CREDENTIALS = 'wrong_credentials'
+    PROJECT_ADMIN_REQUIRED = 'project_admin_required'
+    MEMBER_LOOKUP_UNAVAILABLE = 'member_lookup_unavailable'
+    EMAIL_NOT_VERIFIED = 'email_not_verified'
+    CLIENT_CONFIG_UNAVAILABLE = 'client_config_unavailable'
+    ORG_NOT_FOUND = 'org_not_found'
+    MEMBER_NOT_FOUND = 'member_not_found'
+    ALREADY_MEMBER = 'already_member'
+    USER_IN_OTHER_ORG = 'user_in_other_org'
+    LAST_ADMIN = 'last_admin'
+    MEMBER_IS_API_KEY = 'member_is_api_key'
+    ORG_NOT_MEMBER = 'org_not_member'
+    ORG_DISABLED = 'org_disabled'
+    ORG_CREATE_LIMIT = 'org_create_limit'
+    EMAIL_NOT_DELIVERABLE = 'email_not_deliverable'
+    ORG_CREATE_DAILY_LIMIT = 'org_create_daily_limit'
+    ORG_KEY_CONFLICT = 'org_key_conflict'
+    ORG_DOMAIN_CLAIMED = 'org_domain_claimed'
+    ACTIVE_ORG_NOT_STORED = 'active_org_not_stored'
+    INVITATION_NOT_FOUND = 'invitation_not_found'
+    INVITATION_NOT_VALID = 'invitation_not_valid'
+    INVITATION_EMAIL_MISMATCH = 'invitation_email_mismatch'
+    INVITATION_RATE_LIMITED = 'invitation_rate_limited'
+    INVITATION_INVITER_NOT_ADMIN = 'invitation_inviter_not_admin'
+    INVITATION_LINK_UNAVAILABLE = 'invitation_link_unavailable'
+    PASSWORD_CODE_RESEND_TOO_SOON = 'password_code_resend_too_soon'
+    PASSWORD_CODE_SEND_LIMIT = 'password_code_send_limit'
+    PASSWORD_CODE_INVALID = 'password_code_invalid'
+    PASSWORD_CODE_EXPIRED = 'password_code_expired'
+    PASSWORD_CODE_ATTEMPTS_EXHAUSTED = 'password_code_attempts_exhausted'
+    PASSWORD_CODE_NOT_MAILABLE = 'password_code_not_mailable'
+    PASSWORD_POLICY_REFUSED = 'password_policy_refused'
+    PASSWORD_MAIL_UNAVAILABLE = 'password_mail_unavailable'
+    PASSWORD_EMAIL_MISSING = 'password_email_missing'
+    SESSION_REVOKE_FAILED = 'session_revoke_failed'
+    MEMBER_ROLE_UNCHANGED = 'member_role_unchanged'
+    MEMBER_ACCESS_UNCHANGED = 'member_access_unchanged'
+    INVITATION_ALREADY_OPEN = 'invitation_already_open'
+    RESET_MAIL_UNAVAILABLE = 'reset_mail_unavailable'
+    OTP_NOT_SET = 'otp_not_set'
+    API_KEY_NOT_FOUND = 'api_key_not_found'
+    API_KEY_REVOKED = 'api_key_revoked'
+    SIGN_IN_RATE_LIMITED = 'sign_in_rate_limited'
+    API_KEY_PROJECT_REFUSED = 'api_key_project_refused'
+    API_KEY_PROJECT_NOT_FOUND = 'api_key_project_not_found'
+    API_KEY_LAST_PROJECT = 'api_key_last_project'
+    API_KEY_PROJECT_LIMIT = 'api_key_project_limit'
+    API_KEY_REPLAY_UNAVAILABLE = 'api_key_replay_unavailable'
+    API_KEY_MEMBERSHIP_REFUSED = 'api_key_membership_refused'
+    PROJECT_GENERAL_IMMUTABLE = 'project_general_immutable'
+    MEMBER_NOT_IN_ORGANIZATION = 'member_not_in_organization'
+    MEMBER_NOT_API_KEY = 'member_not_api_key'
+    PROJECT_MEMBER_NOT_FOUND = 'project_member_not_found'
+    DELETE_BLOCKED = 'delete_blocked'
+    MANIFEST_STALE = 'manifest_stale'
+    PROJECT_NOT_EMPTY = 'project_not_empty'
+    PROJECT_NOT_DELETING = 'project_not_deleting'
+    RESOURCE_NOT_FOUND = 'resource_not_found'
+    HOME_CONFLICT = 'home_conflict'
+    BINDING_NOT_FOUND = 'binding_not_found'
+    BINDING_PENDING = 'binding_pending'
+    ALREADY_ORG_SHARED = 'already_org_shared'
+    SHARE_NOT_FOUND = 'share_not_found'
+    SHARE_BUSY = 'share_busy'
+    SHARE_IN_USE = 'share_in_use'
+    PIPE_NOT_FOUND = 'pipe_not_found'
+    COMPLETENESS_RULE_EXISTS = 'completeness_rule_exists'
+    COMPLETENESS_RULE_INVALID = 'completeness_rule_invalid'
+    INVALID_CRON_EXPRESSION = 'invalid_cron_expression'
+    COMPLETENESS_RULE_NOT_FOUND = 'completeness_rule_not_found'
+    SCHEMA_QUERY_FAILED = 'schema_query_failed'
+    SCHEMA_VERSION_NOT_FOUND = 'schema_version_not_found'
+    SCHEMA_VERSION_CONTENTION = 'schema_version_contention'
+    SINK_NOT_FOUND = 'sink_not_found'
+    SINK_COLUMN_TYPE_REQUIRED = 'sink_column_type_required'
+    CONFIGSTORE_TIMEOUT = 'configstore_timeout'
+    CONFIGSTORE_UNAVAILABLE = 'configstore_unavailable'
+    SCHEMA_CHANGE_UNSUPPORTED = 'schema_change_unsupported'
+    BASELINE_TABLE_MISSING = 'baseline_table_missing'
+    BASELINE_UNAVAILABLE = 'baseline_unavailable'
+    BASELINE_NOT_APPLICABLE = 'baseline_not_applicable'
+    SCHEMA_STATE_UNAVAILABLE = 'schema_state_unavailable'
+    SCHEMA_STATE_STUCK_FINISHING = 'schema_state_stuck_finishing'
+    SCHEMA_STATE_UNKNOWN_COMBINATION = 'schema_state_unknown_combination'
+    NEW_COLUMNS_UNSUPPORTED = 'new_columns_unsupported'
+    COLUMN_DECISION_UNAVAILABLE = 'column_decision_unavailable'
+    COLUMN_DECISION_STALE = 'column_decision_stale'
+    NO_SUBSCRIPTION = 'no_subscription'
+    UNKNOWN_ORG = 'unknown_org'
+    UNKNOWN_METER = 'unknown_meter'
+    INVALID_LIMIT = 'invalid_limit'
+    EXTERNAL_PLAN = 'external_plan'
+    PAYG_NOT_ALLOWED = 'payg_not_allowed'
+    NOTICE_WINDOW = 'notice_window'
+    TRIAL_ALREADY_USED = 'trial_already_used'
+    TRIAL_NOT_AVAILABLE = 'trial_not_available'
+    PAYMENT_METHOD_REQUIRED = 'payment_method_required'
+    PLAN_NOT_OFFERED = 'plan_not_offered'
+    BILLING_UNAVAILABLE = 'billing_unavailable'
+    BILLING_REFUSED = 'billing_refused'
+    BILLING_NOT_OFFERED = 'billing_not_offered'
+    CHECKOUT_NOT_NEEDED = 'checkout_not_needed'
+    BILLING_CLOSE_BUSY = 'billing_close_busy'
+    SPEND_ALERT_NOT_AVAILABLE = 'spend_alert_not_available'
+    BUDGET_BELOW_USAGE = 'budget_below_usage'
+    REMOVED_SETTING = 'removed_setting'
+    UNKNOWN_FEATURE = 'unknown_feature'
+    FEATURE_NOT_ROLLOUT = 'feature_not_rollout'
+    ROLLOUT_OFF_CLI_ONLY = 'rollout_off_cli_only'
+    INVALID_ACTOR = 'invalid_actor'
+    INVALID_EXPIRY = 'invalid_expiry'
+    UNKNOWN_OVERRIDE_KEYS = 'unknown_override_keys'
+    IMPORT_CONFLICT = 'import_conflict'
+    INVALID_PLAN_REF = 'invalid_plan_ref'
+    UNKNOWN_PLAN = 'unknown_plan'
+    UNKNOWN_VERSION = 'unknown_version'
+    NO_DRAFT = 'no_draft'
+    NO_PUBLISHED_VERSION = 'no_published_version'
+    VERSION_RETIRED = 'version_retired'
+    DRAFT_EXISTS = 'draft_exists'
+    VERSION_PUBLISHED = 'version_published'
+    DRAFT_ALREADY_PUBLISHED = 'draft_already_published'
+    MISSING_METER_VALUES = 'missing_meter_values'
+    MISSING_FEATURE_VALUES = 'missing_feature_values'
+    INVALID_VERSION = 'invalid_version'
+    INVALID_PRICE = 'invalid_price'
+    VERSION_IN_USE = 'version_in_use'
+    PLAN_IN_USE = 'plan_in_use'
+    CURRENT_VERSION = 'current_version'
+    COUNTS_UNKNOWN = 'counts_unknown'
+    MIGRATION_REFUSED = 'migration_refused'
+    NOTICE_MISSING = 'notice_missing'
+    SUBSCRIPTION_CHANGED = 'subscription_changed'
+    OPERATOR_PREVIEW_STALE = 'operator_preview_stale'
+    OPERATOR_WORK_STARTED = 'operator_work_started'
+    OPERATOR_WORK_FAILED = 'operator_work_failed'
+    OPERATOR_WORK_OVERDUE = 'operator_work_overdue'
+    PIPE_NOT_FAILED = 'pipe_not_failed'
+    SLOT_RELEASE_FAILED = 'slot_release_failed'
+    SOURCE_TEARDOWN_FAILED = 'source_teardown_failed'
+    REASON_REQUIRED = 'reason_required'
+    OPERATOR_REQUEST_NOT_RECEIVED = 'operator_request_not_received'
+    PREVIEW_NOT_FOUND = 'preview_not_found'
+    PREVIEW_EXPIRED = 'preview_expired'
+    PREVIEW_MISMATCH = 'preview_mismatch'
+    REASON_TOO_SHORT = 'reason_too_short'
+    STAFF_ACTION_UNKNOWN = 'staff_action_unknown'
+    STAFF_REQUEST_NOT_FOUND = 'staff_request_not_found'
+    OWNER_UNAVAILABLE = 'owner_unavailable'
+    OWNER_ANSWER_INVALID = 'owner_answer_invalid'
+    OWNER_ANSWER_MISMATCH = 'owner_answer_mismatch'
+    STAFF_READ_UNAVAILABLE = 'staff_read_unavailable'
+    STAFF_READ_NOT_SERVED = 'staff_read_not_served'
+    VIEW_AS_NOT_CONFIGURED = 'view_as_not_configured'
+    VIEW_AS_KIND_NOT_OFFERED = 'view_as_kind_not_offered'
+    VIEW_AS_SHOPIFY_NOT_YET = 'view_as_shopify_not_yet'
+    VIEW_AS_EXTENSION_USED = 'view_as_extension_used'
+    VIEW_AS_SESSION_NOT_FOUND = 'view_as_session_not_found'
+    VIEW_AS_SESSION_ENDED = 'view_as_session_ended'
+    PLAN_FILE_INVALID = 'plan_file_invalid'
+    PLAN_SEED_INVALID = 'plan_seed_invalid'
+    PLAN_EXISTS = 'plan_exists'
+    EFFECTIVE_NOT_LOWERING = 'effective_not_lowering'
+    INVALID_TENANT_IDENTIFIER = 'invalid_tenant_identifier'
+    NO_TENANT_DATA = 'no_tenant_data'
+    MISSING_SOURCES = 'missing_sources'
+    SOURCE_PENDING = 'source_pending'
+    FX_RATE_UNAVAILABLE = 'fx_rate_unavailable'
+    UNSUPPORTED_CURRENCY = 'unsupported_currency'
+    SOURCE_NOT_VISIBLE = 'source_not_visible'
+    DASHBOARD_QUERY_FAILED = 'dashboard_query_failed'
+    BOARD_NOT_FOUND = 'board_not_found'
+    FOLDER_NOT_FOUND = 'folder_not_found'
+    CARD_NOT_FOUND = 'card_not_found'
+    REVISION_CONFLICT = 'revision_conflict'
+    FOLDER_NAME_TAKEN = 'folder_name_taken'
+    FOLDER_NOT_EMPTY = 'folder_not_empty'
+    FOLDER_TOO_DEEP = 'folder_too_deep'
+    FOLDER_CYCLE = 'folder_cycle'
+    FOLDER_NOT_IN_PROJECT = 'folder_not_in_project'
+    DATA_HUB_NOT_IN_PROJECT = 'data_hub_not_in_project'
+    INVALID_LAYOUT = 'invalid_layout'
+    INVALID_SPEC = 'invalid_spec'
+    MISSING_PARAM = 'missing_param'
+    INVALID_FILTERS = 'invalid_filters'
+    CARD_ALREADY_ON_BOARD = 'card_already_on_board'
+    HOME_BOARD_NOT_DELETABLE = 'home_board_not_deletable'
+    CARD_REVISION_CONFLICT = 'card_revision_conflict'
+    FILTER_TYPE_CONFLICT = 'filter_type_conflict'
+    NO_DATA_HUB_ACCESS = 'no_data_hub_access'
+    COLUMN_NOT_GRANTED = 'column_not_granted'
+    INVALID_CARD_SQL = 'invalid_card_sql'
+    CROSS_DATA_HUB_REFERENCE = 'cross_data_hub_reference'
+    UNKNOWN_DATASET = 'unknown_dataset'
+    RESULT_TOO_LARGE = 'result_too_large'
+    INVALID_FILTER_VALUE = 'invalid_filter_value'
+    FILTER_NOT_AVAILABLE = 'filter_not_available'
+    VARIABLE_SOURCE_MISSING = 'variable_source_missing'
+    VARIABLE_MAPPING_INVALID = 'variable_mapping_invalid'
+    VARIABLE_PARENT_UNJOINABLE = 'variable_parent_unjoinable'
+    CONSOLE_NOT_SCOPED = 'console_not_scoped'
+    QUOTA_EXCEEDED = 'quota_exceeded'
+    QUERY_TIMEOUT = 'query_timeout'
+    ACCESS_PENDING = 'access_pending'
+    CONSOLE_UNAVAILABLE = 'console_unavailable'
+    BUILTIN_NOT_FOUND = 'builtin_not_found'
+    DATA_HUB_REQUIRED = 'data_hub_required'
+    DATASET_VERSION_RETIRED = 'dataset_version_retired'
+    CATALOGUE_UNAVAILABLE = 'catalogue_unavailable'
+    CONNECTOR_MISSING = 'connector_missing'
+    DATASET_UNAVAILABLE = 'dataset_unavailable'
+    REPORTING_CURRENCY_REQUIRED = 'reporting_currency_required'
+    SOURCE_CURRENCY_UNKNOWN = 'source_currency_unknown'
+    FX_RATE_MISSING = 'fx_rate_missing'
+    TOO_MANY_CURRENCIES = 'too_many_currencies'
+    ORGANIZATION_DATA_HUB_UNMAPPED = 'organization_data_hub_unmapped'
+    FX_UNAVAILABLE = 'fx_unavailable'
+    CURRENCY_CODES_CHANGED = 'currency_codes_changed'
+    QUESTION_FAILED = 'question_failed'
+    AI_DAILY_LIMIT = 'ai_daily_limit'
+    AI_BUSY_TODAY = 'ai_busy_today'
+    AI_QUOTA_UNAVAILABLE = 'ai_quota_unavailable'
+    AI_PLAN_UNKNOWN = 'ai_plan_unknown'
+    CONVERSATION_NOT_FOUND = 'conversation_not_found'
+    CONSOLE_ANSWER_INVALID = 'console_answer_invalid'
+    PRECHECK_RATE_LIMITED = 'precheck_rate_limited'
+    PRECHECK_BUSY = 'precheck_busy'
+    PRECHECK_LIMITER_UNAVAILABLE = 'precheck_limiter_unavailable'
+    FILE_TOO_LARGE = 'file_too_large'
+    FILE_UNCOMPRESSED_TOO_LARGE = 'file_uncompressed_too_large'
+    FILE_SHARED_STRINGS_TOO_LARGE = 'file_shared_strings_too_large'
+    FILE_TYPE_UNSUPPORTED = 'file_type_unsupported'
+    FILE_UNREADABLE = 'file_unreadable'
+    FILE_ENCODING_UNSUPPORTED = 'file_encoding_unsupported'
+    FILE_HEADER_INVALID = 'file_header_invalid'
+    FILE_COLUMNS_LIMIT_REACHED = 'file_columns_limit_reached'
+    FILE_CHECK_TIMEOUT = 'file_check_timeout'
+    FILE_CHECK_BUSY = 'file_check_busy'
+    FILE_STAGE_EXPIRED = 'file_stage_expired'
+    FILE_STAGE_SUPERSEDED = 'file_stage_superseded'
+    FILE_UPLOAD_NEEDS_ACKNOWLEDGEMENT = 'file_upload_needs_acknowledgement'
+    FILE_NOT_UPLOADED = 'file_not_uploaded'
+    FILE_UNAVAILABLE = 'file_unavailable'
+    OAUTH_OWNER_ONLY = 'oauth_owner_only'
+    SHEET_NOT_PICKED = 'sheet_not_picked'
+    SHEET_TYPE_UNSUPPORTED = 'sheet_type_unsupported'
+    SHEET_NOT_ACCESSIBLE = 'sheet_not_accessible'
+    SHEET_HEADER_INVALID = 'sheet_header_invalid'
+    SHEET_COLUMNS_LIMIT_REACHED = 'sheet_columns_limit_reached'
+    SHEET_NO_TABS = 'sheet_no_tabs'
+    SHEET_PICK_SUPERSEDED = 'sheet_pick_superseded'
+    SHEET_PIPES_EXIST = 'sheet_pipes_exist'
+    SHEET_REQUEST_REFUSED = 'sheet_request_refused'
+    INTERNAL_SINK_NOT_FOUND = 'internal_sink_not_found'
+    UNKNOWN_DATA_HUB_SCHEMA = 'unknown_data_hub_schema'
+    USERNAME_MISSING = 'username_missing'
+    SINK_USER_EXISTS = 'sink_user_exists'
+    INSTANCE_NAME_TAKEN = 'instance_name_taken'
+    ALREADY_CONNECTED = 'already_connected'
+    PLAN_SOURCE_LIMIT = 'plan_source_limit'
+    FREE_ORDER_CAP = 'free_order_cap'
+    ALERT_INSTANCE_NOT_FOUND = 'alert_instance_not_found'
+    WEBHOOK_FORBIDDEN = 'webhook_forbidden'
+    WEBHOOK_URL_UNDELIVERABLE = 'webhook_url_undeliverable'
+    WEBHOOK_REPLAY_UNAVAILABLE = 'webhook_replay_unavailable'
+    SOURCE_CONNECTION_FAILED = 'source_connection_failed'
+    SOURCE_IN_USE = 'source_in_use'
+    IMMUTABLE_SOURCE_FIELD = 'immutable_source_field'
+    OAUTH_SOURCE_FIELD_NOT_EDITABLE = 'oauth_source_field_not_editable'
+    PIPE_LOOKUP_FAILED = 'pipe_lookup_failed'
+    SINK_IN_USE = 'sink_in_use'
+    SOURCE_HAS_LIVE_PIPES = 'source_has_live_pipes'
+    NAME_COLLISION = 'name_collision'
+    NAME_RESERVED = 'name_reserved'
+    NAME_TAKEN = 'name_taken'
+    NOT_RETRYABLE = 'not_retryable'
+    RETRY_COOLDOWN = 'retry_cooldown'
+    PIPES_PRESENT = 'pipes_present'
+    DOCS_ARTICLE_NOT_FOUND = 'docs_article_not_found'
+    DOCS_ARTICLE_MOVED = 'docs_article_moved'
+    DOCS_UNAVAILABLE = 'docs_unavailable'
+    DOCS_AUTHORING_DISABLED = 'docs_authoring_disabled'
+    DOCS_SLUG_INVALID = 'docs_slug_invalid'
+    DOCS_SLUG_RESERVED = 'docs_slug_reserved'
+    DOCS_SLUG_TAKEN = 'docs_slug_taken'
+    DOCS_SECTION_INVALID = 'docs_section_invalid'
+    DOCS_BODY_TOO_LARGE = 'docs_body_too_large'
+    DOCS_PLUGIN_INVALID = 'docs_plugin_invalid'
+    DOCS_ENGINE_INTERNALS_LEAKED = 'docs_engine_internals_leaked'
+    SECRET_KEY_MISSING = 'secret_key_missing'
+    SUPPORT_DELIVERY_FAILED = 'support_delivery_failed'
+    SOURCE_OPERATION_UNSUPPORTED = 'source_operation_unsupported'
+    SOURCE_TYPE_NOT_OFFERED = 'source_type_not_offered'
+    SETUP_SCRIPT_NOT_FOUND = 'setup_script_not_found'
+    PIPES_UNAVAILABLE = 'pipes_unavailable'
+    PIPELINE_EDITOR_REQUIRED = 'pipeline_editor_required'
+    SOURCE_NOT_CONNECTED = 'source_not_connected'
+    SOURCE_REFRESH_UNAVAILABLE = 'source_refresh_unavailable'
+    SOURCE_REFRESH_USED_TODAY = 'source_refresh_used_today'
+    SOURCE_NEEDS_REAUTH = 'source_needs_reauth'
+    SOURCE_UNINSTALLED = 'source_uninstalled'
+    STREAM_NOT_FOUND = 'stream_not_found'
+    ANNOUNCEMENT_NOT_FOUND = 'announcement_not_found'
+    SHOP_NOT_FOUND = 'shop_not_found'
+    CONTINUATION_INVALID = 'continuation_invalid'
+    CONTINUATION_ORG_MISMATCH = 'continuation_org_mismatch'
+    ACCOUNT_NOT_IN_GRANT = 'account_not_in_grant'
+    NO_REACHABLE_ACCOUNT = 'no_reachable_account'
+    ACCOUNT_CHOICE_REQUIRED = 'account_choice_required'
+    ACCOUNT_LOOKUP_FAILED = 'account_lookup_failed'
+    PLATFORM_CREDENTIALS_MISSING = 'platform_credentials_missing'
+    MULTI_PROPERTY_OFF = 'multi_property_off'
+    EXTRA_IS_PRIMARY = 'extra_is_primary'
+    TOO_MANY_PROPERTIES = 'too_many_properties'
+    BEING_REMOVED = 'being_removed'
+    SIBLING_BEING_REMOVED = 'sibling_being_removed'
+    EXISTS = 'exists'
+    INVALID_ACCOUNT_ID = 'invalid_account_id'
+    NOT_DLT = 'not_dlt'
+    UNSUPPORTED_SINK = 'unsupported_sink'
+    SINK_PROVISION_FAILED = 'sink_provision_failed'
+    SERVICE_ACCOUNT_KEY_INVALID = 'service_account_key_invalid'
+    PROPERTY_ID_INVALID = 'property_id_invalid'
+    PROPERTY_NOT_READABLE = 'property_not_readable'
+    PROVIDER_UNAVAILABLE = 'provider_unavailable'
+    CREDENTIALS_INVALID = 'credentials_invalid'
+    SOURCE_NOT_RENEWABLE = 'source_not_renewable'
+    CREDENTIALS_RENEWED_ELSEWHERE = 'credentials_renewed_elsewhere'
+    CREDENTIAL_KEY_NOT_ALLOWED = 'credential_key_not_allowed'
+    CREDENTIAL_VALUE_BLANK = 'credential_value_blank'
+    RECONNECT_WRONG_TYPE = 'reconnect_wrong_type'
+    RECONNECT_DIFFERENT_ACCOUNT = 'reconnect_different_account'
+    SHOPIFY_SOURCE_UNDELETABLE = 'shopify_source_undeletable'
+    SHOPIFY_SESSION_INVALID = 'shopify_session_invalid'
+    SHOPIFY_INSTALL_FAILED = 'shopify_install_failed'
+    SHOPIFY_APP_NOT_INSTALLED = 'shopify_app_not_installed'
+    SHOPIFY_SIGN_IN_FAILED = 'shopify_sign_in_failed'
+    SHOPIFY_SHOP_INFO_UNAVAILABLE = 'shopify_shop_info_unavailable'
+    SHOPIFY_HMAC_INVALID = 'shopify_hmac_invalid'
+    SHOP_DOMAIN_INVALID = 'shop_domain_invalid'
+    SHOPIFY_STORE_NOT_FOUND = 'shopify_store_not_found'
+    WEBHOOK_BODY_INVALID = 'webhook_body_invalid'
+    COMPLIANCE_REQUEST_NOT_FOUND = 'compliance_request_not_found'
+    COMPLIANCE_EXPORT_NOT_READY = 'compliance_export_not_ready'
+    DEMO_REQUEST_TOO_SOON = 'demo_request_too_soon'
+    DEMO_REQUEST_UNAVAILABLE = 'demo_request_unavailable'
+    CUSTOM_PLAN_REQUEST_TOO_SOON = 'custom_plan_request_too_soon'
+    CUSTOM_PLAN_DELIVERY_FAILED = 'custom_plan_delivery_failed'
+    SHOPIFY_PIXEL_RATE_LIMITED = 'shopify_pixel_rate_limited'
+    SHOPIFY_PIXEL_LIMITER_UNAVAILABLE = 'shopify_pixel_limiter_unavailable'
+    SHOPIFY_PIXEL_STORE_FAILED = 'shopify_pixel_store_failed'
+    SOURCE_REQUEST_RATE_LIMITED = 'source_request_rate_limited'
+    OAUTH_STATE_INVALID = 'oauth_state_invalid'
+    OAUTH_CALLBACK_INVALID = 'oauth_callback_invalid'
+    OAUTH_EXCHANGE_FAILED = 'oauth_exchange_failed'
+    OAUTH_NOT_CONFIGURED = 'oauth_not_configured'
+    OAUTH_ACCESS_DENIED = 'oauth_access_denied'
+    OAUTH_SCOPES_MISSING = 'oauth_scopes_missing'
+    ACCOUNT_ALREADY_A_SOURCE = 'account_already_a_source'
+    RECONNECT_DIFFERENT_LOGIN = 'reconnect_different_login'
+    TOKEN_REJECTED = 'token_rejected'
+    NOT_CHECKED = 'not_checked'
+    SOURCE_CHECK_RUN_ACTIVE = 'source_check_run_active'
+    SOURCE_CHECK_RUN_NOT_FOUND = 'source_check_run_not_found'
+    SOURCE_NAME_TAKEN = 'source_name_taken'
+    SOURCE_SETUP_TAKEN = 'source_setup_taken'
+    SETUP_STEP_UNKNOWN = 'setup_step_unknown'
+    PUBLICATION_MODE_UNSET = 'publication_mode_unset'
+    PUBLICATION_MODE_UNSUPPORTED = 'publication_mode_unsupported'
+    PUBLICATION_MODE_LOCKED = 'publication_mode_locked'
+    PUBLICATION_MODE_NOT_APPLICABLE = 'publication_mode_not_applicable'
+    PUBLICATION_MODES_OFF = 'publication_modes_off'
+    PUBLICATION_STATE_UNAVAILABLE = 'publication_state_unavailable'
+    READER_PUBLICATION_MODE_MISMATCH = 'reader_publication_mode_mismatch'
+    REQUIRES_SUPPORT = 'requires_support'
+    SOURCE_OVERRIDE_NOT_OFFERED = 'source_override_not_offered'
+    NOT_BLOCKING = 'not_blocking'
+    DATA_HUB_UNAVAILABLE = 'data_hub_unavailable'
+    QUERY_REJECTED = 'query_rejected'
+    INVALID_PARAM = 'invalid_param'
+    NOTIFICATION_NOT_FOUND = 'notification_not_found'
+    NOTIFICATION_REPLAY_EXPIRED = 'notification_replay_expired'
+    NOTIFICATION_PARAMS_PURGED = 'notification_params_purged'
+    NOTIFICATION_REPLAY_NOT_ELIGIBLE = 'notification_replay_not_eligible'
+    NOTIFICATION_REPLAY_NO_ADDRESS = 'notification_replay_no_address'
+    PERSONAL_LOGINS_DISABLED = 'personal_logins_disabled'
+    PERSONAL_LOGIN_EXISTS = 'personal_login_exists'
+    PERSONAL_LOGIN_DROPPING = 'personal_login_dropping'
+    PRINCIPAL_DISABLED = 'principal_disabled'
+    CREDENTIAL_DATA_HUB_NOT_GRANTED = 'credential_data_hub_not_granted'
+    ACCESS_MANAGEMENT_UNSUPPORTED = 'access_management_unsupported'
+    ACCESS_CAPABILITY_UNSUPPORTED = 'access_capability_unsupported'
+    RULE_DUPLICATE_TABLE = 'rule_duplicate_table'
+    RULE_DATA_HUB_NOT_MANAGED = 'rule_data_hub_not_managed'
+    RULE_DATA_HUB_NOT_VISIBLE = 'rule_data_hub_not_visible'
+    RULE_SCOPE_INVALID = 'rule_scope_invalid'
+    RULE_OVERLAP = 'rule_overlap'
+    RULE_TABLE_UNKNOWN = 'rule_table_unknown'
+    RULE_BUILT_RELATION_UNKNOWN = 'rule_built_relation_unknown'
+    RULE_COLUMN_UNKNOWN = 'rule_column_unknown'
+    ROW_FILTER_INVALID = 'row_filter_invalid'
+    LOGIN_VALIDITY_INVALID = 'login_validity_invalid'
+    ALLOWED_HOSTS_INVALID = 'allowed_hosts_invalid'
+    SERVICE_ACCOUNT_NEEDS_ACCESS_ROLE = 'service_account_needs_access_role'
+    DISABLE_REASON_TOO_LONG = 'disable_reason_too_long'
+    CONFLICTING_TABLE_RULES = 'conflicting_table_rules'
+    ACCESS_ROLE_NAME_TAKEN = 'access_role_name_taken'
+    ACCESS_ROLE_REVISION_CONFLICT = 'access_role_revision_conflict'
+    CREDENTIAL_ALREADY_ISSUED = 'credential_already_issued'
+    SERVICE_CREDENTIAL_EXISTS = 'service_credential_exists'
+    LANDED_TABLES_UNREADABLE = 'landed_tables_unreadable'
+    MODEL_SQL_REJECTED = 'model_sql_rejected'
+    MODEL_IN_USE = 'model_in_use'
+    MODEL_VERSION_STALE = 'model_version_stale'
+    MODEL_NAME_TAKEN = 'model_name_taken'
+    MODEL_CHECK_UNAVAILABLE = 'model_check_unavailable'
+    MODEL_SOURCES_UNAVAILABLE = 'model_sources_unavailable'
+    MODEL_DATA_HUB_UNUSABLE = 'model_data_hub_unusable'
+    MODEL_REFRESH_UNSUPPORTED = 'model_refresh_unsupported'
+    MODEL_NAME_RESERVED = 'model_name_reserved'
+    PROJECT_MODELS_BROKEN = 'project_models_broken'
+    MODEL_IN_GIT = 'model_in_git'
+    GIT_AUTH_FAILED = 'git_auth_failed'
+    GIT_REF_NOT_FOUND = 'git_ref_not_found'
+    GIT_COMMIT_REJECTED = 'git_commit_rejected'
+    GIT_UNREACHABLE = 'git_unreachable'
+    GIT_HOST_KEY_CHANGED = 'git_host_key_changed'
+    GIT_REPO_TOO_LARGE = 'git_repo_too_large'
+    GIT_SYNC_FAILED = 'git_sync_failed'
+    GIT_CONNECTION_BUSY = 'git_connection_busy'
+    GIT_REPO_NOT_INSTALLED = 'git_repo_not_installed'
+    GIT_INSTALLATION_NOT_YOURS = 'git_installation_not_yours'
+    GITHUB_APP_PERMISSION_REFUSED = 'github_app_permission_refused'
+    GITHUB_APP_NOT_CONFIGURED = 'github_app_not_configured'
+    GITHUB_UNAVAILABLE = 'github_unavailable'
+    GIT_CONNECTION_EXISTS = 'git_connection_exists'
+    GIT_NOT_CONNECTED = 'git_not_connected'
+    WEBHOOK_SIGNATURE_INVALID = 'webhook_signature_invalid'
+    BUILT_TABLE_RESTRICTED_UPSTREAM = 'built_table_restricted_upstream'
+    APP_SYNC_UNRESOLVED = 'app_sync_unresolved'
+    APP_SYNC_NEEDS_DESTINATION = 'app_sync_needs_destination'
+    SOURCE_NOT_AN_APP = 'source_not_an_app'
+    APP_SYNC_STOPPED_BY_PLAN = 'app_sync_stopped_by_plan'
+    APP_SYNC_OTHER_PROJECT = 'app_sync_other_project'
+    SOURCE_TABLE_PREFIX_MISSING = 'source_table_prefix_missing'
+    CONNECT_LINK_EXPIRED = 'connect_link_expired'
+    CONNECT_LINK_USED = 'connect_link_used'
+    CONNECT_LINK_OTHER_MEMBER = 'connect_link_other_member'
+    CONNECT_LINK_OTHER_ORG = 'connect_link_other_org'
+    CONNECT_LINK_WRONG_TARGET = 'connect_link_wrong_target'
+    OPERATION_NOT_IN_CHAT = 'operation_not_in_chat'
+    SDK_VERSION_UNSUPPORTED = 'sdk_version_unsupported'
+    AGENT_UNAVAILABLE = 'agent_unavailable'
+    CELL_TIMEOUT = 'cell_timeout'
+    CELL_OUTPUT_TOO_LARGE = 'cell_output_too_large'
+    CELL_MEMORY_EXCEEDED = 'cell_memory_exceeded'
+    CELL_CARD_LIMIT = 'cell_card_limit'
+    SANDBOX_LOST = 'sandbox_lost'
+    SANDBOX_UNAVAILABLE = 'sandbox_unavailable'
+    APPROVAL_STALE = 'approval_stale'
+    PLAN_CANCELLED = 'plan_cancelled'
+    APPROVAL_INTERRUPTED = 'approval_interrupted'
+    TURN_IN_PROGRESS = 'turn_in_progress'
+    TURN_NOT_RETRYABLE = 'turn_not_retryable'
+    BLOCK_NOT_OPEN = 'block_not_open'
+    EXTERNAL_SHARING_DISABLED = 'external_sharing_disabled'
+    SHARE_SCOPE_UNCONFIRMED = 'share_scope_unconfirmed'
+    SHARE_LINK_COPY_UNAVAILABLE = 'share_link_copy_unavailable'
+    PERSONAL_DATA_REFUSED = 'personal_data_refused'
+    MEMORY_OFF = 'memory_off'
+    MEMORY_KNOWN = 'memory_known'
+    SHARE_LINK_UNAVAILABLE = 'share_link_unavailable'
+    SHARE_LINK_NOT_LIVE = 'share_link_not_live'
+    SHARE_RATE_LIMITED = 'share_rate_limited'
+    SHARE_NUMBERS_UNAVAILABLE = 'share_numbers_unavailable'
+    SHARED_EXTERNALLY = 'shared_externally'
+    GRAPH_INVALID = 'graph_invalid'
+    GRAPH_CONSTRUCT_UNKNOWN = 'graph_construct_unknown'
+    GRAPH_CHECK_MISSING = 'graph_check_missing'
+    GRAPH_LEARNING_TABLES_UNKNOWN = 'graph_learning_tables_unknown'
+    GRAPH_ITEM_IN_USE = 'graph_item_in_use'
+    GRAPH_DATA_HUB_MISMATCH = 'graph_data_hub_mismatch'
+    GRAPH_VERSION_BUILDING = 'graph_version_building'
+    GRAPH_BUILD_FAILED = 'graph_build_failed'
+    GRAPH_BUILD_TIMED_OUT = 'graph_build_timed_out'
+    GRAPH_IDENTITY_GROUP_CAP = 'graph_identity_group_cap'
+    GRAPH_IDENTITY_NOT_CONVERGED = 'graph_identity_not_converged'
+    GRAPH_IDENTITY_SOURCE_EMPTY = 'graph_identity_source_empty'
+    GRAPH_CONFIRMATION_REQUIRED = 'graph_confirmation_required'
+    GRAPH_PREVIEW_UNAVAILABLE = 'graph_preview_unavailable'
+    GRAPH_PREVIEW_RUNNING = 'graph_preview_running'
+    GRAPH_PREVIEW_OUTDATED = 'graph_preview_outdated'
+    GRAPH_VERSION_NOT_REVERTABLE = 'graph_version_not_revertable'
+    GRAPH_PUBLISH_BLOCKED = 'graph_publish_blocked'
+    GRAPH_STOCK_METRIC_OVER_TIME = 'graph_stock_metric_over_time'
+    MODEL_MANAGED_BY_GRAPH = 'model_managed_by_graph'
+    GRAPH_VERSION_STATE_INVALID = 'graph_version_state_invalid'
+    GRAPH_VERSION_MODELS_CHANGED = 'graph_version_models_changed'
+    STORED_SECRET_UNREADABLE = 'stored_secret_unreadable'
+
+
 class FreshnessState(OpenStrEnum):
     FRESH = 'fresh'
     BEHIND = 'behind'
@@ -138,9 +802,51 @@ class FreshnessState(OpenStrEnum):
     UNKNOWN = 'unknown'
 
 
+class GraphOutlierKind(OpenStrEnum):
+    CEILING = 'ceiling'
+    USUAL = 'usual'
+
+
+class GraphPreviewStatus(OpenStrEnum):
+    RUNNING = 'running'
+    DONE = 'done'
+    FAILED = 'failed'
+
+
+class GraphVersionState(OpenStrEnum):
+    APPLYING = 'applying'
+    BUILDING = 'building'
+    LIVE = 'live'
+    FAILED = 'failed'
+    CANCELLED = 'cancelled'
+    SUPERSEDED = 'superseded'
+
+
 class HolderKind(OpenStrEnum):
     MEMBER = 'member'
     SERVICE = 'service'
+
+
+class MeasureFilterOp(OpenStrEnum):
+    EQ = '='
+    NE = '!='
+    GT = '>'
+    GE = '>='
+    LT = '<'
+    LE = '<='
+    IN = 'in'
+    IS_NULL = 'is_null'
+    IS_NOT_NULL = 'is_not_null'
+
+
+class MeasureType(OpenStrEnum):
+    SUM = 'sum'
+    COUNT = 'count'
+    COUNT_DISTINCT = 'count_distinct'
+    AVG = 'avg'
+    MIN = 'min'
+    MAX = 'max'
+    NUMBER = 'number'
 
 
 class MenuKey(OpenStrEnum):
@@ -201,6 +907,33 @@ class Meter(OpenStrEnum):
     AGENT_SPEND = 'agent_spend'
 
 
+class MetricFormat(OpenStrEnum):
+    NUMBER = 'number'
+    CURRENCY = 'currency'
+    PERCENT = 'percent'
+
+
+class NotBuiltReason(OpenStrEnum):
+    CONSTRUCT_NOT_BUILT = 'construct_not_built'
+    DEPENDENCY_NOT_BUILT = 'dependency_not_built'
+    TABLE_MISSING = 'table_missing'
+    COLUMN_MISSING = 'column_missing'
+    VALUE_TYPE_UNSUPPORTED = 'value_type_unsupported'
+    CAST_UNSUPPORTED = 'cast_unsupported'
+    REFERENCE_KEY_COMPOSITE = 'reference_key_composite'
+    IDENTITY_MAPPING_UNSUPPORTED = 'identity_mapping_unsupported'
+    KEY_COLUMN_NAME_TAKEN = 'key_column_name_taken'
+    CUBE_TEXT_REFUSED = 'cube_text_refused'
+    CUBE_WITHOUT_DIMENSION = 'cube_without_dimension'
+    METRIC_CYCLE = 'metric_cycle'
+    TIME_ZONE_MISSING = 'time_zone_missing'
+    TIME_ZONE_CONFLICT = 'time_zone_conflict'
+    CALENDAR_MISSING = 'calendar_missing'
+    REPORTING_CURRENCY_REQUIRED = 'reporting_currency_required'
+    VALUE_TYPES_DIFFER = 'value_types_differ'
+    COLUMN_NAME_TAKEN = 'column_name_taken'
+
+
 class PageVisibility(OpenStrEnum):
     PRIVATE = 'private'
     PROJECT = 'project'
@@ -259,6 +992,7 @@ class PrincipalKind(OpenStrEnum):
     SEMANTIC = 'semantic'
     BUILTIN_WRITER = 'builtin_writer'
     MODEL_WRITER = 'model_writer'
+    MODEL_COMPILER = 'model_compiler'
 
 
 class PrincipalState(OpenStrEnum):
@@ -272,6 +1006,11 @@ class PrincipalState(OpenStrEnum):
 class PublicationMode(OpenStrEnum):
     CUSTOMER_MANAGED = 'customer_managed'
     DATABAY_MANAGED = 'databay_managed'
+
+
+class ReadMode(OpenStrEnum):
+    REALTIME = 'realtime'
+    BATCH = 'batch'
 
 
 class ReconcileState(OpenStrEnum):
@@ -323,6 +1062,7 @@ class SourceType(OpenStrEnum):
     MYSQL = 'mysql'
     MSSQL = 'mssql'
     MONGODB = 'mongodb'
+    CLICKHOUSE = 'clickhouse'
     SHOPIFY = 'shopify'
     META_ADS = 'meta_ads'
     GOOGLE_ADS = 'google_ads'
@@ -448,7 +1188,10 @@ class MetricCardTimeDefault(OpenStrEnum):
     LAST_365_DAYS = 'last_365_days'
     THIS_MONTH = 'this_month'
     LAST_MONTH = 'last_month'
+    THIS_QUARTER = 'this_quarter'
+    LAST_QUARTER = 'last_quarter'
     THIS_YEAR = 'this_year'
+    LAST_YEAR = 'last_year'
 
 
 class MetricCardTimeGrain(OpenStrEnum):
@@ -472,7 +1215,10 @@ class CardParamDefault(OpenStrEnum):
     LAST_365_DAYS = 'last_365_days'
     THIS_MONTH = 'this_month'
     LAST_MONTH = 'last_month'
+    THIS_QUARTER = 'this_quarter'
+    LAST_QUARTER = 'last_quarter'
     THIS_YEAR = 'this_year'
+    LAST_YEAR = 'last_year'
 
 
 class CardParamType(OpenStrEnum):
@@ -491,13 +1237,32 @@ class DateRangeFilterDefault(OpenStrEnum):
     LAST_365_DAYS = 'last_365_days'
     THIS_MONTH = 'this_month'
     LAST_MONTH = 'last_month'
+    THIS_QUARTER = 'this_quarter'
+    LAST_QUARTER = 'last_quarter'
     THIS_YEAR = 'this_year'
+    LAST_YEAR = 'last_year'
 
 
 class NumberVariableFormat(OpenStrEnum):
     PLAIN = 'plain'
     CURRENCY = 'currency'
     PERCENT = 'percent'
+
+
+class GraphNameTakenTakenBy(OpenStrEnum):
+    LANDED_TABLE = 'landed_table'
+    BUILT_RELATION = 'built_relation'
+    BUILTIN_CUBE = 'builtin_cube'
+    BUILTIN_METRIC = 'builtin_metric'
+    CUSTOMER_CUBE = 'customer_cube'
+    CUSTOMER_METRIC = 'customer_metric'
+    GRAPH_METRIC = 'graph_metric'
+
+
+class GraphPreviewOutOf(OpenStrEnum):
+    DRAFT = 'draft'
+    CANDIDATES = 'candidates'
+    VERSION = 'version'
 
 
 class PageRangeVariableDefault(OpenStrEnum):
@@ -507,7 +1272,15 @@ class PageRangeVariableDefault(OpenStrEnum):
     LAST_365_DAYS = 'last_365_days'
     THIS_MONTH = 'this_month'
     LAST_MONTH = 'last_month'
+    THIS_QUARTER = 'this_quarter'
+    LAST_QUARTER = 'last_quarter'
     THIS_YEAR = 'this_year'
+    LAST_YEAR = 'last_year'
+
+
+class PageOutExternalShare(OpenStrEnum):
+    UPDATING = 'updating'
+    FROZEN = 'frozen'
 
 
 class PipeV2ResponseNewColumns(OpenStrEnum):
@@ -804,6 +1577,12 @@ class BoardOut(ResponseModel):
     updated_by: str
 
 
+class PickedSource(ResponseModel):
+    connector: str
+    id: str
+    name: str
+
+
 class CardResult(ResponseModel):
     cached: bool
     card_id: str | None
@@ -815,6 +1594,7 @@ class CardResult(ResponseModel):
     elapsed_ms: int
     row_count: int
     rows: list[list[Any]]
+    sources: list[PickedSource] | None = None
 
 
 class CardRunRequest(RequestModel):
@@ -890,6 +1670,7 @@ class ConnectedSourceResponse(ResponseModel):
     snapshot_strategy: str | None = None
     source_type: SourceType
     status: SourceStatus
+    table_prefix: str | None = None
     uuid: str
 
 
@@ -930,6 +1711,113 @@ class GitOrigin(ResponseModel):
     line: int
     path: str
     short_commit: str
+
+
+class GraphDuplicateKeys(ResponseModel):
+    duplicate_rows: int
+    entity: str
+    mapping: str
+
+
+class GraphGroupSize(ResponseModel):
+    records: int
+    sources: int
+
+
+class GraphEntityFigures(ResponseModel):
+    entities: int
+    entity: str
+    largest_groups: list[GraphGroupSize]
+    records: int
+
+
+class GraphMatchShare(ResponseModel):
+    entities: int
+    entity: str
+    mapping: str
+    matched: int
+    records: int
+    share: float
+
+
+class GraphNameTaken(ResponseModel):
+    entity: str
+    name: str
+    taken_by: GraphNameTakenTakenBy
+
+
+class GraphOutlier(ResponseModel):
+    attribute: str
+    entity: str
+    hash: str
+    mapping: str
+    over: GraphOutlierKind
+    records: int
+
+
+class GraphPreviewItem(ResponseModel):
+    built: bool
+    change: ChangeKind | None
+    check_id: str | None
+    counted: bool
+    counts: dict[str, int]
+    detail: str | None
+    item: str
+    node: str
+    reason: NotBuiltReason | None
+
+
+class GraphPreviewFigures(ResponseModel):
+    change_kind: ChangeKind | None
+    entities: list[GraphEntityFigures]
+    incomplete: bool
+    items: list[GraphPreviewItem]
+    match_shares: list[GraphMatchShare]
+    names_taken: list[GraphNameTaken]
+    outliers: list[GraphOutlier]
+    publish_blocked_by: list[GraphDuplicateKeys]
+    uncounted_sources: int
+
+
+class GraphPreviewOut(ResponseModel):
+    cause: str | None
+    deadline_at: datetime
+    failure_code: ErrorCode | None
+    figures: GraphPreviewFigures | None
+    finished_at: datetime | None
+    hidden_parts: bool
+    of: GraphPreviewOutOf
+    preview_id: str
+    revision: int | None
+    started_at: datetime
+    status: GraphPreviewStatus
+    version: int | None
+
+
+class GraphVersionNotBuilt(ResponseModel):
+    detail: str
+    item: str
+    reason: NotBuiltReason
+
+
+class GraphVersionOut(ResponseModel):
+    cause: str | None
+    change_kind: ChangeKind | None
+    data_hub: str
+    deadline_at: datetime
+    ended_at: datetime | None
+    failed_items: list[str]
+    failure_code: str | None
+    hidden_parts: bool
+    live_at: datetime | None
+    not_built: list[GraphVersionNotBuilt]
+    published_at: datetime
+    published_by: str | None
+    revision: int | None
+    run_id: str | None
+    state: GraphVersionState
+    unserved_cubes: list[str]
+    version: int
 
 
 class IssuedLoginOut(ResponseModel):
@@ -976,6 +1864,13 @@ class LoginOut(ResponseModel):
 class LoginPatch(RequestModel):
     allowed_hosts: list[str] | None = None
     valid_until: datetime | None = None
+
+
+class MeasureFilter(ResponseModel):
+    column: str
+    op: MeasureFilterOp
+    value: int | float | str | None = None
+    values: list[int | float | str] | None = None
 
 
 class MemberViewOut(ResponseModel):
@@ -1030,6 +1925,7 @@ class ModelOut(ResponseModel):
     depends_on: list[str]
     folder: str
     git: GitOrigin | None
+    graph_managed: bool
     model_id_: str = Field(alias='model_id')
     name: str
     project_id: str
@@ -1111,6 +2007,7 @@ class PageOut(ResponseModel):
     changes: int
     date_range: str | None
     default: PageLayoutOut
+    external_share: PageOutExternalShare | None = None
     filters: PageFilters
     hidden: list[MergedBlock]
     home_of: str | None
@@ -1133,6 +2030,12 @@ class PageVisibilityOut(ResponseModel):
     people: int
 
 
+class PinCardOut(ResponseModel):
+    card_id: str
+    changed: bool
+    page: PageOut
+
+
 class PipeMaskFieldV2(ResponseModel):
     mask_type: SmtMaskTypeV2 = 'sha256'
     name: str
@@ -1141,6 +2044,7 @@ class PipeMaskFieldV2(ResponseModel):
 class PipeV2Response(ResponseModel):
     attach_state: AttachState | None = None
     backend: str
+    batch_strategy: BatchStrategy | None = None
     columns_count: int | None = None
     created_at: datetime | None = None
     cron_expression: str | None = None
@@ -1162,6 +2066,7 @@ class PipeV2Response(ResponseModel):
     new_columns_source: PipeV2ResponseNewColumnsSource | None
     primary_key: list[str] | None = None
     project_id: str | None = None
+    read_mode: ReadMode
     reader_id: str | None = None
     retriable: bool | None = None
     schedule_type: str | None = None

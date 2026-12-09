@@ -78,20 +78,24 @@ class DashboardsCardResource(Resource):
         self,
         *,
         card_id: str,
+        source_id: str | Unset = UNSET,
+        source_ids: list[str] | Unset = UNSET,
         filters: Any | Unset = UNSET,
         refresh: bool | Unset = UNSET,
     ) -> CardResult:
         """Run a card on its own. ``databurst dashboards-card run``."""
-        return self._call(_ops.DASHBOARDS_CARD_RUN, {'card_id': card_id, 'filters': filters, 'refresh': refresh})
+        return self._call(_ops.DASHBOARDS_CARD_RUN, {'card_id': card_id, 'source_id': source_id, 'source_ids': source_ids, 'filters': filters, 'refresh': refresh})
 
     def update(
         self,
         *,
         card_id: str,
         revision: int,
+        acknowledge_external: bool | Unset = UNSET,
+        confirmed_pages: list[str] | Unset = UNSET,
         data_hub_id: str | None | Unset = UNSET,
         spec: Any | None | Unset = UNSET,
         title: str | None | Unset = UNSET,
     ) -> CardOut:
         """Change a card. ``databurst dashboards-card update``."""
-        return self._call(_ops.DASHBOARDS_CARD_UPDATE, {'card_id': card_id, 'data_hub_id': data_hub_id, 'revision': revision, 'spec': spec, 'title': title})
+        return self._call(_ops.DASHBOARDS_CARD_UPDATE, {'card_id': card_id, 'acknowledge_external': acknowledge_external, 'confirmed_pages': confirmed_pages, 'data_hub_id': data_hub_id, 'revision': revision, 'spec': spec, 'title': title})

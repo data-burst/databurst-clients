@@ -40,6 +40,7 @@ SOURCE_NAME_CHECK = Operation(
                     'mysql',
                     'mssql',
                     'mongodb',
+                    'clickhouse',
                     'shopify',
                     'meta_ads',
                     'google_ads',

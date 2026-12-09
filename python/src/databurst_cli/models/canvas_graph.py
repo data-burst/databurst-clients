@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Any
 
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
-from databurst_cli.models.shared import BackendKind, PipeMaskFieldV2, PipeV2Response, SyncMode
+from databurst_cli.models.shared import BackendKind, BatchStrategy, PipeMaskFieldV2, PipeV2Response, ReadMode, SyncMode
 
 
 class DraftSettingsNewColumns(OpenStrEnum):
@@ -25,16 +25,19 @@ class GraphNodeKind(OpenStrEnum):
 class DraftSettings(RequestModel):
     acknowledge_org_visible: bool = False
     backend: BackendKind | None = None
+    batch_strategy: BatchStrategy | None = None
     column_types: dict[str, str] | None = None
     columns: list[str] | None = None
     cron_expression: str = '0 */5 * * * ?'
-    dest_table_name: str
+    cursor_column: str | None = None
+    dest_table_name: str | None = None
     mask_fields: list[PipeMaskFieldV2] | None = None
     mask_secret: str | None = None
     new_columns: DraftSettingsNewColumns | None = None
     nullable_overrides: dict[str, bool] | None = None
     primary_key: list[str] | None = None
     project_id: None = None
+    read_mode: ReadMode | None = None
     reader_id: str | None = None
     schedule_type: str = 'cron'
     schema_name: str = ''

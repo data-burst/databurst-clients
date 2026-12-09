@@ -59,6 +59,7 @@ SOURCE_CATALOG_SETUP_SCRIPT = Operation(
                 'mysql',
                 'mssql',
                 'mongodb',
+                'clickhouse',
                 'shopify',
                 'meta_ads',
                 'google_ads',

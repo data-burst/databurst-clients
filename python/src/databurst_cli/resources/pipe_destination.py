@@ -44,6 +44,7 @@ class PipeDestinationResource(Resource):
         sink_db_uuid: str | Unset = UNSET,
         dest_table_name: str | Unset = UNSET,
         sync_mode: str | Unset = UNSET,
+        read_mode: str | Unset = UNSET,
     ) -> DestinationPreviewResponse:
         """Get Destination Preview. ``databurst pipe-destination preview``."""
-        return self._call(_ops.PIPE_DESTINATION_PREVIEW, {'source_id': source_id, 'table_name': table_name, 'schema_name': schema_name, 'primary_key': primary_key, 'sink_db_uuid': sink_db_uuid, 'dest_table_name': dest_table_name, 'sync_mode': sync_mode})
+        return self._call(_ops.PIPE_DESTINATION_PREVIEW, {'source_id': source_id, 'table_name': table_name, 'schema_name': schema_name, 'primary_key': primary_key, 'sink_db_uuid': sink_db_uuid, 'dest_table_name': dest_table_name, 'sync_mode': sync_mode, 'read_mode': read_mode})

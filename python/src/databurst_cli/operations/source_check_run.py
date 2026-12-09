@@ -144,6 +144,7 @@ SOURCE_CHECK_RUN_START = Operation(
                     'mysql',
                     'mssql',
                     'mongodb',
+                    'clickhouse',
                     'shopify',
                     'meta_ads',
                     'google_ads',

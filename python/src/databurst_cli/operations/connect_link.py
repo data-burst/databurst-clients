@@ -33,6 +33,7 @@ CONNECT_LINK_CREATE = Operation(
                     'mysql',
                     'mssql',
                     'mongodb',
+                    'clickhouse',
                     'shopify',
                     'meta_ads',
                     'google_ads',

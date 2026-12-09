@@ -184,6 +184,55 @@ SOURCE_CREATE = Operation(
                 ),
             ),
             (
+                'clickhouse',
+                'ClickHouseConnectedConfig',
+                (
+                    Param(
+                        name='db_name',
+                        location='body',
+                        kind='string',
+                        required=True,
+                        description='Db Name',
+                    ),
+                    Param(
+                        name='host',
+                        location='body',
+                        kind='string',
+                        required=True,
+                        description='Host',
+                    ),
+                    Param(
+                        name='password',
+                        location='body',
+                        kind='string',
+                        required=False,
+                        description='Password',
+                        secret=True,
+                    ),
+                    Param(
+                        name='port',
+                        location='body',
+                        kind='integer',
+                        required=True,
+                        description='Port',
+                    ),
+                    Param(
+                        name='ssl_mode',
+                        location='body',
+                        kind='string',
+                        required=False,
+                        description='Ssl Mode',
+                    ),
+                    Param(
+                        name='username',
+                        location='body',
+                        kind='string',
+                        required=True,
+                        description='Username',
+                    ),
+                ),
+            ),
+            (
                 'file_upload',
                 'FileUploadConnectedConfig',
                 (
@@ -1144,6 +1193,55 @@ SOURCE_PRECHECK = Operation(
         discriminator='source_type',
         variants=(
             (
+                'clickhouse',
+                'ClickHouseConnectedConfig',
+                (
+                    Param(
+                        name='db_name',
+                        location='body',
+                        kind='string',
+                        required=True,
+                        description='Db Name',
+                    ),
+                    Param(
+                        name='host',
+                        location='body',
+                        kind='string',
+                        required=True,
+                        description='Host',
+                    ),
+                    Param(
+                        name='password',
+                        location='body',
+                        kind='string',
+                        required=False,
+                        description='Password',
+                        secret=True,
+                    ),
+                    Param(
+                        name='port',
+                        location='body',
+                        kind='integer',
+                        required=True,
+                        description='Port',
+                    ),
+                    Param(
+                        name='ssl_mode',
+                        location='body',
+                        kind='string',
+                        required=False,
+                        description='Ssl Mode',
+                    ),
+                    Param(
+                        name='username',
+                        location='body',
+                        kind='string',
+                        required=True,
+                        description='Username',
+                    ),
+                ),
+            ),
+            (
                 'mongodb',
                 'MongoDBConnectedConfig',
                 (
@@ -1607,6 +1705,7 @@ SOURCE_UPDATE = Operation(
                     'mysql',
                     'mssql',
                     'mongodb',
+                    'clickhouse',
                     'shopify',
                     'meta_ads',
                     'google_ads',

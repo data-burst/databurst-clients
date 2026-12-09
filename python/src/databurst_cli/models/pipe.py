@@ -9,7 +9,7 @@ from datetime import datetime
 from typing import Literal
 
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
-from databurst_cli.models.shared import AttachState, BackendKind, FreshnessState, PipeHealth, PipeMaskFieldV2, PipeV2Response, PipeV2Status, SyncMode
+from databurst_cli.models.shared import AttachState, BackendKind, BatchStrategy, FreshnessState, PipeHealth, PipeMaskFieldV2, PipeV2Response, PipeV2Status, ReadMode, SyncMode
 
 
 class AttachMode(OpenStrEnum):
@@ -27,6 +27,7 @@ class PreflightCheck(OpenStrEnum):
     SLOT_HEADROOM = 'slot_headroom'
     REPLICA_IDENTITY = 'replica_identity'
     SELECTED_COLUMNS = 'selected_columns'
+    COLUMN_TYPES = 'column_types'
 
 
 class ReaderDesiredState(OpenStrEnum):
@@ -210,16 +211,19 @@ class PipeUpdate(RequestModel):
 class PipeV2Create(RequestModel):
     acknowledge_org_visible: bool = False
     backend: BackendKind | None = None
+    batch_strategy: BatchStrategy | None = None
     column_types: dict[str, str] | None = None
     columns: list[str] | None = None
     cron_expression: str = '0 */5 * * * ?'
-    dest_table_name: str
+    cursor_column: str | None = None
+    dest_table_name: str | None = None
     mask_fields: list[PipeMaskFieldV2] | None = None
     mask_secret: str | None = None
     new_columns: PipeV2CreateNewColumns | None = None
     nullable_overrides: dict[str, bool] | None = None
     primary_key: list[str] | None = None
     project_id: str
+    read_mode: ReadMode | None = None
     reader_id: str | None = None
     schedule_type: str = 'cron'
     schema_name: str = ''
@@ -233,6 +237,7 @@ class PipeV2CreateResponse(ResponseModel):
     attach_mode: AttachMode | None = None
     attach_state: AttachState | None = None
     backend: str
+    batch_strategy: BatchStrategy | None = None
     columns_count: int | None = None
     created_at: datetime | None = None
     cron_expression: str | None = None
@@ -255,6 +260,7 @@ class PipeV2CreateResponse(ResponseModel):
     preflight_skipped: list[PreflightCheck]
     primary_key: list[str] | None = None
     project_id: str | None = None
+    read_mode: ReadMode
     reader_id: str | None = None
     retriable: bool | None = None
     schedule_type: str | None = None
@@ -271,6 +277,7 @@ class PipeV2CreateResponse(ResponseModel):
 class PipeV2DetailResponse(ResponseModel):
     attach_state: AttachState | None = None
     backend: str
+    batch_strategy: BatchStrategy | None = None
     columns: list[str] | None = None
     columns_count: int | None = None
     created_at: datetime | None = None
@@ -295,6 +302,7 @@ class PipeV2DetailResponse(ResponseModel):
     new_columns_source: PipeV2DetailResponseNewColumnsSource | None
     primary_key: list[str] | None = None
     project_id: str | None = None
+    read_mode: ReadMode
     reader: ReaderInfo | None = None
     reader_id: str | None = None
     retriable: bool | None = None

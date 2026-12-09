@@ -931,7 +931,7 @@ Usage: `databurst connect-link create [OPTIONS]`
 
 | Argument or flag | Required | Description |
 |---|---|---|
-| `--app STRING` | yes | The app to connect, one `app-sign-in list` answers `ready` for. One of: postgres, mysql, mssql, mongodb, shopify, meta_ads, google_ads, ga4, instagram, linkedin_pages, x, tiktok_ads, file_upload, google_sheets, stripe, hubspot, klaviyo, mailchimp, google_search_console, quickbooks, xero, youtube_analytics, salesforce, brevo, pinterest_ads, microsoft_ads, paddle, omnisend, pipedrive, twilio, recharge, paypal, zendesk, intercom, gorgias, snapchat_ads, woocommerce, amazon_ads, reddit_ads, activecampaign, freshbooks, freshdesk, judgeme, zoho_crm, chargebee, mixpanel, amazon_seller, amplitude, matomo. |
+| `--app STRING` | yes | The app to connect, one `app-sign-in list` answers `ready` for. One of: postgres, mysql, mssql, mongodb, clickhouse, shopify, meta_ads, google_ads, ga4, instagram, linkedin_pages, x, tiktok_ads, file_upload, google_sheets, stripe, hubspot, klaviyo, mailchimp, google_search_console, quickbooks, xero, youtube_analytics, salesforce, brevo, pinterest_ads, microsoft_ads, paddle, omnisend, pipedrive, twilio, recharge, paypal, zendesk, intercom, gorgias, snapchat_ads, woocommerce, amazon_ads, reddit_ads, activecampaign, freshbooks, freshdesk, judgeme, zoho_crm, chargebee, mixpanel, amazon_seller, amplitude, matomo. |
 | `--project-id STRING` |  | The project the app's data goes to; the `X-Databay-Project-ID` header may name it instead |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
@@ -1301,6 +1301,8 @@ Usage: `databurst dashboards-card run CARD_ID [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `CARD_ID` | yes | Card Id |
+| `--source-id STRING` |  | The source a page of one connector reads (core). |
+| `--source-ids LIST` (repeat) |  | The sources a page of several connectors, or a card, reads (core). |
 | `--filters JSON` |  | Filter values by filter key; absent filters take their defaults. (JSON) |
 | `--refresh` / `--no-refresh` |  | Skip the per-viewer result cache. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
@@ -1313,6 +1315,8 @@ Usage: `databurst dashboards-card run CARD_ID [OPTIONS]`
 
 Change a card's title, query, chart or data hub, everywhere it sits.
 
+An AI connector's call is checked the same way and answers 202: the change waits for the person to accept it.
+
 ```
 Examples:
   databurst dashboards-card update <card_id> --revision <revision> --title <title>
@@ -1323,6 +1327,8 @@ Usage: `databurst dashboards-card update CARD_ID [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `CARD_ID` | yes | Card Id |
+| `--acknowledge-external` / `--no-acknowledge-external` |  | True once the person agreed the change reaches people outside the organization through a page's share link; without it such a change answers 409 `shared_externally`. |
+| `--confirmed-pages LIST` (repeat) |  | Shared pages whose link may show the charts this change leaves ignoring one of the link's fixed values, as 422 `share_scope_unconfirmed` lists them under `pages`. |
 | `--data-hub-id STRING` |  | The data hub of the project the card's query runs in. |
 | `--revision INTEGER` | yes | The card revision this change was made on. |
 | `--spec JSON` |  | A card spec: {spec_version: 1, query: {sql, ...}, chart: {type, ...}}; 422 invalid_spec when it does not fit. (JSON) |
@@ -3510,6 +3516,473 @@ Usage: `databurst google-analytics-source list [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
+## graph
+
+### databurst graph discard
+
+Discard the project's draft business graph and its suggestions; its reads answer the starter again.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
+
+```
+Examples:
+  databurst graph discard --revision 3 --reason 'Starting over' --yes
+```
+
+Usage: `databurst graph discard [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--revision INTEGER` | yes | The draft revision you read. |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--reason STRING` |  | Why you discard the draft; screened. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--yes` |  | confirm: this removes or overwrites state |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph pieces
+
+Show the connector pieces of the project's connected sources that the draft does not hold yet.
+
+Add them to the draft with their own ids; they need no check. A member who cannot publish compares them with
+the draft as they read it.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph pieces
+```
+
+Usage: `databurst graph pieces [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph preview candidates
+
+Start counting what publishing the draft (or candidate items on it, or a past version) would do.
+
+It publishes nothing. A past version is counted against the live one before a revert.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+--wait polls graph_preview_get until status is done; it fails on failed.
+
+```
+Examples:
+  databurst graph preview candidates --revision 3 --file candidates.json
+```
+
+Usage: `databurst graph preview candidates [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--edges JSON` | yes | Edges (JSON) |
+| `--nodes JSON` | yes | Nodes (JSON) |
+| `--revision INTEGER` | yes | Revision |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--wait` |  | wait until it is done, polling its status |
+| `--timeout S` |  | seconds --wait may take before exit 4 (resumable) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph preview draft
+
+Start counting what publishing the draft (or candidate items on it, or a past version) would do.
+
+It publishes nothing. A past version is counted against the live one before a revert.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+--wait polls graph_preview_get until status is done; it fails on failed.
+
+```
+Examples:
+  databurst graph preview draft --revision 3
+```
+
+Usage: `databurst graph preview draft [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--revision INTEGER` | yes | Revision |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--wait` |  | wait until it is done, polling its status |
+| `--timeout S` |  | seconds --wait may take before exit 4 (resumable) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph preview version
+
+Start counting what publishing the draft (or candidate items on it, or a past version) would do.
+
+It publishes nothing. A past version is counted against the live one before a revert.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+--wait polls graph_preview_get until status is done; it fails on failed.
+
+Usage: `databurst graph preview version [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--version INTEGER` | yes | Version |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--wait` |  | wait until it is done, polling its status |
+| `--timeout S` |  | seconds --wait may take before exit 4 (resumable) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph publish
+
+Publish the draft revision you previewed as a new version; it builds, then goes live or fails.
+
+A breaking change needs `confirmation`, echoing the preview's change kind, largest group and the revision. A
+repeated `Idempotency-Key` answers the first publish.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+--wait polls graph_version_get until state is live or superseded; it fails on failed, cancelled.
+
+```
+Examples:
+  databurst graph publish --revision 3 --preview-id <preview_id>
+```
+
+Usage: `databurst graph publish [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--confirmation JSON` |  | Required when the preview's change kind is breaking; refused when it differs. (JSON) |
+| `--preview-id STRING` | yes | The done preview of that revision. |
+| `--revision INTEGER` | yes | The draft revision you previewed and publish. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--idempotency-key TEXT` |  | repeat an earlier call: the server answers it again and creates nothing (default: a new key) |
+| `--wait` |  | wait until it is done, polling its status |
+| `--timeout S` |  | seconds --wait may take before exit 4 (resumable) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph pull
+
+Show the project's draft business graph, or the starter when it has none, with its suggestions.
+
+A member who cannot publish reads the draft with their own proposals and suggestions only.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph pull
+```
+
+Usage: `databurst graph pull [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph push
+
+Store a business graph document as the project's draft, at the revision it was read at.
+
+A member who cannot publish writes their proposals: new items and their own, the rest as they read them. Give
+`reasons` for removed items, a removed member's proposal included; its author is told.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph push --file graph.json
+```
+
+Usage: `databurst graph push [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--edges JSON` | yes | Edges (JSON) |
+| `--force` / `--no-force` |  | Overwrite the draft whatever revision it is at; never the default. |
+| `--nodes JSON` | yes | Nodes (JSON) |
+| `--reasons JSON` |  | Why an item this write removes was removed, or a member's proposal rejected; optional per item. (JSON) |
+| `--revision INTEGER` | yes | The draft revision the document was read at. |
+| `--schema-version INTEGER` | yes | Schema Version. One of: 1. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph revert
+
+Publish a version that was live before the live one again, as a new version; the draft is not touched.
+
+Preview that version first (`of: version`). A breaking revert needs `confirmation`, echoing the preview's change
+kind, largest group and the version. A repeated `Idempotency-Key` answers the first revert.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+--wait polls graph_version_get until state is live or superseded; it fails on failed, cancelled.
+
+```
+Examples:
+  databurst graph revert --version 1 --preview-id <preview_id>
+```
+
+Usage: `databurst graph revert [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--confirmation JSON` |  | Required when the preview's change kind is breaking; refused when it differs. (JSON) |
+| `--preview-id STRING` | yes | The done preview of that version (`of: version`). |
+| `--version INTEGER` | yes | A version that was live before the live one. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--idempotency-key TEXT` |  | repeat an earlier call: the server answers it again and creates nothing (default: a new key) |
+| `--wait` |  | wait until it is done, polling its status |
+| `--timeout S` |  | seconds --wait may take before exit 4 (resumable) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph status
+
+Show the project's live business graph and its draft's health; no version is live until one is published.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph status
+```
+
+Usage: `databurst graph status [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph suggest
+
+Suggest a change to the business graph: an item as you would have it, your own words, or both.
+
+The item enters the draft as your proposal, at the revision you read. The project's publishers are told once
+an hour; `sent_to` names them, or is null when they could not be named.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph suggest --revision 3 --text 'Stripe metadata.user_id is our user id'
+```
+
+Usage: `databurst graph suggest [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--item STRING` |  | The item the suggestion is about; null for a new item or for words about the graph. |
+| `--node JSON` |  | The node as you would have it. (JSON) |
+| `--revision INTEGER` | yes | The draft revision you read. |
+| `--statement JSON` |  | The statement as you would have it. (JSON) |
+| `--text STRING` |  | What to change, in your own words. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph validate
+
+Check a business graph document as a save would, storing nothing.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph validate --file graph.json
+```
+
+Usage: `databurst graph validate [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--edges JSON` | yes | Edges (JSON) |
+| `--nodes JSON` | yes | Nodes (JSON) |
+| `--revision INTEGER` | yes | The draft revision the document was read at. |
+| `--schema-version INTEGER` | yes | Schema Version. One of: 1. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph versions
+
+List the graph's versions, newest first: who published what, when, and how each ended.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph versions
+```
+
+Usage: `databurst graph versions [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+## graph-preview
+
+### databurst graph-preview get
+
+Show a preview's status and, once done, its figures as you may see them.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+--wait polls graph_preview_get until status is done; it fails on failed.
+
+```
+Examples:
+  databurst graph-preview get <project_id> <preview_id>
+```
+
+Usage: `databurst graph-preview get PROJECT_ID PREVIEW_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `PREVIEW_ID` | yes | Preview Id |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--wait` |  | wait until it is done, polling its status |
+| `--timeout S` |  | seconds --wait may take before exit 4 (resumable) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+## graph-version
+
+### databurst graph-version cancel
+
+Cancel a version that is applying or building; its tables are dropped and the live version stays.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
+
+```
+Examples:
+  databurst graph-version cancel <project_id> 4 --yes
+```
+
+Usage: `databurst graph-version cancel PROJECT_ID VERSION [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `VERSION` | yes | The version's number. |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--yes` |  | confirm: this removes or overwrites state |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph-version get
+
+Show one version's state and, when it failed, its failure.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+--wait polls graph_version_get until state is live or superseded; it fails on failed, cancelled.
+
+```
+Examples:
+  databurst graph-version get <project_id> 4
+```
+
+Usage: `databurst graph-version get PROJECT_ID VERSION [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `VERSION` | yes | The version's number. |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--wait` |  | wait until it is done, polling its status |
+| `--timeout S` |  | seconds --wait may take before exit 4 (resumable) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ## instagram-account
 
 ### databurst instagram-account list
@@ -4428,6 +4901,7 @@ The caller's current token may still name another one until it is refreshed. `ne
 true when no usable organization is stored and one is usable: choose with `PUT /api/auth/me/active-org`,
 then refresh the token. `usable_orgs` 0 means every organization is disabled, or there is none.
 An org API key is refused with 403 `api_key_not_allowed`; 503 `auth_unavailable` means retry later.
+A staff view-as session gets the one organization its token names, with the session's role.
 
 ```
 Examples:
@@ -5139,6 +5613,8 @@ Pin a card to the page for everyone: a new card with its own chart, shown only o
 - 404 `project_not_found`: no such project, or the caller cannot view it;
 - 404 `resource_not_visible`: no such page in the project, or another person's private page.
 
+An AI connector's call is checked the same way and answers 202: the pin waits for the person to accept it.
+
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
 ```
@@ -5152,6 +5628,8 @@ Usage: `databurst page pin-card 1 PROJECT_ID PAGE_ID [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `PAGE_ID` | yes | The page id; a Home's is derived from its project. |
+| `--acknowledge-external` / `--no-acknowledge-external` |  | True once the person agreed the change reaches people outside the organization through a page's share link; without it such a change answers 409 `shared_externally`. |
+| `--confirmed-pages LIST` (repeat) |  | Shared pages whose link may show the charts this change leaves ignoring one of the link's fixed values, as 422 `share_scope_unconfirmed` lists them under `pages`. |
 | `--data-hub-id STRING` | yes | A data hub of the project. |
 | `--key STRING` | yes | A key of the page's project layer for the new `card` block, `p_` and 12 lowercase letters or digits. The same key with the same title, data hub and spec answers the card it pinned. |
 | `--position JSON` | yes | Where to put it; blocks it covers move below it, then every block rises to fill gaps. (JSON) |
@@ -5181,6 +5659,8 @@ Pin a card to the page for everyone: a new card with its own chart, shown only o
 - 404 `project_not_found`: no such project, or the caller cannot view it;
 - 404 `resource_not_visible`: no such page in the project, or another person's private page.
 
+An AI connector's call is checked the same way and answers 202: the pin waits for the person to accept it.
+
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
 ```
@@ -5194,6 +5674,8 @@ Usage: `databurst page pin-card 2 PROJECT_ID PAGE_ID [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `PAGE_ID` | yes | The page id; a Home's is derived from its project. |
+| `--acknowledge-external` / `--no-acknowledge-external` |  | True once the person agreed the change reaches people outside the organization through a page's share link; without it such a change answers 409 `shared_externally`. |
+| `--confirmed-pages LIST` (repeat) |  | Shared pages whose link may show the charts this change leaves ignoring one of the link's fixed values, as 422 `share_scope_unconfirmed` lists them under `pages`. |
 | `--data-hub-id STRING` | yes | A data hub of the project. |
 | `--key STRING` | yes | A key of the page's project layer for the new `card` block, `p_` and 12 lowercase letters or digits. The same key with the same title, data hub and spec answers the card it pinned. |
 | `--position JSON` | yes | Where to put it; blocks it covers move below it, then every block rises to fill gaps. (JSON) |
@@ -5376,6 +5858,8 @@ Usage: `databurst page restore PROJECT_ID PAGE_ID [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `PAGE_ID` | yes | The page id; a Home's is derived from its project. |
+| `--acknowledge-external` / `--no-acknowledge-external` |  | True once the person agreed the change reaches people outside the organization through a page's share link; without it such a change answers 409 `shared_externally`. |
+| `--confirmed-pages LIST` (repeat) |  | Shared pages whose link may show the charts this change leaves ignoring one of the link's fixed values, as 422 `share_scope_unconfirmed` lists them under `pages`. |
 | `--revision INTEGER` | yes | The page's revision the caller read. |
 | `--version-id STRING` | yes | The version to restore, by the `id` `page.versions` answers. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
@@ -5451,6 +5935,8 @@ Usage: `databurst page save PROJECT_ID PAGE_ID [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `PAGE_ID` | yes | The page id; a Home's is derived from its project. |
+| `--acknowledge-external` / `--no-acknowledge-external` |  | True once the person agreed the change reaches people outside the organization through a page's share link; without it such a change answers 409 `shared_externally`. |
+| `--confirmed-pages LIST` (repeat) |  | Shared pages whose link may show the charts this change leaves ignoring one of the link's fixed values, as 422 `share_scope_unconfirmed` lists them under `pages`. |
 | `--filters JSON` |  | Deprecated: a mirror of the `range` variable's `default`; sent with `variables`, it must agree. (JSON) |
 | `--layer JSON` | yes | The project layer: blocks it adds (`p_` keys) with their positions, Databay blocks it hides, and the positions of Databay blocks it moved or resized. (JSON) |
 | `--name STRING` | yes | The page's name, 1 to 60 characters; null for a Home or a tool page. |
@@ -5691,10 +6177,12 @@ Usage: `databurst pipe create [OPTIONS]`
 |---|---|---|
 | `--acknowledge-org-visible` / `--no-acknowledge-org-visible` |  | Consent to land a restricted project's tables in an organization-wide data hub, where every organization member can see them. Without it such a create is a 422 `org_visible_destination`. |
 | `--backend STRING` |  | The engine that backs this pipe. 'ingest' is the only one a request may name; omit it to take the same default. One of: dlt, ingest. |
+| `--batch-strategy STRING` |  | For a batch read of a database table: `full_refresh` reads the whole table each run, `incremental` only the rows past `cursor_column`. Omitted: the type's only strategy. One of: full_refresh, incremental. |
 | `--column-types JSON` |  | Per-column destination type, overriding the recommended one. Omit for recommendations. (JSON) |
 | `--columns LIST` (repeat) |  | Source columns to replicate. Omit to replicate every column. Columns left out never land in the destination: a SQL batch read selects only the chosen columns, CDC filters the rest out inside the connector, and SaaS sources drop them before they are queued. The key, merge key and account columns are always kept. Fixed at create. |
 | `--cron-expression STRING` |  | Quartz cron expression (only used when schedule_type=cron). Default: every 5 minutes. |
-| `--dest-table-name STRING` | yes | Destination table name in the sink |
+| `--cursor-column STRING` |  | The time column an `incremental` read follows. Only with `batch_strategy=incremental`. |
+| `--dest-table-name STRING` |  | Destination table name in the data hub, used as given. Omitted or blank: our name, the table under its source's table prefix (`<prefix>_<table>`). An app's stream always lands at our name. |
 | `--mask-fields JSON` |  | Columns to encrypt or hash on the way into the destination. Each masked column is stored as String. (JSON) |
 | `--mask-secret-env NAME` |  | name of the environment variable that holds mask_secret (secret) |
 | `--mask-secret-stdin` |  | read mask_secret (secret) from stdin |
@@ -5702,6 +6190,7 @@ Usage: `databurst pipe create [OPTIONS]`
 | `--nullable-overrides JSON` |  | Per-column destination nullability, overriding the source's. A replication-key column is always written NOT NULL regardless of this. (JSON) |
 | `--primary-key LIST` (repeat) |  | Columns to use as the replication key, IN KEY ORDER. Becomes the destination table's ORDER BY, which is what deduplication happens on. Overrides the source table's own primary key, and is what lets a table with no primary key be replicated at all. Omit to use the source's key. IMMUTABLE after create — the destination's sort order cannot be altered, so changing it means deleting the pipe AND dropping the destination table. |
 | `--project-id STRING` |  | The workspace project the pipe belongs to; the caller needs edit there |
+| `--read-mode STRING` |  | `realtime` streams the table's changes; `batch` reads it again on a fixed interval. Omitted: the source type's only read mode; a type that offers both answers 422 `read_mode_required`. One of: realtime, batch. |
 | `--reader-id STRING` |  | The reader to join: the new pipe reads its table through that reader's engine and replication slot instead of its own. Omit it to give the pipe a reader of its own. |
 | `--schedule-type STRING` |  | Schedule type (manual, cron, basic). Defaults to cron. |
 | `--schema-name STRING` |  | Source schema / stream namespace (e.g. '' for Shopify, 'public' for Postgres) |
@@ -6177,6 +6666,7 @@ Usage: `databurst pipe-destination preview [OPTIONS]`
 | `--sink-db-uuid STRING` |  | sink db uuid |
 | `--dest-table-name STRING` |  | destination table name |
 | `--sync-mode STRING` |  | The draft's sync mode; a streamed Postgres table is previewed at the types the CDC engine lands it as. One of: incremental_deduped_history, incremental_append, full_refresh_overwrite, full_refresh_append. |
+| `--read-mode STRING` |  | The draft's read mode, as its create would send it. One of: realtime, batch. |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
 | `--verbose` |  | log each request on stderr, secrets redacted |
@@ -6882,7 +7372,8 @@ Usage: `databurst project-share revoke RESOURCE_TYPE RESOURCE_ID TARGET_PROJECT_
 Apply a suggested change as the caller, and answer what its command answers. Never an AI connector's. The command checks the caller's rights, the plan and the target again, as if they sent it themselves.
 
 - 403 `connector_not_allowed`: an AI connector cannot accept, in any connector mode;
-- 403 `permission_denied`, `project_forbidden`, `feature_not_in_plan`: the caller may no longer make the change; it stays open;
+- 403 `permission_denied`, `project_forbidden`, `feature_not_in_plan`, `external_sharing_disabled`: the caller may no longer make the change; it stays open;
+- 503 `auth_unavailable`: a share link's org settings cannot be read now; it stays open, retry;
 - 409 `proposal_not_open` (`status`): it is no longer open; `stale` when the target changed since, so it closed;
 - 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;
 - 404 `resource_not_visible`: no such suggestion for the caller.
@@ -7525,6 +8016,39 @@ Usage: `databurst source create chargebee [OPTIONS]`
 | `--api-key-env NAME` |  | name of the environment variable that holds api_key (secret) |
 | `--api-key-stdin` |  | read api_key (secret) from stdin |
 | `--site STRING` | yes | The site's name: acme for acme.chargebee.com. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--idempotency-key TEXT` |  | repeat an earlier call: the server answers it again and creates nothing (default: a new key) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst source create clickhouse
+
+Connect a source: check its credentials and setup, then store it encrypted.
+
+A connection that fails is refused unless ``allow_incomplete`` is set; a failing setup check
+saves as ``setup_incomplete``, and the source's readiness report is the to-do list.
+
+Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
+
+Usage: `databurst source create clickhouse [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `--acknowledge-org-visible` / `--no-acknowledge-org-visible` |  | For a SaaS source created in a restricted project, allow the automatic pipelines to land in the organization-wide data hub, whose tables every organization member can see. Without it no automatic pipeline is created. |
+| `--allow-incomplete` / `--no-allow-incomplete` |  | Save and finish later: save even when Databay cannot connect yet. The source lands in setup_incomplete instead of the request failing. Other failing setup checks save as setup_incomplete regardless. |
+| `--name STRING` | yes | logical name for the connected source |
+| `--publication-mode STRING` |  | Who creates a Postgres source's publication: customer_managed (your admin) or databay_managed. Left out, the source waits for the choice where the deployment offers one. One of: customer_managed, databay_managed. |
+| `--setup-id STRING` |  | the source setup this save belongs to; one source per setup, a second answers source_setup_taken |
+| `--db-name STRING` | yes | Db Name |
+| `--host STRING` | yes | Host |
+| `--password-env NAME` |  | name of the environment variable that holds password (secret) |
+| `--password-stdin` |  | read password (secret) from stdin |
+| `--port INTEGER` | yes | Port |
+| `--ssl-mode STRING` |  | Ssl Mode |
+| `--username STRING` | yes | Username |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--idempotency-key TEXT` |  | repeat an earlier call: the server answers it again and creates nothing (default: a new key) |
@@ -8435,6 +8959,36 @@ Usage: `databurst source list [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
+### databurst source precheck clickhouse
+
+Check an unsaved DB source against everything its type needs.
+
+Every requirement comes back pass / fail / warn / unknown with the exact fix, rendered
+for this user and database. Persists nothing and gates nothing: a failing report is a
+200, because "this is what to fix" is the answer, not an error. 422 ``host_not_allowed``,
+429 ``precheck_rate_limited`` and 503 ``precheck_busy`` / ``precheck_limiter_unavailable``
+(with ``Retry-After``) are the refusals.
+
+Exits 9 (not_ready) when ready is false.
+
+Usage: `databurst source precheck clickhouse [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `--publication-mode STRING` |  | the publication path to check a Postgres source for. One of: customer_managed, databay_managed. |
+| `--db-name STRING` | yes | Db Name |
+| `--host STRING` | yes | Host |
+| `--password-env NAME` |  | name of the environment variable that holds password (secret) |
+| `--password-stdin` |  | read password (secret) from stdin |
+| `--port INTEGER` | yes | Port |
+| `--ssl-mode STRING` |  | Ssl Mode |
+| `--username STRING` | yes | Username |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ### databurst source precheck mongodb
 
 Check an unsaved DB source against everything its type needs.
@@ -8705,7 +9259,7 @@ Usage: `databurst source update SOURCE_UUID [OPTIONS]`
 | `--password-env NAME` |  | name of the environment variable that holds password (secret) |
 | `--password-stdin` |  | read password (secret) from stdin |
 | `--port INTEGER` |  | Port |
-| `--source-type STRING` |  | One of: postgres, mysql, mssql, mongodb, shopify, meta_ads, google_ads, ga4, instagram, linkedin_pages, x, tiktok_ads, file_upload, google_sheets, stripe, hubspot, klaviyo, mailchimp, google_search_console, quickbooks, xero, youtube_analytics, salesforce, brevo, pinterest_ads, microsoft_ads, paddle, omnisend, pipedrive, twilio, recharge, paypal, zendesk, intercom, gorgias, snapchat_ads, woocommerce, amazon_ads, reddit_ads, activecampaign, freshbooks, freshdesk, judgeme, zoho_crm, chargebee, mixpanel, amazon_seller, amplitude, matomo. |
+| `--source-type STRING` |  | One of: postgres, mysql, mssql, mongodb, clickhouse, shopify, meta_ads, google_ads, ga4, instagram, linkedin_pages, x, tiktok_ads, file_upload, google_sheets, stripe, hubspot, klaviyo, mailchimp, google_search_console, quickbooks, xero, youtube_analytics, salesforce, brevo, pinterest_ads, microsoft_ads, paddle, omnisend, pipedrive, twilio, recharge, paypal, zendesk, intercom, gorgias, snapchat_ads, woocommerce, amazon_ads, reddit_ads, activecampaign, freshbooks, freshdesk, judgeme, zoho_crm, chargebee, mixpanel, amazon_seller, amplitude, matomo. |
 | `--ssl-mode STRING` |  | Ssl Mode |
 | `--username STRING` |  | Username |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
@@ -8854,7 +9408,7 @@ Usage: `databurst source-check-run start [OPTIONS]`
 | `--password-stdin` |  | read password (secret) from stdin |
 | `--setup-id STRING` |  | a new source's setup; one source per setup, a second answers source_setup_taken |
 | `--source-id STRING` |  | the saved source to check again; null for a new source |
-| `--source-type STRING` |  | a new source's type. One of: postgres, mysql, mssql, mongodb, shopify, meta_ads, google_ads, ga4, instagram, linkedin_pages, x, tiktok_ads, file_upload, google_sheets, stripe, hubspot, klaviyo, mailchimp, google_search_console, quickbooks, xero, youtube_analytics, salesforce, brevo, pinterest_ads, microsoft_ads, paddle, omnisend, pipedrive, twilio, recharge, paypal, zendesk, intercom, gorgias, snapchat_ads, woocommerce, amazon_ads, reddit_ads, activecampaign, freshbooks, freshdesk, judgeme, zoho_crm, chargebee, mixpanel, amazon_seller, amplitude, matomo. |
+| `--source-type STRING` |  | a new source's type. One of: postgres, mysql, mssql, mongodb, clickhouse, shopify, meta_ads, google_ads, ga4, instagram, linkedin_pages, x, tiktok_ads, file_upload, google_sheets, stripe, hubspot, klaviyo, mailchimp, google_search_console, quickbooks, xero, youtube_analytics, salesforce, brevo, pinterest_ads, microsoft_ads, paddle, omnisend, pipedrive, twilio, recharge, paypal, zendesk, intercom, gorgias, snapchat_ads, woocommerce, amazon_ads, reddit_ads, activecampaign, freshbooks, freshdesk, judgeme, zoho_crm, chargebee, mixpanel, amazon_seller, amplitude, matomo. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--idempotency-key TEXT` |  | repeat an earlier call: the server answers it again and creates nothing (default: a new key) |
@@ -8909,7 +9463,7 @@ Usage: `databurst source-hidden-type list [OPTIONS]`
 
 | Argument or flag | Required | Description |
 |---|---|---|
-| `--type LIST` (repeat) | yes | source types to check. One of: postgres, mysql, mssql, mongodb, shopify, meta_ads, google_ads, ga4, instagram, linkedin_pages, x, tiktok_ads, file_upload, google_sheets, stripe, hubspot, klaviyo, mailchimp, google_search_console, quickbooks, xero, youtube_analytics, salesforce, brevo, pinterest_ads, microsoft_ads, paddle, omnisend, pipedrive, twilio, recharge, paypal, zendesk, intercom, gorgias, snapchat_ads, woocommerce, amazon_ads, reddit_ads, activecampaign, freshbooks, freshdesk, judgeme, zoho_crm, chargebee, mixpanel, amazon_seller, amplitude, matomo. |
+| `--type LIST` (repeat) | yes | source types to check. One of: postgres, mysql, mssql, mongodb, clickhouse, shopify, meta_ads, google_ads, ga4, instagram, linkedin_pages, x, tiktok_ads, file_upload, google_sheets, stripe, hubspot, klaviyo, mailchimp, google_search_console, quickbooks, xero, youtube_analytics, salesforce, brevo, pinterest_ads, microsoft_ads, paddle, omnisend, pipedrive, twilio, recharge, paypal, zendesk, intercom, gorgias, snapchat_ads, woocommerce, amazon_ads, reddit_ads, activecampaign, freshbooks, freshdesk, judgeme, zoho_crm, chargebee, mixpanel, amazon_seller, amplitude, matomo. |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
 | `--verbose` |  | log each request on stderr, secrets redacted |
@@ -8933,7 +9487,7 @@ Usage: `databurst source-name check [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `--name STRING` | yes | the name to check |
-| `--source-type STRING` |  | when set, also refuses with quota_reached if the organization can't add this type. One of: postgres, mysql, mssql, mongodb, shopify, meta_ads, google_ads, ga4, instagram, linkedin_pages, x, tiktok_ads, file_upload, google_sheets, stripe, hubspot, klaviyo, mailchimp, google_search_console, quickbooks, xero, youtube_analytics, salesforce, brevo, pinterest_ads, microsoft_ads, paddle, omnisend, pipedrive, twilio, recharge, paypal, zendesk, intercom, gorgias, snapchat_ads, woocommerce, amazon_ads, reddit_ads, activecampaign, freshbooks, freshdesk, judgeme, zoho_crm, chargebee, mixpanel, amazon_seller, amplitude, matomo. |
+| `--source-type STRING` |  | when set, also refuses with quota_reached if the organization can't add this type. One of: postgres, mysql, mssql, mongodb, clickhouse, shopify, meta_ads, google_ads, ga4, instagram, linkedin_pages, x, tiktok_ads, file_upload, google_sheets, stripe, hubspot, klaviyo, mailchimp, google_search_console, quickbooks, xero, youtube_analytics, salesforce, brevo, pinterest_ads, microsoft_ads, paddle, omnisend, pipedrive, twilio, recharge, paypal, zendesk, intercom, gorgias, snapchat_ads, woocommerce, amazon_ads, reddit_ads, activecampaign, freshbooks, freshdesk, judgeme, zoho_crm, chargebee, mixpanel, amazon_seller, amplitude, matomo. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
@@ -9291,6 +9845,27 @@ Usage: `databurst source-table check SOURCE_UUID SCHEMA_NAME [OPTIONS]`
 | `SOURCE_UUID` | yes | uuid of the connected source |
 | `SCHEMA_NAME` | yes | schema name |
 | `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+## source-table-prefix
+
+### databurst source-table-prefix list
+
+List the caller's visible sources of the given types with the prefix their tables land under, oldest first.
+
+```
+Examples:
+  databurst source-table-prefix list --type instagram
+```
+
+Usage: `databurst source-table-prefix list [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `--type LIST` (repeat) | yes | source types to list. One of: postgres, mysql, mssql, mongodb, clickhouse, shopify, meta_ads, google_ads, ga4, instagram, linkedin_pages, x, tiktok_ads, file_upload, google_sheets, stripe, hubspot, klaviyo, mailchimp, google_search_console, quickbooks, xero, youtube_analytics, salesforce, brevo, pinterest_ads, microsoft_ads, paddle, omnisend, pipedrive, twilio, recharge, paypal, zendesk, intercom, gorgias, snapchat_ads, woocommerce, amazon_ads, reddit_ads, activecampaign, freshbooks, freshdesk, judgeme, zoho_crm, chargebee, mixpanel, amazon_seller, amplitude, matomo. |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
 | `--verbose` |  | log each request on stderr, secrets redacted |

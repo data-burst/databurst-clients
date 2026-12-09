@@ -30,6 +30,13 @@ class Principal(OpenStrEnum):
     USER = 'user'
     API_KEY = 'api_key'
     STAFF = 'staff'
+    VIEW_AS = 'view_as'
+
+
+class ViewAsKind(OpenStrEnum):
+    FULL = 'full'
+    ADMIN = 'admin'
+    READ = 'read'
 
 
 class FeatureGrant(ResponseModel):
@@ -39,9 +46,15 @@ class FeatureGrant(ResponseModel):
     source: FeatureSource
 
 
+class ViewAsActor(ResponseModel):
+    name: str
+    sub: str
+
+
 class User(ResponseModel):
     access_token: str | None = None
     acr: str | None = None
+    act: ViewAsActor | None = None
     active_org: str | None = None
     azp: str | None = None
     dashboard_flags: dict[str, bool] | None = None
@@ -70,3 +83,5 @@ class User(ResponseModel):
     sub: str
     trial_ends_at: datetime | None = None
     upgrade_cta: bool | None = None
+    vas: str | None = None
+    vas_kind: ViewAsKind | None = None

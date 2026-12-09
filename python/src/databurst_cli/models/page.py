@@ -11,7 +11,7 @@ from typing import Annotated, Any, Literal
 from pydantic import Field
 
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
-from databurst_cli.models.shared import BlockPosition, MetricCardSpec, PageOut, PageSubject, PageVisibility, Placement, SqlCardSpec, ToolPage
+from databurst_cli.models.shared import BlockPosition, MetricCardSpec, PageOut, PageSubject, PageVisibility, PickedSource, Placement, SqlCardSpec, ToolPage
 
 
 class PageFiltersInputDateRange(OpenStrEnum):
@@ -21,7 +21,10 @@ class PageFiltersInputDateRange(OpenStrEnum):
     LAST_365_DAYS = 'last_365_days'
     THIS_MONTH = 'this_month'
     LAST_MONTH = 'last_month'
+    THIS_QUARTER = 'this_quarter'
+    LAST_QUARTER = 'last_quarter'
     THIS_YEAR = 'this_year'
+    LAST_YEAR = 'last_year'
 
 
 class PageHomeOutFallbackReason(OpenStrEnum):
@@ -107,6 +110,7 @@ class PageCardResult(ResponseModel):
     filtered_by: list[str]
     row_count: int
     rows: list[list[Any]]
+    sources: list[PickedSource] | None = None
 
 
 class PageCardRunRequest(RequestModel):
@@ -164,11 +168,15 @@ class PageResetOut(ResponseModel):
 
 
 class PageRestoreRequest(RequestModel):
+    acknowledge_external: bool = False
+    confirmed_pages: list[str] | None = None
     revision: int
     version_id: str
 
 
 class PageSaveRequest(RequestModel):
+    acknowledge_external: bool = False
+    confirmed_pages: list[str] | None = None
     filters: PageFiltersInput | None = None
     layer: PageLayer
     name: str | None
@@ -218,13 +226,9 @@ class PinAnswerRequest(RequestModel):
     sql: str
 
 
-class PinCardOut(ResponseModel):
-    card_id: str
-    changed: bool
-    page: PageOut
-
-
 class PinCardRequest(RequestModel):
+    acknowledge_external: bool = False
+    confirmed_pages: list[str] | None = None
     data_hub_id: str
     key: str
     position: BlockPosition

@@ -159,6 +159,18 @@ PIPE_DESTINATION_PREVIEW = Operation(
                 'full_refresh_append',
             ),
         ),
+        Param(
+            name='read_mode',
+            location='query',
+            kind='string',
+            required=False,
+            description="The draft's read mode, as its create would send it.",
+            choices=(
+                'realtime',
+                'batch',
+            ),
+            nullable=True,
+        ),
     ),
     body=None,
     response=Response(

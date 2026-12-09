@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
-from databurst_cli.models.shared import PipeDestinationUnavailableCode, SyncMode
+from databurst_cli.models.shared import PipeDestinationUnavailableCode, ReadMode, SyncMode
 
 
 class DestinationPreviewWarningCode(OpenStrEnum):
@@ -41,9 +41,10 @@ class PipeDestinationResponseLastChangeAtBasis(OpenStrEnum):
 
 class DestinationCheckTable(RequestModel):
     columns: list[str] | None = None
-    dest_table_name: str
+    dest_table_name: str | None = None
     masked: list[str] | None = None
     primary_key: list[str] | None = None
+    read_mode: ReadMode | None = None
     schema_name: str = ''
     sync_mode: SyncMode = 'incremental_deduped_history'
     table_name: str
@@ -91,6 +92,7 @@ class DestinationPreviewWarning(ResponseModel):
 
 class DestinationPreviewResponse(ResponseModel):
     columns: list[DestinationPreviewColumn] | None = None
+    cursor_columns: list[str] | None = None
     deduplicates_on_key: bool = False
     dest_database: str | None = None
     dest_table: str | None = None
@@ -102,6 +104,7 @@ class DestinationPreviewResponse(ResponseModel):
     order_by: list[str] | None = None
     primary_key_source: DestinationPreviewResponsePrimaryKeySource = 'not_applicable'
     requires_final: bool = False
+    rows_matched_by_content: bool = False
     source_primary_key: list[str] | None = None
     version_column: str | None = None
     warnings: list[DestinationPreviewWarning] | None = None

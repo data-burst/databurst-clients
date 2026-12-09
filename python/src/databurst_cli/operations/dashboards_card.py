@@ -298,6 +298,23 @@ DASHBOARDS_CARD_RUN = Operation(
             required=True,
             description='Card Id',
         ),
+        Param(
+            name='source_id',
+            location='query',
+            kind='string',
+            required=False,
+            description='The source a page of one connector reads (core).',
+            nullable=True,
+        ),
+        Param(
+            name='source_ids',
+            location='query',
+            kind='list',
+            required=False,
+            description='The sources a page of several connectors, or a card, reads (core).',
+            item_kind='string',
+            nullable=True,
+        ),
     ),
     body=Body(
         schema='CardRunRequest',
@@ -335,7 +352,7 @@ DASHBOARDS_CARD_UPDATE = Operation(
     method='patch',
     path='/api/insights/cards/{card_id}',
     summary='Change a card',
-    description="Change a card's title, query, chart or data hub, everywhere it sits.",
+    description="Change a card's title, query, chart or data hub, everywhere it sits.\n\nAn AI connector's call is checked the same way and answers 202: the change waits for the person to accept it.",
     project=None,
     destructive=False,
     idempotent=False,
@@ -352,6 +369,21 @@ DASHBOARDS_CARD_UPDATE = Operation(
     body=Body(
         schema='CardPatch',
         fields=(
+            Param(
+                name='acknowledge_external',
+                location='body',
+                kind='boolean',
+                required=False,
+                description="True once the person agreed the change reaches people outside the organization through a page's share link; without it such a change answers 409 `shared_externally`.",
+            ),
+            Param(
+                name='confirmed_pages',
+                location='body',
+                kind='list',
+                required=False,
+                description="Shared pages whose link may show the charts this change leaves ignoring one of the link's fixed values, as 422 `share_scope_unconfirmed` lists them under `pages`.",
+                item_kind='string',
+            ),
             Param(
                 name='data_hub_id',
                 location='body',

@@ -42,6 +42,18 @@ PIPE_CREATE = Operation(
                 nullable=True,
             ),
             Param(
+                name='batch_strategy',
+                location='body',
+                kind='string',
+                required=False,
+                description="For a batch read of a database table: `full_refresh` reads the whole table each run, `incremental` only the rows past `cursor_column`. Omitted: the type's only strategy.",
+                choices=(
+                    'full_refresh',
+                    'incremental',
+                ),
+                nullable=True,
+            ),
+            Param(
                 name='column_types',
                 location='body',
                 kind='json',
@@ -66,11 +78,20 @@ PIPE_CREATE = Operation(
                 description='Quartz cron expression (only used when schedule_type=cron). Default: every 5 minutes.',
             ),
             Param(
+                name='cursor_column',
+                location='body',
+                kind='string',
+                required=False,
+                description='The time column an `incremental` read follows. Only with `batch_strategy=incremental`.',
+                nullable=True,
+            ),
+            Param(
                 name='dest_table_name',
                 location='body',
                 kind='string',
-                required=True,
-                description='Destination table name in the sink',
+                required=False,
+                description="Destination table name in the data hub, used as given. Omitted or blank: our name, the table under its source's table prefix (`<prefix>_<table>`). An app's stream always lands at our name.",
+                nullable=True,
             ),
             Param(
                 name='mask_fields',
@@ -123,6 +144,18 @@ PIPE_CREATE = Operation(
                 kind='string',
                 required=True,
                 description='The workspace project the pipe belongs to; the caller needs edit there',
+            ),
+            Param(
+                name='read_mode',
+                location='body',
+                kind='string',
+                required=False,
+                description="`realtime` streams the table's changes; `batch` reads it again on a fixed interval. Omitted: the source type's only read mode; a type that offers both answers 422 `read_mode_required`.",
+                choices=(
+                    'realtime',
+                    'batch',
+                ),
+                nullable=True,
             ),
             Param(
                 name='reader_id',
