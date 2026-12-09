@@ -25228,6 +25228,18 @@
       ],
       "title": "cron expression"
      },
+     "cursor_column": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The time column an `incremental` read follows. Null for any other pipe.",
+      "title": "cursor column"
+     },
      "dest_table_name": {
       "anyOf": [
        {
@@ -25650,6 +25662,18 @@
        }
       ],
       "title": "cron expression"
+     },
+     "cursor_column": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The time column an `incremental` read follows. Null for any other pipe.",
+      "title": "cursor column"
      },
      "dest_table_name": {
       "anyOf": [
@@ -26140,6 +26164,18 @@
        }
       ],
       "title": "cron expression"
+     },
+     "cursor_column": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The time column an `incremental` read follows. Null for any other pipe.",
+      "title": "cursor column"
      },
      "dest_table_name": {
       "anyOf": [

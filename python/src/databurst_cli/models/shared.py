@@ -2048,6 +2048,7 @@ class PipeV2Response(ResponseModel):
     columns_count: int | None = None
     created_at: datetime | None = None
     cron_expression: str | None = None
+    cursor_column: str | None = None
     dest_table_name: str | None = None
     error_code: str | None = None
     freshness_state: FreshnessState | None = None
