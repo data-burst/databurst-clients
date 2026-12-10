@@ -430,12 +430,13 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `org_claim_invalid` | 1 | do_first | none |  | Sign in again; if this persists, contact support. |
 | `org_create_daily_limit` | 1 | do_first | none |  | Wait for the Retry-After interval, then create it again. |
 | `org_create_limit` | 1 | ask_human | none |  | The limit for new organizations is reached; ask an admin of an existing one to add you. |
-| `org_disabled` | 1 | ask_human | none |  | This organization is disabled; pick another one or contact support. |
+| `org_disabled` | 1 | ask_human | none |  | This organization is suspended; contact support. |
 | `org_domain_claimed` | 1 | ask_human | partial |  | Ask an admin of the organization that holds your email domain to invite you. |
 | `org_key_conflict` | 6 | retry | none | 1 | Send the request again. |
 | `org_not_found` | 1 | ask_human | none |  | Sign in again; if this persists, contact support. |
 | `org_not_member` | 1 | fix_and_retry | none |  | Pick one of the organizations you belong to. |
 | `org_required` | 1 | do_first | none |  | Create or join an organization in the web app first. |
+| `org_suspension_unchanged` | 1 | fix_and_retry | none |  | Reload the organization's status; the change you asked for is already in place. |
 | `org_visible_destination` | 1 | fix_and_retry | none |  | Confirm with acknowledge_org_visible=true, or pick a destination of this project. |
 | `organization_data_hub_unmapped` | 1 | ask_human | none |  | Contact support; the organization maps to no data hub database. |
 | `organization_required` | 1 | ask_human | none |  | Ask an admin to add you to an organization, then sign in again. |
@@ -456,6 +457,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `payg_not_allowed` | 1 | fix_and_retry | none |  | Move the organization to a plan that allows overage, or keep within the limit. |
 | `payment_method_required` | 1 | do_first | none |  | Add a payment method on the Billing page, then try again. |
 | `permission_denied` | 1 | ask_human | none |  | Ask an admin for the role this action needs. |
+| `person_not_found` | 1 | fix_and_retry | none |  | Search for the person by email and open the match. |
 | `persona_unknown` | 1 | fix_and_retry | none |  | Pick one of the live persona views that databurst view list shows. |
 | `personal_data_refused` | 1 | fix_and_retry | none |  | Remove the email address or phone number from the named fields, then send it again. |
 | `personal_login_dropping` | 6 | retry | none | 3 | Your previous login for this data hub is still being removed; try again in a minute. |
@@ -534,7 +536,6 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `rebuild_in_progress` | 1 | do_first | none |  | Wait for the pipe's open rebuild or migration to finish, then try again. |
 | `rebuild_source_invalid` | 1 | fix_and_retry | none |  | Pick a rebuild source this pipe supports. |
 | `reconnect_different_account` | 1 | fix_and_retry | none |  | Pick the source's own account when reconnecting. |
-| `reconnect_different_login` | 1 | fix_and_retry | none |  | Sign in again with the login this source was set up with. |
 | `reconnect_wrong_type` | 1 | fix_and_retry | none |  | Reconnect with a source of the same type. |
 | `removed_setting` | 1 | ask_human | none |  | Ask an operator to remove the setting named in setting from the environment. |
 | `replication_key_outside_identity` | 1 | fix_and_retry | none |  | Choose a replication key within the reader's identity columns, or create the pipe without reader_id. |
@@ -669,6 +670,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `staff_reauth_required` | 1 | do_first | none |  | Sign in to the staff console again with your one-time code, then retry. |
 | `staff_request_not_found` | 1 | fix_and_retry | none |  | Check the request key: no staff change was made under it. |
 | `staff_required` | 1 | do_first | none |  | Sign in to the staff console and retry from there. |
+| `staff_tag_limit_reached` | 1 | do_first | none |  | Remove a tag from this organization, then add the new one. |
 | `stored_secret_unreadable` | 1 | ask_human | none |  | Ask the operator to restore the server's secret key, or send the change again as a new version. |
 | `stream_not_found` | 1 | fix_and_retry | none |  | Pick a stream the source has. |
 | `subscription_changed` | 6 | retry | none | 3 | Retry; the subscription changed while this ran. |
@@ -686,7 +688,13 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `too_many_currencies` | 1 | fix_and_retry | none |  | Filter the card to fewer currencies. |
 | `too_many_properties` | 1 | fix_and_retry | none |  | Sync fewer properties in this connection. |
 | `trial_already_used` | 1 | ask_human | none |  | Add a payment method and choose a plan; each organization and email gets one trial. |
+| `trial_card_on_file` | 1 | ask_human | none |  | This organization has a payment method on file, so its trial already ends into its plan. |
+| `trial_end_not_later` | 1 | fix_and_retry | none |  | Pick a day after the trial's current end. |
+| `trial_end_past_cycle` | 1 | fix_and_retry | none |  | Pick an earlier day; the error names the latest day the trial's billing cycle allows. |
+| `trial_extension_too_long` | 1 | fix_and_retry | none |  | Pick an earlier day; the error names the most days one extension may add. |
+| `trial_extension_total_exceeded` | 1 | fix_and_retry | none |  | Pick an earlier day; the error names the latest day this trial may reach. |
 | `trial_not_available` | 1 | ask_human | none |  | Reload the plans page; a trial starts only from the free or paused plan with a verified email. |
+| `trial_not_running` | 1 | ask_human | none |  | This organization has no trial running, so there is nothing to extend. |
 | `turn_in_progress` | 1 | do_first | none |  | Wait for the running turn to finish, then send the message again. |
 | `turn_not_retryable` | 1 | fix_and_retry | none |  | Send the message again as a new message. |
 | `unknown_data_hub` | 1 | fix_and_retry | none |  | Name only data hubs you have in the SQL. |
@@ -713,6 +721,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `view_as_metadata_only` | 1 | ask_human | none |  | Ask a staff member with an admin view-as session to look at this data. |
 | `view_as_not_applicable` | 1 | ask_human | none |  | Use your own staff console sign-in for this; a view-as session cannot. |
 | `view_as_not_configured` | 1 | ask_human | none |  | Ask an engineer to give this install's staff service its view-as signing key. |
+| `view_as_org_suspended` | 1 | fix_and_retry | none |  | Start a read-only session; the organization is suspended. |
 | `view_as_read_only` | 1 | ask_human | none |  | Ask a staff member with an admin view-as session, or the organization's admin, to make this change. |
 | `view_as_session_ended` | 1 | do_first | none |  | Start a new session with a new reason to keep looking. |
 | `view_as_session_not_found` | 1 | do_first | none |  | Start a new view-as session. |
@@ -824,6 +833,7 @@ A pipe that fails records one of these in `error_code`; a wait that ends on the 
 | `source_auth_failed` | fix_and_retry | unknown |  | Update the source's username and password, then retry the pipe. |
 | `source_binlog_status_unreadable` | ask_human | none |  | Ask the database administrator to grant REPLICATION CLIENT to the pipe's user, then restart the pipe. |
 | `source_cdc_cleanup_passed` | ask_human | none |  | Raise the source's CDC cleanup retention, then resync the pipe to copy the table again. |
+| `source_changed_during_read` | retry | none | 3 | Wait for the next run, which reads the table again. |
 | `source_column_reserved` | fix_and_retry | none |  | Rename the source column, or create a new pipe that leaves it out. |
 | `source_database_dropped` | do_first | partial |  | Once the database is back, resync the pipe (a rebuild from the snapshot source) to copy it again. |
 | `source_host_changed_live_pipe` | do_first | partial |  | Delete and re-create the pipe to stream from the new host. |

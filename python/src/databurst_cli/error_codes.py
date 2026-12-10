@@ -361,12 +361,13 @@ REGISTRY: dict[str, ErrorInfo] = {
     'org_claim_invalid': ErrorInfo('Sign in again; if this persists, contact support.', 'do_first', 'none', None),
     'org_create_daily_limit': ErrorInfo('Wait for the Retry-After interval, then create it again.', 'do_first', 'none', None),
     'org_create_limit': ErrorInfo('The limit for new organizations is reached; ask an admin of an existing one to add you.', 'ask_human', 'none', None),
-    'org_disabled': ErrorInfo('This organization is disabled; pick another one or contact support.', 'ask_human', 'none', None),
+    'org_disabled': ErrorInfo('This organization is suspended; contact support.', 'ask_human', 'none', None),
     'org_domain_claimed': ErrorInfo('Ask an admin of the organization that holds your email domain to invite you.', 'ask_human', 'partial', None),
     'org_key_conflict': ErrorInfo('Send the request again.', 'retry', 'none', 1),
     'org_not_found': ErrorInfo('Sign in again; if this persists, contact support.', 'ask_human', 'none', None),
     'org_not_member': ErrorInfo('Pick one of the organizations you belong to.', 'fix_and_retry', 'none', None),
     'org_required': ErrorInfo('Create or join an organization in the web app first.', 'do_first', 'none', None),
+    'org_suspension_unchanged': ErrorInfo("Reload the organization's status; the change you asked for is already in place.", 'fix_and_retry', 'none', None),
     'org_visible_destination': ErrorInfo('Confirm with acknowledge_org_visible=true, or pick a destination of this project.', 'fix_and_retry', 'none', None),
     'organization_data_hub_unmapped': ErrorInfo('Contact support; the organization maps to no data hub database.', 'ask_human', 'none', None),
     'organization_required': ErrorInfo('Ask an admin to add you to an organization, then sign in again.', 'ask_human', 'none', None),
@@ -387,6 +388,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'payg_not_allowed': ErrorInfo('Move the organization to a plan that allows overage, or keep within the limit.', 'fix_and_retry', 'none', None),
     'payment_method_required': ErrorInfo('Add a payment method on the Billing page, then try again.', 'do_first', 'none', None),
     'permission_denied': ErrorInfo('Ask an admin for the role this action needs.', 'ask_human', 'none', None),
+    'person_not_found': ErrorInfo('Search for the person by email and open the match.', 'fix_and_retry', 'none', None),
     'persona_unknown': ErrorInfo('Pick one of the live persona views that databurst view list shows.', 'fix_and_retry', 'none', None),
     'personal_data_refused': ErrorInfo('Remove the email address or phone number from the named fields, then send it again.', 'fix_and_retry', 'none', None),
     'personal_login_dropping': ErrorInfo('Your previous login for this data hub is still being removed; try again in a minute.', 'retry', 'none', 3),
@@ -465,7 +467,6 @@ REGISTRY: dict[str, ErrorInfo] = {
     'rebuild_in_progress': ErrorInfo("Wait for the pipe's open rebuild or migration to finish, then try again.", 'do_first', 'none', None),
     'rebuild_source_invalid': ErrorInfo('Pick a rebuild source this pipe supports.', 'fix_and_retry', 'none', None),
     'reconnect_different_account': ErrorInfo("Pick the source's own account when reconnecting.", 'fix_and_retry', 'none', None),
-    'reconnect_different_login': ErrorInfo('Sign in again with the login this source was set up with.', 'fix_and_retry', 'none', None),
     'reconnect_wrong_type': ErrorInfo('Reconnect with a source of the same type.', 'fix_and_retry', 'none', None),
     'removed_setting': ErrorInfo('Ask an operator to remove the setting named in setting from the environment.', 'ask_human', 'none', None),
     'replication_key_outside_identity': ErrorInfo("Choose a replication key within the reader's identity columns, or create the pipe without reader_id.", 'fix_and_retry', 'none', None),
@@ -600,6 +601,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'staff_reauth_required': ErrorInfo('Sign in to the staff console again with your one-time code, then retry.', 'do_first', 'none', None),
     'staff_request_not_found': ErrorInfo('Check the request key: no staff change was made under it.', 'fix_and_retry', 'none', None),
     'staff_required': ErrorInfo('Sign in to the staff console and retry from there.', 'do_first', 'none', None),
+    'staff_tag_limit_reached': ErrorInfo('Remove a tag from this organization, then add the new one.', 'do_first', 'none', None),
     'stored_secret_unreadable': ErrorInfo("Ask the operator to restore the server's secret key, or send the change again as a new version.", 'ask_human', 'none', None),
     'stream_not_found': ErrorInfo('Pick a stream the source has.', 'fix_and_retry', 'none', None),
     'subscription_changed': ErrorInfo('Retry; the subscription changed while this ran.', 'retry', 'none', 3),
@@ -617,7 +619,13 @@ REGISTRY: dict[str, ErrorInfo] = {
     'too_many_currencies': ErrorInfo('Filter the card to fewer currencies.', 'fix_and_retry', 'none', None),
     'too_many_properties': ErrorInfo('Sync fewer properties in this connection.', 'fix_and_retry', 'none', None),
     'trial_already_used': ErrorInfo('Add a payment method and choose a plan; each organization and email gets one trial.', 'ask_human', 'none', None),
+    'trial_card_on_file': ErrorInfo('This organization has a payment method on file, so its trial already ends into its plan.', 'ask_human', 'none', None),
+    'trial_end_not_later': ErrorInfo("Pick a day after the trial's current end.", 'fix_and_retry', 'none', None),
+    'trial_end_past_cycle': ErrorInfo("Pick an earlier day; the error names the latest day the trial's billing cycle allows.", 'fix_and_retry', 'none', None),
+    'trial_extension_too_long': ErrorInfo('Pick an earlier day; the error names the most days one extension may add.', 'fix_and_retry', 'none', None),
+    'trial_extension_total_exceeded': ErrorInfo('Pick an earlier day; the error names the latest day this trial may reach.', 'fix_and_retry', 'none', None),
     'trial_not_available': ErrorInfo('Reload the plans page; a trial starts only from the free or paused plan with a verified email.', 'ask_human', 'none', None),
+    'trial_not_running': ErrorInfo('This organization has no trial running, so there is nothing to extend.', 'ask_human', 'none', None),
     'turn_in_progress': ErrorInfo('Wait for the running turn to finish, then send the message again.', 'do_first', 'none', None),
     'turn_not_retryable': ErrorInfo('Send the message again as a new message.', 'fix_and_retry', 'none', None),
     'unknown_data_hub': ErrorInfo('Name only data hubs you have in the SQL.', 'fix_and_retry', 'none', None),
@@ -644,6 +652,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'view_as_metadata_only': ErrorInfo('Ask a staff member with an admin view-as session to look at this data.', 'ask_human', 'none', None),
     'view_as_not_applicable': ErrorInfo('Use your own staff console sign-in for this; a view-as session cannot.', 'ask_human', 'none', None),
     'view_as_not_configured': ErrorInfo("Ask an engineer to give this install's staff service its view-as signing key.", 'ask_human', 'none', None),
+    'view_as_org_suspended': ErrorInfo('Start a read-only session; the organization is suspended.', 'fix_and_retry', 'none', None),
     'view_as_read_only': ErrorInfo("Ask a staff member with an admin view-as session, or the organization's admin, to make this change.", 'ask_human', 'none', None),
     'view_as_session_ended': ErrorInfo('Start a new session with a new reason to keep looking.', 'do_first', 'none', None),
     'view_as_session_not_found': ErrorInfo('Start a new view-as session.', 'do_first', 'none', None),
@@ -2103,6 +2112,10 @@ class OrgRequiredError(DataburstApiError):
     code = 'org_required'
 
 
+class OrgSuspensionUnchangedError(DataburstApiError):
+    code = 'org_suspension_unchanged'
+
+
 class OrgVisibleDestinationError(DataburstApiError):
     code = 'org_visible_destination'
 
@@ -2181,6 +2194,10 @@ class PaymentMethodRequiredError(DataburstApiError):
 
 class PermissionDeniedError(DataburstApiError):
     code = 'permission_denied'
+
+
+class PersonNotFoundError(DataburstApiError):
+    code = 'person_not_found'
 
 
 class PersonaUnknownError(DataburstApiError):
@@ -2493,10 +2510,6 @@ class RebuildSourceInvalidError(DataburstApiError):
 
 class ReconnectDifferentAccountError(DataburstApiError):
     code = 'reconnect_different_account'
-
-
-class ReconnectDifferentLoginError(DataburstApiError):
-    code = 'reconnect_different_login'
 
 
 class ReconnectWrongTypeError(DataburstApiError):
@@ -3035,6 +3048,10 @@ class StaffRequiredError(DataburstApiError):
     code = 'staff_required'
 
 
+class StaffTagLimitReachedError(DataburstApiError):
+    code = 'staff_tag_limit_reached'
+
+
 class StoredSecretUnreadableError(DataburstApiError):
     code = 'stored_secret_unreadable'
 
@@ -3103,8 +3120,32 @@ class TrialAlreadyUsedError(DataburstApiError):
     code = 'trial_already_used'
 
 
+class TrialCardOnFileError(DataburstApiError):
+    code = 'trial_card_on_file'
+
+
+class TrialEndNotLaterError(DataburstApiError):
+    code = 'trial_end_not_later'
+
+
+class TrialEndPastCycleError(DataburstApiError):
+    code = 'trial_end_past_cycle'
+
+
+class TrialExtensionTooLongError(DataburstApiError):
+    code = 'trial_extension_too_long'
+
+
+class TrialExtensionTotalExceededError(DataburstApiError):
+    code = 'trial_extension_total_exceeded'
+
+
 class TrialNotAvailableError(DataburstApiError):
     code = 'trial_not_available'
+
+
+class TrialNotRunningError(DataburstApiError):
+    code = 'trial_not_running'
 
 
 class TurnInProgressError(DataburstApiError):
@@ -3209,6 +3250,10 @@ class ViewAsNotApplicableError(DataburstApiError):
 
 class ViewAsNotConfiguredError(DataburstApiError):
     code = 'view_as_not_configured'
+
+
+class ViewAsOrgSuspendedError(DataburstApiError):
+    code = 'view_as_org_suspended'
 
 
 class ViewAsReadOnlyError(DataburstApiError):
@@ -3621,6 +3666,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'org_not_found': OrgNotFoundError,
     'org_not_member': OrgNotMemberError,
     'org_required': OrgRequiredError,
+    'org_suspension_unchanged': OrgSuspensionUnchangedError,
     'org_visible_destination': OrgVisibleDestinationError,
     'organization_data_hub_unmapped': OrganizationDataHubUnmappedError,
     'organization_required': OrganizationRequiredError,
@@ -3641,6 +3687,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'payg_not_allowed': PaygNotAllowedError,
     'payment_method_required': PaymentMethodRequiredError,
     'permission_denied': PermissionDeniedError,
+    'person_not_found': PersonNotFoundError,
     'persona_unknown': PersonaUnknownError,
     'personal_data_refused': PersonalDataRefusedError,
     'personal_login_dropping': PersonalLoginDroppingError,
@@ -3719,7 +3766,6 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'rebuild_in_progress': RebuildInProgressError,
     'rebuild_source_invalid': RebuildSourceInvalidError,
     'reconnect_different_account': ReconnectDifferentAccountError,
-    'reconnect_different_login': ReconnectDifferentLoginError,
     'reconnect_wrong_type': ReconnectWrongTypeError,
     'removed_setting': RemovedSettingError,
     'replication_key_outside_identity': ReplicationKeyOutsideIdentityError,
@@ -3854,6 +3900,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'staff_reauth_required': StaffReauthRequiredError,
     'staff_request_not_found': StaffRequestNotFoundError,
     'staff_required': StaffRequiredError,
+    'staff_tag_limit_reached': StaffTagLimitReachedError,
     'stored_secret_unreadable': StoredSecretUnreadableError,
     'stream_not_found': StreamNotFoundError,
     'subscription_changed': SubscriptionChangedError,
@@ -3871,7 +3918,13 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'too_many_currencies': TooManyCurrenciesError,
     'too_many_properties': TooManyPropertiesError,
     'trial_already_used': TrialAlreadyUsedError,
+    'trial_card_on_file': TrialCardOnFileError,
+    'trial_end_not_later': TrialEndNotLaterError,
+    'trial_end_past_cycle': TrialEndPastCycleError,
+    'trial_extension_too_long': TrialExtensionTooLongError,
+    'trial_extension_total_exceeded': TrialExtensionTotalExceededError,
     'trial_not_available': TrialNotAvailableError,
+    'trial_not_running': TrialNotRunningError,
     'turn_in_progress': TurnInProgressError,
     'turn_not_retryable': TurnNotRetryableError,
     'unknown_data_hub': UnknownDataHubError,
@@ -3898,6 +3951,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'view_as_metadata_only': ViewAsMetadataOnlyError,
     'view_as_not_applicable': ViewAsNotApplicableError,
     'view_as_not_configured': ViewAsNotConfiguredError,
+    'view_as_org_suspended': ViewAsOrgSuspendedError,
     'view_as_read_only': ViewAsReadOnlyError,
     'view_as_session_ended': ViewAsSessionEndedError,
     'view_as_session_not_found': ViewAsSessionNotFoundError,

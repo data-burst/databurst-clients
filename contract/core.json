@@ -5764,7 +5764,7 @@
     "type": "object"
    },
    "ClickHouseConnectedConfig": {
-    "description": "A ClickHouse server read over its native protocol (9440 with TLS, 9000 without); ``db_name`` is the login's.",
+    "description": "A server read over HTTPS when ``ssl_mode`` is ``verify-full`` and over HTTP when it is ``disable``.\n\nThe port is any the server serves on, usually 8443 with TLS and 8123 without; ``db_name`` is the login's database.",
     "properties": {
      "db_name": {
       "title": "Db Name",
@@ -8621,7 +8621,8 @@
      "nullable_key_column",
      "key_not_known_unique",
      "unknown_key_column",
-     "replica_identity_missing"
+     "replica_identity_missing",
+     "aggregate_state_finished"
     ],
     "title": "DestinationPreviewWarningCode",
     "type": "string"
@@ -9241,6 +9242,7 @@
      "session_revoke_failed",
      "member_role_unchanged",
      "member_access_unchanged",
+     "org_suspension_unchanged",
      "invitation_already_open",
      "reset_mail_unavailable",
      "otp_not_set",
@@ -9300,6 +9302,12 @@
      "notice_window",
      "trial_already_used",
      "trial_not_available",
+     "trial_not_running",
+     "trial_card_on_file",
+     "trial_end_not_later",
+     "trial_extension_too_long",
+     "trial_extension_total_exceeded",
+     "trial_end_past_cycle",
      "payment_method_required",
      "plan_not_offered",
      "billing_unavailable",
@@ -9357,12 +9365,15 @@
      "owner_answer_mismatch",
      "staff_read_unavailable",
      "staff_read_not_served",
+     "person_not_found",
      "view_as_not_configured",
      "view_as_kind_not_offered",
      "view_as_shopify_not_yet",
+     "view_as_org_suspended",
      "view_as_extension_used",
      "view_as_session_not_found",
      "view_as_session_ended",
+     "staff_tag_limit_reached",
      "plan_file_invalid",
      "plan_seed_invalid",
      "plan_exists",
@@ -9563,7 +9574,6 @@
      "oauth_access_denied",
      "oauth_scopes_missing",
      "account_already_a_source",
-     "reconnect_different_login",
      "token_rejected",
      "not_checked",
      "source_check_run_active",

@@ -552,6 +552,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "source_changed_during_read": {
+   "hint": "Wait for the next run, which reads the table again.",
+   "action": "retry",
+   "side_effects": "none",
+   "max_retries": 3
+  },
   "source_column_reserved": {
    "hint": "Rename the source column, or create a new pipe that leaves it out.",
    "action": "fix_and_retry",
@@ -2805,7 +2811,7 @@
    "max_retries": null
   },
   "org_disabled": {
-   "hint": "This organization is disabled; pick another one or contact support.",
+   "hint": "This organization is suspended; contact support.",
    "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
@@ -2837,6 +2843,12 @@
   "org_required": {
    "hint": "Create or join an organization in the web app first.",
    "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "org_suspension_unchanged": {
+   "hint": "Reload the organization's status; the change you asked for is already in place.",
+   "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
   },
@@ -2957,6 +2969,12 @@
   "permission_denied": {
    "hint": "Ask an admin for the role this action needs.",
    "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "person_not_found": {
+   "hint": "Search for the person by email and open the match.",
+   "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
   },
@@ -3424,12 +3442,6 @@
   },
   "reconnect_different_account": {
    "hint": "Pick the source's own account when reconnecting.",
-   "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "reconnect_different_login": {
-   "hint": "Sign in again with the login this source was set up with.",
    "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
@@ -4238,6 +4250,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "staff_tag_limit_reached": {
+   "hint": "Remove a tag from this organization, then add the new one.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "stored_secret_unreadable": {
    "hint": "Ask the operator to restore the server's secret key, or send the change again as a new version.",
    "action": "ask_human",
@@ -4340,8 +4358,44 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "trial_card_on_file": {
+   "hint": "This organization has a payment method on file, so its trial already ends into its plan.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "trial_end_not_later": {
+   "hint": "Pick a day after the trial's current end.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "trial_end_past_cycle": {
+   "hint": "Pick an earlier day; the error names the latest day the trial's billing cycle allows.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "trial_extension_too_long": {
+   "hint": "Pick an earlier day; the error names the most days one extension may add.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "trial_extension_total_exceeded": {
+   "hint": "Pick an earlier day; the error names the latest day this trial may reach.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "trial_not_available": {
    "hint": "Reload the plans page; a trial starts only from the free or paused plan with a verified email.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "trial_not_running": {
+   "hint": "This organization has no trial running, so there is nothing to extend.",
    "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
@@ -4499,6 +4553,12 @@
   "view_as_not_configured": {
    "hint": "Ask an engineer to give this install's staff service its view-as signing key.",
    "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "view_as_org_suspended": {
+   "hint": "Start a read-only session; the organization is suspended.",
+   "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
   },
