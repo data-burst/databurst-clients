@@ -263,13 +263,27 @@ def test_pull_of_a_draft_holding_what_this_cli_does_not_know_writes_nothing(cli,
 @pytest.mark.parametrize(
     ("change", "path"),
     [
-        (lambda doc: doc["nodes"][0]["binding"]["mappings"][0].update(lookup_table="x"), UNKNOWN_KEY),
-        (lambda doc: doc["nodes"][1].update(kind="widget"), "nodes[email].kind"),
-        (lambda doc: doc["nodes"][5]["gaps"][0].update(tag="someday"), "nodes[payment].gaps[0].tag"),
-        (lambda doc: doc.update(force=True), "force"),
-        (lambda doc: doc.update(data_hub="hub-1"), "data_hub"),
+        (lambda doc: doc["nodes"][0]["binding"]["mappings"][0].update(lookup_table="x"), f"{UNKNOWN_KEY}: unknown key"),
+        (lambda doc: doc["nodes"][1].update(kind="widget"), "nodes[email].kind: unknown kind 'widget'"),
+        (lambda doc: doc["nodes"][5]["gaps"][0].update(tag="someday"), "nodes[payment].gaps[0].tag: unknown value"),
+        (lambda doc: doc.update(force=True), "force: unknown key"),
+        (lambda doc: doc.update(data_hub="hub-1"), "data_hub: unknown key"),
+        (lambda doc: doc.update(revision="4"), "revision: expected integer, got string"),
+        (lambda doc: doc.update(revision=4.0), "revision: expected integer, got number"),
+        (lambda doc: doc.update(revision=True), "revision: expected integer, got boolean"),
+        (lambda doc: doc["nodes"][0].pop("name"), "nodes[person].name: missing"),
     ],
-    ids=["unknown construct", "unknown kind", "unknown enum value", "force in the file", "a read-only field"],
+    ids=[
+        "unknown construct",
+        "unknown kind",
+        "unknown enum value",
+        "force in the file",
+        "a read-only field",
+        "revision as text",
+        "revision as a float",
+        "revision as a boolean",
+        "a required field left out",
+    ],
 )
 @pytest.mark.parametrize("verb", ["push", "validate"])
 def test_a_file_with_what_this_cli_does_not_know_is_refused_before_sending(cli, server, tmp_path, verb, change, path):
