@@ -10,7 +10,7 @@ import pytest
 from conftest import PROJECT, SERVER, TOKEN, answer
 
 from databurst_cli.error_catalog import EXIT_CODES, LOCAL_CODES, SERVER_EXIT_OVERRIDES, UNCODED_404_HINT, server_exit
-from databurst_cli.error_codes import EXCEPTIONS, REGISTRY
+from databurst_cli.error_codes import EXCEPTIONS, REGISTRY, OrgDisabledError
 from databurst_cli.errors import DataburstFeatureDisabled
 from databurst_cli.feature_header import FEATURE_SOURCE_HINTS
 from databurst_cli.sdk import Databurst
@@ -166,6 +166,56 @@ def test_a_crash_writes_a_trace_file_and_exits_8(cli, server, profile_env):
     log = error["details"]["crash_log"]
     assert log.startswith(str(profile_env["state"]))
     assert "bug in a handler" in Path(log).read_text(encoding="utf-8")
+
+
+ME_PATH = "/api/auth/me"
+ORG_REQUIRED = answer(403, {"detail": "Pick an organization first.", "code": "org_required"})
+ORG_DISABLED = answer(403, {"detail": "That organization is disabled.", "code": "org_disabled"})
+
+
+def test_org_required_from_a_suspended_org_is_shown_as_org_disabled(cli, server):
+    server.on("GET", PIPE_PATH, ORG_REQUIRED)
+    server.on("GET", ME_PATH, ORG_DISABLED)
+
+    error = cli("pipe", "get", PIPE, "--no-retry").error()
+
+    assert error["code"] == "org_disabled"
+    assert error["hint"] == REGISTRY["org_disabled"].hint
+    assert server.calls("GET", ME_PATH)[0].url.params["include_orgs"] == "true"
+
+
+@pytest.mark.parametrize(
+    "check",
+    [
+        answer(200, {"sub": "u1"}),
+        answer(503, {"detail": "Try again later.", "code": "auth_unavailable"}),
+    ],
+)
+def test_org_required_stays_when_the_session_org_check_does_not_say_disabled(cli, server, check):
+    server.on("GET", PIPE_PATH, ORG_REQUIRED)
+    server.on("GET", ME_PATH, check)
+
+    assert cli("pipe", "get", PIPE, "--no-retry").error()["code"] == "org_required"
+
+
+def test_other_refusals_never_call_the_session_org_check(cli, server):
+    server.on("GET", PIPE_PATH, answer(403, {"detail": "No.", "code": "permission_denied"}))
+
+    cli("pipe", "get", PIPE, "--no-retry")
+
+    assert server.calls("GET", ME_PATH) == []
+
+
+def test_the_sdk_raises_org_disabled_for_a_suspended_org(server):
+    server.on("GET", BOARD_PATH, ORG_REQUIRED)
+    server.on("GET", ME_PATH, ORG_DISABLED)
+
+    with (
+        server.client() as http,
+        Databurst(SERVER, StaticToken(TOKEN), project=PROJECT, http=http) as client,
+        pytest.raises(OrgDisabledError),
+    ):
+        client.dashboards.get(board_id="b1")
 
 
 BOARD_PATH = "/api/insights/boards/b1"
