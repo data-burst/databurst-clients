@@ -20,6 +20,58 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.4.0 (2026-12-11)
+
+### Bug Fixes
+
+- **cli**: List a two-word hand-written command as present in commands.md
+  ([`4979718`](https://github.com/data-burst/databurst-clients/commit/49797188dc3ece8d6306737e9a834395154589db))
+
+- **cli**: Read the graph file as JSON values, write it atomically, refuse what JSON cannot carry
+  ([`65a7a08`](https://github.com/data-burst/databurst-clients/commit/65a7a0871d6bf7aaf0913184de132d7893c78053))
+
+- **cli**: Report a key that is not text before reading the graph document's constructs
+  ([`3581762`](https://github.com/data-burst/databurst-clients/commit/3581762e7fc3bddc25aa21c30352a612e64f0703))
+
+### Chores
+
+- **contract**: Sync the contract from databay 9cc98b9fdb9e
+  ([`f62c47c`](https://github.com/data-burst/databurst-clients/commit/f62c47c89863989309c2a873600dc7c5ccc00d93))
+
+### Code Style
+
+- **cli**: Keep the graph file module within the line length
+  ([`a84104b`](https://github.com/data-burst/databurst-clients/commit/a84104b77d8c6cb8372fd74e2c9b5f726f6f1a46))
+
+### Features
+
+- **cli**: Graph pull, push and validate on a YAML file
+  ([`f3cf694`](https://github.com/data-burst/databurst-clients/commit/f3cf6947e8701e10fe83aba7a69342e5ca23a277))
+
+- **cli**: The graph file walkthrough and the skill's business graph section
+  ([`839faae`](https://github.com/data-burst/databurst-clients/commit/839faaee6c546ae820800835a530b010dfb37e65))
+
+### Refactoring
+
+- **cli**: Check the graph file with the SDK builder's unknown_constructs
+  ([`f65e03b`](https://github.com/data-burst/databurst-clients/commit/f65e03b52f113f84eb35cd0c0b8b287399e6ed33))
+
+- **cli**: Check the graph file with the shared document_problems
+  ([`cb4fdd2`](https://github.com/data-burst/databurst-clients/commit/cb4fdd2278b96adaf1bbd68fea08ff7d9f6ca752))
+
+### Testing
+
+- **cli**: Pin the graph file commands, the graph waits and a metric's 503
+  ([`c6a8fee`](https://github.com/data-burst/databurst-clients/commit/c6a8feeff44f74cc1b71b1b927c098bbf2f1b0c4))
+
+- **cli**: Pin the shared check's problems for force, data_hub, coerced and missing fields in a
+  graph file
+  ([`11c62aa`](https://github.com/data-burst/databurst-clients/commit/11c62aa735505d84f0339ac93995487a0a957d99))
+
+- **cli**: Write line separators in the graph file tests as escapes
+  ([`250b28f`](https://github.com/data-burst/databurst-clients/commit/250b28fab0184fda56b3b0473de2641eebc8a4c2))
+
+
 ## v0.3.0 (2026-12-11)
 
 ### Bug Fixes
