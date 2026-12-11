@@ -256,7 +256,7 @@ def test_pull_of_a_draft_holding_what_this_cli_does_not_know_writes_nothing(cli,
     assert run.code == 8
     error = run.error()
     assert error["code"] == "response_invalid"
-    assert any(problem.startswith(path) for problem in error["details"]["constructs"]), error
+    assert any(problem.startswith(path) for problem in error["details"]["problems"]), error
     assert not (profile_env["work"] / "graph.yaml").exists()
 
 
@@ -281,7 +281,7 @@ def test_a_file_with_what_this_cli_does_not_know_is_refused_before_sending(cli, 
     assert run.code == 2
     error = run.error()
     assert error["code"] == "graph_file_invalid"
-    assert any(problem.startswith(path) for problem in error["details"]["constructs"]), error
+    assert any(problem.startswith(path) for problem in error["details"]["problems"]), error
     assert [r for r in server.requests if r.url.path.startswith(GRAPH)] == []
 
 
@@ -523,7 +523,7 @@ def test_a_value_json_cannot_carry_is_refused_before_sending(cli, server, tmp_pa
     assert run.code == 2
     error = run.error()
     assert error["code"] == "graph_file_invalid"
-    assert any(problem.startswith(path) for problem in error["details"]["constructs"]), error
+    assert any(problem.startswith(path) for problem in error["details"]["problems"]), error
     assert server.calls("PUT", DRAFT) == []
 
 
@@ -556,7 +556,7 @@ def test_pull_of_a_draft_with_a_document_level_key_this_cli_does_not_know_writes
     run = cli("graph", "pull", "--file", "graph.yaml")
 
     assert run.code == 8
-    assert "lineage" in run.error()["details"]["constructs"]
+    assert "lineage: unknown key" in run.error()["details"]["problems"]
     assert not (profile_env["work"] / "graph.yaml").exists()
 
 

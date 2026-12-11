@@ -3,9 +3,9 @@
 
 The file is the draft's document as the server answers it: ``schema_version``, ``revision``, ``nodes`` and
 ``edges``, every item with its id. A push sends it back as written, so a pull then a push changes nothing.
-A key, kind or value this CLI's models do not know (``graph_builder.unknown_constructs``) stops the command and
-names its path, on a pull (``response_invalid``) and on a push or validate (``graph_file_invalid``): nothing is
-dropped or sent unchecked. Every other problem of the file is the server's ``graph_invalid``, which lists them all.
+Every problem the client can see (``graph_document.document_problems``: an unknown key, kind or value, a missing
+field, a wrong or coerced type) stops the command and names its path, on a pull (``response_invalid``) and on a
+push or validate (``graph_file_invalid``): nothing is dropped, changed or sent unchecked.
 """
 
 from __future__ import annotations
@@ -131,13 +131,11 @@ def write_file(path: Path, document: dict[str, Any]) -> None:
 
 
 def problems(document: dict[str, Any]) -> list[str]:
-    """Every key, kind or value of ``document`` this CLI does not know, by its path; empty when it knows all of it."""
-    from databurst_cli.graph_builder import unknown_constructs  # noqa: PLC0415
+    """Every problem of ``document`` as ``<path>: <reason>``: values JSON cannot carry, then the shared check."""
+    from databurst_cli.graph_document import document_problems  # noqa: PLC0415
+    from databurst_cli.models.graph import GraphDocument  # noqa: PLC0415
 
-    not_json = list(_not_json(document, ""))
-    if not_json:
-        return not_json
-    return [key for key in document if key not in DOCUMENT_KEYS] + unknown_constructs(document)
+    return list(_not_json(document, "")) or document_problems(document, GraphDocument)
 
 
 def _not_json(value: Any, path: str) -> Iterator[str]:  # noqa: ANN401
@@ -161,14 +159,14 @@ def _not_json(value: Any, path: str) -> Iterator[str]:  # noqa: ANN401
 def _invalid(message: str, found: list[str] | None = None) -> Exception:
     from databurst_cli.errors import DataburstError  # noqa: PLC0415
 
-    return DataburstError(message, code="graph_file_invalid", details={"constructs": found} if found else None)
+    return DataburstError(message, code="graph_file_invalid", details={"problems": found} if found else None)
 
 
 def checked_file(path: str) -> dict[str, Any]:
     document = read_file(path)
     found = problems(document)
     if found:
-        raise _invalid(f"{path} holds what this CLI does not know: {', '.join(found)}. Nothing was sent.", found)
+        raise _invalid(f"{path} does not fit this CLI's graph document: {'; '.join(found)}. Nothing was sent.", found)
     return document
 
 
@@ -217,12 +215,12 @@ def pull(
 
     read_keys = {field.alias or name for name, field in GraphDraftRead.model_fields.items()}
     document = {key: result.raw[key] for key in DOCUMENT_KEYS}
-    found = [key for key in result.raw if key not in read_keys] + problems(document)
+    found = [f"{key}: unknown key" for key in result.raw if key not in read_keys] + problems(document)
     if found:
         raise DataburstResponseInvalid(
-            f"The draft holds constructs this CLI does not know: {', '.join(found)}. Nothing was written; "
+            f"The draft holds what this CLI does not know: {'; '.join(found)}. Nothing was written; "
             "upgrade databurst-cli before pulling this graph.",
-            details={"operation": GRAPH_PULL.operation_id, "constructs": found},
+            details={"operation": GRAPH_PULL.operation_id, "problems": found},
         )
     try:
         write_file(target, document)
