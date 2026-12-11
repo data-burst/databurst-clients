@@ -20,6 +20,48 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.1.3 (2026-12-11)
+
+### Bug Fixes
+
+- **sdk**: Show org_disabled when a suspended org is refused as org_required
+  ([`3a7af5c`](https://github.com/data-burst/databurst-clients/commit/3a7af5cfa152c4119d478c31cff5dc562426f966))
+
+### Chores
+
+- **cli**: Rename the hand-written warehouse words to data hub
+  ([`e193917`](https://github.com/data-burst/databurst-clients/commit/e19391782354d8c11766ea8353360ceb05846af5))
+
+- **contract**: Sync the contract from databay 05b43eab5a72
+  ([`d1d4114`](https://github.com/data-burst/databurst-clients/commit/d1d411407250f19c863cb0f278055fadba0861ab))
+
+- **contract**: Sync the contract from databay 0b970abf23db
+  ([`25207a4`](https://github.com/data-burst/databurst-clients/commit/25207a4b5a9c7f41bd76bfd16d1bc9ab3a74b735))
+
+- **contract**: Sync the contract from databay 0c227e895990
+  ([`0f2ef42`](https://github.com/data-burst/databurst-clients/commit/0f2ef4203a9f2446916d89f7426ed23ba2ac5094))
+
+- **contract**: Sync the contract from databay 4c6e18ae8d85
+  ([`e1f2bbd`](https://github.com/data-burst/databurst-clients/commit/e1f2bbd428042ae137b5c19513edfb3638073ce7))
+
+- **contract**: Sync the contract from databay 785ec89055b2
+  ([`1eedef9`](https://github.com/data-burst/databurst-clients/commit/1eedef9905a1eea988e68d810cd4d32f2a6cd17c))
+
+- **contract**: Sync the contract from databay 7cdeaf1be144
+  ([`3027d4f`](https://github.com/data-burst/databurst-clients/commit/3027d4f2fb90fdb4ec88e2f0b7cd4bb28d3d1f06))
+
+- **rename**: Ship the client as databurst-cli with the databurst command
+  ([`86f2fb2`](https://github.com/data-burst/databurst-clients/commit/86f2fb20c37f391ae74f02d7452df09e421a3755))
+
+### Testing
+
+- Answer read_mode and grain_dimensions in the fixtures, and create a ClickHouse source
+  ([`316efb3`](https://github.com/data-burst/databurst-clients/commit/316efb35fff79917e04ea01b10353fa0c0000edd))
+
+- Cover the new source types and drop the removed db create
+  ([`1bbd492`](https://github.com/data-burst/databurst-clients/commit/1bbd492d511da9e133bfc650528fd4635a8dd24c))
+
+
 ## v0.1.2 (2026-11-14)
 
 ### Bug Fixes
