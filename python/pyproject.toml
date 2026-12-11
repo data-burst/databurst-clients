@@ -110,4 +110,6 @@ ignore = [
 # Command-line scripts run by path: they print their result, the type mapping returns early per case, and
 # the generator imports the client's runtime modules only after registering the package namespace.
 "tools/**" = ["T201", "INP001", "PLR0911", "PLC0415"]
+# The graph builder's parameters are the generated classes' field names (id, type, format, object, hash).
+"src/databurst_cli/graph_builder.py" = ["A002"]
 "tests/**" = ["ANN", "D", "INP001", "PLR2004", "S105", "S106", "S603", "S607", "SLF001", "ARG001", "PT011", "PLC0415", "TC002", "TC003"]
