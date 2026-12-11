@@ -107,16 +107,15 @@ def _path(parts: tuple[Any, ...]) -> str:
 
 
 def _file_loc(document: Any, loc: tuple[Any, ...]) -> tuple[Any, ...]:  # noqa: ANN401
-    """``loc`` as a path in the file: pydantic puts a union member's tag (``entity``) between a list index and its fields."""
+    """``loc`` as a path in the file: pydantic puts a union member's tag (``entity``) after a list index."""
     kept: list[Any] = []
     current = document
     for index, part in enumerate(loc):
-        is_last = index == len(loc) - 1
-        if isinstance(current, dict) and part in current:
+        in_dict = isinstance(current, dict) and part in current
+        in_list = isinstance(current, list) and isinstance(part, int) and part < len(current)
+        if in_dict or in_list:
             current = current[part]
-        elif isinstance(current, list) and isinstance(part, int) and part < len(current):
-            current = current[part]
-        elif not is_last:
+        elif index < len(loc) - 1:
             continue
         kept.append(part)
     return tuple(kept)

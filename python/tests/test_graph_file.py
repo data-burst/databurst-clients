@@ -1,4 +1,4 @@
-"""``databurst graph pull``, ``push`` and ``validate`` (the YAML file), and the graph's generated publish and revert waits."""
+"""``databurst graph pull``, ``push`` and ``validate`` on a YAML file, and the graph's publish and revert waits."""
 
 from __future__ import annotations
 
