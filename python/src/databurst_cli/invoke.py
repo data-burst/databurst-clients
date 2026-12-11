@@ -14,7 +14,14 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 from databurst_cli import compat
-from databurst_cli.errors import DataburstNotReady, DataburstResponseInvalid, DataburstUsageError, api_error
+from databurst_cli.errors import (
+    DataburstApiError,
+    DataburstError,
+    DataburstNotReady,
+    DataburstResponseInvalid,
+    DataburstUsageError,
+    api_error,
+)
 from databurst_cli.transport import IDEMPOTENCY_HEADER, PROJECT_HEADER, Request
 
 if TYPE_CHECKING:
@@ -214,7 +221,13 @@ class Session:
         project = resolve_project(op, values, self.active_project)
         request = build_request(op, values, project)
         self.ensure_compatible(op)
-        answer = self.transport.send(request)
+        try:
+            answer = self.transport.send(request)
+        except DataburstApiError as refused:
+            if refused.code != "org_required":
+                raise
+            self._raise_if_org_suspended(refused)
+            raise
         raw, parsed = decode(op, answer)
         if check_verdict_ and op.verdict is not None:
             check_verdict(op, op.verdict, raw)
@@ -223,3 +236,19 @@ class Session:
         if location is not None and location[0] == "path" and project is not None:
             path[location[1]] = project
         return Result(raw=raw, parsed=parsed, project=project, request_id=answer.request_id, path=path)
+
+    def _raise_if_org_suspended(self, refused: DataburstApiError) -> None:
+        """
+        Raise auth's ``org_disabled`` when the session's org is suspended, so nobody is told to create an org.
+
+        A suspended org drops out of a person's token, so other services answer ``org_required``; auth's session
+        org check (``GET /api/auth/me?include_orgs=true``) says which it is. Any other answer from the check
+        leaves ``refused`` as the error.
+        """
+        from databurst_cli.operations.me import ME_GET  # noqa: PLC0415 — loaded only on an error
+
+        try:
+            self.transport.send(build_request(ME_GET, CallValues(query={"include_orgs": True}), None))
+        except DataburstError as checked:
+            if checked.code == "org_disabled":
+                raise checked from refused
