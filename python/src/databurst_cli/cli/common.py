@@ -83,6 +83,8 @@ def call_once(
             "project": resolve_project(op, call, session.active_project),
             "request_id": session.transport.request_id,
         }
+        if writes:
+            session.ensure_compatible(op)
         state["sent" if writes else "reading"] = True
         result = session.call(op, call)
     finally:

@@ -270,7 +270,8 @@ them. Edit its draft as a YAML file, then publish it as a version; metrics read 
    `schema_version`, `revision` and the `nodes` and `edges`, each with its `id`. Keep every id: a push
    matches items by id. `pull` keeps an existing file; pass `--replace` only when the user agrees to
    lose its edits.
-2. **Edit** the file, then **validate** it: `databurst graph validate --file graph.yaml --output json`.
+2. **Edit** the file (values read as JSON does: `true`, `12` and `null` are values, the rest is text; quote
+   `"12"` when you mean text), then **validate** it: `databurst graph validate --file graph.yaml --output json`.
    `graph_file_invalid` (exit 2) names each field, kind or value this CLI does not know, and nothing was
    sent; `graph_invalid` lists every problem the server found in `details.errors`.
 3. **Push** it: `databurst graph push --file graph.yaml --output json`. The answer's `revision` is the

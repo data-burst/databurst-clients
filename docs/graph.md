@@ -60,9 +60,10 @@ Add a segment of people, for example:
     - {column: delinquent, op: "=", value: "false"}
 ```
 
-Each kind's binding is in the server's business graph reference. A date stays text, quoted or not; quote
-a value YAML would read as a boolean or a number (`"false"`, `"no"`, `"on"`, `"0042"`), since the server
-compares it as text.
+Each kind's binding is in the server's business graph reference. The file reads values as JSON does:
+`true`, `false`, `null` and numbers such as `12` or `2.5` are values, and everything else is text, `yes`,
+`0042`, `10:30` and `2026-01-01` included. Quote `"false"` or `"12"` when you mean the text, as a filter on a
+text column does. A graph file uses no anchors, aliases or merge keys (`&`, `*`, `<<`); the CLI refuses them.
 
 ## 3. Validate it
 
@@ -87,6 +88,9 @@ databurst graph preview draft --revision <revision the push answered> --wait
 `push` answers the new `revision`. If someone wrote the draft since your pull, it is refused with
 `draft_changed`, which names the revision, who changed it and when: pull again and redo your edit.
 `--force` overwrites the draft whatever its revision, losing their change; it is never the default.
+
+An item you delete from the file is removed from the draft, and if someone else wrote it they are told. A
+file cannot carry the reason, so they are told without one.
 
 The preview builds the draft on the side and answers its `preview_id` and `figures`: the change kind
 (`additive`, `definition` or `breaking`), how many records each entity has and how they matched, and what
