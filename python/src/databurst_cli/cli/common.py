@@ -63,8 +63,14 @@ def http_client(state: dict[str, Any]) -> Iterator[httpx.Client]:
         yield client
 
 
-def call_once(ctx: click.Context, values: dict[str, Any], op: Operation, call: CallValues) -> tuple[Console, Result]:
-    """Send ``op`` once as a curated read (``sql``, ``metrics query``), recording the context a failure prints."""
+def call_once(
+    ctx: click.Context, values: dict[str, Any], op: Operation, call: CallValues, *, writes: bool = False
+) -> tuple[Console, Result]:
+    """
+    Send ``op`` once for a curated command (``sql``, ``graph push``), recording the context a failure prints.
+
+    ``writes`` says the call may change state, so an interrupt after sending it does not say nothing changed.
+    """
     from databurst_cli.cli.runner import open_session  # noqa: PLC0415
     from databurst_cli.invoke import resolve_project  # noqa: PLC0415
 
@@ -77,7 +83,7 @@ def call_once(ctx: click.Context, values: dict[str, Any], op: Operation, call: C
             "project": resolve_project(op, call, session.active_project),
             "request_id": session.transport.request_id,
         }
-        state["reading"] = True
+        state["sent" if writes else "reading"] = True
         result = session.call(op, call)
     finally:
         session.transport.close()

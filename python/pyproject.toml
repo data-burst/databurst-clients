@@ -17,6 +17,7 @@ dependencies = [
     "keyring>=25.5.0,<26",
     "platformdirs>=4.3.6,<5",
     "pydantic>=2.9.2,<3",
+    "pyyaml>=6.0.2,<7",
     "rich>=13.9.4",
 ]
 
@@ -31,7 +32,6 @@ databurst = "databurst_cli.cli.main:main"
 [dependency-groups]
 dev = [
     "pytest>=8.3.4",
-    "pyyaml>=6.0.2",
     "ruff>=0.15.12",
 ]
 
