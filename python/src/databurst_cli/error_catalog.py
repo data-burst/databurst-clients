@@ -91,6 +91,13 @@ LOCAL_CODES: dict[str, LocalCode] = {
         f"The server stored the organization, but the new token names another one. Run {CLI_COMMAND} status; "
         "if it persists, ask whoever runs the server.",
     ),
+    "graph_file_invalid": LocalCode(
+        2,
+        "fix_and_retry",
+        "none",
+        "Nothing was sent. Fix each path the message names in the graph file; "
+        f"a field a newer server added needs a newer {CLI_COMMAND}.",
+    ),
     "cancelled": LocalCode(1, "ask_human", "none", "Nothing was changed. Run the command again and answer y."),
     "feature_disabled": LocalCode(
         1,

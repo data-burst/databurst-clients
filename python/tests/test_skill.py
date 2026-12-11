@@ -65,6 +65,13 @@ def test_every_hand_written_command_is_in_the_commands_reference():
     assert [name for name in HANDWRITTEN if f"`databurst {name}`" not in reference] == []
 
 
+def test_an_operation_with_a_hand_written_command_this_cli_has_is_not_marked_missing():
+    reference = (SOURCE / "references" / "commands.md").read_text(encoding="utf-8")
+
+    marked = [name for name in HANDWRITTEN if f"`databurst {name}` (not in this CLI version)" in reference]
+    assert marked == []
+
+
 def test_every_flag_the_skill_names_exists_in_the_cli():
     named = _named_flags()
 

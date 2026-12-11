@@ -3,10 +3,11 @@ name: databurst
 description: >-
   Drive a Databurst server with the databurst CLI: sign in, pick a project, add and check a
   database source, create pipes that replicate its tables into a data hub, wait for them,
-  query metrics such as net sales, define and publish metrics, query the data hub with SQL,
-  build dashboards, and connect a BI tool. Use when the user asks to move or sync data with
-  Databurst, create or fix a pipe, ask for or define a metric, query a Databurst data hub, build
-  a dashboard, connect a BI tool, or run any `databurst` command.
+  query metrics such as net sales, define and publish metrics, edit and publish the business
+  graph, query the data hub with SQL, build dashboards, and connect a BI tool. Use when the user
+  asks to move or sync data with Databurst, create or fix a pipe, ask for or define a metric, edit
+  the business graph, query a Databurst data hub, build a dashboard, connect a BI tool, or run any
+  `databurst` command.
 ---
 
 # databurst
@@ -180,8 +181,9 @@ SQL: a metric is defined once, so its answer matches the dashboards. Work in thi
    definition, the SQL it ran and the tables it read. `--dry-run` answers that without running the query.
 
 `truncated: true` means only the first `row_count` rows came back: narrow the range or pass a
-coarser `--grain`. `model_version_unavailable` is a retry: wait for its `Retry-After`, then run
-the same command.
+coarser `--grain`. `model_version_unavailable` comes in the seconds after a publish or an access
+change, while the metric model catches up: wait the `retry_after_s` its `details` give, then run the
+same command again, at most `recovery.max_retries` times. The CLI never asks again on its own.
 
 ### Worked example
 
@@ -257,6 +259,38 @@ To start from the project's built dbt models instead, `databurst metric-models i
 shows the YAML it would write; without `--dry-run` it stores that as the draft, and `draft_exists`
 means there is one already (pass `--replace-draft` only when the user agrees to lose it). Review it with
 `databurst metric-models show-draft --output json`, then publish.
+
+## The business graph
+
+A project's business graph says what its data means: entities (a person, an order) mapped to landed
+tables and matched across sources, and the attributes, relationships, segments, events and metrics on
+them. Edit its draft as a YAML file, then publish it as a version; metrics read only the live version.
+
+1. **Pull** the draft: `databurst graph pull --file graph.yaml --output json`. The file holds
+   `schema_version`, `revision` and the `nodes` and `edges`, each with its `id`. Keep every id: a push
+   matches items by id. `pull` keeps an existing file; pass `--replace` only when the user agrees to
+   lose its edits.
+2. **Edit** the file (values read as JSON does: `true`, `12` and `null` are values, the rest is text; quote
+   `"12"` when you mean text), then **validate** it: `databurst graph validate --file graph.yaml --output json`.
+   `graph_file_invalid` (exit 2) names each field, kind or value this CLI does not know, and nothing was
+   sent; `graph_invalid` lists every problem the server found in `details.errors`.
+3. **Push** it: `databurst graph push --file graph.yaml --output json`. The answer's `revision` is the
+   one to preview and publish. `draft_changed` means someone wrote the draft since the pull: pull again
+   and redo the edit. Never pass `--force` on your own: it overwrites their change.
+4. **Preview**: `databurst graph preview draft --revision <revision> --wait --timeout 540 --output json`.
+   Show the user its `figures`: `change_kind`, each entity's counts and what will not be built.
+5. **Publish** once the user agrees:
+   `databurst graph publish --revision <revision> --preview-id <preview_id> --wait --timeout 540 --output json`.
+   A breaking change is refused with `graph_confirmation_required`; its `details` hold the
+   `change_kind`, `largest_group` and `revision` to echo with
+   `--confirmation '{"change_kind": "breaking", "largest_group": <largest_group>, "revision": <revision>}'`,
+   only after the user has agreed to that change. Exit 0 means the version is live; exit 5 means it
+   ended `failed` or `cancelled`: report its `failure_code`. A metric query right after can answer
+   `model_version_unavailable`: wait `retry_after_s`, then ask again (see "Answer with a metric").
+6. **Revert** to a version that was live before, once the user asks:
+   `databurst graph preview version --version <version> --wait --timeout 540 --output json`, then
+   `databurst graph revert --version <version> --preview-id <preview_id> --wait --timeout 540 --output json`.
+   The draft is not touched. `databurst graph versions --output json` lists the versions.
 
 ## Dashboards
 

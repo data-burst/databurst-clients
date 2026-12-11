@@ -56438,11 +56438,11 @@
     ],
     "x-databay-client": {
      "agent": "read",
-     "agent_shape": "direct",
+     "agent_shape": "curated:graph pull",
      "columns": [],
      "destructive": false,
      "examples": [
-      "databurst graph pull"
+      "databurst graph pull --file graph.yaml"
      ],
      "idempotent": false,
      "kind": "exposed",
@@ -56535,11 +56535,11 @@
     ],
     "x-databay-client": {
      "agent": "shared",
-     "agent_shape": "direct",
+     "agent_shape": "curated:graph push",
      "columns": [],
      "destructive": false,
      "examples": [
-      "databurst graph push --file graph.json"
+      "databurst graph push --file graph.yaml"
      ],
      "idempotent": false,
      "kind": "exposed",
@@ -57033,11 +57033,11 @@
     ],
     "x-databay-client": {
      "agent": "read",
-     "agent_shape": "direct",
+     "agent_shape": "curated:graph validate",
      "columns": [],
      "destructive": false,
      "examples": [
-      "databurst graph validate --file graph.json"
+      "databurst graph validate --file graph.yaml"
      ],
      "idempotent": false,
      "kind": "exposed",

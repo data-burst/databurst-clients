@@ -158,7 +158,7 @@ def commands_markdown(
     if replaced:
         lines += ["## Operations with a hand-written command", "", "| Operation | Command |", "|---|---|"]
         for op, command in replaced:
-            status = "" if command.split()[0] in available else " (not in this CLI version)"
+            status = "" if command in available else " (not in this CLI version)"
             lines.append(f"| `{op.method.upper()} {op.path}` | `{CLI_COMMAND} {command}`{status} |")
         lines.append("")
     lines += ["## Hand-written commands", "", f"`{CLI_COMMAND} <command> --help` lists the flags of each.", ""]

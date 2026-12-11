@@ -50,7 +50,7 @@ NOUNS: dict[str, tuple[str, tuple[str, ...]]] = {
     'feature': ('feature', ('list',)),
     'google-ads-source': ('google_ads_source', ('list',)),
     'google-analytics-source': ('google_analytics_source', ('list',)),
-    'graph': ('graph', ('discard', 'pieces', 'preview', 'publish', 'pull', 'push', 'revert', 'status', 'suggest', 'validate', 'versions')),
+    'graph': ('graph', ('discard', 'pieces', 'preview', 'publish', 'revert', 'status', 'suggest', 'versions')),
     'graph-preview': ('graph_preview', ('get',)),
     'graph-suggestion': ('graph_suggestion', ('apply', 'dismiss')),
     'graph-version': ('graph_version', ('cancel', 'get', 'rebuild')),

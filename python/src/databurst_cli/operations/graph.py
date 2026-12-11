@@ -374,7 +374,7 @@ GRAPH_PULL = Operation(
         shape='object',
     ),
     examples=(
-        'databurst graph pull',
+        'databurst graph pull --file graph.yaml',
     ),
 )
 
@@ -463,7 +463,7 @@ GRAPH_PUSH = Operation(
         shape='object',
     ),
     examples=(
-        'databurst graph push --file graph.json',
+        'databurst graph push --file graph.yaml',
     ),
 )
 
@@ -758,7 +758,7 @@ GRAPH_VALIDATE = Operation(
         shape='object',
     ),
     examples=(
-        'databurst graph validate --file graph.json',
+        'databurst graph validate --file graph.yaml',
     ),
 )
 

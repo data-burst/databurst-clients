@@ -22,5 +22,8 @@ HANDWRITTEN: dict[str, tuple[str, str, str]] = {
     ),
     "metrics describe": ("databurst_cli.cli.metrics", "describe", "Describe one metric you can query"),
     "metrics query": ("databurst_cli.cli.metrics", "query", "Query one metric by dimensions and time grain"),
+    "graph pull": ("databurst_cli.cli.graph_file", "pull", "Write the draft business graph to a YAML file"),
+    "graph push": ("databurst_cli.cli.graph_file", "push", "Store a graph file as the draft"),
+    "graph validate": ("databurst_cli.cli.graph_file", "validate", "Check a graph file, storing nothing"),
     "sql": ("databurst_cli.cli.sql", "sql", "Run one read-only SQL statement"),
 }
