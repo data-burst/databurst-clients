@@ -3755,64 +3755,6 @@ Usage: `databurst graph publish [PROJECT_ID] [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
-### databurst graph pull
-
-Show the project's draft business graph, or the starter when it has none, with its suggestions.
-
-A member who cannot publish reads the draft with their own proposals and suggestions only.
-
-Acts in a project, sent as path project_id: --project, else the profile's active project.
-
-```
-Examples:
-  databurst graph pull
-```
-
-Usage: `databurst graph pull [PROJECT_ID] [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PROJECT_ID` |  | Project Id |
-| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-### databurst graph push
-
-Store a business graph document as the project's draft, at the revision it was read at.
-
-A member who cannot publish writes their proposals: new items and their own, the rest as they read them. Give
-`reasons` for removed items, a removed member's proposal included; its author is told.
-
-Acts in a project, sent as path project_id: --project, else the profile's active project.
-
-```
-Examples:
-  databurst graph push --file graph.json
-```
-
-Usage: `databurst graph push [PROJECT_ID] [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PROJECT_ID` |  | Project Id |
-| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
-| `--edges JSON` | yes | Edges (JSON) |
-| `--force` / `--no-force` |  | Overwrite the draft whatever revision it is at; never the default. |
-| `--nodes JSON` | yes | Nodes (JSON) |
-| `--reasons JSON` |  | Why an item this write removes was removed, or a member's proposal rejected; optional per item. (JSON) |
-| `--revision INTEGER` | yes | The draft revision the document was read at. |
-| `--schema-version INTEGER` | yes | Schema Version. One of: 1. |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
 ### databurst graph revert
 
 Publish a version that was live before the live one again, as a new version; the draft is not touched.
@@ -3896,34 +3838,6 @@ Usage: `databurst graph suggest [PROJECT_ID] [OPTIONS]`
 | `--revision INTEGER` | yes | The draft revision you read. |
 | `--statement JSON` |  | The statement as you would have it. (JSON) |
 | `--text STRING` |  | What to change, in your own words. |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-### databurst graph validate
-
-Check a business graph document as a save would, storing nothing.
-
-Acts in a project, sent as path project_id: --project, else the profile's active project.
-
-```
-Examples:
-  databurst graph validate --file graph.json
-```
-
-Usage: `databurst graph validate [PROJECT_ID] [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PROJECT_ID` |  | Project Id |
-| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
-| `--edges JSON` | yes | Edges (JSON) |
-| `--nodes JSON` | yes | Nodes (JSON) |
-| `--revision INTEGER` | yes | The draft revision the document was read at. |
-| `--schema-version INTEGER` | yes | Schema Version. One of: 1. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
@@ -10141,6 +10055,9 @@ Usage: `databurst view select [OPTIONS]`
 
 | Operation | Command |
 |---|---|
+| `GET /api/semantic/projects/{project_id}/graph/draft` | `databurst graph pull` (not in this CLI version) |
+| `PUT /api/semantic/projects/{project_id}/graph/draft` | `databurst graph push` (not in this CLI version) |
+| `POST /api/semantic/projects/{project_id}/graph/draft/validate` | `databurst graph validate` (not in this CLI version) |
 | `POST /api/semantic/projects/{project_id}/metrics/query` | `databurst metrics query` (not in this CLI version) |
 | `GET /api/semantic/projects/{project_id}/metrics/{metric}` | `databurst metrics describe` (not in this CLI version) |
 | `PUT /api/auth/me/active-org` | `databurst org switch` (not in this CLI version) |
