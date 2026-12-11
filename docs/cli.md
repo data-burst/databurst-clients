@@ -60,6 +60,57 @@ databurst logout
 credential. When the revocation fails (`revoke_failed`), the local credential is still deleted, and
 whoever runs the server can end the session from the identity provider's list of the user's sessions.
 
+## Writing the business graph with the SDK
+
+`databurst_cli.graph_builder.GraphBuilder` writes a project's draft business graph from a program. It reads
+the draft, the program adds items and changes the ones it holds, and three server calls check and write it:
+
+```python
+from databurst_cli import Databurst
+from databurst_cli.graph_builder import GraphBuilder
+from databurst_cli.models.shared import GraphTable, GraphValue, MeasureFilter
+
+with Databurst.from_profile() as client:
+    g = GraphBuilder.pull(client)
+    person = g.get_entity("person")  # the starter holds it
+    users = person.mapping("map_app_users", table=GraphTable(kind="landed", name="users"), key=["id"])
+    users.match("rule_app_users_email", attribute="email", column="email", normalize="lower_trim")
+    g.attribute("email", name="email", of=person, mapping=users, value=GraphValue(column="email"))
+    g.segment("customer", name="customer", of=person, mapping=users,
+              where=[MeasureFilter(column="has_paid", op="=", value="true")])
+    g.metric("people", name="people", of=person, type="count", over_time="stock")
+    g.statement("st_customer_person", "customer", "is_a", person)
+    g.validate()                          # every problem at once (graph_invalid); saves nothing
+    preview = g.preview(timeout=600)      # counts the added and changed items, unsaved
+    print(preview.incomplete, preview.uncounted)
+    g.save()                              # writes the whole draft at the revision read; never forced
+```
+
+- Each operator (`entity`, `attribute`, `relationship`, `event`, `segment`, `metric`, `calendar`, `concept`,
+  `statement`; an entity's `mapping`; a mapping's `match`, `leave_out` and `limit`) adds one item and takes
+  the fields of the generated class it writes, by the same names. A nested shape (a value, a table, a
+  condition) is its generated class from `databurst_cli.models`.
+- An id the builder already holds is refused, since a new item would drop the parts the program did not
+  restate (a mapping's match rules and values left out, a node's words and gaps). Change a held item in place:
+  `get_node(id)` and `get_statement(id)` answer the generated class, whose fields you set;
+  `get_entity(id).mappings[id].update(key=[...])` changes a mapping and keeps its rules. Handles look their
+  item up each time they are used.
+- `preview()` answers the server's preview, whether it is `incomplete` (a publish needs a complete one) and
+  the candidates it did not count. `save()` names each changed node's checks from the last preview, as the
+  server requires of an agent's write, and refuses a node changed since that preview counted it; a preview
+  that fails keeps no checks. A member who cannot publish writes their proposals; in an agent's chat, the
+  write waits for the member's approval.
+- Every call names the project and data hub the pull resolved. Once `save()` succeeds the builder is spent:
+  every further call or write is refused, and the program pulls again.
+- A pull is checked as JSON before it parses (`databurst_cli.graph_document.document_problems`): a kind, key
+  or listed value this client does not know, a missing or null field, or a value of the wrong type (no
+  `"3"`, `3.0` or `true` for a number) stops it with `response_invalid`, listing every problem in
+  `details.problems`. Fields only the server sets (`origin`, `state`, `evidence_tables`, ...) are read back
+  as they came. The builder checks what it sends the same way, before sending.
+- The builder asks nothing again on its own. A refusal is raised as the server answered it: its code, its hint
+  and its details, `retry_after_s` among them when given. A preview already running is `graph_preview_running`.
+- A builder is for one thread.
+
 ## Versions
 
 Two versions, which move separately:
