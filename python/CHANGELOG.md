@@ -20,6 +20,19 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.3.0 (2026-12-11)
+
+### Bug Fixes
+
+- **sdk**: Add graph items once, check documents strictly, guard stale checks
+  ([`d4a2ad1`](https://github.com/data-burst/databurst-clients/commit/d4a2ad1bf248dbb7e92e1e799bc492fd238022d3))
+
+### Features
+
+- **sdk**: Write the business graph with GraphBuilder
+  ([`b52e165`](https://github.com/data-burst/databurst-clients/commit/b52e165b78d7a2c99a66d339bdb6ba1d6975a536))
+
+
 ## v0.2.0 (2026-12-11)
 
 ### Features
