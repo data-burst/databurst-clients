@@ -17,6 +17,7 @@ group = noun_group(
         _ops.ELT_MODEL_LIST,
         _ops.ELT_MODEL_MOVE,
         _ops.ELT_MODEL_PREVIEW,
+        _ops.ELT_MODEL_REBUILD,
         _ops.ELT_MODEL_RENAME,
         _ops.ELT_MODEL_RUN,
         _ops.ELT_MODEL_SAVE,

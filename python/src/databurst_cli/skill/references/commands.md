@@ -3224,6 +3224,33 @@ Usage: `databurst elt-model preview [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
+### databurst elt-model rebuild
+
+Rebuild the model from nothing: its table is dropped and its recorded reads reset to what it reads now.
+
+A role kept from the model by a table it no longer reads may then read it again. An incremental model loses the
+history it kept. Only this model: a model that reads it keeps what it recorded until it is rebuilt from nothing
+too. The members' build already queued is joined; a running one is not, since it builds without this. A
+business graph model is refused (409 ``model_managed_by_graph``): its own builds replace what it reads.
+
+Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
+
+```
+Examples:
+  databurst elt-model rebuild <model_id> --yes
+```
+
+Usage: `databurst elt-model rebuild MODEL_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `MODEL_ID` | yes | Model Id |
+| `--yes` |  | confirm: this removes or overwrites state |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ### databurst elt-model rename
 
 Rename Model
@@ -3520,7 +3547,7 @@ Usage: `databurst google-analytics-source list [OPTIONS]`
 
 ### databurst graph discard
 
-Discard the project's draft business graph and its suggestions; its reads answer the starter again.
+Discard the project's draft business graph and its decided suggestions; its reads answer the starter again.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -3577,7 +3604,8 @@ Usage: `databurst graph pieces [PROJECT_ID] [OPTIONS]`
 
 Start counting what publishing the draft (or candidate items on it, or a past version) would do.
 
-It publishes nothing. A past version is counted against the live one before a revert.
+It publishes nothing. A past version is counted against the live one before a revert, and the live version
+(`of: live`) over the tables as they are now before Build again.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -3610,7 +3638,8 @@ Usage: `databurst graph preview candidates [PROJECT_ID] [OPTIONS]`
 
 Start counting what publishing the draft (or candidate items on it, or a past version) would do.
 
-It publishes nothing. A past version is counted against the live one before a revert.
+It publishes nothing. A past version is counted against the live one before a revert, and the live version
+(`of: live`) over the tables as they are now before Build again.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -3637,11 +3666,39 @@ Usage: `databurst graph preview draft [PROJECT_ID] [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
+### databurst graph preview live
+
+Start counting what publishing the draft (or candidate items on it, or a past version) would do.
+
+It publishes nothing. A past version is counted against the live one before a revert, and the live version
+(`of: live`) over the tables as they are now before Build again.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+--wait polls graph_preview_get until status is done; it fails on failed.
+
+Usage: `databurst graph preview live [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--version INTEGER` | yes | Version |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--wait` |  | wait until it is done, polling its status |
+| `--timeout S` |  | seconds --wait may take before exit 4 (resumable) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ### databurst graph preview version
 
 Start counting what publishing the draft (or candidate items on it, or a past version) would do.
 
-It publishes nothing. A past version is counted against the live one before a revert.
+It publishes nothing. A past version is counted against the live one before a revert, and the live version
+(`of: live`) over the tables as they are now before Build again.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -3819,7 +3876,7 @@ Usage: `databurst graph status [PROJECT_ID] [OPTIONS]`
 Suggest a change to the business graph: an item as you would have it, your own words, or both.
 
 The item enters the draft as your proposal, at the revision you read. The project's publishers are told once
-an hour; `sent_to` names them, or is null when they could not be named.
+an hour; `sent_to` lists their ids, or is null when they could not be named.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -3926,6 +3983,63 @@ Usage: `databurst graph-preview get PROJECT_ID PREVIEW_ID [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
+## graph-suggestion
+
+### databurst graph-suggestion apply
+
+Apply a suggestion: put the changed item it holds into the draft, at the revision you read, and mark it applied.
+
+The item is saved as your change. A suggestion in words only, or whose item entered the draft as its sender's
+proposal, holds nothing to apply.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph-suggestion apply <project_id> <suggestion_id> --revision 3
+```
+
+Usage: `databurst graph-suggestion apply PROJECT_ID SUGGESTION_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `SUGGESTION_ID` | yes | Suggestion Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--revision INTEGER` | yes | The draft revision you read. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph-suggestion dismiss
+
+Dismiss a suggestion with your reason; its sender is told it. The draft does not change.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph-suggestion dismiss <project_id> <suggestion_id> --reason 'We say gift card'
+```
+
+Usage: `databurst graph-suggestion dismiss PROJECT_ID SUGGESTION_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `SUGGESTION_ID` | yes | Suggestion Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--reason STRING` | yes | Why you dismiss it; the sender reads it. Screened. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ## graph-version
 
 ### databurst graph-version cancel
@@ -3976,6 +4090,41 @@ Usage: `databurst graph-version get PROJECT_ID VERSION [OPTIONS]`
 | `VERSION` | yes | The version's number. |
 | `--data-hub STRING` |  | The data hub's id; required when the project has several. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
+| `--wait` |  | wait until it is done, polling its status |
+| `--timeout S` |  | seconds --wait may take before exit 4 (resumable) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph-version rebuild
+
+Build the live version again, unchanged, as a new version, resting on your preview of it (`of: live`).
+
+Use it once something outside the graph that kept items from being built is fixed: the reporting currency set,
+a missing table or column landed again. The preview counts what would now be built; the draft is not touched.
+A repeated `Idempotency-Key` answers the first.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+--wait polls graph_version_get until state is live or superseded; it fails on failed, cancelled.
+
+```
+Examples:
+  databurst graph-version rebuild <project_id> 4 --preview-id <preview_id>
+```
+
+Usage: `databurst graph-version rebuild PROJECT_ID VERSION [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `VERSION` | yes | The version's number. |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--preview-id STRING` | yes | The done preview of the live version (`of: live`). |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--idempotency-key TEXT` |  | repeat an earlier call: the server answers it again and creates nothing (default: a new key) |
 | `--wait` |  | wait until it is done, polling its status |
 | `--timeout S` |  | seconds --wait may take before exit 4 (resumable) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
@@ -5112,7 +5261,7 @@ Usage: `databurst org-view create [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `--base STRING` | yes | The persona view it starts from, `persona:<key>`: its Home, tool pages and sections come from it. |
-| `--main LIST` (repeat) | yes | The menu items people see first, in order; every other item goes under More. Home stays first. One of: home, sources, data-hubs, pipelines, schema, quality, sql, ask, reports, ai-connections. |
+| `--main LIST` (repeat) | yes | The menu items people see first, in order; every other item goes under More. Home stays first. One of: home, sources, data-hubs, business-graph, pipelines, schema, quality, sql, ask, reports, ai-connections. |
 | `--name STRING` | yes | The view's name; unique in the organization, in any case. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--idempotency-key TEXT` |  | repeat an earlier call: the server answers it again and creates nothing (default: a new key) |
@@ -5222,7 +5371,7 @@ Usage: `databurst org-view save VIEW_ID [OPTIONS]`
 |---|---|---|
 | `VIEW_ID` | yes | The org view's id: the uuid of its view id `org:<uuid>`. |
 | `--base STRING` | yes | The persona view it starts from, `persona:<key>`: its Home, tool pages and sections come from it. |
-| `--main LIST` (repeat) | yes | The menu items people see first, in order; every other item goes under More. Home stays first. One of: home, sources, data-hubs, pipelines, schema, quality, sql, ask, reports, ai-connections. |
+| `--main LIST` (repeat) | yes | The menu items people see first, in order; every other item goes under More. Home stays first. One of: home, sources, data-hubs, business-graph, pipelines, schema, quality, sql, ask, reports, ai-connections. |
 | `--name STRING` | yes | The view's name; unique in the organization, in any case. |
 | `--revision INTEGER` | yes | The revision read; 409 layout_revision_conflict when it has moved on. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |

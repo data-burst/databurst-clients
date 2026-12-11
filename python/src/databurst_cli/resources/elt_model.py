@@ -93,6 +93,14 @@ class EltModelResource(Resource):
         """Preview. ``databurst elt-model preview``."""
         return self._call(_ops.ELT_MODEL_PREVIEW, {'data_hub_uuid': data_hub_uuid, 'folder': folder, 'name': name, 'sql': sql}, project=project)
 
+    def rebuild(
+        self,
+        *,
+        model_id: str,
+    ) -> RunNowOut:
+        """Rebuild Model. ``databurst elt-model rebuild``."""
+        return self._call(_ops.ELT_MODEL_REBUILD, {'model_id': model_id})
+
     def rename(
         self,
         *,

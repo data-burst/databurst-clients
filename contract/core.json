@@ -5764,7 +5764,7 @@
     "type": "object"
    },
    "ClickHouseConnectedConfig": {
-    "description": "A ClickHouse server read over its native protocol (9440 with TLS, 9000 without); ``db_name`` is the login's.",
+    "description": "A server read over HTTPS when ``ssl_mode`` is ``verify-full`` and over HTTP when it is ``disable``.\n\nThe port is any the server serves on, usually 8443 with TLS and 8123 without; ``db_name`` is the login's database.",
     "properties": {
      "db_name": {
       "title": "Db Name",
@@ -8621,7 +8621,8 @@
      "nullable_key_column",
      "key_not_known_unique",
      "unknown_key_column",
-     "replica_identity_missing"
+     "replica_identity_missing",
+     "aggregate_state_finished"
     ],
     "title": "DestinationPreviewWarningCode",
     "type": "string"
@@ -9193,6 +9194,13 @@
      "reader_conflict",
      "reader_password_missing",
      "data_hub_name_unsafe",
+     "data_hub_engine_grants_off",
+     "data_hub_system_tables_open",
+     "data_hub_cluster_unsupported",
+     "model_builder_busy",
+     "builder_name_refused",
+     "builder_target_refused",
+     "builder_drop_refused",
      "lineage_window_too_large",
      "lineage_unreadable",
      "feature_not_in_plan",
@@ -9241,6 +9249,7 @@
      "session_revoke_failed",
      "member_role_unchanged",
      "member_access_unchanged",
+     "org_suspension_unchanged",
      "invitation_already_open",
      "reset_mail_unavailable",
      "otp_not_set",
@@ -9300,6 +9309,12 @@
      "notice_window",
      "trial_already_used",
      "trial_not_available",
+     "trial_not_running",
+     "trial_card_on_file",
+     "trial_end_not_later",
+     "trial_extension_too_long",
+     "trial_extension_total_exceeded",
+     "trial_end_past_cycle",
      "payment_method_required",
      "plan_not_offered",
      "billing_unavailable",
@@ -9357,12 +9372,15 @@
      "owner_answer_mismatch",
      "staff_read_unavailable",
      "staff_read_not_served",
+     "person_not_found",
      "view_as_not_configured",
      "view_as_kind_not_offered",
      "view_as_shopify_not_yet",
+     "view_as_org_suspended",
      "view_as_extension_used",
      "view_as_session_not_found",
      "view_as_session_ended",
+     "staff_tag_limit_reached",
      "plan_file_invalid",
      "plan_seed_invalid",
      "plan_exists",
@@ -9563,7 +9581,6 @@
      "oauth_access_denied",
      "oauth_scopes_missing",
      "account_already_a_source",
-     "reconnect_different_login",
      "token_rejected",
      "not_checked",
      "source_check_run_active",
@@ -9675,6 +9692,13 @@
      "personal_data_refused",
      "memory_off",
      "memory_known",
+     "learning_private",
+     "learning_without_tables",
+     "learning_in_graph",
+     "learning_rejected",
+     "learning_data_hubs",
+     "learning_confirm_unavailable",
+     "learning_graph_refused",
      "share_link_unavailable",
      "share_link_not_live",
      "share_rate_limited",
@@ -9698,10 +9722,15 @@
      "graph_preview_outdated",
      "graph_version_not_revertable",
      "graph_publish_blocked",
+     "graph_rebuild_drops_items",
+     "graph_rebuild_nothing_to_build",
      "graph_stock_metric_over_time",
      "model_managed_by_graph",
      "graph_version_state_invalid",
      "graph_version_models_changed",
+     "graph_suggestion_decided",
+     "graph_suggestion_not_applicable",
+     "graph_suggestion_item_changed",
      "stored_secret_unreadable"
     ],
     "title": "ErrorCode",
@@ -10829,6 +10858,18 @@
       "title": "Kind",
       "type": "string"
      },
+     "learning_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The agent's learning the item was confirmed from; kept through later edits until another confirmed learning changes it. Kept by the server; a written value is ignored.",
+      "title": "Learning Id"
+     },
      "name": {
       "maxLength": 100,
       "minLength": 1,
@@ -11099,6 +11140,18 @@
       "title": "Kind",
       "type": "string"
      },
+     "learning_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The agent's learning the item was confirmed from; kept through later edits until another confirmed learning changes it. Kept by the server; a written value is ignored.",
+      "title": "Learning Id"
+     },
      "name": {
       "maxLength": 100,
       "minLength": 1,
@@ -11258,6 +11311,18 @@
       "const": "concept",
       "title": "Kind",
       "type": "string"
+     },
+     "learning_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The agent's learning the item was confirmed from; kept through later edits until another confirmed learning changes it. Kept by the server; a written value is ignored.",
+      "title": "Learning Id"
      },
      "name": {
       "maxLength": 100,
@@ -11537,6 +11602,14 @@
       "title": "Hidden Parts",
       "type": "boolean"
      },
+     "left_out": {
+      "description": "With the starter: the connected sources whose pieces it leaves out. Empty for a stored draft, whose sources left out the pieces read lists.",
+      "items": {
+       "$ref": "#/components/schemas/GraphPieceLeftOut"
+      },
+      "title": "Left Out",
+      "type": "array"
+     },
      "nodes": {
       "items": {
        "discriminator": {
@@ -11632,7 +11705,8 @@
      "starter",
      "hidden_parts",
      "updated_by",
-     "updated_at"
+     "updated_at",
+     "left_out"
     ],
     "title": "GraphDraftOut",
     "type": "object"
@@ -11756,6 +11830,36 @@
       "title": "Hidden Parts",
       "type": "boolean"
      },
+     "left_out": {
+      "description": "With the starter: the connected sources whose pieces it leaves out. Empty for a stored draft, whose sources left out the pieces read lists.",
+      "items": {
+       "$ref": "#/components/schemas/GraphPieceLeftOut"
+      },
+      "title": "Left Out",
+      "type": "array"
+     },
+     "member_names": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The display name of each member this answer names (author, private_to, proposed_by, updated_by, suggested_by, sent_to, decided_by, published_by), by id; null for one no longer in the organization. Null when the names could not be looked up: the ids still stand.",
+      "title": "Member Names"
+     },
      "nodes": {
       "items": {
        "discriminator": {
@@ -11801,6 +11905,17 @@
       "maxItems": 2000,
       "title": "Nodes",
       "type": "array"
+     },
+     "preview": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphPreviewMark"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The newest preview of the draft, whatever its status: compare its revision with the draft's. Null when the graph has none (a preview is deleted once its checks expire)."
      },
      "revision": {
       "description": "The draft revision the document was read at.",
@@ -11859,7 +11974,10 @@
      "starter",
      "hidden_parts",
      "updated_by",
-     "updated_at"
+     "updated_at",
+     "left_out",
+     "member_names",
+     "preview"
     ],
     "title": "GraphDraftRead",
     "type": "object"
@@ -12107,6 +12225,18 @@
       "title": "Kind",
       "type": "string"
      },
+     "learning_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The agent's learning the item was confirmed from; kept through later edits until another confirmed learning changes it. Kept by the server; a written value is ignored.",
+      "title": "Learning Id"
+     },
      "name": {
       "maxLength": 100,
       "minLength": 1,
@@ -12250,6 +12380,18 @@
       "const": "entity",
       "title": "Kind",
       "type": "string"
+     },
+     "learning_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The agent's learning the item was confirmed from; kept through later edits until another confirmed learning changes it. Kept by the server; a written value is ignored.",
+      "title": "Learning Id"
      },
      "name": {
       "maxLength": 100,
@@ -12577,6 +12719,18 @@
       "title": "Kind",
       "type": "string"
      },
+     "learning_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The agent's learning the item was confirmed from; kept through later edits until another confirmed learning changes it. Kept by the server; a written value is ignored.",
+      "title": "Learning Id"
+     },
      "name": {
       "maxLength": 100,
       "minLength": 1,
@@ -12772,9 +12926,32 @@
    "GraphItemBuild": {
     "description": "Whether a bound item of the live version was built, and its tables.",
     "properties": {
+     "about": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotBuiltSubject"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "What the reason is about: a missing table or column (the table, the column, the pipe and source landing it), the item it waits for, or the construct it needs; null when built or about nothing."
+     },
      "built": {
       "title": "Built",
       "type": "boolean"
+     },
+     "detail": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The reason in a sentence, naming its table, column or item; null if built.",
+      "title": "Detail"
      },
      "item": {
       "title": "Item",
@@ -12804,6 +12981,8 @@
      "item",
      "built",
      "reason",
+     "detail",
+     "about",
      "tables"
     ],
     "title": "GraphItemBuild",
@@ -12907,6 +13086,89 @@
     "title": "GraphLeftOutValue",
     "type": "object"
    },
+   "GraphLiveCheck": {
+    "description": "An item's last check in the live version: the counts of the preview the version was published from.",
+    "properties": {
+     "check_id": {
+      "title": "Check Id",
+      "type": "string"
+     },
+     "counted_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "When its preview counted it; null for a check carried from a version published before a version kept its counting times.",
+      "title": "Counted At"
+     },
+     "counts": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "description": "By the count names of the grammar reference's check table.",
+      "title": "Counts",
+      "type": "object"
+     },
+     "item": {
+      "description": "A node, or a mapping of an entity (its `node`).",
+      "title": "Item",
+      "type": "string"
+     },
+     "node": {
+      "title": "Node",
+      "type": "string"
+     }
+    },
+    "required": [
+     "item",
+     "node",
+     "check_id",
+     "counted_at",
+     "counts"
+    ],
+    "title": "GraphLiveCheck",
+    "type": "object"
+   },
+   "GraphLiveFigures": {
+    "properties": {
+     "checks": {
+      "description": "Each item's last check, among the items you may see.",
+      "items": {
+       "$ref": "#/components/schemas/GraphLiveCheck"
+      },
+      "title": "Checks",
+      "type": "array"
+     },
+     "entities": {
+      "description": "Each matched entity's records, people and largest groups.",
+      "items": {
+       "$ref": "#/components/schemas/GraphEntityFigures"
+      },
+      "title": "Entities",
+      "type": "array"
+     },
+     "match_shares": {
+      "description": "Per source of each matched entity: where people are found.",
+      "items": {
+       "$ref": "#/components/schemas/GraphMatchShare"
+      },
+      "title": "Match Shares",
+      "type": "array"
+     }
+    },
+    "required": [
+     "checks",
+     "entities",
+     "match_shares"
+    ],
+    "title": "GraphLiveFigures",
+    "type": "object"
+   },
    "GraphLiveOut": {
     "properties": {
      "data_hub": {
@@ -12939,6 +13201,28 @@
       "description": "The live version; null until a version of the graph is live.",
       "title": "Live Version"
      },
+     "member_names": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The display name of each member this answer names (author, private_to, proposed_by, updated_by, suggested_by, sent_to, decided_by, published_by), by id; null for one no longer in the organization. Null when the names could not be looked up: the ids still stand.",
+      "title": "Member Names"
+     },
      "needs_publish": {
       "anyOf": [
        {
@@ -12956,7 +13240,8 @@
      "live_version",
      "live",
      "needs_publish",
-     "draft"
+     "draft",
+     "member_names"
     ],
     "title": "GraphLiveOut",
     "type": "object"
@@ -12976,6 +13261,17 @@
       },
       "title": "Edges",
       "type": "array"
+     },
+     "figures": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphLiveFigures"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The counts of the preview the version was published from, as you may see them. Null: not counted, the version was published before a version kept its figures."
      },
      "hidden_parts": {
       "description": "True when items your tables do not reach are left out; none is named.",
@@ -13060,7 +13356,8 @@
      "edges",
      "builds",
      "hidden_parts",
-     "rebuild_failing"
+     "rebuild_failing",
+     "figures"
     ],
     "title": "GraphLiveVersion",
     "type": "object"
@@ -13345,6 +13642,18 @@
       "const": "metric",
       "title": "Kind",
       "type": "string"
+     },
+     "learning_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The agent's learning the item was confirmed from; kept through later edits until another confirmed learning changes it. Kept by the server; a written value is ignored.",
+      "title": "Learning Id"
      },
      "name": {
       "maxLength": 100,
@@ -13662,7 +13971,8 @@
      "cli",
      "api_key",
      "agent_step",
-     "piece"
+     "piece",
+     "learning"
     ],
     "title": "GraphOrigin",
     "type": "string"
@@ -13820,6 +14130,107 @@
     "title": "GraphPiece",
     "type": "object"
    },
+   "GraphPieceColumns": {
+    "properties": {
+     "columns": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Columns",
+      "type": "array"
+     },
+     "table": {
+      "$ref": "#/components/schemas/GraphTable"
+     }
+    },
+    "required": [
+     "table",
+     "columns"
+    ],
+    "title": "GraphPieceColumns",
+    "type": "object"
+   },
+   "GraphPieceLeftOut": {
+    "description": "A connected source whose piece is not offered: why, and what it waits for.",
+    "properties": {
+     "columns": {
+      "description": "columns_missing: each landed table's columns the piece reads that are not there; empty otherwise.",
+      "items": {
+       "$ref": "#/components/schemas/GraphPieceColumns"
+      },
+      "title": "Columns",
+      "type": "array"
+     },
+     "mapping_limit": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "person_full: the most mappings the person entity holds; null otherwise.",
+      "title": "Mapping Limit"
+     },
+     "names_hidden": {
+      "description": "True when tables or columns of tables your roles do not reach are left out; none is named.",
+      "title": "Names Hidden",
+      "type": "boolean"
+     },
+     "reason": {
+      "$ref": "#/components/schemas/GraphPieceLeftOutReason"
+     },
+     "source_id": {
+      "title": "Source Id",
+      "type": "string"
+     },
+     "source_type": {
+      "description": "The connector, as configstore names its source type (stripe, hubspot).",
+      "title": "Source Type",
+      "type": "string"
+     },
+     "sources": {
+      "description": "several_sources: every source of the connector in the data hub, this one included; else empty.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Sources",
+      "type": "array"
+     },
+     "tables": {
+      "description": "tables_missing: the tables, as the source lands them, that have not landed; empty otherwise.",
+      "items": {
+       "$ref": "#/components/schemas/GraphTable"
+      },
+      "title": "Tables",
+      "type": "array"
+     }
+    },
+    "required": [
+     "source_id",
+     "source_type",
+     "reason",
+     "tables",
+     "columns",
+     "sources",
+     "mapping_limit",
+     "names_hidden"
+    ],
+    "title": "GraphPieceLeftOut",
+    "type": "object"
+   },
+   "GraphPieceLeftOutReason": {
+    "description": "Why a connected source's piece is not offered.",
+    "enum": [
+     "tables_missing",
+     "columns_missing",
+     "several_sources",
+     "person_full"
+    ],
+    "title": "GraphPieceLeftOutReason",
+    "type": "string"
+   },
    "GraphPiecesOut": {
     "properties": {
      "data_hub": {
@@ -13830,6 +14241,14 @@
       "description": "True when items your tables do not reach are left out; none is named.",
       "title": "Hidden Parts",
       "type": "boolean"
+     },
+     "left_out": {
+      "description": "The connected sources whose pieces are not offered, each with why and what it waits for.",
+      "items": {
+       "$ref": "#/components/schemas/GraphPieceLeftOut"
+      },
+      "title": "Left Out",
+      "type": "array"
      },
      "pieces": {
       "description": "The pieces of the project's connected sources whose items the draft does not map yet.",
@@ -13849,7 +14268,8 @@
      "data_hub",
      "revision",
      "pieces",
-     "hidden_parts"
+     "hidden_parts",
+     "left_out"
     ],
     "title": "GraphPiecesOut",
     "type": "object"
@@ -13938,6 +14358,17 @@
    "GraphPreviewItem": {
     "description": "One item's figures: a node, or a mapping of an entity (its ``node``).",
     "properties": {
+     "about": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotBuiltSubject"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "What the reason is about: a missing table or column (the table, the column, the pipe and source landing it), the item it waits for, or the construct it needs."
+     },
      "built": {
       "title": "Built",
       "type": "boolean"
@@ -14022,6 +14453,73 @@
     "title": "GraphPreviewItem",
     "type": "object"
    },
+   "GraphPreviewMark": {
+    "description": "The newest preview a read points at: what it counted and how far it got; its figures are its own read.",
+    "properties": {
+     "incomplete": {
+      "description": "Its starter's roles did not reach every source, so it counted only some: a publish refuses it.",
+      "title": "Incomplete",
+      "type": "boolean"
+     },
+     "of": {
+      "enum": [
+       "draft",
+       "candidates",
+       "version",
+       "live"
+      ],
+      "title": "Of",
+      "type": "string"
+     },
+     "preview_id": {
+      "title": "Preview Id",
+      "type": "string"
+     },
+     "revision": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The draft revision it counted, for a preview of the draft.",
+      "title": "Revision"
+     },
+     "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+     },
+     "status": {
+      "$ref": "#/components/schemas/GraphPreviewStatus"
+     },
+     "version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The version it counted, for a preview of a version or of the live one.",
+      "title": "Version"
+     }
+    },
+    "required": [
+     "preview_id",
+     "of",
+     "status",
+     "revision",
+     "version",
+     "started_at",
+     "incomplete"
+    ],
+    "title": "GraphPreviewMark",
+    "type": "object"
+   },
    "GraphPreviewOut": {
     "properties": {
      "cause": {
@@ -14083,7 +14581,8 @@
       "enum": [
        "draft",
        "candidates",
-       "version"
+       "version",
+       "live"
       ],
       "title": "Of",
       "type": "string"
@@ -14217,6 +14716,24 @@
      "items"
     ],
     "title": "GraphRebuildFailing",
+    "type": "object"
+   },
+   "GraphRebuildRequest": {
+    "additionalProperties": false,
+    "description": "Build again names the done preview of the live version (``of: live``) it rests on.",
+    "properties": {
+     "preview_id": {
+      "description": "The done preview of the live version (`of: live`).",
+      "maxLength": 36,
+      "minLength": 1,
+      "title": "Preview Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "preview_id"
+    ],
+    "title": "GraphRebuildRequest",
     "type": "object"
    },
    "GraphRecodePair": {
@@ -14380,6 +14897,18 @@
       "const": "relationship",
       "title": "Kind",
       "type": "string"
+     },
+     "learning_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The agent's learning the item was confirmed from; kept through later edits until another confirmed learning changes it. Kept by the server; a written value is ignored.",
+      "title": "Learning Id"
      },
      "name": {
       "maxLength": 100,
@@ -14945,6 +15474,18 @@
       "title": "Kind",
       "type": "string"
      },
+     "learning_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The agent's learning the item was confirmed from; kept through later edits until another confirmed learning changes it. Kept by the server; a written value is ignored.",
+      "title": "Learning Id"
+     },
      "name": {
       "maxLength": 100,
       "minLength": 1,
@@ -15313,6 +15854,18 @@
       "title": "Id",
       "type": "string"
      },
+     "learning_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The agent's learning the item was confirmed from; kept through later edits until another confirmed learning changes it. Kept by the server; a written value is ignored.",
+      "title": "Learning Id"
+     },
      "note": {
       "anyOf": [
        {
@@ -15411,11 +15964,70 @@
     "title": "GraphStatement",
     "type": "object"
    },
+   "GraphSuggestionApply": {
+    "additionalProperties": false,
+    "description": "Put a suggestion's held item into the draft, at the draft revision the publisher read.",
+    "properties": {
+     "revision": {
+      "description": "The draft revision you read.",
+      "minimum": 0.0,
+      "title": "Revision",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "revision"
+    ],
+    "title": "GraphSuggestionApply",
+    "type": "object"
+   },
+   "GraphSuggestionDismiss": {
+    "additionalProperties": false,
+    "description": "Turn a suggestion down; its sender is told the reason.",
+    "properties": {
+     "reason": {
+      "description": "Why you dismiss it; the sender reads it. Screened.",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ],
+    "title": "GraphSuggestionDismiss",
+    "type": "object"
+   },
    "GraphSuggestionOut": {
     "properties": {
      "data_hub": {
       "title": "Data Hub",
       "type": "string"
+     },
+     "decided_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided At"
+     },
+     "decided_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The publisher who applied or dismissed it; null while it waits, and for an item a confirmed learning found already in the draft as sent, which is applied with no row kept.",
+      "title": "Decided By"
      },
      "id": {
       "title": "Id",
@@ -15482,6 +16094,18 @@
       "description": "The changed node, when it names an item that is not the sender's: a publisher applies it or not.",
       "title": "Node"
      },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Why it was dismissed, as the publisher wrote it; null otherwise.",
+      "title": "Reason"
+     },
      "revision": {
       "description": "The draft revision after the suggestion entered it.",
       "title": "Revision",
@@ -15499,8 +16123,11 @@
         "type": "null"
        }
       ],
-      "description": "The display names of the project's publishers who are told; one notice per sender and hour. Null on the draft read, and when they could not be named: the notice still goes.",
+      "description": "The ids of the project's publishers who were told when it was sent; one notice per sender and hour. Null when they could not be named: the notice still went.",
       "title": "Sent To"
+     },
+     "state": {
+      "$ref": "#/components/schemas/GraphSuggestionState"
      },
      "statement": {
       "anyOf": [
@@ -15544,7 +16171,11 @@
      "text",
      "suggested_by",
      "suggested_at",
-     "sent_to"
+     "sent_to",
+     "state",
+     "decided_by",
+     "decided_at",
+     "reason"
     ],
     "title": "GraphSuggestionOut",
     "type": "object"
@@ -15653,6 +16284,16 @@
     ],
     "title": "GraphSuggestionRequest",
     "type": "object"
+   },
+   "GraphSuggestionState": {
+    "description": "Where a suggestion is: waiting for a publisher, or applied or dismissed by one.",
+    "enum": [
+     "waiting",
+     "applied",
+     "dismissed"
+    ],
+    "title": "GraphSuggestionState",
+    "type": "string"
    },
    "GraphTable": {
     "additionalProperties": false,
@@ -15927,6 +16568,17 @@
    },
    "GraphVersionNotBuilt": {
     "properties": {
+     "about": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NotBuiltSubject"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "What the reason is about: a missing table or column (the table, the column, the pipe and source landing it), the item it waits for, or the construct it needs."
+     },
      "detail": {
       "description": "The reason in a sentence, naming the table, column or item; never a value.",
       "title": "Detail",
@@ -16040,6 +16692,12 @@
       "title": "Not Built",
       "type": "array"
      },
+     "not_built_hidden": {
+      "default": false,
+      "description": "True when not-built items are left out of not_built; none is named. Those you can't see, and in the versions list every one unless you may publish: read the version for the ones you may see.",
+      "title": "Not Built Hidden",
+      "type": "boolean"
+     },
      "published_at": {
       "format": "date-time",
       "title": "Published At",
@@ -16117,6 +16775,204 @@
     "title": "GraphVersionOut",
     "type": "object"
    },
+   "GraphVersionRead": {
+    "properties": {
+     "cause": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "elt's run error code or refusal code, or what ended it; never the engine's text.",
+      "title": "Cause"
+     },
+     "change_kind": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ChangeKind"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "data_hub": {
+      "title": "Data Hub",
+      "type": "string"
+     },
+     "deadline_at": {
+      "description": "When a version still applying or building fails as timed out.",
+      "format": "date-time",
+      "title": "Deadline At",
+      "type": "string"
+     },
+     "ended_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "When it failed, was cancelled or was superseded.",
+      "title": "Ended At"
+     },
+     "failed_items": {
+      "description": "When it failed, the items whose tables were not built.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Failed Items",
+      "type": "array"
+     },
+     "failure_code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "When it failed: graph_build_failed, graph_build_timed_out, or an identity failure (graph_identity_group_cap, graph_identity_not_converged, graph_identity_source_empty).",
+      "title": "Failure Code"
+     },
+     "hidden_parts": {
+      "description": "True when the version changes a part you can't see: only its number, state and times are shown.",
+      "title": "Hidden Parts",
+      "type": "boolean"
+     },
+     "live_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Live At"
+     },
+     "member_names": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The display name of each member this answer names (author, private_to, proposed_by, updated_by, suggested_by, sent_to, decided_by, published_by), by id; null for one no longer in the organization. Null when the names could not be looked up: the ids still stand.",
+      "title": "Member Names"
+     },
+     "not_built": {
+      "description": "Every bound item this version builds no table for, with the compile's reason: a mapped table or column that does not exist, a construct not built yet, an item it reads that is not built.",
+      "items": {
+       "$ref": "#/components/schemas/GraphVersionNotBuilt"
+      },
+      "title": "Not Built",
+      "type": "array"
+     },
+     "not_built_hidden": {
+      "default": false,
+      "description": "True when not-built items are left out of not_built; none is named. Those you can't see, and in the versions list every one unless you may publish: read the version for the ones you may see.",
+      "title": "Not Built Hidden",
+      "type": "boolean"
+     },
+     "published_at": {
+      "format": "date-time",
+      "title": "Published At",
+      "type": "string"
+     },
+     "published_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Published By"
+     },
+     "revision": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Revision"
+     },
+     "run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "elt's build of its tables; null when nothing needed building.",
+      "title": "Run Id"
+     },
+     "state": {
+      "$ref": "#/components/schemas/GraphVersionState"
+     },
+     "unserved_cubes": {
+      "description": "Built but not live: the entities whose cube the metric model cannot serve yet (no role reads its table, or its table is not listed); it goes live once they are served.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Unserved Cubes",
+      "type": "array"
+     },
+     "version": {
+      "title": "Version",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "version",
+     "data_hub",
+     "state",
+     "published_at",
+     "deadline_at",
+     "live_at",
+     "ended_at",
+     "run_id",
+     "hidden_parts",
+     "revision",
+     "change_kind",
+     "published_by",
+     "failure_code",
+     "cause",
+     "failed_items",
+     "unserved_cubes",
+     "not_built",
+     "member_names"
+    ],
+    "title": "GraphVersionRead",
+    "type": "object"
+   },
    "GraphVersionState": {
     "enum": [
      "applying",
@@ -16135,6 +16991,39 @@
       "title": "Data Hub",
       "type": "string"
      },
+     "member_names": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The display name of each member this answer names (author, private_to, proposed_by, updated_by, suggested_by, sent_to, decided_by, published_by), by id; null for one no longer in the organization. Null when the names could not be looked up: the ids still stand.",
+      "title": "Member Names"
+     },
+     "preview": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphPreviewMark"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The newest preview of a past version (before a revert) or of the live one (before Build again), whatever its status. Null when the graph has none."
+     },
      "versions": {
       "description": "Newest first, at most 100.",
       "items": {
@@ -16146,7 +17035,9 @@
     },
     "required": [
      "data_hub",
-     "versions"
+     "versions",
+     "member_names",
+     "preview"
     ],
     "title": "GraphVersionsOut",
     "type": "object"
@@ -16832,6 +17723,28 @@
      "access_token"
     ],
     "title": "LinkedInPagesConnectedConfig",
+    "type": "object"
+   },
+   "LivePreview": {
+    "additionalProperties": false,
+    "description": "The live version counted again over the tables as they are now, before Build again; ``version`` is it.",
+    "properties": {
+     "of": {
+      "const": "live",
+      "title": "Of",
+      "type": "string"
+     },
+     "version": {
+      "minimum": 1.0,
+      "title": "Version",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "of",
+     "version"
+    ],
+    "title": "LivePreview",
     "type": "object"
    },
    "LockedUntil": {
@@ -17734,6 +18647,7 @@
      "home",
      "sources",
      "data-hubs",
+     "business-graph",
      "pipelines",
      "schema",
      "quality",
@@ -21043,10 +21957,84 @@
      "calendar_missing",
      "reporting_currency_required",
      "value_types_differ",
-     "column_name_taken"
+     "column_name_taken",
+     "item_private"
     ],
     "title": "NotBuiltReason",
     "type": "string"
+   },
+   "NotBuiltSubject": {
+    "additionalProperties": false,
+    "description": "What a not-built reason is about, as fields a fix links by; each is set only when the reason knows it.\n\n``table_missing`` names the ``table``; ``column_missing`` the ``table``, the ``column`` and, for a landed table,\nthe ``pipe`` that lands it and that pipe's ``source``. A table the data hub no longer has names no pipe.\n``dependency_not_built`` names the item it ``waits_for``, ``construct_not_built`` the construct, its ``shape``.",
+    "properties": {
+     "column": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Column"
+     },
+     "pipe": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pipe"
+     },
+     "shape": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shape"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     },
+     "table": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphTable"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "waits_for": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Waits For"
+     }
+    },
+    "title": "NotBuiltSubject",
+    "type": "object"
    },
    "NotFormEditable": {
     "description": "Why the form shows a metric or a table read-only; edit it in the YAML.",
@@ -22032,7 +23020,7 @@
       "items": {
        "$ref": "#/components/schemas/MenuKey"
       },
-      "maxItems": 10,
+      "maxItems": 11,
       "title": "Main",
       "type": "array"
      },
@@ -22092,7 +23080,7 @@
       "items": {
        "$ref": "#/components/schemas/MenuKey"
       },
-      "maxItems": 10,
+      "maxItems": 11,
       "title": "Main",
       "type": "array"
      },
@@ -27671,7 +28659,8 @@
      "semantic",
      "builtin_writer",
      "model_writer",
-     "model_compiler"
+     "model_compiler",
+     "model_builder"
     ],
     "title": "PrincipalKind",
     "type": "string"
@@ -47902,6 +48891,68 @@
     }
    }
   },
+  "/api/elt/models/{model_id}/rebuild": {
+   "post": {
+    "description": "Rebuild the model from nothing: its table is dropped and its recorded reads reset to what it reads now.\n\nA role kept from the model by a table it no longer reads may then read it again. An incremental model loses the\nhistory it kept. Only this model: a model that reads it keeps what it recorded until it is rebuilt from nothing\ntoo. The members' build already queued is joined; a running one is not, since it builds without this. A\nbusiness graph model is refused (409 ``model_managed_by_graph``): its own builds replace what it reads.",
+    "operationId": "elt_model_rebuild",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "minLength": 1,
+       "title": "Model Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunNowOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Rebuild Model",
+    "tags": [
+     "elt"
+    ],
+    "x-databay-client": {
+     "agent": "shared",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": true,
+     "examples": [
+      "databurst elt-model rebuild <model_id> --yes"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "elt-model",
+     "verb": "rebuild"
+    }
+   }
+  },
   "/api/elt/models/{model_id}/run": {
    "post": {
     "description": "Build the model's data hub now; join the build already running or queued.",
@@ -55211,7 +56262,7 @@
   },
   "/api/semantic/projects/{project_id}/graph/draft": {
    "delete": {
-    "description": "Discard the project's draft business graph and its suggestions; its reads answer the starter again.",
+    "description": "Discard the project's draft business graph and its decided suggestions; its reads answer the starter again.",
     "operationId": "graph_discard",
     "parameters": [
      {
@@ -55586,7 +56637,7 @@
   },
   "/api/semantic/projects/{project_id}/graph/draft/suggestions": {
    "post": {
-    "description": "Suggest a change to the business graph: an item as you would have it, your own words, or both.\n\nThe item enters the draft as your proposal, at the revision you read. The project's publishers are told once\nan hour; `sent_to` names them, or is null when they could not be named.",
+    "description": "Suggest a change to the business graph: an item as you would have it, your own words, or both.\n\nThe item enters the draft as your proposal, at the revision you read. The project's publishers are told once\nan hour; `sent_to` lists their ids, or is null when they could not be named.",
     "operationId": "graph_suggest",
     "parameters": [
      {
@@ -55680,6 +56731,226 @@
      "noun": "graph",
      "project": "path:project_id",
      "verb": "suggest"
+    }
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/draft/suggestions/{suggestion_id}/apply": {
+   "post": {
+    "description": "Apply a suggestion: put the changed item it holds into the draft, at the revision you read, and mark it applied.\n\nThe item is saved as your change. A suggestion in words only, or whose item entered the draft as its sender's\nproposal, holds nothing to apply.",
+    "operationId": "graph_suggestion_apply",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "suggestion_id",
+      "required": true,
+      "schema": {
+       "maxLength": 36,
+       "minLength": 1,
+       "title": "Suggestion Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "The data hub's id; required when the project has several.",
+      "in": "query",
+      "name": "data_hub",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "The data hub's id; required when the project has several.",
+       "title": "Data Hub"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GraphSuggestionApply"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphSuggestionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "graph_check_missing (items): the agent wrote bound items no check covers; graph_learning_tables_unknown (items): the agent changed shared items in a run whose tables read are not all known; permission_denied (items): a member who cannot publish changed items that are not their own proposals; or permission_denied: the token's client cannot write the business graph"
+     },
+     "404": {
+      "description": "resource_not_visible: the draft has no such suggestion, or no such data hub"
+     },
+     "409": {
+      "description": "graph_suggestion_decided (state): it was already applied or dismissed; graph_suggestion_not_applicable: it holds no changed item; or draft_changed: the draft changed since the named revision (changed_by, changed_at)"
+     },
+     "422": {
+      "description": "ambiguous_data_hub (data_hubs): the project has several data hubs; name one"
+     },
+     "503": {
+      "description": "access_check_unavailable: the project's access could not be checked; retry"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Post Suggestion Apply",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "shared",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph-suggestion apply <project_id> <suggestion_id> --revision 3"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph-suggestion",
+     "project": "path:project_id",
+     "verb": "apply"
+    }
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/draft/suggestions/{suggestion_id}/dismiss": {
+   "post": {
+    "description": "Dismiss a suggestion with your reason; its sender is told it. The draft does not change.",
+    "operationId": "graph_suggestion_dismiss",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "suggestion_id",
+      "required": true,
+      "schema": {
+       "maxLength": 36,
+       "minLength": 1,
+       "title": "Suggestion Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "The data hub's id; required when the project has several.",
+      "in": "query",
+      "name": "data_hub",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "The data hub's id; required when the project has several.",
+       "title": "Data Hub"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GraphSuggestionDismiss"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphSuggestionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "permission_denied: the token's client cannot write the business graph"
+     },
+     "404": {
+      "description": "resource_not_visible: the draft has no such suggestion, or no such data hub"
+     },
+     "409": {
+      "description": "graph_suggestion_decided (state): it was already applied or dismissed"
+     },
+     "422": {
+      "description": "personal_data_refused (fields): the reason holds personal data"
+     },
+     "503": {
+      "description": "access_check_unavailable: the project's access could not be checked; retry"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Post Suggestion Dismiss",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "shared",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph-suggestion dismiss <project_id> <suggestion_id> --reason 'We say gift card'"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph-suggestion",
+     "project": "path:project_id",
+     "verb": "dismiss"
     }
    }
   },
@@ -55778,7 +57049,7 @@
   },
   "/api/semantic/projects/{project_id}/graph/preview": {
    "post": {
-    "description": "Start counting what publishing the draft (or candidate items on it, or a past version) would do.\n\nIt publishes nothing. A past version is counted against the live one before a revert.",
+    "description": "Start counting what publishing the draft (or candidate items on it, or a past version) would do.\n\nIt publishes nothing. A past version is counted against the live one before a revert, and the live version\n(`of: live`) over the tables as they are now before Build again.",
     "operationId": "graph_preview",
     "parameters": [
      {
@@ -55821,6 +57092,7 @@
          "mapping": {
           "candidates": "#/components/schemas/CandidatesPreview",
           "draft": "#/components/schemas/DraftPreview",
+          "live": "#/components/schemas/LivePreview",
           "version": "#/components/schemas/VersionPreview"
          },
          "propertyName": "of"
@@ -55834,6 +57106,9 @@
          },
          {
           "$ref": "#/components/schemas/VersionPreview"
+         },
+         {
+          "$ref": "#/components/schemas/LivePreview"
          }
         ],
         "title": "Body"
@@ -55857,7 +57132,7 @@
       "description": "resource_not_visible: no such data hub, or no such version of the graph"
      },
      "409": {
-      "description": "graph_preview_running (preview_id, started_at): a preview of the project is running; draft_changed; or graph_version_not_revertable (version, state): the version was never live, or is live"
+      "description": "graph_preview_running (preview_id, started_at): a preview of the project is running; draft_changed; graph_version_not_revertable (version, state): the version was never live, or is live; for of live, graph_version_state_invalid (version, state): it is not the live version, or graph_rebuild_nothing_to_build: building it again would change nothing"
      },
      "422": {
       "description": "graph_invalid (errors), graph_construct_unknown (constructs, errors), graph_data_hub_mismatch (items), personal_data_refused (fields), or ambiguous_data_hub"
@@ -56413,7 +57688,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/GraphVersionOut"
+         "$ref": "#/components/schemas/GraphVersionRead"
         }
        }
       },
@@ -56552,6 +57827,160 @@
      "noun": "graph-version",
      "project": "path:project_id",
      "verb": "cancel"
+    }
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/versions/{version}/rebuild": {
+   "post": {
+    "description": "Build the live version again, unchanged, as a new version, resting on your preview of it (`of: live`).\n\nUse it once something outside the graph that kept items from being built is fixed: the reporting currency set,\na missing table or column landed again. The preview counts what would now be built; the draft is not touched.\nA repeated `Idempotency-Key` answers the first.",
+    "operationId": "graph_version_rebuild",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "The version's number.",
+      "in": "path",
+      "name": "version",
+      "required": true,
+      "schema": {
+       "description": "The version's number.",
+       "minimum": 1,
+       "title": "Version",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "The data hub's id; required when the project has several.",
+      "in": "query",
+      "name": "data_hub",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "The data hub's id; required when the project has several.",
+       "title": "Data Hub"
+      }
+     },
+     {
+      "description": "On a create, repeating a request with the same key within 24 hours returns the first answer and creates nothing, and the same key with a different request is a 409 `idempotency_key_reused`. Any other route says what the key does in its own description.",
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 100,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "On a create, repeating a request with the same key within 24 hours returns the first answer and creates nothing, and the same key with a different request is a 409 `idempotency_key_reused`. Any other route says what the key does in its own description.",
+       "title": "Idempotency-Key"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GraphRebuildRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphVersionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "permission_denied: you may not publish the project's model"
+     },
+     "404": {
+      "description": "resource_not_visible (version): the graph has no such version"
+     },
+     "409": {
+      "description": "graph_version_state_invalid (version, state): it is not the live version; graph_version_building (version, started_at, deadline_at); graph_preview_running (preview_id, started_at); graph_preview_unavailable (cause: missing, expired, failed, incomplete); graph_preview_outdated (preview_version, version, cause: other_version, not_built_changed); graph_rebuild_nothing_to_build; graph_rebuild_drops_items (items); graph_publish_blocked (mappings); model_name_taken (names); idempotency_key_reused"
+     },
+     "422": {
+      "description": "graph_invalid (errors): the body is outside its schema; or graph_invalid (version, errors): the live version does not fit the current grammar, so it cannot be built again"
+     },
+     "503": {
+      "description": "graph_preview_unavailable (cause): the data hub's tables could not be read; or access_check_unavailable"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Post Rebuild",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "shared",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph-version rebuild <project_id> 4 --preview-id <preview_id>"
+     ],
+     "idempotent": true,
+     "kind": "exposed",
+     "noun": "graph-version",
+     "project": "path:project_id",
+     "verb": "rebuild",
+     "wait": {
+      "bind": {
+       "data_hub": "/data_hub",
+       "project_id": "path:project_id",
+       "version": "/version"
+      },
+      "conditional": {},
+      "error_field": "/failure_code",
+      "failure": [
+       "failed",
+       "cancelled"
+      ],
+      "field": "/state",
+      "pending": [
+       "applying",
+       "building"
+      ],
+      "status_operation": "graph_version_get",
+      "success": [
+       "live",
+       "superseded"
+      ]
+     }
     }
    }
   },

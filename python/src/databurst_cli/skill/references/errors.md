@@ -139,7 +139,10 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `block_not_open` | 1 | fix_and_retry | none |  | Open the conversation again to see how this step ended. |
 | `board_not_found` | 1 | fix_and_retry | none |  | List the dashboards and pick one you can see. |
 | `budget_below_usage` | 1 | fix_and_retry | none |  | Confirm to pause the project, or set a budget at or above current. |
-| `built_table_restricted_upstream` | 1 | fix_and_retry | none |  | Let the role read the upstream table in full, or grant it the upstream table instead of the built one. |
+| `builder_drop_refused` | 1 | ask_human | partial |  | Ask your administrator to check the analytics server's tables for this data hub. |
+| `builder_name_refused` | 1 | fix_and_retry | none |  | Check that every source and model this model reads still exists, then run it again. |
+| `builder_target_refused` | 1 | fix_and_retry | none |  | Rename the model so its name is plain letters, digits and underscores with no reserved part. |
+| `built_table_restricted_upstream` | 1 | fix_and_retry | none |  | Let the role read the upstream table in full, grant it that table instead, or rebuild a model that stopped reading it. |
 | `builtin_not_found` | 1 | fix_and_retry | none |  | Pick a built-in dashboard from the list. |
 | `card_already_on_board` | 1 | fix_and_retry | none |  | The card is already on this dashboard; nothing to add. |
 | `card_not_found` | 1 | fix_and_retry | none |  | Pick a card key the dashboard has. |
@@ -197,13 +200,16 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `dashboard_query_failed` | 6 | retry | none | 2 | Retry; contact support if it keeps failing. |
 | `data_hub_access_unavailable` | 6 | retry | none | 3 | Retry after the Retry-After interval. |
 | `data_hub_admin_refused` | 1 | ask_human | none |  | Ask your administrator to check the analytics server's admin account. |
+| `data_hub_cluster_unsupported` | 1 | ask_human | none |  | Ask your administrator: team models cannot build on a clustered analytics server yet. |
 | `data_hub_credential_rejected` | 1 | ask_human | none |  | Ask your org admin to re-run the data hub access reconcile. |
+| `data_hub_engine_grants_off` | 1 | ask_human | none |  | Ask your administrator to turn on engine grants on the analytics server. |
 | `data_hub_name_unsafe` | 1 | ask_human | none |  | Ask your administrator to check this data hub's database name. |
 | `data_hub_not_in_project` | 1 | fix_and_retry | none |  | Pick a data hub available in this project. |
 | `data_hub_not_queryable` | 1 | fix_and_retry | none |  | Pick a managed data hub on your organization's analytics server; only those can be queried. |
 | `data_hub_not_visible` | 1 | fix_and_retry | none |  | Pick a data hub from this project's list. |
 | `data_hub_required` | 1 | fix_and_retry | none |  | Name one of the project's data hubs. |
 | `data_hub_setup_invalid` | 1 | ask_human | none |  | Ask your administrator to fix the data hub settings; retrying will not help. |
+| `data_hub_system_tables_open` | 1 | ask_human | none |  | Ask your administrator to close the analytics server's system tables. |
 | `data_hub_unavailable` | 6 | retry | none | 3 | Retry after the Retry-After interval. |
 | `data_hubs_not_ready` | 6 | retry | none | 3 | Retry after the Retry-After interval. |
 | `database_connection_failed` | 1 | fix_and_retry | none |  | Check the host, port, credentials and firewall rules for the failure detail names, then try again. |
@@ -303,7 +309,12 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_preview_running` | 1 | do_first | none |  | Wait for the running preview to finish, then start yours. |
 | `graph_preview_unavailable` | 6 | retry | none | 1 | Start a new preview of the graph. |
 | `graph_publish_blocked` | 1 | fix_and_retry | none |  | Give each listed mapping an order that picks one row per key, then preview and publish again. |
+| `graph_rebuild_drops_items` | 1 | fix_and_retry | none |  | Bring back what each listed item reads, or publish a draft that changes them, then build again. |
+| `graph_rebuild_nothing_to_build` | 1 | fix_and_retry | none |  | Fix what the items not built need, such as a source's sync or a setting, then build again. |
 | `graph_stock_metric_over_time` | 1 | fix_and_retry | none |  | Query this metric without a time dimension. |
+| `graph_suggestion_decided` | 1 | fix_and_retry | none |  | Read the draft's suggestions again; this one was already applied or dismissed. |
+| `graph_suggestion_item_changed` | 1 | fix_and_retry | none |  | Read the item as it is now, then make the change yourself or dismiss the suggestion. |
+| `graph_suggestion_not_applicable` | 1 | fix_and_retry | none |  | Make the change in the draft yourself, or dismiss the suggestion. |
 | `graph_version_building` | 1 | do_first | none |  | Wait for the building version to finish, or cancel it, then publish again. |
 | `graph_version_models_changed` | 1 | fix_and_retry | none |  | Send the models first sent for this version, and give a changed model a new name. |
 | `graph_version_not_revertable` | 1 | fix_and_retry | none |  | List the versions and revert to one that was live before the live one. |
@@ -344,6 +355,13 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `landed_tables_unreadable` | 1 | fix_and_retry | none |  | Fix the data hub's connection settings or its user's access as detail says, then retry. |
 | `last_admin` | 1 | do_first | none |  | Make another member an admin first. |
 | `layout_revision_conflict` | 1 | fix_and_retry | none |  | Read the current layout from the answer, reapply your change to it, then send it again. |
+| `learning_confirm_unavailable` | 6 | retry | none | 3 | Wait a moment, then confirm the learning again. |
+| `learning_data_hubs` | 1 | ask_human | none |  | Suggest it to each data hub's business graph in your own words instead. |
+| `learning_graph_refused` | 1 | fix_and_retry | none |  | Do what graph_code asks of the business graph, then confirm the learning again. |
+| `learning_in_graph` | 1 | ask_human | none |  | Nothing to do: the business graph already holds this change. |
+| `learning_private` | 1 | ask_human | none |  | Ask a member who may publish the business graph to state it, so it is shared, then confirm it. |
+| `learning_rejected` | 1 | ask_human | none |  | Talk to the person who removed it; suggest it again in your own words if they agree. |
+| `learning_without_tables` | 1 | ask_human | none |  | Suggest it to the business graph in your own words instead. |
 | `leftover_check_unavailable` | 6 | retry | none | 3 | Check that the database is reachable, then check again. |
 | `leftover_not_found` | 1 | fix_and_retry | none |  | Reload the list; this leftover is already resolved or is not in your project. |
 | `leftover_source_gone` | 1 | ask_human | none |  | Drop it on the database yourself with the SQL shown, then dismiss it. |
@@ -374,6 +392,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `missing_meter_values` | 1 | fix_and_retry | none |  | Set a value for each meter listed in problems. |
 | `missing_param` | 1 | fix_and_retry | none |  | Bind the parameter to a filter, or give it a fixed value. |
 | `missing_sources` | 1 | do_first | none |  | Connect the sources listed in missing. |
+| `model_builder_busy` | 6 | retry | none | 3 | Retry once the project's other model build has finished. |
 | `model_check_unavailable` | 6 | retry | none | 3 | Retry in a moment; nothing was saved. |
 | `model_data_hub_unusable` | 1 | do_first | none |  | Pick a data hub this project uses and that is ready, then save again. |
 | `model_in_git` | 1 | ask_human | none |  | Edit this model in its repository; the server syncs the change. |
@@ -430,12 +449,13 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `org_claim_invalid` | 1 | do_first | none |  | Sign in again; if this persists, contact support. |
 | `org_create_daily_limit` | 1 | do_first | none |  | Wait for the Retry-After interval, then create it again. |
 | `org_create_limit` | 1 | ask_human | none |  | The limit for new organizations is reached; ask an admin of an existing one to add you. |
-| `org_disabled` | 1 | ask_human | none |  | This organization is disabled; pick another one or contact support. |
+| `org_disabled` | 1 | ask_human | none |  | This organization is suspended; contact support. |
 | `org_domain_claimed` | 1 | ask_human | partial |  | Ask an admin of the organization that holds your email domain to invite you. |
 | `org_key_conflict` | 6 | retry | none | 1 | Send the request again. |
 | `org_not_found` | 1 | ask_human | none |  | Sign in again; if this persists, contact support. |
 | `org_not_member` | 1 | fix_and_retry | none |  | Pick one of the organizations you belong to. |
 | `org_required` | 1 | do_first | none |  | Create or join an organization in the web app first. |
+| `org_suspension_unchanged` | 1 | fix_and_retry | none |  | Reload the organization's status; the change you asked for is already in place. |
 | `org_visible_destination` | 1 | fix_and_retry | none |  | Confirm with acknowledge_org_visible=true, or pick a destination of this project. |
 | `organization_data_hub_unmapped` | 1 | ask_human | none |  | Contact support; the organization maps to no data hub database. |
 | `organization_required` | 1 | ask_human | none |  | Ask an admin to add you to an organization, then sign in again. |
@@ -456,6 +476,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `payg_not_allowed` | 1 | fix_and_retry | none |  | Move the organization to a plan that allows overage, or keep within the limit. |
 | `payment_method_required` | 1 | do_first | none |  | Add a payment method on the Billing page, then try again. |
 | `permission_denied` | 1 | ask_human | none |  | Ask an admin for the role this action needs. |
+| `person_not_found` | 1 | fix_and_retry | none |  | Search for the person by email and open the match. |
 | `persona_unknown` | 1 | fix_and_retry | none |  | Pick one of the live persona views that databurst view list shows. |
 | `personal_data_refused` | 1 | fix_and_retry | none |  | Remove the email address or phone number from the named fields, then send it again. |
 | `personal_login_dropping` | 6 | retry | none | 3 | Your previous login for this data hub is still being removed; try again in a minute. |
@@ -534,7 +555,6 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `rebuild_in_progress` | 1 | do_first | none |  | Wait for the pipe's open rebuild or migration to finish, then try again. |
 | `rebuild_source_invalid` | 1 | fix_and_retry | none |  | Pick a rebuild source this pipe supports. |
 | `reconnect_different_account` | 1 | fix_and_retry | none |  | Pick the source's own account when reconnecting. |
-| `reconnect_different_login` | 1 | fix_and_retry | none |  | Sign in again with the login this source was set up with. |
 | `reconnect_wrong_type` | 1 | fix_and_retry | none |  | Reconnect with a source of the same type. |
 | `removed_setting` | 1 | ask_human | none |  | Ask an operator to remove the setting named in setting from the environment. |
 | `replication_key_outside_identity` | 1 | fix_and_retry | none |  | Choose a replication key within the reader's identity columns, or create the pipe without reader_id. |
@@ -669,6 +689,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `staff_reauth_required` | 1 | do_first | none |  | Sign in to the staff console again with your one-time code, then retry. |
 | `staff_request_not_found` | 1 | fix_and_retry | none |  | Check the request key: no staff change was made under it. |
 | `staff_required` | 1 | do_first | none |  | Sign in to the staff console and retry from there. |
+| `staff_tag_limit_reached` | 1 | do_first | none |  | Remove a tag from this organization, then add the new one. |
 | `stored_secret_unreadable` | 1 | ask_human | none |  | Ask the operator to restore the server's secret key, or send the change again as a new version. |
 | `stream_not_found` | 1 | fix_and_retry | none |  | Pick a stream the source has. |
 | `subscription_changed` | 6 | retry | none | 3 | Retry; the subscription changed while this ran. |
@@ -686,7 +707,13 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `too_many_currencies` | 1 | fix_and_retry | none |  | Filter the card to fewer currencies. |
 | `too_many_properties` | 1 | fix_and_retry | none |  | Sync fewer properties in this connection. |
 | `trial_already_used` | 1 | ask_human | none |  | Add a payment method and choose a plan; each organization and email gets one trial. |
+| `trial_card_on_file` | 1 | ask_human | none |  | This organization has a payment method on file, so its trial already ends into its plan. |
+| `trial_end_not_later` | 1 | fix_and_retry | none |  | Pick a day after the trial's current end. |
+| `trial_end_past_cycle` | 1 | fix_and_retry | none |  | Pick an earlier day; the error names the latest day the trial's billing cycle allows. |
+| `trial_extension_too_long` | 1 | fix_and_retry | none |  | Pick an earlier day; the error names the most days one extension may add. |
+| `trial_extension_total_exceeded` | 1 | fix_and_retry | none |  | Pick an earlier day; the error names the latest day this trial may reach. |
 | `trial_not_available` | 1 | ask_human | none |  | Reload the plans page; a trial starts only from the free or paused plan with a verified email. |
+| `trial_not_running` | 1 | ask_human | none |  | This organization has no trial running, so there is nothing to extend. |
 | `turn_in_progress` | 1 | do_first | none |  | Wait for the running turn to finish, then send the message again. |
 | `turn_not_retryable` | 1 | fix_and_retry | none |  | Send the message again as a new message. |
 | `unknown_data_hub` | 1 | fix_and_retry | none |  | Name only data hubs you have in the SQL. |
@@ -713,6 +740,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `view_as_metadata_only` | 1 | ask_human | none |  | Ask a staff member with an admin view-as session to look at this data. |
 | `view_as_not_applicable` | 1 | ask_human | none |  | Use your own staff console sign-in for this; a view-as session cannot. |
 | `view_as_not_configured` | 1 | ask_human | none |  | Ask an engineer to give this install's staff service its view-as signing key. |
+| `view_as_org_suspended` | 1 | fix_and_retry | none |  | Start a read-only session; the organization is suspended. |
 | `view_as_read_only` | 1 | ask_human | none |  | Ask a staff member with an admin view-as session, or the organization's admin, to make this change. |
 | `view_as_session_ended` | 1 | do_first | none |  | Start a new session with a new reason to keep looking. |
 | `view_as_session_not_found` | 1 | do_first | none |  | Start a new view-as session. |
@@ -824,6 +852,7 @@ A pipe that fails records one of these in `error_code`; a wait that ends on the 
 | `source_auth_failed` | fix_and_retry | unknown |  | Update the source's username and password, then retry the pipe. |
 | `source_binlog_status_unreadable` | ask_human | none |  | Ask the database administrator to grant REPLICATION CLIENT to the pipe's user, then restart the pipe. |
 | `source_cdc_cleanup_passed` | ask_human | none |  | Raise the source's CDC cleanup retention, then resync the pipe to copy the table again. |
+| `source_changed_during_read` | retry | none | 3 | Wait for the next run, which reads the table again. |
 | `source_column_reserved` | fix_and_retry | none |  | Rename the source column, or create a new pipe that leaves it out. |
 | `source_database_dropped` | do_first | partial |  | Once the database is back, resync the pipe (a rebuild from the snapshot source) to copy it again. |
 | `source_host_changed_live_pipe` | do_first | partial |  | Delete and re-create the pipe to stream from the new host. |
@@ -843,4 +872,6 @@ A pipe that fails records one of these in `error_code`; a wait that ends on the 
 | `topic_produce_failing` | do_first | partial |  | Resync the pipe to copy the table again; contact support if it happens again. |
 | `topic_produce_rejected` | ask_human | partial |  | Contact support to fix the pipe's topic, then resync the pipe to copy the table again. |
 | `transform_failed` | fix_and_retry | partial |  | Fix or revert the transform, then restart the pipe; it resumes from where it stopped. |
+| `transform_row_too_large` | ask_human | partial |  | Leave the oversized column unmasked or exclude it, then restart the pipe. |
 | `transform_runtime_unavailable` | retry | unknown | 3 | Wait and retry; the pipe runs once the transform engine is back. |
+| `transform_unavailable` | retry | unknown | 3 | Wait and retry; the pipe runs once the transform service answers. |

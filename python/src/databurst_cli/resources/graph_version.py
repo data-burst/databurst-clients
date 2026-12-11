@@ -11,6 +11,7 @@ from databurst_cli.operations import graph_version as _ops
 from databurst_cli.resource import Resource, UNSET, Unset, Waited
 
 if TYPE_CHECKING:
+    from databurst_cli.models.graph_version import GraphVersionRead
     from databurst_cli.models.shared import GraphVersionOut
 
 
@@ -37,7 +38,7 @@ class GraphVersionResource(Resource):
         project: str | None = None,
         wait: Literal[False] = False,
         timeout: None = None,
-    ) -> GraphVersionOut: ...
+    ) -> GraphVersionRead: ...
 
 
     @overload
@@ -50,7 +51,7 @@ class GraphVersionResource(Resource):
         project: str | None = None,
         wait: Literal[True],
         timeout: float | None = None,
-    ) -> Waited[GraphVersionOut]: ...
+    ) -> Waited[GraphVersionRead]: ...
 
     def get(
         self,
@@ -61,6 +62,50 @@ class GraphVersionResource(Resource):
         project: str | None = None,
         wait: bool = False,
         timeout: float | None = None,
-    ) -> GraphVersionOut | Waited[GraphVersionOut]:
+    ) -> GraphVersionRead | Waited[GraphVersionRead]:
         """Get Version. ``databurst graph-version get``."""
         return self._call(_ops.GRAPH_VERSION_GET, {'project_id': project_id, 'version': version, 'data_hub': data_hub}, project=project, wait=wait, timeout=timeout)
+
+    @overload
+    def rebuild(
+        self,
+        *,
+        version: int,
+        preview_id: str,
+        project_id: str | Unset = UNSET,
+        data_hub: str | Unset = UNSET,
+        project: str | None = None,
+        idempotency_key: str | None = None,
+        wait: Literal[False] = False,
+        timeout: None = None,
+    ) -> GraphVersionOut: ...
+
+
+    @overload
+    def rebuild(
+        self,
+        *,
+        version: int,
+        preview_id: str,
+        project_id: str | Unset = UNSET,
+        data_hub: str | Unset = UNSET,
+        project: str | None = None,
+        idempotency_key: str | None = None,
+        wait: Literal[True],
+        timeout: float | None = None,
+    ) -> Waited[GraphVersionOut]: ...
+
+    def rebuild(
+        self,
+        *,
+        version: int,
+        preview_id: str,
+        project_id: str | Unset = UNSET,
+        data_hub: str | Unset = UNSET,
+        project: str | None = None,
+        idempotency_key: str | None = None,
+        wait: bool = False,
+        timeout: float | None = None,
+    ) -> GraphVersionOut | Waited[GraphVersionOut]:
+        """Post Rebuild. ``databurst graph-version rebuild``."""
+        return self._call(_ops.GRAPH_VERSION_REBUILD, {'project_id': project_id, 'version': version, 'data_hub': data_hub, 'preview_id': preview_id}, project=project, idempotency_key=idempotency_key, wait=wait, timeout=timeout)

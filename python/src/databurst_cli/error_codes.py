@@ -70,7 +70,10 @@ REGISTRY: dict[str, ErrorInfo] = {
     'block_not_open': ErrorInfo('Open the conversation again to see how this step ended.', 'fix_and_retry', 'none', None),
     'board_not_found': ErrorInfo('List the dashboards and pick one you can see.', 'fix_and_retry', 'none', None),
     'budget_below_usage': ErrorInfo('Confirm to pause the project, or set a budget at or above current.', 'fix_and_retry', 'none', None),
-    'built_table_restricted_upstream': ErrorInfo('Let the role read the upstream table in full, or grant it the upstream table instead of the built one.', 'fix_and_retry', 'none', None),
+    'builder_drop_refused': ErrorInfo("Ask your administrator to check the analytics server's tables for this data hub.", 'ask_human', 'partial', None),
+    'builder_name_refused': ErrorInfo('Check that every source and model this model reads still exists, then run it again.', 'fix_and_retry', 'none', None),
+    'builder_target_refused': ErrorInfo('Rename the model so its name is plain letters, digits and underscores with no reserved part.', 'fix_and_retry', 'none', None),
+    'built_table_restricted_upstream': ErrorInfo('Let the role read the upstream table in full, grant it that table instead, or rebuild a model that stopped reading it.', 'fix_and_retry', 'none', None),
     'builtin_not_found': ErrorInfo('Pick a built-in dashboard from the list.', 'fix_and_retry', 'none', None),
     'card_already_on_board': ErrorInfo('The card is already on this dashboard; nothing to add.', 'fix_and_retry', 'none', None),
     'card_not_found': ErrorInfo('Pick a card key the dashboard has.', 'fix_and_retry', 'none', None),
@@ -128,13 +131,16 @@ REGISTRY: dict[str, ErrorInfo] = {
     'dashboard_query_failed': ErrorInfo('Retry; contact support if it keeps failing.', 'retry', 'none', 2),
     'data_hub_access_unavailable': ErrorInfo('Retry after the Retry-After interval.', 'retry', 'none', 3),
     'data_hub_admin_refused': ErrorInfo("Ask your administrator to check the analytics server's admin account.", 'ask_human', 'none', None),
+    'data_hub_cluster_unsupported': ErrorInfo('Ask your administrator: team models cannot build on a clustered analytics server yet.', 'ask_human', 'none', None),
     'data_hub_credential_rejected': ErrorInfo('Ask your org admin to re-run the data hub access reconcile.', 'ask_human', 'none', None),
+    'data_hub_engine_grants_off': ErrorInfo('Ask your administrator to turn on engine grants on the analytics server.', 'ask_human', 'none', None),
     'data_hub_name_unsafe': ErrorInfo("Ask your administrator to check this data hub's database name.", 'ask_human', 'none', None),
     'data_hub_not_in_project': ErrorInfo('Pick a data hub available in this project.', 'fix_and_retry', 'none', None),
     'data_hub_not_queryable': ErrorInfo("Pick a managed data hub on your organization's analytics server; only those can be queried.", 'fix_and_retry', 'none', None),
     'data_hub_not_visible': ErrorInfo("Pick a data hub from this project's list.", 'fix_and_retry', 'none', None),
     'data_hub_required': ErrorInfo("Name one of the project's data hubs.", 'fix_and_retry', 'none', None),
     'data_hub_setup_invalid': ErrorInfo('Ask your administrator to fix the data hub settings; retrying will not help.', 'ask_human', 'none', None),
+    'data_hub_system_tables_open': ErrorInfo("Ask your administrator to close the analytics server's system tables.", 'ask_human', 'none', None),
     'data_hub_unavailable': ErrorInfo('Retry after the Retry-After interval.', 'retry', 'none', 3),
     'data_hubs_not_ready': ErrorInfo('Retry after the Retry-After interval.', 'retry', 'none', 3),
     'database_connection_failed': ErrorInfo('Check the host, port, credentials and firewall rules for the failure detail names, then try again.', 'fix_and_retry', 'none', None),
@@ -234,7 +240,12 @@ REGISTRY: dict[str, ErrorInfo] = {
     'graph_preview_running': ErrorInfo('Wait for the running preview to finish, then start yours.', 'do_first', 'none', None),
     'graph_preview_unavailable': ErrorInfo('Start a new preview of the graph.', 'retry', 'none', 1),
     'graph_publish_blocked': ErrorInfo('Give each listed mapping an order that picks one row per key, then preview and publish again.', 'fix_and_retry', 'none', None),
+    'graph_rebuild_drops_items': ErrorInfo('Bring back what each listed item reads, or publish a draft that changes them, then build again.', 'fix_and_retry', 'none', None),
+    'graph_rebuild_nothing_to_build': ErrorInfo("Fix what the items not built need, such as a source's sync or a setting, then build again.", 'fix_and_retry', 'none', None),
     'graph_stock_metric_over_time': ErrorInfo('Query this metric without a time dimension.', 'fix_and_retry', 'none', None),
+    'graph_suggestion_decided': ErrorInfo("Read the draft's suggestions again; this one was already applied or dismissed.", 'fix_and_retry', 'none', None),
+    'graph_suggestion_item_changed': ErrorInfo('Read the item as it is now, then make the change yourself or dismiss the suggestion.', 'fix_and_retry', 'none', None),
+    'graph_suggestion_not_applicable': ErrorInfo('Make the change in the draft yourself, or dismiss the suggestion.', 'fix_and_retry', 'none', None),
     'graph_version_building': ErrorInfo('Wait for the building version to finish, or cancel it, then publish again.', 'do_first', 'none', None),
     'graph_version_models_changed': ErrorInfo('Send the models first sent for this version, and give a changed model a new name.', 'fix_and_retry', 'none', None),
     'graph_version_not_revertable': ErrorInfo('List the versions and revert to one that was live before the live one.', 'fix_and_retry', 'none', None),
@@ -275,6 +286,13 @@ REGISTRY: dict[str, ErrorInfo] = {
     'landed_tables_unreadable': ErrorInfo("Fix the data hub's connection settings or its user's access as detail says, then retry.", 'fix_and_retry', 'none', None),
     'last_admin': ErrorInfo('Make another member an admin first.', 'do_first', 'none', None),
     'layout_revision_conflict': ErrorInfo('Read the current layout from the answer, reapply your change to it, then send it again.', 'fix_and_retry', 'none', None),
+    'learning_confirm_unavailable': ErrorInfo('Wait a moment, then confirm the learning again.', 'retry', 'none', 3),
+    'learning_data_hubs': ErrorInfo("Suggest it to each data hub's business graph in your own words instead.", 'ask_human', 'none', None),
+    'learning_graph_refused': ErrorInfo('Do what graph_code asks of the business graph, then confirm the learning again.', 'fix_and_retry', 'none', None),
+    'learning_in_graph': ErrorInfo('Nothing to do: the business graph already holds this change.', 'ask_human', 'none', None),
+    'learning_private': ErrorInfo('Ask a member who may publish the business graph to state it, so it is shared, then confirm it.', 'ask_human', 'none', None),
+    'learning_rejected': ErrorInfo('Talk to the person who removed it; suggest it again in your own words if they agree.', 'ask_human', 'none', None),
+    'learning_without_tables': ErrorInfo('Suggest it to the business graph in your own words instead.', 'ask_human', 'none', None),
     'leftover_check_unavailable': ErrorInfo('Check that the database is reachable, then check again.', 'retry', 'none', 3),
     'leftover_not_found': ErrorInfo('Reload the list; this leftover is already resolved or is not in your project.', 'fix_and_retry', 'none', None),
     'leftover_source_gone': ErrorInfo('Drop it on the database yourself with the SQL shown, then dismiss it.', 'ask_human', 'none', None),
@@ -305,6 +323,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'missing_meter_values': ErrorInfo('Set a value for each meter listed in problems.', 'fix_and_retry', 'none', None),
     'missing_param': ErrorInfo('Bind the parameter to a filter, or give it a fixed value.', 'fix_and_retry', 'none', None),
     'missing_sources': ErrorInfo('Connect the sources listed in missing.', 'do_first', 'none', None),
+    'model_builder_busy': ErrorInfo("Retry once the project's other model build has finished.", 'retry', 'none', 3),
     'model_check_unavailable': ErrorInfo('Retry in a moment; nothing was saved.', 'retry', 'none', 3),
     'model_data_hub_unusable': ErrorInfo('Pick a data hub this project uses and that is ready, then save again.', 'do_first', 'none', None),
     'model_in_git': ErrorInfo('Edit this model in its repository; the server syncs the change.', 'ask_human', 'none', None),
@@ -361,12 +380,13 @@ REGISTRY: dict[str, ErrorInfo] = {
     'org_claim_invalid': ErrorInfo('Sign in again; if this persists, contact support.', 'do_first', 'none', None),
     'org_create_daily_limit': ErrorInfo('Wait for the Retry-After interval, then create it again.', 'do_first', 'none', None),
     'org_create_limit': ErrorInfo('The limit for new organizations is reached; ask an admin of an existing one to add you.', 'ask_human', 'none', None),
-    'org_disabled': ErrorInfo('This organization is disabled; pick another one or contact support.', 'ask_human', 'none', None),
+    'org_disabled': ErrorInfo('This organization is suspended; contact support.', 'ask_human', 'none', None),
     'org_domain_claimed': ErrorInfo('Ask an admin of the organization that holds your email domain to invite you.', 'ask_human', 'partial', None),
     'org_key_conflict': ErrorInfo('Send the request again.', 'retry', 'none', 1),
     'org_not_found': ErrorInfo('Sign in again; if this persists, contact support.', 'ask_human', 'none', None),
     'org_not_member': ErrorInfo('Pick one of the organizations you belong to.', 'fix_and_retry', 'none', None),
     'org_required': ErrorInfo('Create or join an organization in the web app first.', 'do_first', 'none', None),
+    'org_suspension_unchanged': ErrorInfo("Reload the organization's status; the change you asked for is already in place.", 'fix_and_retry', 'none', None),
     'org_visible_destination': ErrorInfo('Confirm with acknowledge_org_visible=true, or pick a destination of this project.', 'fix_and_retry', 'none', None),
     'organization_data_hub_unmapped': ErrorInfo('Contact support; the organization maps to no data hub database.', 'ask_human', 'none', None),
     'organization_required': ErrorInfo('Ask an admin to add you to an organization, then sign in again.', 'ask_human', 'none', None),
@@ -387,6 +407,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'payg_not_allowed': ErrorInfo('Move the organization to a plan that allows overage, or keep within the limit.', 'fix_and_retry', 'none', None),
     'payment_method_required': ErrorInfo('Add a payment method on the Billing page, then try again.', 'do_first', 'none', None),
     'permission_denied': ErrorInfo('Ask an admin for the role this action needs.', 'ask_human', 'none', None),
+    'person_not_found': ErrorInfo('Search for the person by email and open the match.', 'fix_and_retry', 'none', None),
     'persona_unknown': ErrorInfo('Pick one of the live persona views that databurst view list shows.', 'fix_and_retry', 'none', None),
     'personal_data_refused': ErrorInfo('Remove the email address or phone number from the named fields, then send it again.', 'fix_and_retry', 'none', None),
     'personal_login_dropping': ErrorInfo('Your previous login for this data hub is still being removed; try again in a minute.', 'retry', 'none', 3),
@@ -465,7 +486,6 @@ REGISTRY: dict[str, ErrorInfo] = {
     'rebuild_in_progress': ErrorInfo("Wait for the pipe's open rebuild or migration to finish, then try again.", 'do_first', 'none', None),
     'rebuild_source_invalid': ErrorInfo('Pick a rebuild source this pipe supports.', 'fix_and_retry', 'none', None),
     'reconnect_different_account': ErrorInfo("Pick the source's own account when reconnecting.", 'fix_and_retry', 'none', None),
-    'reconnect_different_login': ErrorInfo('Sign in again with the login this source was set up with.', 'fix_and_retry', 'none', None),
     'reconnect_wrong_type': ErrorInfo('Reconnect with a source of the same type.', 'fix_and_retry', 'none', None),
     'removed_setting': ErrorInfo('Ask an operator to remove the setting named in setting from the environment.', 'ask_human', 'none', None),
     'replication_key_outside_identity': ErrorInfo("Choose a replication key within the reader's identity columns, or create the pipe without reader_id.", 'fix_and_retry', 'none', None),
@@ -600,6 +620,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'staff_reauth_required': ErrorInfo('Sign in to the staff console again with your one-time code, then retry.', 'do_first', 'none', None),
     'staff_request_not_found': ErrorInfo('Check the request key: no staff change was made under it.', 'fix_and_retry', 'none', None),
     'staff_required': ErrorInfo('Sign in to the staff console and retry from there.', 'do_first', 'none', None),
+    'staff_tag_limit_reached': ErrorInfo('Remove a tag from this organization, then add the new one.', 'do_first', 'none', None),
     'stored_secret_unreadable': ErrorInfo("Ask the operator to restore the server's secret key, or send the change again as a new version.", 'ask_human', 'none', None),
     'stream_not_found': ErrorInfo('Pick a stream the source has.', 'fix_and_retry', 'none', None),
     'subscription_changed': ErrorInfo('Retry; the subscription changed while this ran.', 'retry', 'none', 3),
@@ -617,7 +638,13 @@ REGISTRY: dict[str, ErrorInfo] = {
     'too_many_currencies': ErrorInfo('Filter the card to fewer currencies.', 'fix_and_retry', 'none', None),
     'too_many_properties': ErrorInfo('Sync fewer properties in this connection.', 'fix_and_retry', 'none', None),
     'trial_already_used': ErrorInfo('Add a payment method and choose a plan; each organization and email gets one trial.', 'ask_human', 'none', None),
+    'trial_card_on_file': ErrorInfo('This organization has a payment method on file, so its trial already ends into its plan.', 'ask_human', 'none', None),
+    'trial_end_not_later': ErrorInfo("Pick a day after the trial's current end.", 'fix_and_retry', 'none', None),
+    'trial_end_past_cycle': ErrorInfo("Pick an earlier day; the error names the latest day the trial's billing cycle allows.", 'fix_and_retry', 'none', None),
+    'trial_extension_too_long': ErrorInfo('Pick an earlier day; the error names the most days one extension may add.', 'fix_and_retry', 'none', None),
+    'trial_extension_total_exceeded': ErrorInfo('Pick an earlier day; the error names the latest day this trial may reach.', 'fix_and_retry', 'none', None),
     'trial_not_available': ErrorInfo('Reload the plans page; a trial starts only from the free or paused plan with a verified email.', 'ask_human', 'none', None),
+    'trial_not_running': ErrorInfo('This organization has no trial running, so there is nothing to extend.', 'ask_human', 'none', None),
     'turn_in_progress': ErrorInfo('Wait for the running turn to finish, then send the message again.', 'do_first', 'none', None),
     'turn_not_retryable': ErrorInfo('Send the message again as a new message.', 'fix_and_retry', 'none', None),
     'unknown_data_hub': ErrorInfo('Name only data hubs you have in the SQL.', 'fix_and_retry', 'none', None),
@@ -644,6 +671,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'view_as_metadata_only': ErrorInfo('Ask a staff member with an admin view-as session to look at this data.', 'ask_human', 'none', None),
     'view_as_not_applicable': ErrorInfo('Use your own staff console sign-in for this; a view-as session cannot.', 'ask_human', 'none', None),
     'view_as_not_configured': ErrorInfo("Ask an engineer to give this install's staff service its view-as signing key.", 'ask_human', 'none', None),
+    'view_as_org_suspended': ErrorInfo('Start a read-only session; the organization is suspended.', 'fix_and_retry', 'none', None),
     'view_as_read_only': ErrorInfo("Ask a staff member with an admin view-as session, or the organization's admin, to make this change.", 'ask_human', 'none', None),
     'view_as_session_ended': ErrorInfo('Start a new session with a new reason to keep looking.', 'do_first', 'none', None),
     'view_as_session_not_found': ErrorInfo('Start a new view-as session.', 'do_first', 'none', None),
@@ -915,6 +943,18 @@ class BudgetBelowUsageError(DataburstApiError):
     code = 'budget_below_usage'
 
 
+class BuilderDropRefusedError(DataburstApiError):
+    code = 'builder_drop_refused'
+
+
+class BuilderNameRefusedError(DataburstApiError):
+    code = 'builder_name_refused'
+
+
+class BuilderTargetRefusedError(DataburstApiError):
+    code = 'builder_target_refused'
+
+
 class BuiltTableRestrictedUpstreamError(DataburstApiError):
     code = 'built_table_restricted_upstream'
 
@@ -1147,8 +1187,16 @@ class DataHubAdminRefusedError(DataburstApiError):
     code = 'data_hub_admin_refused'
 
 
+class DataHubClusterUnsupportedError(DataburstApiError):
+    code = 'data_hub_cluster_unsupported'
+
+
 class DataHubCredentialRejectedError(DataburstApiError):
     code = 'data_hub_credential_rejected'
+
+
+class DataHubEngineGrantsOffError(DataburstApiError):
+    code = 'data_hub_engine_grants_off'
 
 
 class DataHubNameUnsafeError(DataburstApiError):
@@ -1173,6 +1221,10 @@ class DataHubRequiredError(DataburstApiError):
 
 class DataHubSetupInvalidError(DataburstApiError):
     code = 'data_hub_setup_invalid'
+
+
+class DataHubSystemTablesOpenError(DataburstApiError):
+    code = 'data_hub_system_tables_open'
 
 
 class DataHubUnavailableError(DataburstApiError):
@@ -1571,8 +1623,28 @@ class GraphPublishBlockedError(DataburstApiError):
     code = 'graph_publish_blocked'
 
 
+class GraphRebuildDropsItemsError(DataburstApiError):
+    code = 'graph_rebuild_drops_items'
+
+
+class GraphRebuildNothingToBuildError(DataburstApiError):
+    code = 'graph_rebuild_nothing_to_build'
+
+
 class GraphStockMetricOverTimeError(DataburstApiError):
     code = 'graph_stock_metric_over_time'
+
+
+class GraphSuggestionDecidedError(DataburstApiError):
+    code = 'graph_suggestion_decided'
+
+
+class GraphSuggestionItemChangedError(DataburstApiError):
+    code = 'graph_suggestion_item_changed'
+
+
+class GraphSuggestionNotApplicableError(DataburstApiError):
+    code = 'graph_suggestion_not_applicable'
 
 
 class GraphVersionBuildingError(DataburstApiError):
@@ -1735,6 +1807,34 @@ class LayoutRevisionConflictError(DataburstApiError):
     code = 'layout_revision_conflict'
 
 
+class LearningConfirmUnavailableError(DataburstApiError):
+    code = 'learning_confirm_unavailable'
+
+
+class LearningDataHubsError(DataburstApiError):
+    code = 'learning_data_hubs'
+
+
+class LearningGraphRefusedError(DataburstApiError):
+    code = 'learning_graph_refused'
+
+
+class LearningInGraphError(DataburstApiError):
+    code = 'learning_in_graph'
+
+
+class LearningPrivateError(DataburstApiError):
+    code = 'learning_private'
+
+
+class LearningRejectedError(DataburstApiError):
+    code = 'learning_rejected'
+
+
+class LearningWithoutTablesError(DataburstApiError):
+    code = 'learning_without_tables'
+
+
 class LeftoverCheckUnavailableError(DataburstApiError):
     code = 'leftover_check_unavailable'
 
@@ -1853,6 +1953,10 @@ class MissingParamError(DataburstApiError):
 
 class MissingSourcesError(DataburstApiError):
     code = 'missing_sources'
+
+
+class ModelBuilderBusyError(DataburstApiError):
+    code = 'model_builder_busy'
 
 
 class ModelCheckUnavailableError(DataburstApiError):
@@ -2103,6 +2207,10 @@ class OrgRequiredError(DataburstApiError):
     code = 'org_required'
 
 
+class OrgSuspensionUnchangedError(DataburstApiError):
+    code = 'org_suspension_unchanged'
+
+
 class OrgVisibleDestinationError(DataburstApiError):
     code = 'org_visible_destination'
 
@@ -2181,6 +2289,10 @@ class PaymentMethodRequiredError(DataburstApiError):
 
 class PermissionDeniedError(DataburstApiError):
     code = 'permission_denied'
+
+
+class PersonNotFoundError(DataburstApiError):
+    code = 'person_not_found'
 
 
 class PersonaUnknownError(DataburstApiError):
@@ -2493,10 +2605,6 @@ class RebuildSourceInvalidError(DataburstApiError):
 
 class ReconnectDifferentAccountError(DataburstApiError):
     code = 'reconnect_different_account'
-
-
-class ReconnectDifferentLoginError(DataburstApiError):
-    code = 'reconnect_different_login'
 
 
 class ReconnectWrongTypeError(DataburstApiError):
@@ -3035,6 +3143,10 @@ class StaffRequiredError(DataburstApiError):
     code = 'staff_required'
 
 
+class StaffTagLimitReachedError(DataburstApiError):
+    code = 'staff_tag_limit_reached'
+
+
 class StoredSecretUnreadableError(DataburstApiError):
     code = 'stored_secret_unreadable'
 
@@ -3103,8 +3215,32 @@ class TrialAlreadyUsedError(DataburstApiError):
     code = 'trial_already_used'
 
 
+class TrialCardOnFileError(DataburstApiError):
+    code = 'trial_card_on_file'
+
+
+class TrialEndNotLaterError(DataburstApiError):
+    code = 'trial_end_not_later'
+
+
+class TrialEndPastCycleError(DataburstApiError):
+    code = 'trial_end_past_cycle'
+
+
+class TrialExtensionTooLongError(DataburstApiError):
+    code = 'trial_extension_too_long'
+
+
+class TrialExtensionTotalExceededError(DataburstApiError):
+    code = 'trial_extension_total_exceeded'
+
+
 class TrialNotAvailableError(DataburstApiError):
     code = 'trial_not_available'
+
+
+class TrialNotRunningError(DataburstApiError):
+    code = 'trial_not_running'
 
 
 class TurnInProgressError(DataburstApiError):
@@ -3209,6 +3345,10 @@ class ViewAsNotApplicableError(DataburstApiError):
 
 class ViewAsNotConfiguredError(DataburstApiError):
     code = 'view_as_not_configured'
+
+
+class ViewAsOrgSuspendedError(DataburstApiError):
+    code = 'view_as_org_suspended'
 
 
 class ViewAsReadOnlyError(DataburstApiError):
@@ -3324,6 +3464,9 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'block_not_open': BlockNotOpenError,
     'board_not_found': BoardNotFoundError,
     'budget_below_usage': BudgetBelowUsageError,
+    'builder_drop_refused': BuilderDropRefusedError,
+    'builder_name_refused': BuilderNameRefusedError,
+    'builder_target_refused': BuilderTargetRefusedError,
     'built_table_restricted_upstream': BuiltTableRestrictedUpstreamError,
     'builtin_not_found': BuiltinNotFoundError,
     'card_already_on_board': CardAlreadyOnBoardError,
@@ -3382,13 +3525,16 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'dashboard_query_failed': DashboardQueryFailedError,
     'data_hub_access_unavailable': DataHubAccessUnavailableError,
     'data_hub_admin_refused': DataHubAdminRefusedError,
+    'data_hub_cluster_unsupported': DataHubClusterUnsupportedError,
     'data_hub_credential_rejected': DataHubCredentialRejectedError,
+    'data_hub_engine_grants_off': DataHubEngineGrantsOffError,
     'data_hub_name_unsafe': DataHubNameUnsafeError,
     'data_hub_not_in_project': DataHubNotInProjectError,
     'data_hub_not_queryable': DataHubNotQueryableError,
     'data_hub_not_visible': DataHubNotVisibleError,
     'data_hub_required': DataHubRequiredError,
     'data_hub_setup_invalid': DataHubSetupInvalidError,
+    'data_hub_system_tables_open': DataHubSystemTablesOpenError,
     'data_hub_unavailable': DataHubUnavailableError,
     'data_hubs_not_ready': DataHubsNotReadyError,
     'database_connection_failed': DatabaseConnectionFailedError,
@@ -3488,7 +3634,12 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'graph_preview_running': GraphPreviewRunningError,
     'graph_preview_unavailable': GraphPreviewUnavailableError,
     'graph_publish_blocked': GraphPublishBlockedError,
+    'graph_rebuild_drops_items': GraphRebuildDropsItemsError,
+    'graph_rebuild_nothing_to_build': GraphRebuildNothingToBuildError,
     'graph_stock_metric_over_time': GraphStockMetricOverTimeError,
+    'graph_suggestion_decided': GraphSuggestionDecidedError,
+    'graph_suggestion_item_changed': GraphSuggestionItemChangedError,
+    'graph_suggestion_not_applicable': GraphSuggestionNotApplicableError,
     'graph_version_building': GraphVersionBuildingError,
     'graph_version_models_changed': GraphVersionModelsChangedError,
     'graph_version_not_revertable': GraphVersionNotRevertableError,
@@ -3529,6 +3680,13 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'landed_tables_unreadable': LandedTablesUnreadableError,
     'last_admin': LastAdminError,
     'layout_revision_conflict': LayoutRevisionConflictError,
+    'learning_confirm_unavailable': LearningConfirmUnavailableError,
+    'learning_data_hubs': LearningDataHubsError,
+    'learning_graph_refused': LearningGraphRefusedError,
+    'learning_in_graph': LearningInGraphError,
+    'learning_private': LearningPrivateError,
+    'learning_rejected': LearningRejectedError,
+    'learning_without_tables': LearningWithoutTablesError,
     'leftover_check_unavailable': LeftoverCheckUnavailableError,
     'leftover_not_found': LeftoverNotFoundError,
     'leftover_source_gone': LeftoverSourceGoneError,
@@ -3559,6 +3717,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'missing_meter_values': MissingMeterValuesError,
     'missing_param': MissingParamError,
     'missing_sources': MissingSourcesError,
+    'model_builder_busy': ModelBuilderBusyError,
     'model_check_unavailable': ModelCheckUnavailableError,
     'model_data_hub_unusable': ModelDataHubUnusableError,
     'model_in_git': ModelInGitError,
@@ -3621,6 +3780,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'org_not_found': OrgNotFoundError,
     'org_not_member': OrgNotMemberError,
     'org_required': OrgRequiredError,
+    'org_suspension_unchanged': OrgSuspensionUnchangedError,
     'org_visible_destination': OrgVisibleDestinationError,
     'organization_data_hub_unmapped': OrganizationDataHubUnmappedError,
     'organization_required': OrganizationRequiredError,
@@ -3641,6 +3801,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'payg_not_allowed': PaygNotAllowedError,
     'payment_method_required': PaymentMethodRequiredError,
     'permission_denied': PermissionDeniedError,
+    'person_not_found': PersonNotFoundError,
     'persona_unknown': PersonaUnknownError,
     'personal_data_refused': PersonalDataRefusedError,
     'personal_login_dropping': PersonalLoginDroppingError,
@@ -3719,7 +3880,6 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'rebuild_in_progress': RebuildInProgressError,
     'rebuild_source_invalid': RebuildSourceInvalidError,
     'reconnect_different_account': ReconnectDifferentAccountError,
-    'reconnect_different_login': ReconnectDifferentLoginError,
     'reconnect_wrong_type': ReconnectWrongTypeError,
     'removed_setting': RemovedSettingError,
     'replication_key_outside_identity': ReplicationKeyOutsideIdentityError,
@@ -3854,6 +4014,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'staff_reauth_required': StaffReauthRequiredError,
     'staff_request_not_found': StaffRequestNotFoundError,
     'staff_required': StaffRequiredError,
+    'staff_tag_limit_reached': StaffTagLimitReachedError,
     'stored_secret_unreadable': StoredSecretUnreadableError,
     'stream_not_found': StreamNotFoundError,
     'subscription_changed': SubscriptionChangedError,
@@ -3871,7 +4032,13 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'too_many_currencies': TooManyCurrenciesError,
     'too_many_properties': TooManyPropertiesError,
     'trial_already_used': TrialAlreadyUsedError,
+    'trial_card_on_file': TrialCardOnFileError,
+    'trial_end_not_later': TrialEndNotLaterError,
+    'trial_end_past_cycle': TrialEndPastCycleError,
+    'trial_extension_too_long': TrialExtensionTooLongError,
+    'trial_extension_total_exceeded': TrialExtensionTotalExceededError,
     'trial_not_available': TrialNotAvailableError,
+    'trial_not_running': TrialNotRunningError,
     'turn_in_progress': TurnInProgressError,
     'turn_not_retryable': TurnNotRetryableError,
     'unknown_data_hub': UnknownDataHubError,
@@ -3898,6 +4065,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'view_as_metadata_only': ViewAsMetadataOnlyError,
     'view_as_not_applicable': ViewAsNotApplicableError,
     'view_as_not_configured': ViewAsNotConfiguredError,
+    'view_as_org_suspended': ViewAsOrgSuspendedError,
     'view_as_read_only': ViewAsReadOnlyError,
     'view_as_session_ended': ViewAsSessionEndedError,
     'view_as_session_not_found': ViewAsSessionNotFoundError,

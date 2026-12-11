@@ -11,8 +11,8 @@ from databurst_cli.operations import graph as _ops
 from databurst_cli.resource import Resource, UNSET, Unset, Waited
 
 if TYPE_CHECKING:
-    from databurst_cli.models.graph import CandidatesPreview, DraftPreview, GraphDraftOut, GraphDraftRead, GraphLiveOut, GraphPiecesOut, GraphSuggestionOut, GraphValidationOut, GraphVersionsOut, VersionPreview
-    from databurst_cli.models.shared import GraphPreviewOut, GraphVersionOut
+    from databurst_cli.models.graph import CandidatesPreview, DraftPreview, GraphDraftOut, GraphDraftRead, GraphLiveOut, GraphPiecesOut, GraphValidationOut, GraphVersionsOut, LivePreview, VersionPreview
+    from databurst_cli.models.shared import GraphPreviewOut, GraphSuggestionOut, GraphVersionOut
 
 
 class GraphResource(Resource):
@@ -43,7 +43,7 @@ class GraphResource(Resource):
     def preview(
         self,
         *,
-        body: CandidatesPreview | DraftPreview | VersionPreview | dict[str, Any],
+        body: CandidatesPreview | DraftPreview | LivePreview | VersionPreview | dict[str, Any],
         project_id: str | Unset = UNSET,
         data_hub: str | Unset = UNSET,
         project: str | None = None,
@@ -56,7 +56,7 @@ class GraphResource(Resource):
     def preview(
         self,
         *,
-        body: CandidatesPreview | DraftPreview | VersionPreview | dict[str, Any],
+        body: CandidatesPreview | DraftPreview | LivePreview | VersionPreview | dict[str, Any],
         project_id: str | Unset = UNSET,
         data_hub: str | Unset = UNSET,
         project: str | None = None,
@@ -67,7 +67,7 @@ class GraphResource(Resource):
     def preview(
         self,
         *,
-        body: CandidatesPreview | DraftPreview | VersionPreview | dict[str, Any],
+        body: CandidatesPreview | DraftPreview | LivePreview | VersionPreview | dict[str, Any],
         project_id: str | Unset = UNSET,
         data_hub: str | Unset = UNSET,
         project: str | None = None,

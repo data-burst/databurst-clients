@@ -11,5 +11,6 @@ group = noun_group(
     (
         _ops.GRAPH_VERSION_CANCEL,
         _ops.GRAPH_VERSION_GET,
+        _ops.GRAPH_VERSION_REBUILD,
     ),
 )
