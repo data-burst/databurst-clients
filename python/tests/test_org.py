@@ -141,7 +141,7 @@ def test_org_switch_to_a_disabled_org_sends_no_write(cli, server, login_profile)
     error = run.error()
     assert (error["code"], error["hint"]) == (
         "org_disabled",
-        "This organization is disabled; pick another one or contact support.",
+        "This organization is suspended; contact support.",
     )
     assert server.calls("PUT", ACTIVE_PATH) == []
 

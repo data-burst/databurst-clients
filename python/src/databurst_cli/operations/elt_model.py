@@ -334,6 +334,38 @@ ELT_MODEL_PREVIEW = Operation(
     ),
 )
 
+ELT_MODEL_REBUILD = Operation(
+    operation_id='elt_model_rebuild',
+    noun='elt-model',
+    verb='rebuild',
+    method='post',
+    path='/api/elt/models/{model_id}/rebuild',
+    summary='Rebuild Model',
+    description="Rebuild the model from nothing: its table is dropped and its recorded reads reset to what it reads now.\n\nA role kept from the model by a table it no longer reads may then read it again. An incremental model loses the\nhistory it kept. Only this model: a model that reads it keeps what it recorded until it is rebuilt from nothing\ntoo. The members' build already queued is joined; a running one is not, since it builds without this. A\nbusiness graph model is refused (409 ``model_managed_by_graph``): its own builds replace what it reads.",
+    project=None,
+    destructive=True,
+    idempotent=False,
+    since='1.0',
+    params=(
+        Param(
+            name='model_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Model Id',
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='elt_model:RunNowOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst elt-model rebuild <model_id> --yes',
+    ),
+)
+
 ELT_MODEL_RENAME = Operation(
     operation_id='elt_model_rename',
     noun='elt-model',
@@ -538,6 +570,7 @@ OPERATIONS = (
     ELT_MODEL_LIST,
     ELT_MODEL_MOVE,
     ELT_MODEL_PREVIEW,
+    ELT_MODEL_REBUILD,
     ELT_MODEL_RENAME,
     ELT_MODEL_RUN,
     ELT_MODEL_SAVE,

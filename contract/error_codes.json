@@ -552,6 +552,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "source_changed_during_read": {
+   "hint": "Wait for the next run, which reads the table again.",
+   "action": "retry",
+   "side_effects": "none",
+   "max_retries": 3
+  },
   "source_column_reserved": {
    "hint": "Rename the source column, or create a new pipe that leaves it out.",
    "action": "fix_and_retry",
@@ -666,8 +672,20 @@
    "side_effects": "partial",
    "max_retries": null
   },
+  "transform_row_too_large": {
+   "hint": "Leave the oversized column unmasked or exclude it, then restart the pipe.",
+   "action": "ask_human",
+   "side_effects": "partial",
+   "max_retries": null
+  },
   "transform_runtime_unavailable": {
    "hint": "Wait and retry; the pipe runs once the transform engine is back.",
+   "action": "retry",
+   "side_effects": "unknown",
+   "max_retries": 3
+  },
+  "transform_unavailable": {
+   "hint": "Wait and retry; the pipe runs once the transform service answers.",
    "action": "retry",
    "side_effects": "unknown",
    "max_retries": 3
@@ -1058,8 +1076,26 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "builder_drop_refused": {
+   "hint": "Ask your administrator to check the analytics server's tables for this data hub.",
+   "action": "ask_human",
+   "side_effects": "partial",
+   "max_retries": null
+  },
+  "builder_name_refused": {
+   "hint": "Check that every source and model this model reads still exists, then run it again.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "builder_target_refused": {
+   "hint": "Rename the model so its name is plain letters, digits and underscores with no reserved part.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "built_table_restricted_upstream": {
-   "hint": "Let the role read the upstream table in full, or grant it the upstream table instead of the built one.",
+   "hint": "Let the role read the upstream table in full, grant it that table instead, or rebuild a model that stopped reading it.",
    "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
@@ -1406,8 +1442,20 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "data_hub_cluster_unsupported": {
+   "hint": "Ask your administrator: team models cannot build on a clustered analytics server yet.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "data_hub_credential_rejected": {
    "hint": "Ask your org admin to re-run the data hub access reconcile.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "data_hub_engine_grants_off": {
+   "hint": "Ask your administrator to turn on engine grants on the analytics server.",
    "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
@@ -1444,6 +1492,12 @@
   },
   "data_hub_setup_invalid": {
    "hint": "Ask your administrator to fix the data hub settings; retrying will not help.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "data_hub_system_tables_open": {
+   "hint": "Ask your administrator to close the analytics server's system tables.",
    "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
@@ -2042,8 +2096,38 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "graph_rebuild_drops_items": {
+   "hint": "Bring back what each listed item reads, or publish a draft that changes them, then build again.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_rebuild_nothing_to_build": {
+   "hint": "Fix what the items not built need, such as a source's sync or a setting, then build again.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "graph_stock_metric_over_time": {
    "hint": "Query this metric without a time dimension.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_suggestion_decided": {
+   "hint": "Read the draft's suggestions again; this one was already applied or dismissed.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_suggestion_item_changed": {
+   "hint": "Read the item as it is now, then make the change yourself or dismiss the suggestion.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_suggestion_not_applicable": {
+   "hint": "Make the change in the draft yourself, or dismiss the suggestion.",
    "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
@@ -2288,6 +2372,48 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "learning_confirm_unavailable": {
+   "hint": "Wait a moment, then confirm the learning again.",
+   "action": "retry",
+   "side_effects": "none",
+   "max_retries": 3
+  },
+  "learning_data_hubs": {
+   "hint": "Suggest it to each data hub's business graph in your own words instead.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "learning_graph_refused": {
+   "hint": "Do what graph_code asks of the business graph, then confirm the learning again.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "learning_in_graph": {
+   "hint": "Nothing to do: the business graph already holds this change.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "learning_private": {
+   "hint": "Ask a member who may publish the business graph to state it, so it is shared, then confirm it.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "learning_rejected": {
+   "hint": "Talk to the person who removed it; suggest it again in your own words if they agree.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "learning_without_tables": {
+   "hint": "Suggest it to the business graph in your own words instead.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "leftover_check_unavailable": {
    "hint": "Check that the database is reachable, then check again.",
    "action": "retry",
@@ -2467,6 +2593,12 @@
    "action": "do_first",
    "side_effects": "none",
    "max_retries": null
+  },
+  "model_builder_busy": {
+   "hint": "Retry once the project's other model build has finished.",
+   "action": "retry",
+   "side_effects": "none",
+   "max_retries": 3
   },
   "model_check_unavailable": {
    "hint": "Retry in a moment; nothing was saved.",
@@ -2805,7 +2937,7 @@
    "max_retries": null
   },
   "org_disabled": {
-   "hint": "This organization is disabled; pick another one or contact support.",
+   "hint": "This organization is suspended; contact support.",
    "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
@@ -2837,6 +2969,12 @@
   "org_required": {
    "hint": "Create or join an organization in the web app first.",
    "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "org_suspension_unchanged": {
+   "hint": "Reload the organization's status; the change you asked for is already in place.",
+   "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
   },
@@ -2957,6 +3095,12 @@
   "permission_denied": {
    "hint": "Ask an admin for the role this action needs.",
    "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "person_not_found": {
+   "hint": "Search for the person by email and open the match.",
+   "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
   },
@@ -3424,12 +3568,6 @@
   },
   "reconnect_different_account": {
    "hint": "Pick the source's own account when reconnecting.",
-   "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "reconnect_different_login": {
-   "hint": "Sign in again with the login this source was set up with.",
    "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
@@ -4238,6 +4376,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "staff_tag_limit_reached": {
+   "hint": "Remove a tag from this organization, then add the new one.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "stored_secret_unreadable": {
    "hint": "Ask the operator to restore the server's secret key, or send the change again as a new version.",
    "action": "ask_human",
@@ -4340,8 +4484,44 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "trial_card_on_file": {
+   "hint": "This organization has a payment method on file, so its trial already ends into its plan.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "trial_end_not_later": {
+   "hint": "Pick a day after the trial's current end.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "trial_end_past_cycle": {
+   "hint": "Pick an earlier day; the error names the latest day the trial's billing cycle allows.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "trial_extension_too_long": {
+   "hint": "Pick an earlier day; the error names the most days one extension may add.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "trial_extension_total_exceeded": {
+   "hint": "Pick an earlier day; the error names the latest day this trial may reach.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "trial_not_available": {
    "hint": "Reload the plans page; a trial starts only from the free or paused plan with a verified email.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "trial_not_running": {
+   "hint": "This organization has no trial running, so there is nothing to extend.",
    "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
@@ -4499,6 +4679,12 @@
   "view_as_not_configured": {
    "hint": "Ask an engineer to give this install's staff service its view-as signing key.",
    "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "view_as_org_suspended": {
+   "hint": "Start a read-only session; the organization is suspended.",
+   "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
   },

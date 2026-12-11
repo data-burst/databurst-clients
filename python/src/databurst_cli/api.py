@@ -55,6 +55,7 @@ if TYPE_CHECKING:
     from databurst_cli.resources.google_analytics_source import GoogleAnalyticsSourceResource
     from databurst_cli.resources.graph import GraphResource
     from databurst_cli.resources.graph_preview import GraphPreviewResource
+    from databurst_cli.resources.graph_suggestion import GraphSuggestionResource
     from databurst_cli.resources.graph_version import GraphVersionResource
     from databurst_cli.resources.instagram_account import InstagramAccountResource
     from databurst_cli.resources.instagram_source import InstagramSourceResource
@@ -390,6 +391,12 @@ class Api:
         from databurst_cli.resources.graph_preview import GraphPreviewResource
 
         return GraphPreviewResource(self._session)
+
+    @cached_property
+    def graph_suggestion(self) -> GraphSuggestionResource:
+        from databurst_cli.resources.graph_suggestion import GraphSuggestionResource
+
+        return GraphSuggestionResource(self._session)
 
     @cached_property
     def graph_version(self) -> GraphVersionResource:

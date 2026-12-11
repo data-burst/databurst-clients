@@ -17,6 +17,7 @@ class DestinationPreviewWarningCode(OpenStrEnum):
     KEY_NOT_KNOWN_UNIQUE = 'key_not_known_unique'
     UNKNOWN_KEY_COLUMN = 'unknown_key_column'
     REPLICA_IDENTITY_MISSING = 'replica_identity_missing'
+    AGGREGATE_STATE_FINISHED = 'aggregate_state_finished'
 
 
 class DestinationPreviewKeyCandidateKind(OpenStrEnum):
