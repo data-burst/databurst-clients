@@ -20,6 +20,19 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.2.0 (2026-12-11)
+
+### Features
+
+- **contract**: Sync the contract from databay 04002a7dbe19
+  ([`67cdbd9`](https://github.com/data-burst/databurst-clients/commit/67cdbd9da263e5e33c2e73cf0580f3e5621eb1cf))
+
+### Testing
+
+- Expect the suspended organization's hint
+  ([`b9e7ff7`](https://github.com/data-burst/databurst-clients/commit/b9e7ff7250ca529df888b166e3a3effc57720fcc))
+
+
 ## v0.1.3 (2026-12-11)
 
 ### Bug Fixes
