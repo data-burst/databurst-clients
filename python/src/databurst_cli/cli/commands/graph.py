@@ -13,12 +13,9 @@ group = noun_group(
         _ops.GRAPH_PIECES,
         _ops.GRAPH_PREVIEW,
         _ops.GRAPH_PUBLISH,
-        _ops.GRAPH_PULL,
-        _ops.GRAPH_PUSH,
         _ops.GRAPH_REVERT,
         _ops.GRAPH_STATUS,
         _ops.GRAPH_SUGGEST,
-        _ops.GRAPH_VALIDATE,
         _ops.GRAPH_VERSIONS,
     ),
 )
