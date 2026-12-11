@@ -10055,12 +10055,12 @@ Usage: `databurst view select [OPTIONS]`
 
 | Operation | Command |
 |---|---|
-| `GET /api/semantic/projects/{project_id}/graph/draft` | `databurst graph pull` (not in this CLI version) |
-| `PUT /api/semantic/projects/{project_id}/graph/draft` | `databurst graph push` (not in this CLI version) |
-| `POST /api/semantic/projects/{project_id}/graph/draft/validate` | `databurst graph validate` (not in this CLI version) |
-| `POST /api/semantic/projects/{project_id}/metrics/query` | `databurst metrics query` (not in this CLI version) |
-| `GET /api/semantic/projects/{project_id}/metrics/{metric}` | `databurst metrics describe` (not in this CLI version) |
-| `PUT /api/auth/me/active-org` | `databurst org switch` (not in this CLI version) |
+| `GET /api/semantic/projects/{project_id}/graph/draft` | `databurst graph pull` |
+| `PUT /api/semantic/projects/{project_id}/graph/draft` | `databurst graph push` |
+| `POST /api/semantic/projects/{project_id}/graph/draft/validate` | `databurst graph validate` |
+| `POST /api/semantic/projects/{project_id}/metrics/query` | `databurst metrics query` |
+| `GET /api/semantic/projects/{project_id}/metrics/{metric}` | `databurst metrics describe` |
+| `PUT /api/auth/me/active-org` | `databurst org switch` |
 | `POST /api/configstore/sql/execute` | `databurst sql` |
 
 ## Hand-written commands
