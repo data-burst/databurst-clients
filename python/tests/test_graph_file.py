@@ -148,6 +148,10 @@ DOCUMENT = {
 }
 
 
+#: Where the unknown construct the tests add lands, as the paths name it.
+UNKNOWN_KEY = "nodes[person].binding.mappings[map_users].lookup_table"
+
+
 def _read(document: dict | None = None) -> dict:
     """The draft read: the document plus the fields the file leaves out."""
     return {
@@ -227,9 +231,9 @@ def test_pull_names_the_data_hub_it_reads(cli, server):
 @pytest.mark.parametrize(
     ("change", "path"),
     [
-        (lambda doc: doc["nodes"][0]["binding"]["mappings"][0].update(lookup_table="x"), "nodes.0.binding.mappings.0"),
-        (lambda doc: doc["nodes"][5]["gaps"][0].update(tag="someday"), "nodes.5.gaps.0.tag"),
-        (lambda doc: doc["edges"][0].update(weight=2), "edges.0.weight"),
+        (lambda doc: doc["nodes"][0]["binding"]["mappings"][0].update(lookup_table="x"), UNKNOWN_KEY),
+        (lambda doc: doc["nodes"][5]["gaps"][0].update(tag="someday"), "nodes[payment].gaps[0].tag"),
+        (lambda doc: doc["edges"][0].update(weight=2), "edges[st_gift_card_revenue].weight"),
     ],
     ids=["unknown construct", "unknown enum value", "unknown statement field"],
 )
@@ -243,16 +247,16 @@ def test_pull_of_a_draft_holding_what_this_cli_does_not_know_writes_nothing(cli,
     assert run.code == 8
     error = run.error()
     assert error["code"] == "response_invalid"
-    assert any(problem.startswith(path) for problem in error["details"]["problems"]), error
+    assert any(problem.startswith(path) for problem in error["details"]["constructs"]), error
     assert not (profile_env["work"] / "graph.yaml").exists()
 
 
 @pytest.mark.parametrize(
     ("change", "path"),
     [
-        (lambda doc: doc["nodes"][0]["binding"]["mappings"][0].update(lookup_table="x"), "nodes.0.binding.mappings.0"),
-        (lambda doc: doc["nodes"][1].update(kind="widget"), "nodes.1"),
-        (lambda doc: doc["nodes"][5]["gaps"][0].update(tag="someday"), "nodes.5.gaps.0.tag"),
+        (lambda doc: doc["nodes"][0]["binding"]["mappings"][0].update(lookup_table="x"), UNKNOWN_KEY),
+        (lambda doc: doc["nodes"][1].update(kind="widget"), "nodes[email].kind"),
+        (lambda doc: doc["nodes"][5]["gaps"][0].update(tag="someday"), "nodes[payment].gaps[0].tag"),
         (lambda doc: doc.update(force=True), "force"),
         (lambda doc: doc.update(data_hub="hub-1"), "data_hub"),
     ],
@@ -268,7 +272,7 @@ def test_a_file_with_what_this_cli_does_not_know_is_refused_before_sending(cli, 
     assert run.code == 2
     error = run.error()
     assert error["code"] == "graph_file_invalid"
-    assert any(problem.startswith(path) for problem in error["details"]["problems"]), error
+    assert any(problem.startswith(path) for problem in error["details"]["constructs"]), error
     assert [r for r in server.requests if r.url.path.startswith(GRAPH)] == []
 
 

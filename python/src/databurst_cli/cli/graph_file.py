@@ -3,22 +3,19 @@
 
 The file is the draft's document as the server answers it: ``schema_version``, ``revision``, ``nodes`` and
 ``edges``, every item with its id. A push sends it back as written, so a pull then a push changes nothing.
-A field or value this CLI's models do not know stops the command and names its path, on a pull
-(``response_invalid``) and on a push or validate (``graph_file_invalid``): nothing is dropped or sent unchecked.
+A key, kind or value this CLI's models do not know (``graph_builder.unknown_constructs``) stops the command and
+names its path, on a pull (``response_invalid``) and on a push or validate (``graph_file_invalid``): nothing is
+dropped or sent unchecked. Every other problem of the file is the server's ``graph_invalid``, which lists them all.
 """
 
 from __future__ import annotations
 
-from enum import Enum
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import click
 
 from databurst_cli.cli.common import call_once, common_options, result_envelope
-
-if TYPE_CHECKING:
-    from collections.abc import Iterator
 
 DOCUMENT_KEYS = ("schema_version", "revision", "nodes", "edges")
 _PROJECT_HELP = "the project to act in (default: the active project)"
@@ -79,87 +76,23 @@ def write_file(path: Path, document: dict[str, Any]) -> None:
 
 
 def problems(document: dict[str, Any]) -> list[str]:
-    """
-    Every path in ``document`` this CLI does not know, as ``path: why``; empty when it knows all of it.
+    """Every key, kind or value of ``document`` this CLI does not know, by its path; empty when it knows all of it."""
+    from databurst_cli.graph_builder import unknown_constructs  # noqa: PLC0415
 
-    The generated models ignore a field they do not declare and keep an enum value they do not know, so the
-    document is validated, dumped again, and compared: a key the dump lacks was not declared.
-    """
-    from pydantic import TypeAdapter, ValidationError  # noqa: PLC0415
-
-    from databurst_cli.models.graph import GraphDocument  # noqa: PLC0415
-
-    try:
-        parsed = TypeAdapter(GraphDocument).validate_python(document)
-    except ValidationError as exc:
-        return [
-            f"{_path(_file_loc(document, error['loc']))}: {error['msg']}"
-            for error in exc.errors(include_input=False, include_url=False)
-        ]
-    dumped = parsed.model_dump(mode="json", by_alias=True, exclude_unset=True)
-    found = [f"{path}: not a field this CLI knows" for path in _dropped(document, dumped, ())]
-    found += [f"{path}: {value!r} is not a value this CLI knows" for path, value in _unknown_values(parsed, ())]
-    return found
-
-
-def _path(parts: tuple[Any, ...]) -> str:
-    return ".".join(str(part) for part in parts) or "(the file)"
-
-
-def _file_loc(document: Any, loc: tuple[Any, ...]) -> tuple[Any, ...]:  # noqa: ANN401
-    """``loc`` as a path in the file: pydantic puts a union member's tag (``entity``) after a list index."""
-    kept: list[Any] = []
-    current = document
-    for index, part in enumerate(loc):
-        in_dict = isinstance(current, dict) and part in current
-        in_list = isinstance(current, list) and isinstance(part, int) and part < len(current)
-        if in_dict or in_list:
-            current = current[part]
-        elif index < len(loc) - 1:
-            continue
-        kept.append(part)
-    return tuple(kept)
-
-
-def _dropped(given: Any, kept: Any, at: tuple[Any, ...]) -> Iterator[str]:  # noqa: ANN401
-    if isinstance(given, dict) and isinstance(kept, dict):
-        for key, value in given.items():
-            if key not in kept:
-                yield _path((*at, key))
-            else:
-                yield from _dropped(value, kept[key], (*at, key))
-    elif isinstance(given, list) and isinstance(kept, list):
-        for index, (value, kept_value) in enumerate(zip(given, kept, strict=True)):
-            yield from _dropped(value, kept_value, (*at, index))
-
-
-def _unknown_values(value: Any, at: tuple[Any, ...]) -> Iterator[tuple[str, str]]:  # noqa: ANN401
-    from pydantic import BaseModel  # noqa: PLC0415
-
-    if isinstance(value, Enum) and getattr(value, "is_unknown", False):
-        yield _path(at), value.value
-    elif isinstance(value, BaseModel):
-        for name, field in type(value).model_fields.items():
-            yield from _unknown_values(getattr(value, name), (*at, field.alias or name))
-    elif isinstance(value, list):
-        for index, item in enumerate(value):
-            yield from _unknown_values(item, (*at, index))
-    elif isinstance(value, dict):
-        for key, item in value.items():
-            yield from _unknown_values(item, (*at, key))
+    return [key for key in document if key not in DOCUMENT_KEYS] + unknown_constructs(document)
 
 
 def _invalid(message: str, found: list[str] | None = None) -> Exception:
     from databurst_cli.errors import DataburstError  # noqa: PLC0415
 
-    return DataburstError(message, code="graph_file_invalid", details={"problems": found} if found else None)
+    return DataburstError(message, code="graph_file_invalid", details={"constructs": found} if found else None)
 
 
 def checked_file(path: str) -> dict[str, Any]:
     document = read_file(path)
     found = problems(document)
     if found:
-        raise _invalid(f"{path} has {len(found)} problem(s); nothing was sent: {'; '.join(found)}", found)
+        raise _invalid(f"{path} holds what this CLI does not know: {', '.join(found)}. Nothing was sent.", found)
     return document
 
 
@@ -208,8 +141,9 @@ def pull(
     found = problems(document)
     if found:
         raise DataburstResponseInvalid(
-            f"the draft holds {len(found)} thing(s) this CLI does not know; nothing was written: {'; '.join(found)}",
-            details={"operation": GRAPH_PULL.operation_id, "problems": found},
+            f"The draft holds constructs this CLI does not know: {', '.join(found)}. Nothing was written; "
+            "upgrade databurst-cli before pulling this graph.",
+            details={"operation": GRAPH_PULL.operation_id, "constructs": found},
         )
     try:
         write_file(target, document)
