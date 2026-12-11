@@ -9,13 +9,17 @@ from typing import get_args
 
 import pytest
 from conftest import PROJECT, SERVER, TOKEN, answer
+from pydantic import TypeAdapter
 
 from databurst_cli import Databurst
 from databurst_cli.error_codes import DraftChangedError, GraphPreviewRunningError, GraphPreviewUnavailableError
 from databurst_cli.errors import DataburstResponseInvalid, DataburstUsageError
 from databurst_cli.graph_builder import Entity, GraphBuilder, Mapping
+from databurst_cli.graph_document import SERVER_KEPT, document_problems
 from databurst_cli.models.graph import (
+    GraphDocument,
     GraphDraftPush,
+    GraphDraftRead,
     GraphEntityBindingInput,
     GraphLeftOutValueInput,
     GraphRowScopeInput,
@@ -37,9 +41,6 @@ VALIDATE = f"{DRAFT}/validate"
 PREVIEW = f"/api/semantic/projects/{PROJECT}/graph/preview"
 PREVIEW_ID = "pv-1"
 PREVIEW_GET = f"/api/semantic/projects/{PROJECT}/graph/previews/{PREVIEW_ID}"
-
-#: Fields the server keeps on every item: a document's values for them are ignored on write.
-SERVER_KEPT = {"author", "check_ids", "evidence_tables", "learning_id", "origin", "private_to", "proposed_by", "state"}
 
 #: The grammar reference's canonical example: an example shop's people across its app, its payments and its CRM.
 CANONICAL = {
@@ -321,6 +322,7 @@ class TestTheOperatorsAgreeWithTheGeneratedClasses:
     def test_an_entity_takes_its_mappings_through_mapping_and_nothing_else(self):
         assert _fields(GraphEntityBindingInput) - _params(GraphBuilder.entity) == {"mappings"}
         assert _params(Entity.mapping) == _fields(GraphRowScopeInput) - {"match", "left_out", "limits"}
+        assert _params(Mapping.update) == _fields(GraphRowScopeInput) - {"id", "match", "left_out", "limits"}
 
     @pytest.mark.parametrize(
         ("operator", "model"),
@@ -344,7 +346,79 @@ class TestTheOperatorsAgreeWithTheGeneratedClasses:
         assert sent == CANONICAL
 
 
-class TestAConstructTheClientDoesNotKnow:
+_READ_NODES = TypeAdapter(GraphDraftRead.model_fields["nodes"].annotation)
+_READ_EDGES = TypeAdapter(GraphDraftRead.model_fields["edges"].annotation)
+
+
+def _as_read(document: dict, kept: dict[str, dict]) -> dict:
+    """
+    ``document`` as the draft read answers it: every field its generated read classes declare, nulls and defaults
+    included, with the server-kept fields ``kept`` gives by item id (an item it does not name gets plain ones).
+    """
+    nodes = _READ_NODES.dump_python(_READ_NODES.validate_python(document["nodes"]), mode="json")
+    edges = _READ_EDGES.dump_python(_READ_EDGES.validate_python(document["edges"]), mode="json")
+    for item in nodes + edges:
+        plain = {"author": "u-1", "origin": "cli", "check_ids": [], "evidence_tables": [], "learning_id": None}
+        plain |= {"private_to": None, "proposed_by": None}
+        if "kind" in item:
+            plain["state"] = "concept" if item["kind"] == "concept" else "bound" if item["binding"] else "described"
+        item.update({key: value for key, value in (plain | kept.get(item["id"], {})).items() if key in item})
+    return {**document, "nodes": nodes, "edges": edges}
+
+
+READ = _as_read(
+    CANONICAL,
+    {
+        "email": {
+            "check_ids": ["chk_email"],
+            "evidence_tables": [{"kind": "landed", "name": "users", "data_hub": None}],
+            "origin": "agent_step",
+        },
+        "customer": {"proposed_by": "u-2", "private_to": "u-2", "learning_id": "5b0f0c1e-0000-4000-8000-000000000001"},
+    },
+)
+STARTER = _as_read(
+    {
+        "schema_version": 1,
+        "revision": 0,
+        "nodes": [
+            {
+                "id": "person",
+                "kind": "entity",
+                "name": "person",
+                "description": "Someone the business sells to, in any source.",
+            }
+        ],
+        "edges": [],
+    },
+    {"person": {"author": None, "origin": None}},
+)
+
+
+class TestADraftReadAsTheServerAnswersIt:
+    @pytest.mark.parametrize(("read", "starter"), [(READ, False), (STARTER, True)], ids=["draft", "starter"])
+    def test_a_draft_pulled_and_not_edited_is_sent_back_field_for_field(self, server, read, starter):
+        server.on("GET", DRAFT, answer(200, {**_draft(read, revision=read["revision"]), "starter": starter}))
+        server.on("POST", VALIDATE, answer(200, {"data_hub": "hub-1", "nodes": {}}))
+
+        with _client(server) as client:
+            g = GraphBuilder.pull(client)
+            document = g.document().model_dump(mode="json", by_alias=True, exclude_unset=True)
+            g.validate()
+
+        assert document == {key: read[key] for key in ("schema_version", "revision", "nodes", "edges")}
+        sent = json.loads(server.calls("POST", VALIDATE)[0].content)
+        assert (sent["nodes"], sent["edges"]) == (read["nodes"], read["edges"])
+
+    def test_the_read_shape_has_the_server_kept_fields_and_the_binding_nulls(self):
+        email = next(node for node in READ["nodes"] if node["id"] == "email")
+
+        assert set(email) >= SERVER_KEPT
+        assert email["binding"]["value"]["money"] is None
+        assert email["binding"]["stages"] is None
+
+
+class TestTheDocumentCheck:
     def _pull_refused(self, server, document) -> DataburstResponseInvalid:
         server.on("GET", DRAFT, answer(200, _draft(document)))
         with _client(server) as client, pytest.raises(DataburstResponseInvalid) as caught:
@@ -352,52 +426,98 @@ class TestAConstructTheClientDoesNotKnow:
         return caught.value
 
     def test_an_unknown_key_in_a_mapping_stops_the_pull_naming_it(self, server):
-        document = copy.deepcopy(CANONICAL)
+        document = copy.deepcopy(READ)
         document["nodes"][0]["binding"]["mappings"][0]["sample"] = {"rows": 10}
 
         refused = self._pull_refused(server, document)
 
-        assert refused.details["constructs"] == ["nodes[person].binding.mappings[map_users].sample"]
+        assert refused.details["problems"] == ["nodes[person].binding.mappings[map_users].sample: unknown key"]
         assert "upgrade" in refused.message
 
     def test_an_unknown_key_in_a_value_stops_the_pull_naming_it(self, server):
-        document = copy.deepcopy(CANONICAL)
+        document = copy.deepcopy(READ)
         document["nodes"][1]["binding"]["value"]["tree"] = {"parent": "manager_id"}
 
         refused = self._pull_refused(server, document)
 
-        assert refused.details["constructs"] == ["nodes[email].binding.value.tree"]
+        assert refused.details["problems"] == ["nodes[email].binding.value.tree: unknown key"]
 
     def test_an_unknown_node_kind_stops_the_pull_naming_it(self, server):
-        document = copy.deepcopy(CANONICAL)
+        document = copy.deepcopy(READ)
         document["nodes"].append({"id": "season_pass", "kind": "subscription", "name": "season pass"})
 
         refused = self._pull_refused(server, document)
 
-        assert refused.details["constructs"] == ["nodes[season_pass].kind = 'subscription'"]
+        assert refused.details["problems"] == ["nodes[season_pass].kind: unknown kind 'subscription'"]
 
     def test_an_unknown_value_of_a_listed_construct_stops_the_pull_naming_it(self, server):
-        document = copy.deepcopy(CANONICAL)
+        document = copy.deepcopy(READ)
         document["nodes"][0]["binding"]["mappings"][0]["match"][0]["normalize"] = "phonetic"
 
         refused = self._pull_refused(server, document)
 
-        assert refused.details["constructs"] == [
-            "nodes[person].binding.mappings[map_users].match[rule_users_email].normalize = 'phonetic'"
+        assert refused.details["problems"] == [
+            "nodes[person].binding.mappings[map_users].match[rule_users_email].normalize: unknown value 'phonetic'"
         ]
 
     def test_a_schema_version_the_client_does_not_know_stops_the_pull(self, server):
-        refused = self._pull_refused(server, {**CANONICAL, "schema_version": 2})
+        refused = self._pull_refused(server, {**READ, "schema_version": 2})
 
-        assert refused.details["constructs"] == ["schema_version = 2"]
+        assert refused.details["problems"] == ["schema_version: unknown value 2"]
 
     def test_a_binding_on_a_kind_that_takes_none_stops_the_pull(self, server):
-        document = copy.deepcopy(CANONICAL)
+        document = copy.deepcopy(READ)
         document["nodes"][-1]["binding"] = {"of": "person"}
 
         refused = self._pull_refused(server, document)
 
-        assert refused.details["constructs"] == ["nodes[gift_card].binding"]
+        assert refused.details["problems"] == ["nodes[gift_card].binding: takes no value"]
+
+    def test_a_value_the_server_keeps_is_read_back_whatever_this_client_knows_of_it(self, server):
+        document = copy.deepcopy(READ)
+        email = document["nodes"][1]
+        email["origin"] = "import"
+        email["state"] = "archived"
+        email["evidence_tables"] = [{"kind": "federated", "name": "users", "data_hub": None, "region": "eu"}]
+        server.on("GET", DRAFT, answer(200, _draft(document)))
+
+        with _client(server) as client:
+            g = GraphBuilder.pull(client)
+
+        sent = g.document().model_dump(mode="json", by_alias=True, exclude_unset=True)
+        assert (sent["nodes"][1]["origin"], sent["nodes"][1]["state"]) == ("import", "archived")
+
+    def test_every_problem_of_a_file_is_named_at_once(self):
+        document = copy.deepcopy(CANONICAL)
+        document["revision"] = "3"
+        document["force"] = True
+        document["nodes"][0]["binding"]["mappings"][0]["match"][0]["normalize"] = "phonetic"
+        document["nodes"][1]["name"] = None
+        del document["nodes"][2]["name"]
+        document["nodes"][3]["binding"]["mappings"][0]["key"] = "id"
+        document["edges"][0]["valid_from"] = "last june"
+        document["nodes"][1]["origin"] = 7
+
+        assert document_problems(document, GraphDocument) == [
+            "force: unknown key",
+            "edges[st_gift_card_revenue].valid_from: expected date, got string",
+            "nodes[person].binding.mappings[map_users].match[rule_users_email].normalize: unknown value 'phonetic'",
+            "nodes[email].name: null where a value is required",
+            "nodes[email].origin: expected string, got integer",
+            "nodes[lifecycle_stage].name: missing",
+            "nodes[order].binding.mappings[map_orders].key: expected array, got string",
+            "revision: expected integer, got string",
+        ]
+
+    @pytest.mark.parametrize(("revision", "sent_as"), [("3", "string"), (3.0, "number"), (True, "boolean")])
+    def test_a_revision_is_never_coerced(self, revision, sent_as):
+        problems = document_problems({**CANONICAL, "revision": revision}, GraphDocument)
+
+        assert problems == [f"revision: expected integer, got {sent_as}"]
+
+    def test_a_write_is_checked_against_its_own_shape(self):
+        assert document_problems({**CANONICAL, "force": False}, GraphDraftPush) == []
+        assert document_problems({**CANONICAL, "force": False}, GraphDocument) == ["force: unknown key"]
 
 
 def _figures(items: list[dict]) -> dict:
@@ -451,7 +571,7 @@ def _saved(body: dict) -> dict:
 
 def _add_orders_and_a_buyer_segment(g: GraphBuilder) -> None:
     """A program's turn: a mapping on the pulled ``order`` entity and a new segment of buyers."""
-    order = g.item("order")
+    order = g.get_entity("order")
     order.mapping("map_shop_orders", table=GraphTable(kind="landed", name="shop_orders"), key=["order_id"])
     g.segment(
         "buyer",
@@ -489,8 +609,8 @@ class TestTheServerCalls:
             _add_orders_and_a_buyer_segment(g)
             preview = g.preview(timeout=60)
 
-        assert preview.status == "done"
-        assert [item.check_id for item in preview.figures.items] == ["chk_orders", "chk_buyer"]
+        assert (preview.answer.status, preview.incomplete, preview.uncounted) == ("done", False, [])
+        assert [item.check_id for item in preview.answer.figures.items] == ["chk_orders", "chk_buyer"]
         sent = json.loads(server.calls("POST", PREVIEW)[0].content)
         assert (sent["of"], sent["revision"], sent["edges"]) == ("candidates", 4, [])
         assert [node["id"] for node in sent["nodes"]] == ["order", "buyer"]
@@ -626,3 +746,170 @@ class TestARefusalSurfacesAsTheServerAnsweredIt:
 
         assert len(server.calls("PUT", DRAFT)) == 1
         assert caught.value.details["revision"] == 6
+
+
+def _uncounted(item: str, node: str) -> dict:
+    return {**_counted(item, node, "unused"), "check_id": None, "counted": False, "counts": {}}
+
+
+class TestAnItemIsAddedOnceAndChangedInPlace:
+    @pytest.mark.parametrize(
+        "write",
+        [
+            lambda g: g.concept("email", name="email"),
+            lambda g: g.entity("person", name="person"),
+            lambda g: g.statement("st_customer_person", "customer", "is_a", "person"),
+            lambda g: g.get_entity("person").mapping("map_users", table=GraphTable(kind="landed", name="users")),
+            lambda g: g.get_entity("person").mappings["map_users"].match("rule_users_email", column="email"),
+        ],
+        ids=["node", "entity", "statement", "mapping", "match rule"],
+    )
+    def test_an_operator_refuses_an_id_the_builder_holds_and_changes_nothing(self, server, write):
+        server.on("GET", DRAFT, answer(200, _draft(READ)))
+        with _client(server) as client:
+            g = GraphBuilder.pull(client)
+            before = g.document().model_dump(mode="json", exclude_unset=True)
+
+            with pytest.raises(DataburstUsageError, match="already holds"):
+                write(g)
+
+        assert g.document().model_dump(mode="json", exclude_unset=True) == before
+
+    def test_update_changes_a_mapping_and_keeps_its_rules_and_values_left_out(self, server):
+        read = copy.deepcopy(READ)
+        users = read["nodes"][0]["binding"]["mappings"][0]
+        users["left_out"] = [{"id": "lo_shared_inbox", "rule": "rule_users_email", "reason": "shared", "hash": "ab12"}]
+        server.on("GET", DRAFT, answer(200, _draft(read)))
+
+        with _client(server) as client:
+            g = GraphBuilder.pull(client)
+            g.get_entity("person").mappings["map_users"].update(key=["user_id"], one_per={"order": []})
+
+        sent = g.document().model_dump(mode="json", exclude_unset=True)["nodes"][0]["binding"]["mappings"][0]
+        assert {**sent, "key": users["key"], "one_per": users["one_per"]} == users
+        assert (sent["key"], sent["one_per"]) == (["user_id"], {"order": []})
+
+    def test_an_item_the_graph_does_not_hold_is_a_named_error(self, server):
+        server.on("GET", DRAFT, answer(200, _draft(READ)))
+        with _client(server) as client:
+            g = GraphBuilder.pull(client)
+
+        with pytest.raises(DataburstUsageError, match="no node 'nobody'"):
+            g.get_node("nobody")
+        with pytest.raises(DataburstUsageError, match="'email' is a attribute, not an entity"):
+            g.get_entity("email")
+        with pytest.raises(DataburstUsageError, match="no statement 'st_nobody'"):
+            g.get_statement("st_nobody")
+
+
+class TestTheChecksASaveNames:
+    def test_a_node_changed_after_the_preview_counted_it_is_refused_before_the_write(self, server):
+        server.on("GET", DRAFT, answer(200, _draft(READ)))
+        server.on("POST", PREVIEW, answer(202, _preview("running")))
+        counted = [_counted("map_shop_orders", "order", "chk_orders"), _counted("buyer", "buyer", "chk_buyer")]
+        server.on("GET", PREVIEW_GET, answer(200, _preview("done", _figures(counted))))
+
+        with _client(server) as client:
+            g = GraphBuilder.pull(client)
+            _add_orders_and_a_buyer_segment(g)
+            g.preview(timeout=60)
+            g.get_node("buyer").binding.where = [MeasureFilter(column="delinquent", op="=", value="true")]
+            with pytest.raises(DataburstUsageError, match="changed since the preview counted them: buyer") as caught:
+                g.save()
+
+        assert caught.value.details == {"items": ["buyer"]}
+        assert server.calls("PUT", DRAFT) == []
+
+    def test_a_failed_preview_leaves_no_checks_of_an_earlier_one(self, server):
+        server.on("GET", DRAFT, answer(200, _draft(READ)))
+        refused = {"detail": "A preview of this project is running.", "code": "graph_preview_running"}
+        server.on("POST", PREVIEW, answer(202, _preview("running")), answer(409, refused))
+        server.on("GET", PREVIEW_GET, answer(200, _preview("done", _figures([_counted("buyer", "buyer", "chk_1")]))))
+        server.on("PUT", DRAFT, lambda request: answer(200, _saved(json.loads(request.content))))
+
+        with _client(server) as client:
+            g = GraphBuilder.pull(client)
+            _add_orders_and_a_buyer_segment(g)
+            g.preview(timeout=60)
+            g.get_node("buyer").description = "Pays on time."
+            with pytest.raises(GraphPreviewRunningError):
+                g.preview(timeout=60)
+            g.save()
+
+        nodes = {node["id"]: node for node in json.loads(server.calls("PUT", DRAFT)[0].content)["nodes"]}
+        assert "check_ids" not in nodes["buyer"]
+
+    def test_an_incomplete_preview_names_the_candidates_it_did_not_count(self, server):
+        server.on("GET", DRAFT, answer(200, _draft(READ)))
+        server.on("POST", PREVIEW, answer(202, _preview("running")))
+        figures = {
+            **_figures([_counted("map_shop_orders", "order", "chk_orders"), _uncounted("buyer", "buyer")]),
+            "incomplete": True,
+            "uncounted_sources": 1,
+        }
+        server.on("GET", PREVIEW_GET, answer(200, _preview("done", figures)))
+        server.on("PUT", DRAFT, lambda request: answer(200, _saved(json.loads(request.content))))
+
+        with _client(server) as client:
+            g = GraphBuilder.pull(client)
+            _add_orders_and_a_buyer_segment(g)
+            preview = g.preview(timeout=60)
+            g.save()
+
+        assert (preview.incomplete, preview.uncounted) == (True, ["buyer"])
+        nodes = {node["id"]: node for node in json.loads(server.calls("PUT", DRAFT)[0].content)["nodes"]}
+        assert (nodes["order"]["check_ids"], "check_ids" in nodes["buyer"]) == (["chk_orders"], False)
+
+
+class TestTheBuilderAfterItsPull:
+    def test_later_calls_name_the_project_and_data_hub_the_pull_resolved(self, server):
+        server.on("GET", DRAFT, answer(200, _draft(READ)))
+        server.on("POST", VALIDATE, answer(200, {"data_hub": "hub-1", "nodes": {}}))
+
+        with _client(server) as client:
+            g = GraphBuilder.pull(client)
+            g.validate()
+
+        (pull,) = server.calls("GET", DRAFT)
+        (validate,) = server.calls("POST", VALIDATE)
+        assert "data_hub" not in pull.url.params
+        assert validate.url.params["data_hub"] == "hub-1"
+        assert (g.project, g.data_hub) == (PROJECT, "hub-1")
+
+    def test_a_saved_builder_refuses_every_further_call_and_write(self, server):
+        server.on("GET", DRAFT, answer(200, _draft(READ)))
+        server.on("PUT", DRAFT, lambda request: answer(200, _saved(json.loads(request.content))))
+
+        with _client(server) as client:
+            g = GraphBuilder.pull(client)
+            person = g.get_entity("person")
+            g.concept("loyalty", name="loyalty")
+            g.save()
+            writes = [
+                g.validate,
+                g.preview,
+                g.save,
+                lambda: g.concept("tier", name="tier"),
+                lambda: person.mapping("map_more", table=GraphTable(kind="landed", name="more")),
+                lambda: person.mappings["map_users"].update(key=["user_id"]),
+            ]
+            for write in writes:
+                with pytest.raises(DataburstUsageError, match="saved the draft read at revision 4; pull again"):
+                    write()
+
+        assert len(server.calls("PUT", DRAFT)) == 1
+
+    def test_a_value_the_contract_does_not_list_is_refused_before_anything_is_sent(self, server):
+        server.on("GET", DRAFT, answer(200, _draft(READ)))
+
+        with _client(server) as client:
+            g = GraphBuilder.pull(client)
+            users = g.get_entity("person").mappings["map_users"]
+            users.match("rule_users_phone", attribute="phone", column="phone", normalize="phonetic")
+            with pytest.raises(DataburstUsageError) as caught:
+                g.validate()
+
+        assert caught.value.details["problems"] == [
+            "nodes[person].binding.mappings[map_users].match[rule_users_phone].normalize: unknown value 'phonetic'"
+        ]
+        assert server.calls("POST", VALIDATE) == []
