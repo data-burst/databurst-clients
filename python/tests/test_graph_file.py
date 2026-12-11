@@ -11,7 +11,7 @@ import yaml
 from conftest import PROJECT, SERVER, TOKEN, answer
 
 from databurst_cli import waits
-from databurst_cli.cli.graph_file import read_file, write_file
+from databurst_cli.cli.graph_file import read_file
 from databurst_cli.errors import DataburstWaitError
 from databurst_cli.invoke import Session
 from databurst_cli.operations.graph import GRAPH_PUBLISH, GRAPH_REVERT
@@ -455,7 +455,7 @@ def test_a_plain_value_reads_as_json_would_read_it(tmp_path, written, read):
 #: Text a YAML reader could take for a number, a boolean, null or a date, or whose line breaks it could fold.
 LOOKALIKES = [
     "0042", "10:30", "1_000", "yes", "no", "on", "off", "y", "True", "1e3", "12", "-3", "2.5", "true", "null", "~", "",
-    "2026-01-01", ".nan", "-.inf", "0x1F", "a\nb", "a\x85b", "a b", "a b", "a\rb", "a\r\nb", " lead",
+    "2026-01-01", ".nan", "-.inf", "0x1F", "a\nb", "a\x85b", "a\u2028b", "a\u2029b", "a\rb", "a\r\nb", " lead",
     "trail ", "#hash", "key: value", "- item", "'single'", '"double"', "tab\there", "Café", "<<", "&anchor", "*alias",
 ]  # fmt: skip
 

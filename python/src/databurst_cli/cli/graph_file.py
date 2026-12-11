@@ -36,7 +36,7 @@ _RESOLVED = (
     ("tag:yaml.org,2002:float", r"^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][-+]?[0-9]+)?$", list("-0123456789")),
 )
 #: Line breaks a plain or single-quoted scalar folds into a space; a double-quoted one escapes them.
-_FOLDED = "\r\x85  "
+_FOLDED = "\r\x85\u2028\u2029"
 
 
 def _loader() -> type:
