@@ -35,7 +35,12 @@ DOCUMENT = {
                         "table": {"kind": "landed", "name": "users"},
                         "key": ["id"],
                         "match": [
-                            {"id": "rule_users_email", "attribute": "email", "column": "email", "normalize": "lower_trim"}
+                            {
+                                "id": "rule_users_email",
+                                "attribute": "email",
+                                "column": "email",
+                                "normalize": "lower_trim",
+                            }
                         ],
                     },
                     {
@@ -85,7 +90,9 @@ DOCUMENT = {
             "id": "order",
             "kind": "entity",
             "name": "order",
-            "binding": {"mappings": [{"id": "map_orders", "table": {"kind": "landed", "name": "orders"}, "key": ["id"]}]},
+            "binding": {
+                "mappings": [{"id": "map_orders", "table": {"kind": "landed", "name": "orders"}, "key": ["id"]}]
+            },
         },
         {
             "id": "placed_by",
@@ -173,7 +180,7 @@ def _write(path, document: dict) -> str:
 def test_pull_writes_the_draft_document_as_yaml_with_every_id(cli, server, profile_env):
     server.on("GET", DRAFT, answer(200, _read()))
 
-    run = cli("graph", "pull", "graph.yaml")
+    run = cli("graph", "pull", "--file", "graph.yaml")
 
     assert run.code == 0, run.stderr
     written = yaml.safe_load((profile_env["work"] / "graph.yaml").read_text(encoding="utf-8"))
@@ -186,8 +193,8 @@ def test_a_pull_then_a_push_with_no_edit_sends_the_document_as_read(cli, server)
     server.on("GET", DRAFT, answer(200, _read()))
     server.on("PUT", DRAFT, answer(200, _stored(5)))
 
-    assert cli("graph", "pull", "graph.yaml").code == 0
-    run = cli("graph", "push", "graph.yaml")
+    assert cli("graph", "pull", "--file", "graph.yaml").code == 0
+    run = cli("graph", "push", "--file", "graph.yaml")
 
     assert run.code == 0, run.stderr
     [sent] = server.calls("PUT", DRAFT)
@@ -199,8 +206,8 @@ def test_pull_keeps_an_existing_file_unless_replace_is_given(cli, server, profil
     (profile_env["work"] / "graph.yaml").write_text("my edits\n", encoding="utf-8")
     server.on("GET", DRAFT, answer(200, _read()))
 
-    kept = cli("graph", "pull", "graph.yaml")
-    replaced = cli("graph", "pull", "graph.yaml", "--replace")
+    kept = cli("graph", "pull", "--file", "graph.yaml")
+    replaced = cli("graph", "pull", "--file", "graph.yaml", "--replace")
 
     assert kept.code == 2
     assert kept.error()["code"] == "usage_invalid"
@@ -212,7 +219,7 @@ def test_pull_keeps_an_existing_file_unless_replace_is_given(cli, server, profil
 def test_pull_names_the_data_hub_it_reads(cli, server):
     server.on("GET", DRAFT, answer(200, _read()))
 
-    assert cli("graph", "pull", "graph.yaml", "--data-hub", "hub-2").code == 0
+    assert cli("graph", "pull", "--file", "graph.yaml", "--data-hub", "hub-2").code == 0
 
     assert server.calls("GET", DRAFT)[0].url.params["data_hub"] == "hub-2"
 
@@ -231,7 +238,7 @@ def test_pull_of_a_draft_holding_what_this_cli_does_not_know_writes_nothing(cli,
     change(document)
     server.on("GET", DRAFT, answer(200, _read(document)))
 
-    run = cli("graph", "pull", "graph.yaml")
+    run = cli("graph", "pull", "--file", "graph.yaml")
 
     assert run.code == 8
     error = run.error()
@@ -256,7 +263,7 @@ def test_a_file_with_what_this_cli_does_not_know_is_refused_before_sending(cli, 
     document = copy.deepcopy(DOCUMENT)
     change(document)
 
-    run = cli("graph", verb, _write(tmp_path / "graph.yaml", document))
+    run = cli("graph", verb, "--file", _write(tmp_path / "graph.yaml", document))
 
     assert run.code == 2
     error = run.error()
@@ -269,7 +276,7 @@ def test_a_key_given_twice_is_refused_not_overwritten(cli, server, tmp_path):
     text = yaml.safe_dump(DOCUMENT, sort_keys=False) + "revision: 9\n"
     (tmp_path / "graph.yaml").write_text(text, encoding="utf-8")
 
-    run = cli("graph", "push", str(tmp_path / "graph.yaml"))
+    run = cli("graph", "push", "--file", str(tmp_path / "graph.yaml"))
 
     assert run.code == 2
     assert run.error()["code"] == "graph_file_invalid"
@@ -282,7 +289,7 @@ def test_a_date_typed_without_quotes_is_sent_as_written(cli, server, tmp_path):
     (tmp_path / "graph.yaml").write_text(text, encoding="utf-8")
     server.on("PUT", DRAFT, answer(200, _stored(5)))
 
-    run = cli("graph", "push", str(tmp_path / "graph.yaml"))
+    run = cli("graph", "push", "--file", str(tmp_path / "graph.yaml"))
 
     assert run.code == 0, run.stderr
     assert json.loads(server.calls("PUT", DRAFT)[0].content)["edges"][0]["valid_from"] == "2026-01-01"
@@ -292,8 +299,8 @@ def test_push_sends_force_only_when_given(cli, server, tmp_path):
     path = _write(tmp_path / "graph.yaml", DOCUMENT)
     server.on("PUT", DRAFT, answer(200, _stored(5)))
 
-    assert cli("graph", "push", path).code == 0
-    assert cli("graph", "push", path, "--force").code == 0
+    assert cli("graph", "push", "--file", path).code == 0
+    assert cli("graph", "push", "--file", path, "--force").code == 0
 
     plain, forced = (json.loads(r.content) for r in server.calls("PUT", DRAFT))
     assert "force" not in plain
@@ -310,7 +317,7 @@ def test_a_stale_revision_is_refused_with_the_servers_code_and_sent_once(cli, se
     }
     server.on("PUT", DRAFT, answer(409, refusal))
 
-    run = cli("graph", "push", _write(tmp_path / "graph.yaml", DOCUMENT))
+    run = cli("graph", "push", "--file", _write(tmp_path / "graph.yaml", DOCUMENT))
 
     assert run.code == 1
     error = run.error()
@@ -321,9 +328,11 @@ def test_a_stale_revision_is_refused_with_the_servers_code_and_sent_once(cli, se
 
 
 def test_validate_sends_the_document_and_prints_the_answer(cli, server, tmp_path):
-    server.on("POST", VALIDATE, answer(200, {"data_hub": "hub-1", "nodes": {"person": "bound", "payment": "described"}}))
+    server.on(
+        "POST", VALIDATE, answer(200, {"data_hub": "hub-1", "nodes": {"person": "bound", "payment": "described"}})
+    )
 
-    run = cli("graph", "validate", _write(tmp_path / "graph.yaml", DOCUMENT))
+    run = cli("graph", "validate", "--file", _write(tmp_path / "graph.yaml", DOCUMENT))
 
     assert run.code == 0, run.stderr
     assert json.loads(server.calls("POST", VALIDATE)[0].content) == DOCUMENT
@@ -333,9 +342,11 @@ def test_validate_sends_the_document_and_prints_the_answer(cli, server, tmp_path
 
 def test_validate_prints_every_problem_the_server_names(cli, server, tmp_path):
     errors = [{"item": "email", "path": "binding.of", "reason": "no such entity"}]
-    server.on("POST", VALIDATE, answer(422, {"detail": "the graph is invalid", "code": "graph_invalid", "errors": errors}))
+    server.on(
+        "POST", VALIDATE, answer(422, {"detail": "the graph is invalid", "code": "graph_invalid", "errors": errors})
+    )
 
-    run = cli("graph", "validate", _write(tmp_path / "graph.yaml", DOCUMENT))
+    run = cli("graph", "validate", "--file", _write(tmp_path / "graph.yaml", DOCUMENT))
 
     assert run.code == 1
     assert run.error()["code"] == "graph_invalid"

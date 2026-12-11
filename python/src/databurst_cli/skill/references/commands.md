@@ -10069,6 +10069,9 @@ Usage: `databurst view select [OPTIONS]`
 
 | Command | What it does |
 |---|---|
+| `databurst graph pull` | Write the draft business graph to a YAML file |
+| `databurst graph push` | Store a graph file as the draft |
+| `databurst graph validate` | Check a graph file, storing nothing |
 | `databurst login` | Sign in and save a profile |
 | `databurst logout` | Sign out: revoke and delete the profile's credential |
 | `databurst metrics describe` | Describe one metric you can query |

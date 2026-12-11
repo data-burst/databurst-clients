@@ -8,6 +8,7 @@ Apache-2.0.
 | `python/` | `databurst-cli`: the Python SDK, the `databurst` command and its agent skill |
 | `contract/` | the Databurst client contract every client is generated from, copied from the server |
 | `docs/cli.md` | install, sign in and release steps |
+| `docs/graph.md` | a walkthrough of the business graph's file: pull, edit, validate, push, publish, revert |
 
 Install the CLI and sign in:
 

@@ -178,12 +178,12 @@ file is kept unless --replace is given.
 
 \b
 Example:
-  databurst graph pull graph.yaml"""
+  databurst graph pull --file graph.yaml"""
 
 
 @click.command("pull", help=PULL_HELP, short_help="Write the draft business graph to a YAML file")
-@click.argument("path", metavar="PATH")
-@click.option("--replace", is_flag=True, default=False, help="overwrite PATH when it exists")
+@click.option("--file", "path", required=True, metavar="PATH", help="the YAML file to write")
+@click.option("--replace", is_flag=True, default=False, help="overwrite the file when it exists")
 @click.option("--data-hub", "data_hub", default=None, help=_DATA_HUB_HELP)
 @click.option("--project", default=None, help=_PROJECT_HELP)
 @common_options
@@ -235,11 +235,11 @@ server then answers every problem at once (graph_invalid lists them).
 
 \b
 Example:
-  databurst graph validate graph.yaml"""
+  databurst graph validate --file graph.yaml"""
 
 
 @click.command("validate", help=VALIDATE_HELP, short_help="Check a graph file, storing nothing")
-@click.argument("path", metavar="PATH")
+@click.option("--file", "path", required=True, metavar="PATH", help="the YAML file to read")
 @click.option("--data-hub", "data_hub", default=None, help=_DATA_HUB_HELP)
 @click.option("--project", default=None, help=_PROJECT_HELP)
 @common_options
@@ -271,12 +271,12 @@ never implied. The answer's revision is the one to preview and publish.
 
 \b
 Examples:
-  databurst graph push graph.yaml
-  databurst graph push graph.yaml --force"""
+  databurst graph push --file graph.yaml
+  databurst graph push --file graph.yaml --force"""
 
 
 @click.command("push", help=PUSH_HELP, short_help="Store a graph file as the draft")
-@click.argument("path", metavar="PATH")
+@click.option("--file", "path", required=True, metavar="PATH", help="the YAML file to read")
 @click.option("--force", is_flag=True, default=False, help="overwrite the draft whatever its revision")
 @click.option("--data-hub", "data_hub", default=None, help=_DATA_HUB_HELP)
 @click.option("--project", default=None, help=_PROJECT_HELP)
@@ -300,4 +300,3 @@ def push(
     call = CallValues(query=_query(data_hub), body=body, has_body=True, project_flag=project)
     console, result = call_once(ctx, values, GRAPH_PUSH, call, writes=True)
     emit(console, result_envelope(result), ())
-
