@@ -134,8 +134,10 @@ def problems(document: dict[str, Any]) -> list[str]:
     """Every key, kind or value of ``document`` this CLI does not know, by its path; empty when it knows all of it."""
     from databurst_cli.graph_builder import unknown_constructs  # noqa: PLC0415
 
-    found = [key for key in document if key not in DOCUMENT_KEYS] + list(_not_json(document, ""))
-    return found + unknown_constructs(document)
+    not_json = list(_not_json(document, ""))
+    if not_json:
+        return not_json
+    return [key for key in document if key not in DOCUMENT_KEYS] + unknown_constructs(document)
 
 
 def _not_json(value: Any, path: str) -> Iterator[str]:  # noqa: ANN401
