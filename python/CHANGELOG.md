@@ -20,6 +20,19 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.5.0 (2026-12-14)
+
+### Documentation
+
+- **skill**: How to create and follow a workflow
+  ([`848a4ae`](https://github.com/data-burst/databurst-clients/commit/848a4ae55cbe80e7171c0575d06f59176ce56492))
+
+### Features
+
+- **contract**: Sync the contract from databay cc25d15eea3d
+  ([`14ef857`](https://github.com/data-burst/databurst-clients/commit/14ef857bdefd6c97db88b6a7568d803a4678eee9))
+
+
 ## v0.4.0 (2026-12-11)
 
 ### Bug Fixes
