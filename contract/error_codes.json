@@ -348,6 +348,12 @@
    "side_effects": "none",
    "max_retries": 3
   },
+  "insert_statement_too_large": {
+   "hint": "Create a new pipe that leaves some of the table's Variant or Dynamic columns out.",
+   "action": "fix_and_retry",
+   "side_effects": "partial",
+   "max_retries": null
+  },
   "internal_unclassified": {
    "hint": "Send the error reference to support.",
    "action": "ask_human",
@@ -388,6 +394,12 @@
    "hint": "Delete or move the other pipes of the reader first.",
    "action": "do_first",
    "side_effects": "none",
+   "max_retries": null
+  },
+  "pipeline_row_too_large": {
+   "hint": "Leave the widest columns out of the pipe's selection, then restart the pipe.",
+   "action": "ask_human",
+   "side_effects": "partial",
    "max_retries": null
   },
   "publication_drift": {
@@ -443,6 +455,12 @@
    "action": "do_first",
    "side_effects": "none",
    "max_retries": null
+  },
+  "run_interrupted": {
+   "hint": "Wait for the next run; if its runs keep stopping, contact support.",
+   "action": "retry",
+   "side_effects": "unknown",
+   "max_retries": 3
   },
   "saas_auth_expired": {
    "hint": "Reconnect the source, then sync again.",
@@ -587,6 +605,12 @@
    "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
+  },
+  "source_overloaded": {
+   "hint": "Retry later; if it keeps failing, ask the source database's admin for more memory or less load.",
+   "action": "retry",
+   "side_effects": "partial",
+   "max_retries": 3
   },
   "source_permission_denied": {
    "hint": "Ask the database administrator to grant the privilege the error names, then retry the pipe.",
@@ -767,6 +791,18 @@
   "actor_required": {
    "hint": "Name an acting user who belongs to an organization.",
    "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "agent_node_in_progress": {
+   "hint": "Wait for the running agent step to finish.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "agent_node_spend_gate": {
+   "hint": "Run the workflow again in the next billing cycle, or ask an admin to raise the agent allowance.",
+   "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
   },
@@ -2198,6 +2234,36 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "inbox_channel_not_linked": {
+   "hint": "Link that channel in your notification settings first.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "inbox_check_unavailable": {
+   "hint": "Try again in a moment.",
+   "action": "retry",
+   "side_effects": "none",
+   "max_retries": 3
+  },
+  "inbox_item_not_found": {
+   "hint": "Check the inbox item id, or list your inbox again.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "inbox_item_too_late": {
+   "hint": "This item no longer takes an answer; list your inbox for the current one.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "inbox_item_withheld": {
+   "hint": "Ask a project admin for access to the data this item was built from.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "insights_unavailable": {
    "hint": "Nothing was changed; retry in a moment.",
    "action": "retry",
@@ -2512,6 +2578,18 @@
   },
   "member_role_unchanged": {
    "hint": "Pick a role the member does not hold yet.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "member_webhook_not_found": {
+   "hint": "Set a webhook in your notification settings first.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "member_webhook_url_refused": {
+   "hint": "Use an https URL on a public host.",
    "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
@@ -3722,6 +3800,54 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "run_as_caller_not_allowed": {
+   "hint": "Call without a run-as context; only the workflows engine may act as another person.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "run_as_context_invalid": {
+   "hint": "Send the run-as context as the workflows engine builds it, with known permissions only.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "run_as_disabled": {
+   "hint": "Ask an admin to give the workflow a run-as person whose account is active.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "run_as_not_a_person": {
+   "hint": "Ask an admin to give the workflow a person as its run-as identity.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "run_as_not_member": {
+   "hint": "Ask an admin to give the workflow a run-as person who is still a member.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "run_as_permission_undeclared": {
+   "hint": "Add the permission this step needs to the workflow's declared permissions, then run it again.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "run_as_right_missing": {
+   "hint": "Ask an admin for the role this step needs, or give the workflow a run-as person who holds it.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "run_as_route_not_allowed": {
+   "hint": "Do this step by hand; a workflow cannot run it.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "sandbox_lost": {
    "hint": "Start a new session and read the data again.",
    "action": "fix_and_retry",
@@ -4436,6 +4562,30 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "telegram_link_chat_not_private": {
+   "hint": "Send the code in your own private chat with the bot.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "telegram_link_code_expired": {
+   "hint": "Ask for a new link code and send it to the bot.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "telegram_link_code_unknown": {
+   "hint": "Ask for a new link code and send it to the bot.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "telegram_link_unavailable": {
+   "hint": "Use email or a webhook; Telegram is not set up on this server.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "template_draft_conflict": {
    "hint": "Reload the draft, reapply your change, then save again.",
    "action": "fix_and_retry",
@@ -4744,6 +4894,66 @@
   },
   "webhook_url_undeliverable": {
    "hint": "Use a URL this webhook type can deliver to.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "workflow_default_branch_missing": {
+   "hint": "Give the named condition a default branch.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "workflow_graph_cycle": {
+   "hint": "Change the named node's inputs or routes so no node leads back to itself.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "workflow_input_unbound": {
+   "hint": "Bind the named input to an output of an earlier node or of the trigger.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "workflow_no_terminal_node": {
+   "hint": "End the workflow with a node of a kind that may end one, such as format.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "workflow_node_feature_off": {
+   "hint": "Remove the node, or ask an admin to turn on the feature it names.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "workflow_node_invalid": {
+   "hint": "Fix the named node so its kind, settings, inputs and routes match the node kind list.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "workflow_port_type_mismatch": {
+   "hint": "Bind the named input to an output of a type it accepts.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "workflow_run_as_not_a_person": {
+   "hint": "Ask a member of the project to do this signed in as themselves.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "workflow_too_many_nodes": {
+   "hint": "Split the workflow or remove nodes until it is within the limit.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "workflow_verdict_unrouted": {
+   "hint": "Add a route for the named verdict value to the condition.",
    "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null

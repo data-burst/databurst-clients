@@ -31,6 +31,7 @@ ANNOUNCEMENT_LIST = Operation(
                 'fr',
                 'es',
                 'de',
+                'ja',
             ),
         ),
     ),
