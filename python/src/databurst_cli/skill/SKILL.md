@@ -350,7 +350,10 @@ databurst workflow-run list <workflow_id> --output json
 The file holds `name`, `trigger` (`{"kind": "schedule", "cron", "timezone"}` or
 `{"kind": "event", "event_type", "cooldown_s"}`), `graph` (`{"nodes": [{"id", "kind", "config", "inputs"}]}`)
 and `permissions` (from `read_data`, `deliver`, `build_models`, `run_pipes`); the positional word matches the
-trigger's `kind`. `workflow save` writes a new version, and `workflow pause`, `resume` and `delete` change one.
+trigger's `kind`. A node's `inputs` map each of its input ports to an output: another node's as
+`<node id>.<output port>`, or the trigger's as `trigger.<port>`, never a bare node name. `workflow-node-kind list`
+names each kind's ports and the trigger's (`trigger_outputs`). For example, `"inputs": {"source": "trigger.occurrence"}`.
+`workflow save` writes a new version, and `workflow pause`, `resume` and `delete` change one.
 `feature_not_in_plan` means the organization's plan does not include workflows: tell the user the `hint`.
 
 ## Connect a BI tool
