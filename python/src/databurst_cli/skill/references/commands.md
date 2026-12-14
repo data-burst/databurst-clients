@@ -283,7 +283,7 @@ Usage: `databurst announcement list [OPTIONS]`
 
 | Argument or flag | Required | Description |
 |---|---|---|
-| `--locale STRING` | yes | The UI locale to show. One of: en, fa, fr, es, de. |
+| `--locale STRING` | yes | The UI locale to show. One of: en, fa, fr, es, de, ja. |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
 | `--verbose` |  | log each request on stderr, secrets redacted |
@@ -10046,6 +10046,269 @@ Usage: `databurst view select [OPTIONS]`
 |---|---|---|
 | `--view STRING` | yes | The view to switch to: `persona:<key>` or `org:<uuid>`. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+## workflow
+
+### databurst workflow create event
+
+Create Workflow
+
+Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
+
+```
+Examples:
+  databurst workflow create event --file workflow.json
+```
+
+Usage: `databurst workflow create event [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `--graph JSON` | yes | (JSON) |
+| `--name STRING` | yes | Name |
+| `--permissions LIST` (repeat) | yes | Permissions. One of: read_data, deliver, build_models, run_pipes. |
+| `--cooldown-s INTEGER` |  | Cooldown S |
+| `--event-type STRING` | yes | Event Type |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--idempotency-key TEXT` |  | repeat an earlier call: the server answers it again and creates nothing (default: a new key) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst workflow create schedule
+
+Create Workflow
+
+Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
+
+Usage: `databurst workflow create schedule [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `--graph JSON` | yes | (JSON) |
+| `--name STRING` | yes | Name |
+| `--permissions LIST` (repeat) | yes | Permissions. One of: read_data, deliver, build_models, run_pipes. |
+| `--cron STRING` | yes | Cron |
+| `--timezone STRING` | yes | Timezone |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--idempotency-key TEXT` |  | repeat an earlier call: the server answers it again and creates nothing (default: a new key) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst workflow delete
+
+Archive the workflow: it is hidden and stops running; its versions and run history stay.
+
+Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
+
+```
+Examples:
+  databurst workflow delete <workflow_id> --yes
+```
+
+Usage: `databurst workflow delete WORKFLOW_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `WORKFLOW_ID` | yes | Workflow Id |
+| `--yes` |  | confirm: this removes or overwrites state |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst workflow get
+
+Get Workflow
+
+```
+Examples:
+  databurst workflow get <workflow_id>
+```
+
+Usage: `databurst workflow get WORKFLOW_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `WORKFLOW_ID` | yes | Workflow Id |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst workflow list
+
+List the caller's own workflows of the project; a project admin gets everyone's.
+
+Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
+
+```
+Examples:
+  databurst workflow list
+```
+
+Usage: `databurst workflow list [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst workflow pause
+
+Stop starting runs; open even when the plan withholds workflows, since it only lowers spend.
+
+```
+Examples:
+  databurst workflow pause <workflow_id>
+```
+
+Usage: `databurst workflow pause WORKFLOW_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `WORKFLOW_ID` | yes | Workflow Id |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst workflow resume
+
+Resume Workflow
+
+```
+Examples:
+  databurst workflow resume <workflow_id>
+```
+
+Usage: `databurst workflow resume WORKFLOW_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `WORKFLOW_ID` | yes | Workflow Id |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst workflow save event
+
+Validate the graph and save it as a new version; earlier versions never change.
+
+Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
+
+Usage: `databurst workflow save event WORKFLOW_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `WORKFLOW_ID` | yes | Workflow Id |
+| `--graph JSON` | yes | (JSON) |
+| `--permissions LIST` (repeat) | yes | Permissions. One of: read_data, deliver, build_models, run_pipes. |
+| `--cooldown-s INTEGER` |  | Cooldown S |
+| `--event-type STRING` | yes | Event Type |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--yes` |  | confirm: this removes or overwrites state |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst workflow save schedule
+
+Validate the graph and save it as a new version; earlier versions never change.
+
+Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
+
+```
+Examples:
+  databurst workflow save schedule <workflow_id> --file workflow.json
+```
+
+Usage: `databurst workflow save schedule WORKFLOW_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `WORKFLOW_ID` | yes | Workflow Id |
+| `--graph JSON` | yes | (JSON) |
+| `--permissions LIST` (repeat) | yes | Permissions. One of: read_data, deliver, build_models, run_pipes. |
+| `--cron STRING` | yes | Cron |
+| `--timezone STRING` | yes | Timezone |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--yes` |  | confirm: this removes or overwrites state |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+## workflow-node-kind
+
+### databurst workflow-node-kind list
+
+List Node Kinds
+
+```
+Examples:
+  databurst workflow-node-kind list
+```
+
+Usage: `databurst workflow-node-kind list [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+## workflow-run
+
+### databurst workflow-run get
+
+One run with each node attempt and the digest it wrote.
+
+```
+Examples:
+  databurst workflow-run get <workflow_id> <run_id>
+```
+
+Usage: `databurst workflow-run get WORKFLOW_ID RUN_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `WORKFLOW_ID` | yes | Workflow Id |
+| `RUN_ID` | yes | Run Id |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst workflow-run list
+
+List the workflow's latest runs, newest first.
+
+```
+Examples:
+  databurst workflow-run list <workflow_id>
+```
+
+Usage: `databurst workflow-run list WORKFLOW_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `WORKFLOW_ID` | yes | Workflow Id |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
 | `--verbose` |  | log each request on stderr, secrets redacted |

@@ -112,6 +112,9 @@ NOUNS: dict[str, tuple[str, tuple[str, ...]]] = {
     'transform-type': ('transform_type', ('list',)),
     'usage': ('usage', ('get',)),
     'view': ('view', ('get', 'list', 'select')),
+    'workflow': ('workflow', ('create', 'delete', 'get', 'list', 'pause', 'resume', 'save')),
+    'workflow-node-kind': ('workflow_node_kind', ('list',)),
+    'workflow-run': ('workflow_run', ('get', 'list')),
 }
 
 #: Operation id -> (its module under ``databurst_cli.operations``, its constant).
@@ -462,4 +465,14 @@ OPERATIONS = {
     'view_get': ('view', 'VIEW_GET'),
     'view_list': ('view', 'VIEW_LIST'),
     'view_select': ('view', 'VIEW_SELECT'),
+    'workflow_create': ('workflow', 'WORKFLOW_CREATE'),
+    'workflow_delete': ('workflow', 'WORKFLOW_DELETE'),
+    'workflow_get': ('workflow', 'WORKFLOW_GET'),
+    'workflow_list': ('workflow', 'WORKFLOW_LIST'),
+    'workflow_node_kind_list': ('workflow_node_kind', 'WORKFLOW_NODE_KIND_LIST'),
+    'workflow_pause': ('workflow', 'WORKFLOW_PAUSE'),
+    'workflow_resume': ('workflow', 'WORKFLOW_RESUME'),
+    'workflow_run_get': ('workflow_run', 'WORKFLOW_RUN_GET'),
+    'workflow_run_list': ('workflow_run', 'WORKFLOW_RUN_LIST'),
+    'workflow_save': ('workflow', 'WORKFLOW_SAVE'),
 }

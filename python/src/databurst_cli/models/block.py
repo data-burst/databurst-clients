@@ -41,6 +41,7 @@ class Feature(OpenStrEnum):
     EXTERNAL_SHARING = 'external_sharing'
     EXTERNAL_EMBEDS = 'external_embeds'
     BUSINESS_GRAPH = 'business_graph'
+    WORKFLOWS = 'workflows'
 
 
 class LockedUntil(OpenStrEnum):

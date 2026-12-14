@@ -89,6 +89,8 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `activation_unavailable` | 6 | retry | unknown | 3 | Retry the activation; contact support if it keeps failing. |
 | `active_org_not_stored` | 1 | ask_human | none |  | Contact support; your organization choice could not be saved. |
 | `actor_required` | 1 | fix_and_retry | none |  | Name an acting user who belongs to an organization. |
+| `agent_node_in_progress` | 1 | do_first | none |  | Wait for the running agent step to finish. |
+| `agent_node_spend_gate` | 1 | ask_human | none |  | Run the workflow again in the next billing cycle, or ask an admin to raise the agent allowance. |
 | `agent_rate_limited` | 6 | retry | none | 1 | Wait for the Retry-After interval before changing this person's menu again. |
 | `agent_unavailable` | 6 | retry | none | 3 | The server did not answer the agent; try again in a moment. |
 | `ai_busy_today` | 1 | do_first | none |  | Try again after resets_at, or write the query in the SQL editor. |
@@ -327,6 +329,11 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `idempotency_key_reused` | 1 | fix_and_retry | none |  | Send a new Idempotency-Key for a new request. |
 | `immutable_source_field` | 1 | fix_and_retry | none |  | Create a new source to change the fields listed. |
 | `import_conflict` | 1 | fix_and_retry | none |  | Choose which side wins for the conflicting overrides, then import again. |
+| `inbox_channel_not_linked` | 1 | do_first | none |  | Link that channel in your notification settings first. |
+| `inbox_check_unavailable` | 6 | retry | none | 3 | Try again in a moment. |
+| `inbox_item_not_found` | 1 | fix_and_retry | none |  | Check the inbox item id, or list your inbox again. |
+| `inbox_item_too_late` | 1 | do_first | none |  | This item no longer takes an answer; list your inbox for the current one. |
+| `inbox_item_withheld` | 1 | ask_human | none |  | Ask a project admin for access to the data this item was built from. |
 | `insights_unavailable` | 6 | retry | none | 3 | Nothing was changed; retry in a moment. |
 | `instance_name_taken` | 1 | fix_and_retry | none |  | Pick another name. |
 | `internal_sink_not_found` | 1 | do_first | none |  | Wait for the organization's managed data hub to be set up; contact support if it does not appear. |
@@ -380,6 +387,8 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `member_not_found` | 1 | fix_and_retry | none |  | List the organization's members and pick one of them. |
 | `member_not_in_organization` | 1 | do_first | none |  | Invite them to the organization first. |
 | `member_role_unchanged` | 1 | fix_and_retry | none |  | Pick a role the member does not hold yet. |
+| `member_webhook_not_found` | 1 | do_first | none |  | Set a webhook in your notification settings first. |
+| `member_webhook_url_refused` | 1 | fix_and_retry | none |  | Use an https URL on a public host. |
 | `memory_known` | 1 | fix_and_retry | none |  | Delete the other preference with this text, or keep this one as it is. |
 | `memory_off` | 1 | do_first | none |  | Turn the agent's memory on, then send the correction again. |
 | `metric_card_invalid` | 1 | fix_and_retry | none |  | Edit the card to use the metric's own dimensions. |
@@ -581,6 +590,14 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `rule_overlap` | 1 | fix_and_retry | none |  | Keep either one rule for the whole data hub or table rules for each data hub in a role. |
 | `rule_scope_invalid` | 1 | fix_and_retry | none |  | Name a table for a rule with columns or a row filter, and switch the role to rules before editing them. |
 | `rule_table_unknown` | 1 | fix_and_retry | none |  | Pick a table the data hub has. |
+| `run_as_caller_not_allowed` | 1 | fix_and_retry | none |  | Call without a run-as context; only the workflows engine may act as another person. |
+| `run_as_context_invalid` | 1 | fix_and_retry | none |  | Send the run-as context as the workflows engine builds it, with known permissions only. |
+| `run_as_disabled` | 1 | ask_human | none |  | Ask an admin to give the workflow a run-as person whose account is active. |
+| `run_as_not_a_person` | 1 | ask_human | none |  | Ask an admin to give the workflow a person as its run-as identity. |
+| `run_as_not_member` | 1 | ask_human | none |  | Ask an admin to give the workflow a run-as person who is still a member. |
+| `run_as_permission_undeclared` | 1 | fix_and_retry | none |  | Add the permission this step needs to the workflow's declared permissions, then run it again. |
+| `run_as_right_missing` | 1 | ask_human | none |  | Ask an admin for the role this step needs, or give the workflow a run-as person who holds it. |
+| `run_as_route_not_allowed` | 1 | ask_human | none |  | Do this step by hand; a workflow cannot run it. |
 | `sandbox_lost` | 1 | fix_and_retry | unknown |  | Start a new session and read the data again. |
 | `sandbox_unavailable` | 6 | retry | none | 3 | Wait a moment, then try again. |
 | `schema_change_unsupported` | 1 | ask_human | none |  | Change the destination table yourself, or rebuild the pipe's table; it cannot be applied for you. |
@@ -700,6 +717,10 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `table_check_unavailable` | 6 | retry | none | 3 | The query was not run; retry in a moment. |
 | `table_checks_failed` | 1 | ask_human | none |  | Run the SQL shown for each table named, or remove it from this set, then try again. |
 | `table_not_found` | 1 | fix_and_retry | none |  | Pick a table the data hub has. |
+| `telegram_link_chat_not_private` | 1 | fix_and_retry | none |  | Send the code in your own private chat with the bot. |
+| `telegram_link_code_expired` | 1 | do_first | none |  | Ask for a new link code and send it to the bot. |
+| `telegram_link_code_unknown` | 1 | do_first | none |  | Ask for a new link code and send it to the bot. |
+| `telegram_link_unavailable` | 1 | ask_human | none |  | Use email or a webhook; Telegram is not set up on this server. |
 | `template_draft_conflict` | 1 | fix_and_retry | none |  | Reload the draft, reapply your change, then save again. |
 | `token_invalid` | 3 | do_first | none |  | Sign in again, or send a valid API key. |
 | `token_refresh_failed` | 1 | do_first | none |  | Sign in again. |
@@ -752,6 +773,16 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `webhook_replay_unavailable` | 1 | fix_and_retry | none |  | Send a new Idempotency-Key to create the webhook again. |
 | `webhook_signature_invalid` | 1 | fix_and_retry | none |  | Sign the webhook with the secret shown when the repository was connected. |
 | `webhook_url_undeliverable` | 1 | fix_and_retry | none |  | Use a URL this webhook type can deliver to. |
+| `workflow_default_branch_missing` | 1 | fix_and_retry | none |  | Give the named condition a default branch. |
+| `workflow_graph_cycle` | 1 | fix_and_retry | none |  | Change the named node's inputs or routes so no node leads back to itself. |
+| `workflow_input_unbound` | 1 | fix_and_retry | none |  | Bind the named input to an output of an earlier node or of the trigger. |
+| `workflow_no_terminal_node` | 1 | fix_and_retry | none |  | End the workflow with a node of a kind that may end one, such as format. |
+| `workflow_node_feature_off` | 1 | ask_human | none |  | Remove the node, or ask an admin to turn on the feature it names. |
+| `workflow_node_invalid` | 1 | fix_and_retry | none |  | Fix the named node so its kind, settings, inputs and routes match the node kind list. |
+| `workflow_port_type_mismatch` | 1 | fix_and_retry | none |  | Bind the named input to an output of a type it accepts. |
+| `workflow_run_as_not_a_person` | 1 | ask_human | none |  | Ask a member of the project to do this signed in as themselves. |
+| `workflow_too_many_nodes` | 1 | fix_and_retry | none |  | Split the workflow or remove nodes until it is within the limit. |
+| `workflow_verdict_unrouted` | 1 | fix_and_retry | none |  | Add a route for the named verdict value to the condition. |
 | `workspace_unavailable` | 6 | retry | none | 3 | Retry after the Retry-After interval. |
 | `wrong_credentials` | 1 | fix_and_retry | none |  | Check the username and password, then sign in again. |
 
@@ -819,6 +850,7 @@ A pipe that fails records one of these in `error_code`; a wait that ends on the 
 | `file_unreadable` | fix_and_retry | none |  | Fix the named tab or the file settings, then upload the file again. |
 | `file_value_type_mismatch` | fix_and_retry | none |  | Fix the value at the named tab, row and column, then upload the file again. |
 | `ingest_dependency_unavailable` | retry | none | 3 | Wait for the pipe to retry on its own; nothing needs changing. |
+| `insert_statement_too_large` | fix_and_retry | partial |  | Create a new pipe that leaves some of the table's Variant or Dynamic columns out. |
 | `internal_unclassified` | ask_human | unknown |  | Send the error reference to support. |
 | `lane_spill_exhausted` | do_first | partial |  | Resync the pipe to copy the table again; contact support if it happens again. |
 | `lane_stalled` | do_first | partial |  | Check the pipe's errors, then resync the pipe to copy the table again. |
@@ -826,6 +858,7 @@ A pipe that fails records one of these in `error_code`; a wait that ends on the 
 | `new_columns_untracked` | fix_and_retry | none |  | Set the pipe to add new columns automatically, or turn schema change tracking on, then restart it. |
 | `pipe_not_provisioned` | retry | unknown | 5 | Wait for provisioning to finish and retry; if the pipe stays in this state, delete and re-create it. |
 | `pipe_shares_reader` | do_first | none |  | Delete or move the other pipes of the reader first. |
+| `pipeline_row_too_large` | ask_human | partial |  | Leave the widest columns out of the pipe's selection, then restart the pipe. |
 | `publication_drift` | ask_human | partial |  | Have the database admin add the table back to the publication, then resync the pipe to fill the gap. |
 | `publication_missing` | do_first | partial |  | Re-create the pipe so the source can be set up again. |
 | `reader_engine_mismatch` | fix_and_retry | none |  | Create the pipe without reader_id, or switch the reader to this pipe's engine first. |
@@ -835,6 +868,7 @@ A pipe that fails records one of these in `error_code`; a wait that ends on the 
 | `replication_service_unavailable` | retry | unknown | 3 | Retry the pipe once the replication service is back; send the error reference to support if it persists. |
 | `replication_slot_lost` | do_first | partial |  | Delete and re-create the pipe for a fresh snapshot, then backfill the rows changed while it was stopped. |
 | `resync_required` | do_first | none |  | Resync the pipe (a rebuild from the snapshot source) to copy the table again. |
+| `run_interrupted` | retry | unknown | 3 | Wait for the next run; if its runs keep stopping, contact support. |
 | `saas_auth_expired` | ask_human | unknown |  | Reconnect the source, then sync again. |
 | `saas_rate_limited` | retry | partial | 1 | The app is limiting requests; the next sync tries again. |
 | `saas_response_invalid` | ask_human | partial |  | The app sent data the pipe could not read; send the error reference to support. |
@@ -859,6 +893,7 @@ A pipe that fails records one of these in `error_code`; a wait that ends on the 
 | `source_host_changed_live_pipe` | do_first | partial |  | Delete and re-create the pipe to stream from the new host. |
 | `source_host_not_allowed` | fix_and_retry | unknown |  | Point the source at your database's own public or private address, then retry the pipe. |
 | `source_host_not_public` | fix_and_retry | none |  | Connect the store again with the public domain it answers on, with or without www. |
+| `source_overloaded` | retry | partial | 3 | Retry later; if it keeps failing, ask the source database's admin for more memory or less load. |
 | `source_permission_denied` | ask_human | unknown |  | Ask the database administrator to grant the privilege the error names, then retry the pipe. |
 | `source_read_timeout` | retry | partial | 3 | Wait for the next run; if it keeps timing out, copy only new rows by a time column or ask support to raise the limit. |
 | `source_replica_identity_missing` | ask_human | none |  | Have the database admin give the table a primary key or a replica identity, then create the pipe again. |
