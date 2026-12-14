@@ -19,6 +19,8 @@ REGISTRY: dict[str, ErrorInfo] = {
     'activation_unavailable': ErrorInfo('Retry the activation; contact support if it keeps failing.', 'retry', 'unknown', 3),
     'active_org_not_stored': ErrorInfo('Contact support; your organization choice could not be saved.', 'ask_human', 'none', None),
     'actor_required': ErrorInfo('Name an acting user who belongs to an organization.', 'fix_and_retry', 'none', None),
+    'agent_node_in_progress': ErrorInfo('Wait for the running agent step to finish.', 'do_first', 'none', None),
+    'agent_node_spend_gate': ErrorInfo('Run the workflow again in the next billing cycle, or ask an admin to raise the agent allowance.', 'ask_human', 'none', None),
     'agent_rate_limited': ErrorInfo("Wait for the Retry-After interval before changing this person's menu again.", 'retry', 'none', 1),
     'agent_unavailable': ErrorInfo('The server did not answer the agent; try again in a moment.', 'retry', 'none', 3),
     'ai_busy_today': ErrorInfo('Try again after resets_at, or write the query in the SQL editor.', 'do_first', 'none', None),
@@ -257,6 +259,11 @@ REGISTRY: dict[str, ErrorInfo] = {
     'idempotency_key_reused': ErrorInfo('Send a new Idempotency-Key for a new request.', 'fix_and_retry', 'none', None),
     'immutable_source_field': ErrorInfo('Create a new source to change the fields listed.', 'fix_and_retry', 'none', None),
     'import_conflict': ErrorInfo('Choose which side wins for the conflicting overrides, then import again.', 'fix_and_retry', 'none', None),
+    'inbox_channel_not_linked': ErrorInfo('Link that channel in your notification settings first.', 'do_first', 'none', None),
+    'inbox_check_unavailable': ErrorInfo('Try again in a moment.', 'retry', 'none', 3),
+    'inbox_item_not_found': ErrorInfo('Check the inbox item id, or list your inbox again.', 'fix_and_retry', 'none', None),
+    'inbox_item_too_late': ErrorInfo('This item no longer takes an answer; list your inbox for the current one.', 'do_first', 'none', None),
+    'inbox_item_withheld': ErrorInfo('Ask a project admin for access to the data this item was built from.', 'ask_human', 'none', None),
     'insights_unavailable': ErrorInfo('Nothing was changed; retry in a moment.', 'retry', 'none', 3),
     'instance_name_taken': ErrorInfo('Pick another name.', 'fix_and_retry', 'none', None),
     'internal_sink_not_found': ErrorInfo("Wait for the organization's managed data hub to be set up; contact support if it does not appear.", 'do_first', 'none', None),
@@ -310,6 +317,8 @@ REGISTRY: dict[str, ErrorInfo] = {
     'member_not_found': ErrorInfo("List the organization's members and pick one of them.", 'fix_and_retry', 'none', None),
     'member_not_in_organization': ErrorInfo('Invite them to the organization first.', 'do_first', 'none', None),
     'member_role_unchanged': ErrorInfo('Pick a role the member does not hold yet.', 'fix_and_retry', 'none', None),
+    'member_webhook_not_found': ErrorInfo('Set a webhook in your notification settings first.', 'do_first', 'none', None),
+    'member_webhook_url_refused': ErrorInfo('Use an https URL on a public host.', 'fix_and_retry', 'none', None),
     'memory_known': ErrorInfo('Delete the other preference with this text, or keep this one as it is.', 'fix_and_retry', 'none', None),
     'memory_off': ErrorInfo("Turn the agent's memory on, then send the correction again.", 'do_first', 'none', None),
     'metric_card_invalid': ErrorInfo("Edit the card to use the metric's own dimensions.", 'fix_and_retry', 'none', None),
@@ -511,6 +520,14 @@ REGISTRY: dict[str, ErrorInfo] = {
     'rule_overlap': ErrorInfo('Keep either one rule for the whole data hub or table rules for each data hub in a role.', 'fix_and_retry', 'none', None),
     'rule_scope_invalid': ErrorInfo('Name a table for a rule with columns or a row filter, and switch the role to rules before editing them.', 'fix_and_retry', 'none', None),
     'rule_table_unknown': ErrorInfo('Pick a table the data hub has.', 'fix_and_retry', 'none', None),
+    'run_as_caller_not_allowed': ErrorInfo('Call without a run-as context; only the workflows engine may act as another person.', 'fix_and_retry', 'none', None),
+    'run_as_context_invalid': ErrorInfo('Send the run-as context as the workflows engine builds it, with known permissions only.', 'fix_and_retry', 'none', None),
+    'run_as_disabled': ErrorInfo('Ask an admin to give the workflow a run-as person whose account is active.', 'ask_human', 'none', None),
+    'run_as_not_a_person': ErrorInfo('Ask an admin to give the workflow a person as its run-as identity.', 'ask_human', 'none', None),
+    'run_as_not_member': ErrorInfo('Ask an admin to give the workflow a run-as person who is still a member.', 'ask_human', 'none', None),
+    'run_as_permission_undeclared': ErrorInfo("Add the permission this step needs to the workflow's declared permissions, then run it again.", 'fix_and_retry', 'none', None),
+    'run_as_right_missing': ErrorInfo('Ask an admin for the role this step needs, or give the workflow a run-as person who holds it.', 'ask_human', 'none', None),
+    'run_as_route_not_allowed': ErrorInfo('Do this step by hand; a workflow cannot run it.', 'ask_human', 'none', None),
     'sandbox_lost': ErrorInfo('Start a new session and read the data again.', 'fix_and_retry', 'unknown', None),
     'sandbox_unavailable': ErrorInfo('Wait a moment, then try again.', 'retry', 'none', 3),
     'schema_change_unsupported': ErrorInfo("Change the destination table yourself, or rebuild the pipe's table; it cannot be applied for you.", 'ask_human', 'none', None),
@@ -630,6 +647,10 @@ REGISTRY: dict[str, ErrorInfo] = {
     'table_check_unavailable': ErrorInfo('The query was not run; retry in a moment.', 'retry', 'none', 3),
     'table_checks_failed': ErrorInfo('Run the SQL shown for each table named, or remove it from this set, then try again.', 'ask_human', 'none', None),
     'table_not_found': ErrorInfo('Pick a table the data hub has.', 'fix_and_retry', 'none', None),
+    'telegram_link_chat_not_private': ErrorInfo('Send the code in your own private chat with the bot.', 'fix_and_retry', 'none', None),
+    'telegram_link_code_expired': ErrorInfo('Ask for a new link code and send it to the bot.', 'do_first', 'none', None),
+    'telegram_link_code_unknown': ErrorInfo('Ask for a new link code and send it to the bot.', 'do_first', 'none', None),
+    'telegram_link_unavailable': ErrorInfo('Use email or a webhook; Telegram is not set up on this server.', 'ask_human', 'none', None),
     'template_draft_conflict': ErrorInfo('Reload the draft, reapply your change, then save again.', 'fix_and_retry', 'none', None),
     'token_invalid': ErrorInfo('Sign in again, or send a valid API key.', 'do_first', 'none', None),
     'token_refresh_failed': ErrorInfo('Sign in again.', 'do_first', 'none', None),
@@ -682,6 +703,16 @@ REGISTRY: dict[str, ErrorInfo] = {
     'webhook_replay_unavailable': ErrorInfo('Send a new Idempotency-Key to create the webhook again.', 'fix_and_retry', 'none', None),
     'webhook_signature_invalid': ErrorInfo('Sign the webhook with the secret shown when the repository was connected.', 'fix_and_retry', 'none', None),
     'webhook_url_undeliverable': ErrorInfo('Use a URL this webhook type can deliver to.', 'fix_and_retry', 'none', None),
+    'workflow_default_branch_missing': ErrorInfo('Give the named condition a default branch.', 'fix_and_retry', 'none', None),
+    'workflow_graph_cycle': ErrorInfo("Change the named node's inputs or routes so no node leads back to itself.", 'fix_and_retry', 'none', None),
+    'workflow_input_unbound': ErrorInfo('Bind the named input to an output of an earlier node or of the trigger.', 'fix_and_retry', 'none', None),
+    'workflow_no_terminal_node': ErrorInfo('End the workflow with a node of a kind that may end one, such as format.', 'fix_and_retry', 'none', None),
+    'workflow_node_feature_off': ErrorInfo('Remove the node, or ask an admin to turn on the feature it names.', 'ask_human', 'none', None),
+    'workflow_node_invalid': ErrorInfo('Fix the named node so its kind, settings, inputs and routes match the node kind list.', 'fix_and_retry', 'none', None),
+    'workflow_port_type_mismatch': ErrorInfo('Bind the named input to an output of a type it accepts.', 'fix_and_retry', 'none', None),
+    'workflow_run_as_not_a_person': ErrorInfo('Ask a member of the project to do this signed in as themselves.', 'ask_human', 'none', None),
+    'workflow_too_many_nodes': ErrorInfo('Split the workflow or remove nodes until it is within the limit.', 'fix_and_retry', 'none', None),
+    'workflow_verdict_unrouted': ErrorInfo('Add a route for the named verdict value to the condition.', 'fix_and_retry', 'none', None),
     'workspace_unavailable': ErrorInfo('Retry after the Retry-After interval.', 'retry', 'none', 3),
     'wrong_credentials': ErrorInfo('Check the username and password, then sign in again.', 'fix_and_retry', 'none', None),
 }
@@ -737,6 +768,14 @@ class ActiveOrgNotStoredError(DataburstApiError):
 
 class ActorRequiredError(DataburstApiError):
     code = 'actor_required'
+
+
+class AgentNodeInProgressError(DataburstApiError):
+    code = 'agent_node_in_progress'
+
+
+class AgentNodeSpendGateError(DataburstApiError):
+    code = 'agent_node_spend_gate'
 
 
 class AgentRateLimitedError(DataburstApiError):
@@ -1691,6 +1730,26 @@ class ImportConflictError(DataburstApiError):
     code = 'import_conflict'
 
 
+class InboxChannelNotLinkedError(DataburstApiError):
+    code = 'inbox_channel_not_linked'
+
+
+class InboxCheckUnavailableError(DataburstApiError):
+    code = 'inbox_check_unavailable'
+
+
+class InboxItemNotFoundError(DataburstApiError):
+    code = 'inbox_item_not_found'
+
+
+class InboxItemTooLateError(DataburstApiError):
+    code = 'inbox_item_too_late'
+
+
+class InboxItemWithheldError(DataburstApiError):
+    code = 'inbox_item_withheld'
+
+
 class InsightsUnavailableError(DataburstApiError):
     code = 'insights_unavailable'
 
@@ -1901,6 +1960,14 @@ class MemberNotInOrganizationError(DataburstApiError):
 
 class MemberRoleUnchangedError(DataburstApiError):
     code = 'member_role_unchanged'
+
+
+class MemberWebhookNotFoundError(DataburstApiError):
+    code = 'member_webhook_not_found'
+
+
+class MemberWebhookUrlRefusedError(DataburstApiError):
+    code = 'member_webhook_url_refused'
 
 
 class MemoryKnownError(DataburstApiError):
@@ -2707,6 +2774,38 @@ class RuleTableUnknownError(DataburstApiError):
     code = 'rule_table_unknown'
 
 
+class RunAsCallerNotAllowedError(DataburstApiError):
+    code = 'run_as_caller_not_allowed'
+
+
+class RunAsContextInvalidError(DataburstApiError):
+    code = 'run_as_context_invalid'
+
+
+class RunAsDisabledError(DataburstApiError):
+    code = 'run_as_disabled'
+
+
+class RunAsNotAPersonError(DataburstApiError):
+    code = 'run_as_not_a_person'
+
+
+class RunAsNotMemberError(DataburstApiError):
+    code = 'run_as_not_member'
+
+
+class RunAsPermissionUndeclaredError(DataburstApiError):
+    code = 'run_as_permission_undeclared'
+
+
+class RunAsRightMissingError(DataburstApiError):
+    code = 'run_as_right_missing'
+
+
+class RunAsRouteNotAllowedError(DataburstApiError):
+    code = 'run_as_route_not_allowed'
+
+
 class SandboxLostError(DataburstApiError):
     code = 'sandbox_lost'
 
@@ -3183,6 +3282,22 @@ class TableNotFoundError(DataburstApiError):
     code = 'table_not_found'
 
 
+class TelegramLinkChatNotPrivateError(DataburstApiError):
+    code = 'telegram_link_chat_not_private'
+
+
+class TelegramLinkCodeExpiredError(DataburstApiError):
+    code = 'telegram_link_code_expired'
+
+
+class TelegramLinkCodeUnknownError(DataburstApiError):
+    code = 'telegram_link_code_unknown'
+
+
+class TelegramLinkUnavailableError(DataburstApiError):
+    code = 'telegram_link_unavailable'
+
+
 class TemplateDraftConflictError(DataburstApiError):
     code = 'template_draft_conflict'
 
@@ -3391,6 +3506,46 @@ class WebhookUrlUndeliverableError(DataburstApiError):
     code = 'webhook_url_undeliverable'
 
 
+class WorkflowDefaultBranchMissingError(DataburstApiError):
+    code = 'workflow_default_branch_missing'
+
+
+class WorkflowGraphCycleError(DataburstApiError):
+    code = 'workflow_graph_cycle'
+
+
+class WorkflowInputUnboundError(DataburstApiError):
+    code = 'workflow_input_unbound'
+
+
+class WorkflowNoTerminalNodeError(DataburstApiError):
+    code = 'workflow_no_terminal_node'
+
+
+class WorkflowNodeFeatureOffError(DataburstApiError):
+    code = 'workflow_node_feature_off'
+
+
+class WorkflowNodeInvalidError(DataburstApiError):
+    code = 'workflow_node_invalid'
+
+
+class WorkflowPortTypeMismatchError(DataburstApiError):
+    code = 'workflow_port_type_mismatch'
+
+
+class WorkflowRunAsNotAPersonError(DataburstApiError):
+    code = 'workflow_run_as_not_a_person'
+
+
+class WorkflowTooManyNodesError(DataburstApiError):
+    code = 'workflow_too_many_nodes'
+
+
+class WorkflowVerdictUnroutedError(DataburstApiError):
+    code = 'workflow_verdict_unrouted'
+
+
 class WorkspaceUnavailableError(DataburstApiError):
     code = 'workspace_unavailable'
 
@@ -3413,6 +3568,8 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'activation_unavailable': ActivationUnavailableError,
     'active_org_not_stored': ActiveOrgNotStoredError,
     'actor_required': ActorRequiredError,
+    'agent_node_in_progress': AgentNodeInProgressError,
+    'agent_node_spend_gate': AgentNodeSpendGateError,
     'agent_rate_limited': AgentRateLimitedError,
     'agent_unavailable': AgentUnavailableError,
     'ai_busy_today': AiBusyTodayError,
@@ -3651,6 +3808,11 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'idempotency_key_reused': IdempotencyKeyReusedError,
     'immutable_source_field': ImmutableSourceFieldError,
     'import_conflict': ImportConflictError,
+    'inbox_channel_not_linked': InboxChannelNotLinkedError,
+    'inbox_check_unavailable': InboxCheckUnavailableError,
+    'inbox_item_not_found': InboxItemNotFoundError,
+    'inbox_item_too_late': InboxItemTooLateError,
+    'inbox_item_withheld': InboxItemWithheldError,
     'insights_unavailable': InsightsUnavailableError,
     'instance_name_taken': InstanceNameTakenError,
     'internal_sink_not_found': InternalSinkNotFoundError,
@@ -3704,6 +3866,8 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'member_not_found': MemberNotFoundError,
     'member_not_in_organization': MemberNotInOrganizationError,
     'member_role_unchanged': MemberRoleUnchangedError,
+    'member_webhook_not_found': MemberWebhookNotFoundError,
+    'member_webhook_url_refused': MemberWebhookUrlRefusedError,
     'memory_known': MemoryKnownError,
     'memory_off': MemoryOffError,
     'metric_card_invalid': MetricCardInvalidError,
@@ -3905,6 +4069,14 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'rule_overlap': RuleOverlapError,
     'rule_scope_invalid': RuleScopeInvalidError,
     'rule_table_unknown': RuleTableUnknownError,
+    'run_as_caller_not_allowed': RunAsCallerNotAllowedError,
+    'run_as_context_invalid': RunAsContextInvalidError,
+    'run_as_disabled': RunAsDisabledError,
+    'run_as_not_a_person': RunAsNotAPersonError,
+    'run_as_not_member': RunAsNotMemberError,
+    'run_as_permission_undeclared': RunAsPermissionUndeclaredError,
+    'run_as_right_missing': RunAsRightMissingError,
+    'run_as_route_not_allowed': RunAsRouteNotAllowedError,
     'sandbox_lost': SandboxLostError,
     'sandbox_unavailable': SandboxUnavailableError,
     'schema_change_unsupported': SchemaChangeUnsupportedError,
@@ -4024,6 +4196,10 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'table_check_unavailable': TableCheckUnavailableError,
     'table_checks_failed': TableChecksFailedError,
     'table_not_found': TableNotFoundError,
+    'telegram_link_chat_not_private': TelegramLinkChatNotPrivateError,
+    'telegram_link_code_expired': TelegramLinkCodeExpiredError,
+    'telegram_link_code_unknown': TelegramLinkCodeUnknownError,
+    'telegram_link_unavailable': TelegramLinkUnavailableError,
     'template_draft_conflict': TemplateDraftConflictError,
     'token_invalid': TokenInvalidError,
     'token_refresh_failed': TokenRefreshFailedError,
@@ -4076,6 +4252,16 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'webhook_replay_unavailable': WebhookReplayUnavailableError,
     'webhook_signature_invalid': WebhookSignatureInvalidError,
     'webhook_url_undeliverable': WebhookUrlUndeliverableError,
+    'workflow_default_branch_missing': WorkflowDefaultBranchMissingError,
+    'workflow_graph_cycle': WorkflowGraphCycleError,
+    'workflow_input_unbound': WorkflowInputUnboundError,
+    'workflow_no_terminal_node': WorkflowNoTerminalNodeError,
+    'workflow_node_feature_off': WorkflowNodeFeatureOffError,
+    'workflow_node_invalid': WorkflowNodeInvalidError,
+    'workflow_port_type_mismatch': WorkflowPortTypeMismatchError,
+    'workflow_run_as_not_a_person': WorkflowRunAsNotAPersonError,
+    'workflow_too_many_nodes': WorkflowTooManyNodesError,
+    'workflow_verdict_unrouted': WorkflowVerdictUnroutedError,
     'workspace_unavailable': WorkspaceUnavailableError,
     'wrong_credentials': WrongCredentialsError,
 }

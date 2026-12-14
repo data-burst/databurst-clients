@@ -116,6 +116,9 @@ if TYPE_CHECKING:
     from databurst_cli.resources.transform_type import TransformTypeResource
     from databurst_cli.resources.usage import UsageResource
     from databurst_cli.resources.view import ViewResource
+    from databurst_cli.resources.workflow import WorkflowResource
+    from databurst_cli.resources.workflow_node_kind import WorkflowNodeKindResource
+    from databurst_cli.resources.workflow_run import WorkflowRunResource
 
 
 class Api:
@@ -757,3 +760,21 @@ class Api:
         from databurst_cli.resources.view import ViewResource
 
         return ViewResource(self._session)
+
+    @cached_property
+    def workflow(self) -> WorkflowResource:
+        from databurst_cli.resources.workflow import WorkflowResource
+
+        return WorkflowResource(self._session)
+
+    @cached_property
+    def workflow_node_kind(self) -> WorkflowNodeKindResource:
+        from databurst_cli.resources.workflow_node_kind import WorkflowNodeKindResource
+
+        return WorkflowNodeKindResource(self._session)
+
+    @cached_property
+    def workflow_run(self) -> WorkflowRunResource:
+        from databurst_cli.resources.workflow_run import WorkflowRunResource
+
+        return WorkflowRunResource(self._session)
