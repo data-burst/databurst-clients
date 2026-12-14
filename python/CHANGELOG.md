@@ -20,6 +20,14 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.5.1 (2026-12-14)
+
+### Bug Fixes
+
+- **skill**: Say how a workflow node reads another node's output
+  ([`52e4811`](https://github.com/data-burst/databurst-clients/commit/52e48111411c31337c0ed9e70ebb3d8c91257269))
+
+
 ## v0.5.0 (2026-12-14)
 
 ### Documentation
