@@ -335,6 +335,24 @@ variables. `metric_card_invalid` names the part of the spec to fix.
 The built-in dashboards that come with the product are only in the web app: no command reads
 them, so send the user there.
 
+## Workflows
+
+A workflow is a trigger (an event, or a cron schedule in a time zone) and a graph of nodes, run as its
+owner. List the node kinds and their config first, write the body to a file, then create it:
+
+```
+databurst workflow-node-kind list --output json
+databurst workflow create schedule --file workflow.json --output json
+databurst workflow list --output json
+databurst workflow-run list <workflow_id> --output json
+```
+
+The file holds `name`, `trigger` (`{"kind": "schedule", "cron", "timezone"}` or
+`{"kind": "event", "event_type", "cooldown_s"}`), `graph` (`{"nodes": [{"id", "kind", "config", "inputs"}]}`)
+and `permissions` (from `read_data`, `deliver`, `build_models`, `run_pipes`); the positional word matches the
+trigger's `kind`. `workflow save` writes a new version, and `workflow pause`, `resume` and `delete` change one.
+`feature_not_in_plan` means the organization's plan does not include workflows: tell the user the `hint`.
+
 ## Connect a BI tool
 
 A BI tool (Tableau, Power BI, Metabase, DBeaver) reads the project's metrics over the PostgreSQL
