@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "databurst": {
+      "type": "http",
+      "url": "https://app.databurst.tech/mcp"
+    }
+  }
+}
