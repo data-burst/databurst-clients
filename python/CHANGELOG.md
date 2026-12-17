@@ -20,6 +20,19 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.6.0 (2026-12-17)
+
+### Chores
+
+- **contract**: Sync the contract from databay c7f3e7c8c88f
+  ([`7798f57`](https://github.com/data-burst/databurst-clients/commit/7798f57fc0ba2bf609ddeae9d9af289ba002f2bd))
+
+### Features
+
+- **plugins**: The Databurst plugin for Claude
+  ([`c2c3ab0`](https://github.com/data-burst/databurst-clients/commit/c2c3ab0621e63b1d4127d4698b6d9540f66668f8))
+
+
 ## v0.5.1 (2026-12-14)
 
 ### Bug Fixes
