@@ -22,7 +22,7 @@
     "ga4",
     "reporting"
   ],
-  "icon": "./assets/icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://app.databurst.tech/docs",
   "supportUrl": "https://databurst.tech/support.html",
   "privacyPolicyUrl": "https://databurst.tech/privacy-policy.html",
