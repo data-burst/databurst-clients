@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import importlib.util
 import json
 import shutil
@@ -126,9 +125,7 @@ def test_a_contract_file_edited_by_hand_differs_from_source(reader, tmp_path) ->
 def test_a_file_source_lists_but_contract_lacks_is_reported(reader, tmp_path) -> None:
     contract = tmp_path / "contract"
     shutil.copytree(CONTRACT, contract)
-    digest = hashlib.sha256(b"{}").hexdigest()
-    with (contract / "SOURCE").open("a", encoding="utf-8") as handle:
-        handle.write(f"{digest}  core.released.json\n")
+    (contract / "core.released.json").unlink()
 
     found = reader.source_mismatches(contract, reader.load_source(contract / "SOURCE"))
 
