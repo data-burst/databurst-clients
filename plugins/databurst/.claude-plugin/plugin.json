@@ -1,0 +1,30 @@
+{
+  "name": "databurst",
+  "displayName": "Databurst",
+  "version": "1.0.0",
+  "description": "Connect your apps and ask about your business in plain words, with no warehouse to set up: sales, ads, traffic and dashboards, answered from your own data.",
+  "author": {
+    "name": "Databurst",
+    "email": "support@databurst.tech",
+    "url": "https://app.databurst.tech"
+  },
+  "homepage": "https://app.databurst.tech",
+  "license": "Apache-2.0",
+  "keywords": [
+    "analytics",
+    "business intelligence",
+    "dashboards",
+    "metrics",
+    "sql",
+    "data sync",
+    "marketing analytics",
+    "google ads",
+    "ga4",
+    "reporting"
+  ],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://app.databurst.tech/docs",
+  "supportUrl": "https://databurst.tech/support.html",
+  "privacyPolicyUrl": "https://databurst.tech/privacy-policy.html",
+  "termsOfServiceUrl": "https://databurst.tech/terms-of-service.html"
+}
