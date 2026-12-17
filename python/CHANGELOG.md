@@ -20,6 +20,25 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.6.1 (2026-12-17)
+
+### Bug Fixes
+
+- **plugin**: Move the Claude plugin icon to .claude-plugin/icon.png
+  ([`c0baabb`](https://github.com/data-burst/databurst-clients/commit/c0baabb19fb142519bebe0ae9a0daeedec6fc102))
+
+### Chores
+
+- **contract**: Sync the contract from databay e62eaedf71c6
+  ([`2fded6e`](https://github.com/data-burst/databurst-clients/commit/2fded6ea57b7be10f31bf271ff2bb5d7f32ad17b))
+
+### Testing
+
+- Fixtures for the synced contract: sql execute's column_types, and the released contract now
+  present
+  ([`cc9e494`](https://github.com/data-burst/databurst-clients/commit/cc9e494a0083da022a6ede53022e454126bcfab7))
+
+
 ## v0.6.0 (2026-12-17)
 
 ### Chores
