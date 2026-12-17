@@ -1037,39 +1037,6 @@
     "title": "AdviceReason",
     "type": "string"
    },
-   "AiUsageResponse": {
-    "description": "The caller's organization's AI questions today (``GET /api/nlq/usage``).",
-    "properties": {
-     "limit": {
-      "description": "Questions the organization may ask per UTC day",
-      "title": "Limit",
-      "type": "integer"
-     },
-     "remaining": {
-      "description": "Questions left today, never below zero",
-      "title": "Remaining",
-      "type": "integer"
-     },
-     "resets_at": {
-      "description": "When the count starts again: the next UTC midnight, ISO 8601",
-      "title": "Resets At",
-      "type": "string"
-     },
-     "used": {
-      "description": "Questions answered or in progress today",
-      "title": "Used",
-      "type": "integer"
-     }
-    },
-    "required": [
-     "limit",
-     "used",
-     "remaining",
-     "resets_at"
-    ],
-    "title": "AiUsageResponse",
-    "type": "object"
-   },
    "AlertingMessage": {
     "properties": {
      "body": {
@@ -1418,16 +1385,6 @@
     ],
     "title": "AnnouncementResponse",
     "type": "object"
-   },
-   "AnswerOutcome": {
-    "description": "How a run query's ``answer`` was written.",
-    "enum": [
-     "answered",
-     "written_out",
-     "query_failed"
-    ],
-    "title": "AnswerOutcome",
-    "type": "string"
    },
    "AnyOf-Input": {
     "additionalProperties": false,
@@ -2341,61 +2298,6 @@
      "kind"
     ],
     "title": "ArticleSummaryResponse",
-    "type": "object"
-   },
-   "AskRequest": {
-    "properties": {
-     "conversation_id": {
-      "anyOf": [
-       {
-        "format": "uuid",
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "The caller's conversation this question continues; its last turns are the follow-up context. Null starts a new conversation.",
-      "title": "Conversation Id"
-     },
-     "database_name": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "Optional database (schema) on the selected data hub. When set, the assistant looks for the question's tables in this database.",
-      "title": "Database Name"
-     },
-     "database_uuid": {
-      "description": "UUID of the database connection to query against",
-      "title": "Database Uuid",
-      "type": "string"
-     },
-     "history": {
-      "description": "Up to three earlier turns, oldest first, for a question outside any stored conversation",
-      "items": {
-       "$ref": "#/components/schemas/ChatTurn"
-      },
-      "maxItems": 3,
-      "title": "History",
-      "type": "array"
-     },
-     "question": {
-      "description": "Natural language question",
-      "minLength": 3,
-      "title": "Question",
-      "type": "string"
-     }
-    },
-    "required": [
-     "question",
-     "database_uuid"
-    ],
-    "title": "AskRequest",
     "type": "object"
    },
    "AssignmentOut": {
@@ -5143,34 +5045,6 @@
      "api_key"
     ],
     "title": "ChargebeeConnectedConfig",
-    "type": "object"
-   },
-   "ChatTurn": {
-    "description": "An earlier question of the same conversation, for follow-ups such as \"and last month?\".",
-    "properties": {
-     "query": {
-      "anyOf": [
-       {
-        "maxLength": 20000,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "The SQL that answered it, if any",
-      "title": "Query"
-     },
-     "question": {
-      "maxLength": 2000,
-      "title": "Question",
-      "type": "string"
-     }
-    },
-    "required": [
-     "question"
-    ],
-    "title": "ChatTurn",
     "type": "object"
    },
    "CheckDetailCode": {
@@ -9470,6 +9344,10 @@
      "org_key_conflict",
      "org_domain_claimed",
      "active_org_not_stored",
+     "ticket_invalid",
+     "ticket_expired",
+     "ticket_used",
+     "first_login_done",
      "invitation_not_found",
      "invitation_not_valid",
      "invitation_email_mismatch",
@@ -9993,7 +9871,11 @@
      "workflow_run_as_not_a_person",
      "workflow_node_feature_off",
      "agent_node_spend_gate",
-     "agent_node_in_progress"
+     "agent_node_in_progress",
+     "mcp_org_not_ready",
+     "mcp_write_outcome_unknown",
+     "mcp_upstream_unavailable",
+     "mcp_answer_unreadable"
     ],
     "title": "ErrorCode",
     "type": "string"
@@ -22036,175 +21918,6 @@
     "title": "MySQLConnectedConfig",
     "type": "object"
    },
-   "NLQFailureResponse": {
-    "properties": {
-     "confidence": {
-      "description": "Confidence score (0-1)",
-      "title": "Confidence",
-      "type": "number"
-     },
-     "conversation_id": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "The conversation this question was kept in; null when it could not be kept",
-      "title": "Conversation Id"
-     },
-     "message": {
-      "description": "User-friendly message explaining why query cannot be generated",
-      "title": "Message",
-      "type": "string"
-     },
-     "metadata": {
-      "$ref": "#/components/schemas/QueryMetadata",
-      "description": "Metadata about the generation process"
-     },
-     "query": {
-      "description": "Always null for failure responses",
-      "title": "Query",
-      "type": "null"
-     },
-     "reason": {
-      "$ref": "#/components/schemas/NoAnswerReason",
-      "description": "Machine-readable reason code"
-     },
-     "success": {
-      "default": false,
-      "description": "Always false for failure responses",
-      "title": "Success",
-      "type": "boolean"
-     },
-     "suggestions": {
-      "description": "Suggestions for the user",
-      "items": {
-       "type": "string"
-      },
-      "title": "Suggestions",
-      "type": "array"
-     },
-     "tables_used": {
-      "description": "Partial matches if any",
-      "items": {
-       "$ref": "#/components/schemas/TableMetadata"
-      },
-      "title": "Tables Used",
-      "type": "array"
-     }
-    },
-    "required": [
-     "confidence",
-     "message",
-     "reason",
-     "metadata"
-    ],
-    "title": "NLQFailureResponse",
-    "type": "object"
-   },
-   "NLQSuccessResponse": {
-    "properties": {
-     "answer": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "The answer in plain words, from the query's result; null when the query was not run",
-      "title": "Answer"
-     },
-     "answer_outcome": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/AnswerOutcome"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "How the query was answered once run; null when it was not run"
-     },
-     "confidence": {
-      "description": "Confidence score (0-1)",
-      "title": "Confidence",
-      "type": "number"
-     },
-     "conversation_id": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "The conversation this question was kept in; null when it could not be kept",
-      "title": "Conversation Id"
-     },
-     "follow_ups": {
-      "description": "Up to three questions the person may ask next",
-      "items": {
-       "type": "string"
-      },
-      "title": "Follow Ups",
-      "type": "array"
-     },
-     "metadata": {
-      "$ref": "#/components/schemas/QueryMetadata",
-      "description": "Metadata about the generation process"
-     },
-     "query": {
-      "description": "Generated SQL query",
-      "title": "Query",
-      "type": "string"
-     },
-     "reasoning": {
-      "description": "Explanation of how the query was generated",
-      "title": "Reasoning",
-      "type": "string"
-     },
-     "result": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/QueryResult"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "The query's result; null when it was not run"
-     },
-     "success": {
-      "default": true,
-      "description": "Always true for successful responses",
-      "title": "Success",
-      "type": "boolean"
-     },
-     "tables_used": {
-      "description": "List of tables used in the query",
-      "items": {
-       "$ref": "#/components/schemas/TableMetadata"
-      },
-      "title": "Tables Used",
-      "type": "array"
-     }
-    },
-    "required": [
-     "query",
-     "confidence",
-     "tables_used",
-     "reasoning",
-     "metadata"
-    ],
-    "title": "NLQSuccessResponse",
-    "type": "object"
-   },
    "NameCheckRequest": {
     "properties": {
      "name": {
@@ -22283,19 +21996,6 @@
     ],
     "title": "NamespaceView",
     "type": "object"
-   },
-   "NoAnswerReason": {
-    "enum": [
-     "no_relevant_tables",
-     "insufficient_data",
-     "ambiguous_question",
-     "provider_not_configured",
-     "query_refused",
-     "unknown_data_hub",
-     "provider_busy"
-    ],
-    "title": "NoAnswerReason",
-    "type": "string"
    },
    "Node": {
     "additionalProperties": false,
@@ -30240,71 +29940,6 @@
     "title": "PublishRequest",
     "type": "object"
    },
-   "QueryMetadata": {
-    "properties": {
-     "embedding_model": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "Embedding model used",
-      "title": "Embedding Model"
-     },
-     "model": {
-      "description": "LLM model used for generation",
-      "title": "Model",
-      "type": "string"
-     },
-     "processing_time_ms": {
-      "description": "Total processing time in milliseconds",
-      "title": "Processing Time Ms",
-      "type": "integer"
-     }
-    },
-    "required": [
-     "model",
-     "processing_time_ms"
-    ],
-    "title": "QueryMetadata",
-    "type": "object"
-   },
-   "QueryResult": {
-    "properties": {
-     "columns": {
-      "description": "Column names, in result order",
-      "items": {
-       "type": "string"
-      },
-      "title": "Columns",
-      "type": "array"
-     },
-     "rows": {
-      "description": "Rows as arrays, cut off at the console's row cap",
-      "items": {
-       "items": {},
-       "type": "array"
-      },
-      "title": "Rows",
-      "type": "array"
-     },
-     "truncated": {
-      "description": "True when the row cap stopped the result early",
-      "title": "Truncated",
-      "type": "boolean"
-     }
-    },
-    "required": [
-     "columns",
-     "rows",
-     "truncated"
-    ],
-    "title": "QueryResult",
-    "type": "object"
-   },
    "QuotaStateView": {
     "properties": {
      "level": {
@@ -33075,6 +32710,14 @@
    "SqlExecuteResponse": {
     "description": "One statement's result, plus where it ran.",
     "properties": {
+     "column_types": {
+      "description": "data hub column type names, in column order",
+      "items": {
+       "type": "string"
+      },
+      "title": "Column Types",
+      "type": "array"
+     },
      "columns": {
       "description": "column names, in result order (physical data hub names scrubbed)",
       "items": {
@@ -33140,6 +32783,7 @@
     },
     "required": [
      "columns",
+     "column_types",
      "rows",
      "row_count",
      "elapsed_ms",
@@ -33895,32 +33539,6 @@
      "blocking"
     ],
     "title": "TableIssueView",
-    "type": "object"
-   },
-   "TableMetadata": {
-    "properties": {
-     "database": {
-      "description": "Database name",
-      "title": "Database",
-      "type": "string"
-     },
-     "relevance_score": {
-      "description": "Semantic similarity score (0-1)",
-      "title": "Relevance Score",
-      "type": "number"
-     },
-     "table": {
-      "description": "Table name",
-      "title": "Table",
-      "type": "string"
-     }
-    },
-    "required": [
-     "database",
-     "table",
-     "relevance_score"
-    ],
-    "title": "TableMetadata",
     "type": "object"
    },
    "TableReadinessReport": {
@@ -55102,131 +54720,6 @@
      "kind": "exposed",
      "noun": "view",
      "verb": "list"
-    }
-   }
-  },
-  "/api/nlq/ask": {
-   "post": {
-    "operationId": "nlq_ask",
-    "parameters": [
-     {
-      "in": "header",
-      "name": "X-Databay-Project-ID",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "title": "X-Databay-Project-Id"
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/AskRequest"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "anyOf": [
-          {
-           "$ref": "#/components/schemas/NLQSuccessResponse"
-          },
-          {
-           "$ref": "#/components/schemas/NLQFailureResponse"
-          }
-         ],
-         "title": "Response Nlq Ask"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "Ask",
-    "tags": [
-     "nlq"
-    ],
-    "x-databay-client": {
-     "agent": "personal",
-     "agent_shape": "direct",
-     "columns": [],
-     "destructive": false,
-     "examples": [
-      "databurst nlq ask --database-uuid <db_uuid> --question \"How many orders did we get last week?\""
-     ],
-     "idempotent": false,
-     "kind": "exposed",
-     "noun": "nlq",
-     "project": "header",
-     "verb": "ask"
-    }
-   }
-  },
-  "/api/nlq/usage": {
-   "get": {
-    "operationId": "nlq_usage",
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/AiUsageResponse"
-        }
-       }
-      },
-      "description": "Successful Response"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "Usage",
-    "tags": [
-     "nlq"
-    ],
-    "x-databay-client": {
-     "agent": "read",
-     "agent_shape": "direct",
-     "columns": [],
-     "destructive": false,
-     "examples": [
-      "databurst nlq usage"
-     ],
-     "idempotent": false,
-     "kind": "exposed",
-     "noun": "nlq",
-     "verb": "usage"
     }
    }
   },

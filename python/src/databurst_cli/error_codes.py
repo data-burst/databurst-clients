@@ -200,6 +200,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'file_upload_needs_acknowledgement': ErrorInfo('Review the listed warnings and confirm again, acknowledging each one.', 'ask_human', 'none', None),
     'filter_not_available': ErrorInfo("Remove this filter; the page can't apply it yet.", 'fix_and_retry', 'none', None),
     'filter_type_conflict': ErrorInfo('Rename the filter, keep its kind, or take the card off this dashboard.', 'fix_and_retry', 'none', None),
+    'first_login_done': ErrorInfo('Go back to the AI app to finish signing in.', 'do_first', 'none', None),
     'folder_cycle': ErrorInfo('Move the folder somewhere outside itself.', 'fix_and_retry', 'none', None),
     'folder_name_taken': ErrorInfo('Pick another folder name.', 'fix_and_retry', 'none', None),
     'folder_not_empty': ErrorInfo("Move or delete the folder's folders and dashboards first.", 'do_first', 'none', None),
@@ -309,6 +310,10 @@ REGISTRY: dict[str, ErrorInfo] = {
     'managed_data_hub_sink_locked': ErrorInfo('Send the request again without sink_db_uuid.', 'fix_and_retry', 'none', None),
     'manifest_stale': ErrorInfo('Run the delete preview again and confirm the new manifest.', 'do_first', 'none', None),
     'mask_columns_not_selected': ErrorInfo('Mask only columns the selection includes, or add the columns listed in columns to the selection.', 'fix_and_retry', 'none', None),
+    'mcp_answer_unreadable': ErrorInfo('Contact support with the trace id.', 'ask_human', 'none', None),
+    'mcp_org_not_ready': ErrorInfo('Your organization is still being set up; try again in a few seconds.', 'retry', 'none', 3),
+    'mcp_upstream_unavailable': ErrorInfo('Try again in a minute.', 'retry', 'none', 3),
+    'mcp_write_outcome_unknown': ErrorInfo('Call data_status or show_pipelines to see whether the change was made before you try again.', 'do_first', 'unknown', None),
     'member_access_unchanged': ErrorInfo("Reload the member's status; the change you asked for is already in place.", 'fix_and_retry', 'none', None),
     'member_is_api_key': ErrorInfo('Manage it with the API key routes (databurst api-key), or revoke the key.', 'fix_and_retry', 'none', None),
     'member_lookup_unavailable': ErrorInfo('Retry after the Retry-After interval.', 'retry', 'none', 3),
@@ -650,6 +655,9 @@ REGISTRY: dict[str, ErrorInfo] = {
     'telegram_link_code_unknown': ErrorInfo('Ask for a new link code and send it to the bot.', 'do_first', 'none', None),
     'telegram_link_unavailable': ErrorInfo('Use email or a webhook; Telegram is not set up on this server.', 'ask_human', 'none', None),
     'template_draft_conflict': ErrorInfo('Reload the draft, reapply your change, then save again.', 'fix_and_retry', 'none', None),
+    'ticket_expired': ErrorInfo('Start the sign-in again from the AI app.', 'ask_human', 'none', None),
+    'ticket_invalid': ErrorInfo('Start the sign-in again from the AI app.', 'ask_human', 'none', None),
+    'ticket_used': ErrorInfo('Start the sign-in again from the AI app.', 'ask_human', 'none', None),
     'token_invalid': ErrorInfo('Sign in again, or send a valid API key.', 'do_first', 'none', None),
     'token_refresh_failed': ErrorInfo('Sign in again.', 'do_first', 'none', None),
     'token_rejected': ErrorInfo('Check that the token has not expired and has the needed scopes.', 'fix_and_retry', 'none', None),
@@ -1492,6 +1500,10 @@ class FilterTypeConflictError(DataburstApiError):
     code = 'filter_type_conflict'
 
 
+class FirstLoginDoneError(DataburstApiError):
+    code = 'first_login_done'
+
+
 class FolderCycleError(DataburstApiError):
     code = 'folder_cycle'
 
@@ -1926,6 +1938,22 @@ class ManifestStaleError(DataburstApiError):
 
 class MaskColumnsNotSelectedError(DataburstApiError):
     code = 'mask_columns_not_selected'
+
+
+class McpAnswerUnreadableError(DataburstApiError):
+    code = 'mcp_answer_unreadable'
+
+
+class McpOrgNotReadyError(DataburstApiError):
+    code = 'mcp_org_not_ready'
+
+
+class McpUpstreamUnavailableError(DataburstApiError):
+    code = 'mcp_upstream_unavailable'
+
+
+class McpWriteOutcomeUnknownError(DataburstApiError):
+    code = 'mcp_write_outcome_unknown'
 
 
 class MemberAccessUnchangedError(DataburstApiError):
@@ -3292,6 +3320,18 @@ class TemplateDraftConflictError(DataburstApiError):
     code = 'template_draft_conflict'
 
 
+class TicketExpiredError(DataburstApiError):
+    code = 'ticket_expired'
+
+
+class TicketInvalidError(DataburstApiError):
+    code = 'ticket_invalid'
+
+
+class TicketUsedError(DataburstApiError):
+    code = 'ticket_used'
+
+
 class TokenInvalidError(DataburstApiError):
     code = 'token_invalid'
 
@@ -3739,6 +3779,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'file_upload_needs_acknowledgement': FileUploadNeedsAcknowledgementError,
     'filter_not_available': FilterNotAvailableError,
     'filter_type_conflict': FilterTypeConflictError,
+    'first_login_done': FirstLoginDoneError,
     'folder_cycle': FolderCycleError,
     'folder_name_taken': FolderNameTakenError,
     'folder_not_empty': FolderNotEmptyError,
@@ -3848,6 +3889,10 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'managed_data_hub_sink_locked': ManagedDataHubSinkLockedError,
     'manifest_stale': ManifestStaleError,
     'mask_columns_not_selected': MaskColumnsNotSelectedError,
+    'mcp_answer_unreadable': McpAnswerUnreadableError,
+    'mcp_org_not_ready': McpOrgNotReadyError,
+    'mcp_upstream_unavailable': McpUpstreamUnavailableError,
+    'mcp_write_outcome_unknown': McpWriteOutcomeUnknownError,
     'member_access_unchanged': MemberAccessUnchangedError,
     'member_is_api_key': MemberIsApiKeyError,
     'member_lookup_unavailable': MemberLookupUnavailableError,
@@ -4189,6 +4234,9 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'telegram_link_code_unknown': TelegramLinkCodeUnknownError,
     'telegram_link_unavailable': TelegramLinkUnavailableError,
     'template_draft_conflict': TemplateDraftConflictError,
+    'ticket_expired': TicketExpiredError,
+    'ticket_invalid': TicketInvalidError,
+    'ticket_used': TicketUsedError,
     'token_invalid': TokenInvalidError,
     'token_refresh_failed': TokenRefreshFailedError,
     'token_rejected': TokenRejectedError,

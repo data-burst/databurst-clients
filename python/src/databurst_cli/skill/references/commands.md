@@ -4815,53 +4815,6 @@ Usage: `databurst models sync-status [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
-## nlq
-
-### databurst nlq ask
-
-Ask
-
-Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
-
-```
-Examples:
-  databurst nlq ask --database-uuid <db_uuid> --question "How many orders did we get last week?"
-```
-
-Usage: `databurst nlq ask [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `--conversation-id STRING` |  | The caller's conversation this question continues; its last turns are the follow-up context. Null starts a new conversation. |
-| `--database-name STRING` |  | Optional database (schema) on the selected data hub. When set, the assistant looks for the question's tables in this database. |
-| `--database-uuid STRING` | yes | UUID of the database connection to query against |
-| `--history JSON` |  | Up to three earlier turns, oldest first, for a question outside any stored conversation (JSON) |
-| `--question STRING` | yes | Natural language question |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-### databurst nlq usage
-
-Usage
-
-```
-Examples:
-  databurst nlq usage
-```
-
-Usage: `databurst nlq usage [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
 ## notebook-credential
 
 ### databurst notebook-credential get-binding

@@ -1880,6 +1880,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "first_login_done": {
+   "hint": "Go back to the AI app to finish signing in.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "folder_cycle": {
    "hint": "Move the folder somewhere outside itself.",
    "action": "fix_and_retry",
@@ -2532,6 +2538,30 @@
    "hint": "Mask only columns the selection includes, or add the columns listed in columns to the selection.",
    "action": "fix_and_retry",
    "side_effects": "none",
+   "max_retries": null
+  },
+  "mcp_answer_unreadable": {
+   "hint": "Contact support with the trace id.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "mcp_org_not_ready": {
+   "hint": "Your organization is still being set up; try again in a few seconds.",
+   "action": "retry",
+   "side_effects": "none",
+   "max_retries": 3
+  },
+  "mcp_upstream_unavailable": {
+   "hint": "Try again in a minute.",
+   "action": "retry",
+   "side_effects": "none",
+   "max_retries": 3
+  },
+  "mcp_write_outcome_unknown": {
+   "hint": "Call data_status or show_pipelines to see whether the change was made before you try again.",
+   "action": "do_first",
+   "side_effects": "unknown",
    "max_retries": null
   },
   "member_access_unchanged": {
@@ -4577,6 +4607,24 @@
   "template_draft_conflict": {
    "hint": "Reload the draft, reapply your change, then save again.",
    "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "ticket_expired": {
+   "hint": "Start the sign-in again from the AI app.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "ticket_invalid": {
+   "hint": "Start the sign-in again from the AI app.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "ticket_used": {
+   "hint": "Start the sign-in again from the AI app.",
+   "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
   },

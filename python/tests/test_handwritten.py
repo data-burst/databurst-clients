@@ -138,6 +138,7 @@ def test_project_use_keeps_the_generated_project_verbs(cli, server):
 
 SQL_ANSWER = {
     "columns": ["n", "n"],
+    "column_types": ["Int64", "Nullable(String)"],
     "rows": [[1, "a,b"], [2, None]],
     "row_count": 2,
     "elapsed_ms": 4,
