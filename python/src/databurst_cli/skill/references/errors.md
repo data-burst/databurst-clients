@@ -270,6 +270,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `file_upload_needs_acknowledgement` | 1 | ask_human | none |  | Review the listed warnings and confirm again, acknowledging each one. |
 | `filter_not_available` | 1 | fix_and_retry | none |  | Remove this filter; the page can't apply it yet. |
 | `filter_type_conflict` | 1 | fix_and_retry | none |  | Rename the filter, keep its kind, or take the card off this dashboard. |
+| `first_login_done` | 1 | do_first | none |  | Go back to the AI app to finish signing in. |
 | `folder_cycle` | 1 | fix_and_retry | none |  | Move the folder somewhere outside itself. |
 | `folder_name_taken` | 1 | fix_and_retry | none |  | Pick another folder name. |
 | `folder_not_empty` | 1 | do_first | none |  | Move or delete the folder's folders and dashboards first. |
@@ -379,6 +380,10 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `managed_data_hub_sink_locked` | 1 | fix_and_retry | none |  | Send the request again without sink_db_uuid. |
 | `manifest_stale` | 1 | do_first | none |  | Run the delete preview again and confirm the new manifest. |
 | `mask_columns_not_selected` | 1 | fix_and_retry | none |  | Mask only columns the selection includes, or add the columns listed in columns to the selection. |
+| `mcp_answer_unreadable` | 1 | ask_human | none |  | Contact support with the trace id. |
+| `mcp_org_not_ready` | 6 | retry | none | 3 | Your organization is still being set up; try again in a few seconds. |
+| `mcp_upstream_unavailable` | 6 | retry | none | 3 | Try again in a minute. |
+| `mcp_write_outcome_unknown` | 1 | do_first | unknown |  | Call data_status or show_pipelines to see whether the change was made before you try again. |
 | `member_access_unchanged` | 1 | fix_and_retry | none |  | Reload the member's status; the change you asked for is already in place. |
 | `member_is_api_key` | 1 | fix_and_retry | none |  | Manage it with the API key routes (databurst api-key), or revoke the key. |
 | `member_lookup_unavailable` | 6 | retry | none | 3 | Retry after the Retry-After interval. |
@@ -720,6 +725,9 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `telegram_link_code_unknown` | 1 | do_first | none |  | Ask for a new link code and send it to the bot. |
 | `telegram_link_unavailable` | 1 | ask_human | none |  | Use email or a webhook; Telegram is not set up on this server. |
 | `template_draft_conflict` | 1 | fix_and_retry | none |  | Reload the draft, reapply your change, then save again. |
+| `ticket_expired` | 1 | ask_human | none |  | Start the sign-in again from the AI app. |
+| `ticket_invalid` | 1 | ask_human | none |  | Start the sign-in again from the AI app. |
+| `ticket_used` | 1 | ask_human | none |  | Start the sign-in again from the AI app. |
 | `token_invalid` | 3 | do_first | none |  | Sign in again, or send a valid API key. |
 | `token_refresh_failed` | 1 | do_first | none |  | Sign in again. |
 | `token_rejected` | 1 | fix_and_retry | none |  | Check that the token has not expired and has the needed scopes. |

@@ -318,6 +318,10 @@ class ErrorCode(OpenStrEnum):
     ORG_KEY_CONFLICT = 'org_key_conflict'
     ORG_DOMAIN_CLAIMED = 'org_domain_claimed'
     ACTIVE_ORG_NOT_STORED = 'active_org_not_stored'
+    TICKET_INVALID = 'ticket_invalid'
+    TICKET_EXPIRED = 'ticket_expired'
+    TICKET_USED = 'ticket_used'
+    FIRST_LOGIN_DONE = 'first_login_done'
     INVITATION_NOT_FOUND = 'invitation_not_found'
     INVITATION_NOT_VALID = 'invitation_not_valid'
     INVITATION_EMAIL_MISMATCH = 'invitation_email_mismatch'
@@ -842,6 +846,10 @@ class ErrorCode(OpenStrEnum):
     WORKFLOW_NODE_FEATURE_OFF = 'workflow_node_feature_off'
     AGENT_NODE_SPEND_GATE = 'agent_node_spend_gate'
     AGENT_NODE_IN_PROGRESS = 'agent_node_in_progress'
+    MCP_ORG_NOT_READY = 'mcp_org_not_ready'
+    MCP_WRITE_OUTCOME_UNKNOWN = 'mcp_write_outcome_unknown'
+    MCP_UPSTREAM_UNAVAILABLE = 'mcp_upstream_unavailable'
+    MCP_ANSWER_UNREADABLE = 'mcp_answer_unreadable'
 
 
 class FreshnessState(OpenStrEnum):

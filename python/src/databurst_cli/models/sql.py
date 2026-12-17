@@ -21,6 +21,7 @@ class SqlWarning(ResponseModel):
 
 
 class SqlExecuteResponse(ResponseModel):
+    column_types: list[str]
     columns: list[str]
     data_hub_uuid: str | None = None
     elapsed_ms: int

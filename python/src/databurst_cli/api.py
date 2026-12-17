@@ -68,7 +68,6 @@ if TYPE_CHECKING:
     from databurst_cli.resources.metric_models import MetricModelsResource
     from databurst_cli.resources.metrics import MetricsResource
     from databurst_cli.resources.models import ModelsResource
-    from databurst_cli.resources.nlq import NlqResource
     from databurst_cli.resources.notebook_credential import NotebookCredentialResource
     from databurst_cli.resources.org import OrgResource
     from databurst_cli.resources.org_member import OrgMemberResource
@@ -471,12 +470,6 @@ class Api:
         from databurst_cli.resources.models import ModelsResource
 
         return ModelsResource(self._session)
-
-    @cached_property
-    def nlq(self) -> NlqResource:
-        from databurst_cli.resources.nlq import NlqResource
-
-        return NlqResource(self._session)
 
     @cached_property
     def notebook_credential(self) -> NotebookCredentialResource:
