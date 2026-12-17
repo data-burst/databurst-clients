@@ -20,6 +20,14 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.7.0 (2026-12-17)
+
+### Features
+
+- **plugins**: Draw-databurst-charts skill
+  ([`b4963de`](https://github.com/data-burst/databurst-clients/commit/b4963dede044b9a0f8be2f60c1472fd0018c2afd))
+
+
 ## v0.6.2 (2026-12-17)
 
 ### Bug Fixes
