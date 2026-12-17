@@ -91,7 +91,6 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `actor_required` | 1 | fix_and_retry | none |  | Name an acting user who belongs to an organization. |
 | `agent_node_in_progress` | 1 | do_first | none |  | Wait for the running agent step to finish. |
 | `agent_node_spend_gate` | 1 | ask_human | none |  | Run the workflow again in the next billing cycle, or ask an admin to raise the agent allowance. |
-| `agent_rate_limited` | 6 | retry | none | 1 | Wait for the Retry-After interval before changing this person's menu again. |
 | `agent_unavailable` | 6 | retry | none | 3 | The server did not answer the agent; try again in a moment. |
 | `ai_busy_today` | 1 | do_first | none |  | Try again after resets_at, or write the query in the SQL editor. |
 | `ai_daily_limit` | 1 | do_first | none |  | Wait until resets_at, or contact us for more questions. |
@@ -537,7 +536,6 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `project_revision_conflict` | 1 | do_first | none |  | Reload the canvas to get the current revision, reapply your change, then save again. |
 | `property_id_invalid` | 1 | fix_and_retry | none |  | Send the numeric GA4 property id. |
 | `property_not_readable` | 1 | ask_human | none |  | Grant the key Viewer access on the property, then try again. |
-| `proposal_not_open` | 1 | fix_and_retry | none |  | Read the target again and suggest the change again. |
 | `provider_unavailable` | 6 | retry | none | 3 | Retry in a moment. |
 | `publication_mode_locked` | 1 | ask_human | none |  | Keep the current choice, or delete this source's pipelines before changing it. |
 | `publication_mode_not_applicable` | 1 | fix_and_retry | none |  | Leave the publication choice out: only Postgres sources have one. |
@@ -628,7 +626,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `share_not_found` | 1 | fix_and_retry | none |  | List the resource's shares and pick one of them. |
 | `share_numbers_unavailable` | 6 | retry | none | 1 | Try again later. |
 | `share_rate_limited` | 6 | retry | none | 1 | Wait for the Retry-After interval, then try again. |
-| `share_scope_unconfirmed` | 1 | fix_and_retry | none |  | Confirm the listed charts in confirmed_cards or confirmed_pages, or make them use the fixed values. |
+| `share_scope_unconfirmed` | 1 | ask_human | none |  | Show the person the warning, ask, then send it confirmed. |
 | `shared_externally` | 1 | ask_human | none |  | Ask the person whether people outside the organization may see this change, then send it acknowledged. |
 | `shared_readers_disabled` | 1 | fix_and_retry | none |  | Create the pipe without reader_id; it then gets a reader of its own. |
 | `sheet_columns_limit_reached` | 1 | fix_and_retry | none |  | Remove columns from the tab, then choose the spreadsheet again. |

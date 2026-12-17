@@ -93,9 +93,10 @@ class DashboardsCardResource(Resource):
         revision: int,
         acknowledge_external: bool | Unset = UNSET,
         confirmed_pages: list[str] | Unset = UNSET,
+        consent: str | None | Unset = UNSET,
         data_hub_id: str | None | Unset = UNSET,
         spec: Any | None | Unset = UNSET,
         title: str | None | Unset = UNSET,
     ) -> CardOut:
         """Change a card. ``databurst dashboards-card update``."""
-        return self._call(_ops.DASHBOARDS_CARD_UPDATE, {'card_id': card_id, 'acknowledge_external': acknowledge_external, 'confirmed_pages': confirmed_pages, 'data_hub_id': data_hub_id, 'revision': revision, 'spec': spec, 'title': title})
+        return self._call(_ops.DASHBOARDS_CARD_UPDATE, {'card_id': card_id, 'acknowledge_external': acknowledge_external, 'confirmed_pages': confirmed_pages, 'consent': consent, 'data_hub_id': data_hub_id, 'revision': revision, 'spec': spec, 'title': title})

@@ -61,7 +61,7 @@ ORG_VIEW_CREATE = Operation(
     ),
     response=Response(
         kind='json',
-        model='shared:OrgViewOut',
+        model='org_view:OrgViewOut',
         shape='object',
     ),
     examples=(
@@ -100,7 +100,7 @@ ORG_VIEW_DELETE = Operation(
     body=None,
     response=Response(
         kind='json',
-        model='shared:OrgViewDeleteOut',
+        model='org_view:OrgViewDeleteOut',
         shape='object',
     ),
     examples=(
@@ -132,7 +132,7 @@ ORG_VIEW_GET = Operation(
     body=None,
     response=Response(
         kind='json',
-        model='shared:OrgViewOut',
+        model='org_view:OrgViewOut',
         shape='object',
     ),
     examples=(
@@ -182,7 +182,7 @@ ORG_VIEW_RESTORE = Operation(
     ),
     response=Response(
         kind='json',
-        model='shared:OrgViewOut',
+        model='org_view:OrgViewOut',
         shape='object',
     ),
     examples=(
@@ -260,7 +260,7 @@ ORG_VIEW_SAVE = Operation(
     ),
     response=Response(
         kind='json',
-        model='shared:OrgViewOut',
+        model='org_view:OrgViewOut',
         shape='object',
     ),
     examples=(
@@ -318,7 +318,7 @@ ORG_VIEW_SET_HOME = Operation(
     ),
     response=Response(
         kind='json',
-        model='shared:OrgViewOut',
+        model='org_view:OrgViewOut',
         shape='object',
     ),
     examples=(

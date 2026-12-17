@@ -11,7 +11,44 @@ from typing import Annotated, Any, Literal
 from pydantic import Field
 
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
-from databurst_cli.models.shared import BlockPosition, MetricCardSpec, PageOut, PageSubject, PageVisibility, PickedSource, Placement, SqlCardSpec, ToolPage
+from databurst_cli.models.shared import DataHubFilter, DateRangeFilter, MetricCardSpec, NumberVariable, PageVisibility, PickedSource, RelativeDateVariable, SelectFilter, SingleSelectVariable, SqlCardSpec, TextVariable
+
+
+class BlockLayer(OpenStrEnum):
+    DATABAY = 'databay'
+    PROJECT = 'project'
+    PERSONAL = 'personal'
+
+
+class Placement(OpenStrEnum):
+    FLOATING = 'floating'
+    DOCKED = 'docked'
+
+
+class ToolPage(OpenStrEnum):
+    SOURCES = 'sources'
+    DATA_HUBS = 'data-hubs'
+    SCHEMA = 'schema'
+    QUALITY = 'quality'
+    REPORTS = 'reports'
+
+
+class PageRangeVariableDefault(OpenStrEnum):
+    LAST_7_DAYS = 'last_7_days'
+    LAST_30_DAYS = 'last_30_days'
+    LAST_90_DAYS = 'last_90_days'
+    LAST_365_DAYS = 'last_365_days'
+    THIS_MONTH = 'this_month'
+    LAST_MONTH = 'last_month'
+    THIS_QUARTER = 'this_quarter'
+    LAST_QUARTER = 'last_quarter'
+    THIS_YEAR = 'this_year'
+    LAST_YEAR = 'last_year'
+
+
+class PageOutExternalShare(OpenStrEnum):
+    UPDATING = 'updating'
+    FROZEN = 'frozen'
 
 
 class PageFiltersInputDateRange(OpenStrEnum):
@@ -45,6 +82,13 @@ class PageVersionOutChange(OpenStrEnum):
     MADE_PRIVATE = 'made_private'
     DELETED = 'deleted'
     RESTORED = 'restored'
+
+
+class BlockPosition(ResponseModel):
+    h: int
+    w: int
+    x: int
+    y: int
 
 
 class AddBlockRequest(RequestModel):
@@ -82,6 +126,17 @@ class DeletedPagesOut(ResponseModel):
     pages: list[DeletedPageOut]
 
 
+class MergedBlock(ResponseModel):
+    available: bool
+    inputs: dict[str, Any]
+    key: str
+    layer: BlockLayer
+    placement: Placement | None
+    position: BlockPosition
+    type: str
+    version: int
+
+
 class MoveBlockRequest(RequestModel):
     key: str
     prior_x: int
@@ -96,6 +151,14 @@ class PageBlock(RequestModel):
     position: BlockPosition
     type: str
     version: int
+
+
+class PageCardOut(ResponseModel):
+    data_hub_id: str
+    id: str
+    revision: int
+    spec: dict[str, Any]
+    title: str
 
 
 class PageCardResult(ResponseModel):
@@ -118,6 +181,54 @@ class PageCardRunRequest(RequestModel):
     refresh: bool = False
 
 
+class PageFilters(ResponseModel):
+    date_range: str | None = None
+
+
+class PageLayoutOut(ResponseModel):
+    blocks: list[MergedBlock]
+    hidden: list[MergedBlock]
+
+
+class PageRangeVariable(ResponseModel):
+    default: PageRangeVariableDefault | None = None
+    key: Literal['range']
+    label: str
+    type: Literal['date_range']
+
+
+class PageSubject(ResponseModel):
+    id: str
+    kind: Literal['data_hub']
+
+
+class PageOut(ResponseModel):
+    blocks: list[MergedBlock]
+    can_delete: bool
+    can_edit_default: bool
+    can_edit_mine: bool
+    can_share: bool
+    cards: list[PageCardOut]
+    changes: int
+    date_range: str | None
+    default: PageLayoutOut
+    external_share: PageOutExternalShare | None = None
+    filters: PageFilters
+    hidden: list[MergedBlock]
+    home_of: str | None
+    id: str
+    is_creator: bool
+    mine_revision: int
+    name: str | None
+    picks: dict[str, Any] | None = None
+    project_id: str
+    revision: int
+    subject: PageSubject | None
+    tool_of: ToolPage | None
+    variables: list[PageRangeVariable | Annotated[DateRangeFilter | RelativeDateVariable | SelectFilter | SingleSelectVariable | TextVariable | NumberVariable | DataHubFilter, Field(discriminator='type')]] | None = None
+    visibility: PageVisibility
+
+
 class PageChangeOut(ResponseModel):
     changed: bool
     page: PageOut
@@ -127,6 +238,13 @@ class PageCreateRequest(RequestModel):
     menu_view: str | None = None
     name: str
     subject: PageSubject | None = None
+
+
+class PageDeleteOut(ResponseModel):
+    id: str
+    people: int
+    revision: int
+    version_id: str
 
 
 class PageFiltersInput(RequestModel):
@@ -170,6 +288,7 @@ class PageResetOut(ResponseModel):
 class PageRestoreRequest(RequestModel):
     acknowledge_external: bool = False
     confirmed_pages: list[str] | None = None
+    consent: str | None = None
     revision: int
     version_id: str
 
@@ -177,6 +296,7 @@ class PageRestoreRequest(RequestModel):
 class PageSaveRequest(RequestModel):
     acknowledge_external: bool = False
     confirmed_pages: list[str] | None = None
+    consent: str | None = None
     filters: PageFiltersInput | None = None
     layer: PageLayer
     name: str | None
@@ -206,6 +326,12 @@ class PageVisibilityImpactOut(ResponseModel):
     people: int
 
 
+class PageVisibilityOut(ResponseModel):
+    changed: bool
+    page: PageOut
+    people: int
+
+
 class PageVisibilityRequest(RequestModel):
     revision: int
     visibility: PageVisibility
@@ -226,9 +352,16 @@ class PinAnswerRequest(RequestModel):
     sql: str
 
 
+class PinCardOut(ResponseModel):
+    card_id: str
+    changed: bool
+    page: PageOut
+
+
 class PinCardRequest(RequestModel):
     acknowledge_external: bool = False
     confirmed_pages: list[str] | None = None
+    consent: str | None = None
     data_hub_id: str
     key: str
     position: BlockPosition

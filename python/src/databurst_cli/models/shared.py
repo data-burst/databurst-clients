@@ -72,12 +72,6 @@ class BatchStrategy(OpenStrEnum):
     INCREMENTAL = 'incremental'
 
 
-class BlockLayer(OpenStrEnum):
-    DATABAY = 'databay'
-    PROJECT = 'project'
-    PERSONAL = 'personal'
-
-
 class ChangeKind(OpenStrEnum):
     ADDITIVE = 'additive'
     DEFINITION = 'definition'
@@ -159,7 +153,6 @@ class ErrorCode(OpenStrEnum):
     LAYOUT_REVISION_CONFLICT = 'layout_revision_conflict'
     PERSONA_UNKNOWN = 'persona_unknown'
     TEMPLATE_DRAFT_CONFLICT = 'template_draft_conflict'
-    AGENT_RATE_LIMITED = 'agent_rate_limited'
     PROJECT_LIVE_GRAPH_IMMUTABLE = 'project_live_graph_immutable'
     PIPE_NOT_RETRIABLE = 'pipe_not_retriable'
     PIPE_RETRY_TOO_SOON = 'pipe_retry_too_soon'
@@ -276,7 +269,6 @@ class ErrorCode(OpenStrEnum):
     RUN_AS_PERMISSION_UNDECLARED = 'run_as_permission_undeclared'
     RUN_AS_RIGHT_MISSING = 'run_as_right_missing'
     RUN_AS_ROUTE_NOT_ALLOWED = 'run_as_route_not_allowed'
-    PROPOSAL_NOT_OPEN = 'proposal_not_open'
     ORGANIZATION_REQUIRED = 'organization_required'
     RESOURCE_NOT_SHARED = 'resource_not_shared'
     NOT_HOME = 'not_home'
@@ -1153,11 +1145,6 @@ class PipeV2Status(OpenStrEnum):
     DELETED = 'deleted'
 
 
-class Placement(OpenStrEnum):
-    FLOATING = 'floating'
-    DOCKED = 'docked'
-
-
 class PrincipalKind(OpenStrEnum):
     PERSONAL = 'personal'
     SERVICE = 'service'
@@ -1299,14 +1286,6 @@ class SyncMode(OpenStrEnum):
     FULL_REFRESH_APPEND = 'full_refresh_append'
 
 
-class ToolPage(OpenStrEnum):
-    SOURCES = 'sources'
-    DATA_HUBS = 'data-hubs'
-    SCHEMA = 'schema'
-    QUALITY = 'quality'
-    REPORTS = 'reports'
-
-
 class CardChartFormat(OpenStrEnum):
     NUMBER = 'number'
     CURRENCY = 'currency'
@@ -1441,24 +1420,6 @@ class GraphPreviewOutOf(OpenStrEnum):
     LIVE = 'live'
 
 
-class PageRangeVariableDefault(OpenStrEnum):
-    LAST_7_DAYS = 'last_7_days'
-    LAST_30_DAYS = 'last_30_days'
-    LAST_90_DAYS = 'last_90_days'
-    LAST_365_DAYS = 'last_365_days'
-    THIS_MONTH = 'this_month'
-    LAST_MONTH = 'last_month'
-    THIS_QUARTER = 'this_quarter'
-    LAST_QUARTER = 'last_quarter'
-    THIS_YEAR = 'this_year'
-    LAST_YEAR = 'last_year'
-
-
-class PageOutExternalShare(OpenStrEnum):
-    UPDATING = 'updating'
-    FROZEN = 'frozen'
-
-
 class PipeV2ResponseNewColumns(OpenStrEnum):
     ADD = 'add'
     ASK = 'ask'
@@ -1534,13 +1495,6 @@ class BackfillRunPage(ResponseModel):
     data: list[BackfillRunResponse]
     next_cursor: str | None = None
     total: int
-
-
-class BlockPosition(ResponseModel):
-    h: int
-    w: int
-    x: int
-    y: int
 
 
 class BuiltinOrigin(ResponseModel):
@@ -2482,13 +2436,6 @@ class LoginPatch(RequestModel):
     valid_until: datetime | None = None
 
 
-class MemberViewOut(ResponseModel):
-    changed: bool
-    previous_view: str
-    user_id: str
-    view_id: str
-
-
 class MenuItemOut(ResponseModel):
     key: MenuKey
     new: bool
@@ -2517,17 +2464,6 @@ class MenuOut(ResponseModel):
     sections: list[MenuSectionOut]
 
 
-class MergedBlock(ResponseModel):
-    available: bool
-    inputs: dict[str, Any]
-    key: str
-    layer: BlockLayer
-    placement: Placement | None
-    position: BlockPosition
-    type: str
-    version: int
-
-
 class ModelOut(ResponseModel):
     created_at: datetime
     data_hub_uuid: str
@@ -2549,100 +2485,6 @@ class ModelOut(ResponseModel):
 class ModelSaved(ResponseModel):
     model: ModelOut
     run_id: str
-
-
-class OrgViewDeleteOut(ResponseModel):
-    id: str
-    moved_to: str
-    people: int
-    revision: int
-
-
-class OrgViewOut(ResponseModel):
-    base: str
-    homes: dict[str, str] | None
-    id: str
-    main: list[MenuKey]
-    name: str
-    revision: int
-    updated_at: datetime
-    updated_by_name: str
-    view_id: str
-
-
-class PageCardOut(ResponseModel):
-    data_hub_id: str
-    id: str
-    revision: int
-    spec: dict[str, Any]
-    title: str
-
-
-class PageDeleteOut(ResponseModel):
-    id: str
-    people: int
-    revision: int
-    version_id: str
-
-
-class PageFilters(ResponseModel):
-    date_range: str | None = None
-
-
-class PageLayoutOut(ResponseModel):
-    blocks: list[MergedBlock]
-    hidden: list[MergedBlock]
-
-
-class PageRangeVariable(ResponseModel):
-    default: PageRangeVariableDefault | None = None
-    key: Literal['range']
-    label: str
-    type: Literal['date_range']
-
-
-class PageSubject(ResponseModel):
-    id: str
-    kind: Literal['data_hub']
-
-
-class PageOut(ResponseModel):
-    blocks: list[MergedBlock]
-    can_delete: bool
-    can_edit_default: bool
-    can_edit_mine: bool
-    can_share: bool
-    cards: list[PageCardOut]
-    changes: int
-    date_range: str | None
-    default: PageLayoutOut
-    external_share: PageOutExternalShare | None = None
-    filters: PageFilters
-    hidden: list[MergedBlock]
-    home_of: str | None
-    id: str
-    is_creator: bool
-    mine_revision: int
-    name: str | None
-    picks: dict[str, Any] | None = None
-    project_id: str
-    revision: int
-    subject: PageSubject | None
-    tool_of: ToolPage | None
-    variables: list[PageRangeVariable | Annotated[DateRangeFilter | RelativeDateVariable | SelectFilter | SingleSelectVariable | TextVariable | NumberVariable | DataHubFilter, Field(discriminator='type')]] | None = None
-    visibility: PageVisibility
-
-
-class PageVisibilityOut(ResponseModel):
-    changed: bool
-    page: PageOut
-    people: int
-
-
-class PinCardOut(ResponseModel):
-    card_id: str
-    changed: bool
-    page: PageOut
 
 
 class PipeMaskFieldV2(ResponseModel):
@@ -2692,13 +2534,6 @@ class PipeV2Response(ResponseModel):
 
 class PlacementCreate(RequestModel):
     card_id: str
-
-
-class ProposedOut(ResponseModel):
-    expires_at: datetime
-    proposal_id: str
-    review_url: str
-    status: Literal['proposed']
 
 
 class PublicDBResponse(ResponseModel):

@@ -403,6 +403,7 @@ class SyncAppOut(ResponseModel):
 
 class SyncAppRequest(RequestModel):
     acknowledge_org_visible: bool
+    consent: str | None = None
 
 
 SourceListResponse = list[ConnectedSourceResponse]

@@ -56,7 +56,6 @@ class ViewOut(ResponseModel):
     changes: int
     menu: MenuOut
     notices: list[ViewNotice]
-    proposals_open: int
     source: ViewSource
     view: str
     view_id: str
@@ -69,7 +68,6 @@ class ViewSelectOut(ResponseModel):
     changes: int
     menu: MenuOut
     notices: list[ViewNotice]
-    proposals_open: int
     source: ViewSource
     view: str
     view_id: str

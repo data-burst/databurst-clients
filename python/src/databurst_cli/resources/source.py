@@ -120,10 +120,11 @@ class SourceResource(Resource):
         source_id: str,
         acknowledge_org_visible: bool,
         project_id: str | Unset = UNSET,
+        consent: str | None | Unset = UNSET,
         project: str | None = None,
     ) -> SyncAppOut:
         """Sync App Source. ``databurst source sync-app``."""
-        return self._call(_ops.SOURCE_SYNC_APP, {'project_id': project_id, 'source_id': source_id, 'acknowledge_org_visible': acknowledge_org_visible}, project=project)
+        return self._call(_ops.SOURCE_SYNC_APP, {'project_id': project_id, 'source_id': source_id, 'acknowledge_org_visible': acknowledge_org_visible, 'consent': consent}, project=project)
 
     def update(
         self,

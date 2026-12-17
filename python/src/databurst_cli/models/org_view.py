@@ -18,9 +18,28 @@ class OrgViewVersionOutChange(OpenStrEnum):
     HOME_SET = 'home_set'
 
 
+class OrgViewDeleteOut(ResponseModel):
+    id: str
+    moved_to: str
+    people: int
+    revision: int
+
+
 class OrgViewHomeRequest(RequestModel):
     page_id: str | None
     revision: int
+
+
+class OrgViewOut(ResponseModel):
+    base: str
+    homes: dict[str, str] | None
+    id: str
+    main: list[MenuKey]
+    name: str
+    revision: int
+    updated_at: datetime
+    updated_by_name: str
+    view_id: str
 
 
 class OrgViewRequest(RequestModel):
