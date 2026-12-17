@@ -20,6 +20,14 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.6.2 (2026-12-17)
+
+### Bug Fixes
+
+- **plugins**: Databurst plugin homepage is the public site, add repository
+  ([`34e9b24`](https://github.com/data-burst/databurst-clients/commit/34e9b245b5ddfc43b39c5260222246ed86e897d7))
+
+
 ## v0.6.1 (2026-12-17)
 
 ### Bug Fixes
