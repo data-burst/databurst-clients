@@ -27,6 +27,7 @@ capped at a fixed number of rows and say when they were cut.
 - Skills that teach Claude the common jobs:
 - `ask-about-the-business`
 - `connect-a-first-app`
+- `draw-databurst-charts`
 - `fix-a-broken-pipe`
 - `read-a-dashboard`
 
