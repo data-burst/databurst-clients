@@ -11,8 +11,8 @@ from databurst_cli.operations import page as _ops
 from databurst_cli.resource import Resource, UNSET, Unset
 
 if TYPE_CHECKING:
-    from databurst_cli.models.page import DeletedPagesOut, PageCardResult, PageChangeOut, PageHomeOut, PageListOut, PageResetOut, PageVersionsOut, PageVisibilityImpactOut, PinAnswerOut
-    from databurst_cli.models.shared import MetricCardSpec, PageDeleteOut, PageOut, PageVisibilityOut, PinCardOut, SqlCardSpec
+    from databurst_cli.models.page import DeletedPagesOut, PageCardResult, PageChangeOut, PageDeleteOut, PageHomeOut, PageListOut, PageOut, PageResetOut, PageVersionsOut, PageVisibilityImpactOut, PageVisibilityOut, PinAnswerOut, PinCardOut
+    from databurst_cli.models.shared import MetricCardSpec, SqlCardSpec
 
 
 class PageResource(Resource):
@@ -137,10 +137,11 @@ class PageResource(Resource):
         project_id: str | Unset = UNSET,
         acknowledge_external: bool | Unset = UNSET,
         confirmed_pages: list[str] | Unset = UNSET,
+        consent: str | None | Unset = UNSET,
         project: str | None = None,
     ) -> PinCardOut:
         """Pin Page Card. ``databurst page pin-card``."""
-        return self._call(_ops.PAGE_PIN_CARD, {'project_id': project_id, 'page_id': page_id, 'acknowledge_external': acknowledge_external, 'confirmed_pages': confirmed_pages, 'data_hub_id': data_hub_id, 'key': key, 'position': position, 'title': title}, project=project, body=spec)
+        return self._call(_ops.PAGE_PIN_CARD, {'project_id': project_id, 'page_id': page_id, 'acknowledge_external': acknowledge_external, 'confirmed_pages': confirmed_pages, 'consent': consent, 'data_hub_id': data_hub_id, 'key': key, 'position': position, 'title': title}, project=project, body=spec)
 
     def place_block(
         self,
@@ -202,10 +203,11 @@ class PageResource(Resource):
         project_id: str | Unset = UNSET,
         acknowledge_external: bool | Unset = UNSET,
         confirmed_pages: list[str] | Unset = UNSET,
+        consent: str | None | Unset = UNSET,
         project: str | None = None,
     ) -> PageOut:
         """Restore Project Page. ``databurst page restore``."""
-        return self._call(_ops.PAGE_RESTORE, {'project_id': project_id, 'page_id': page_id, 'acknowledge_external': acknowledge_external, 'confirmed_pages': confirmed_pages, 'revision': revision, 'version_id': version_id}, project=project)
+        return self._call(_ops.PAGE_RESTORE, {'project_id': project_id, 'page_id': page_id, 'acknowledge_external': acknowledge_external, 'confirmed_pages': confirmed_pages, 'consent': consent, 'revision': revision, 'version_id': version_id}, project=project)
 
     def run_card(
         self,
@@ -231,12 +233,13 @@ class PageResource(Resource):
         project_id: str | Unset = UNSET,
         acknowledge_external: bool | Unset = UNSET,
         confirmed_pages: list[str] | Unset = UNSET,
+        consent: str | None | Unset = UNSET,
         filters: Any | None | Unset = UNSET,
         variables: Any | None | Unset = UNSET,
         project: str | None = None,
     ) -> PageOut:
         """Save Project Page. ``databurst page save``."""
-        return self._call(_ops.PAGE_SAVE, {'project_id': project_id, 'page_id': page_id, 'acknowledge_external': acknowledge_external, 'confirmed_pages': confirmed_pages, 'filters': filters, 'layer': layer, 'name': name, 'revision': revision, 'subject': subject, 'variables': variables}, project=project)
+        return self._call(_ops.PAGE_SAVE, {'project_id': project_id, 'page_id': page_id, 'acknowledge_external': acknowledge_external, 'confirmed_pages': confirmed_pages, 'consent': consent, 'filters': filters, 'layer': layer, 'name': name, 'revision': revision, 'subject': subject, 'variables': variables}, project=project)
 
     def set_block_inputs(
         self,

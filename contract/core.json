@@ -4780,6 +4780,20 @@
       "title": "Confirmed Pages",
       "type": "array"
      },
+     "consent": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "An AI connector's yes: the `consent` value of the 409 `shared_externally` or 422 `share_scope_unconfirmed` whose `warning` the person agreed to. A connector's `acknowledge_external` or `confirmed_pages` applies only with it; the web app sends none.",
+      "title": "Consent"
+     },
      "data_hub_id": {
       "anyOf": [
        {
@@ -9291,7 +9305,6 @@
      "layout_revision_conflict",
      "persona_unknown",
      "template_draft_conflict",
-     "agent_rate_limited",
      "project_live_graph_immutable",
      "pipe_not_retriable",
      "pipe_retry_too_soon",
@@ -9408,7 +9421,6 @@
      "run_as_permission_undeclared",
      "run_as_right_missing",
      "run_as_route_not_allowed",
-     "proposal_not_open",
      "organization_required",
      "resource_not_shared",
      "not_home",
@@ -24632,6 +24644,20 @@
       "title": "Confirmed Pages",
       "type": "array"
      },
+     "consent": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "An AI connector's yes: the `consent` value of the 409 `shared_externally` or 422 `share_scope_unconfirmed` whose `warning` the person agreed to. A connector's `acknowledge_external` or `confirmed_pages` applies only with it; the web app sends none.",
+      "title": "Consent"
+     },
      "revision": {
       "description": "The page's revision the caller read.",
       "maximum": 2147483647.0,
@@ -24672,6 +24698,20 @@
       "maxItems": 200,
       "title": "Confirmed Pages",
       "type": "array"
+     },
+     "consent": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "An AI connector's yes: the `consent` value of the 409 `shared_externally` or 422 `share_scope_unconfirmed` whose `warning` the person agreed to. A connector's `acknowledge_external` or `confirmed_pages` applies only with it; the web app sends none.",
+      "title": "Consent"
      },
      "filters": {
       "anyOf": [
@@ -25297,6 +25337,20 @@
       "maxItems": 200,
       "title": "Confirmed Pages",
       "type": "array"
+     },
+     "consent": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "An AI connector's yes: the `consent` value of the 409 `shared_externally` or 422 `share_scope_unconfirmed` whose `warning` the person agreed to. A connector's `acknowledge_external` or `confirmed_pages` applies only with it; the web app sends none.",
+      "title": "Consent"
      },
      "data_hub_id": {
       "description": "A data hub of the project.",
@@ -28864,31 +28918,6 @@
     "title": "PreflightCheck",
     "type": "string"
    },
-   "PreviewChange": {
-    "properties": {
-     "block_name": {
-      "description": "What changed, named as `PreviewItem.name`.",
-      "title": "Block Name",
-      "type": "string"
-     },
-     "op": {
-      "enum": [
-       "added",
-       "removed",
-       "moved",
-       "resized"
-      ],
-      "title": "Op",
-      "type": "string"
-     }
-    },
-    "required": [
-     "op",
-     "block_name"
-    ],
-    "title": "PreviewChange",
-    "type": "object"
-   },
    "PreviewConflict": {
     "properties": {
      "db_uuid": {
@@ -28947,38 +28976,6 @@
      "tables"
     ],
     "title": "PreviewDataHub",
-    "type": "object"
-   },
-   "PreviewItem": {
-    "properties": {
-     "key": {
-      "description": "The block's key, or the menu item's key.",
-      "title": "Key",
-      "type": "string"
-     },
-     "name": {
-      "description": "The block's type, or the menu item's key: what the app names it by.",
-      "title": "Name",
-      "type": "string"
-     },
-     "position": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/BlockPosition"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "A block's place on the page's grid; null for a menu item."
-     }
-    },
-    "required": [
-     "key",
-     "name",
-     "position"
-    ],
-    "title": "PreviewItem",
     "type": "object"
    },
    "PreviewOut": {
@@ -29700,376 +29697,6 @@
      "measured_at"
     ],
     "title": "ProjectVolumes",
-    "type": "object"
-   },
-   "ProposalListOut": {
-    "properties": {
-     "open": {
-      "description": "How many are open in all.",
-      "title": "Open",
-      "type": "integer"
-     },
-     "proposals": {
-      "description": "The caller's suggestions, newest first.",
-      "items": {
-       "$ref": "#/components/schemas/ProposalSummary"
-      },
-      "title": "Proposals",
-      "type": "array"
-     }
-    },
-    "required": [
-     "proposals",
-     "open"
-    ],
-    "title": "ProposalListOut",
-    "type": "object"
-   },
-   "ProposalOut": {
-    "properties": {
-     "accept_path": {
-      "description": "The route that accepts it, under the owning service.",
-      "title": "Accept Path",
-      "type": "string"
-     },
-     "client_name": {
-      "description": "The AI connector that suggested it, as the app names it.",
-      "title": "Client Name",
-      "type": "string"
-     },
-     "command": {
-      "description": "The command it would run, e.g. `page.save`.",
-      "title": "Command",
-      "type": "string"
-     },
-     "created_at": {
-      "format": "date-time",
-      "title": "Created At",
-      "type": "string"
-     },
-     "expires_at": {
-      "format": "date-time",
-      "title": "Expires At",
-      "type": "string"
-     },
-     "id": {
-      "format": "uuid",
-      "title": "Id",
-      "type": "string"
-     },
-     "input": {
-      "additionalProperties": true,
-      "description": "The command's input, as the connector sent it.",
-      "title": "Input",
-      "type": "object"
-     },
-     "preview": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/ProposalPreview"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "The page or menu before and after; null for a command the app describes in a sentence."
-     },
-     "preview_withheld": {
-      "anyOf": [
-       {
-        "const": "project_not_visible",
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "Why a command that has a preview has none: the person can no longer view the target's project.",
-      "title": "Preview Withheld"
-     },
-     "shared_externally": {
-      "description": "Accepting changes what people outside the organization see: the target page has a share link whose numbers follow it.",
-      "title": "Shared Externally",
-      "type": "boolean"
-     },
-     "status": {
-      "$ref": "#/components/schemas/ProposalStatus"
-     },
-     "target": {
-      "$ref": "#/components/schemas/ProposalTargetOut"
-     },
-     "target_home": {
-      "description": "The target is one of a project's persona Homes, which the app names.",
-      "title": "Target Home",
-      "type": "boolean"
-     },
-     "target_name": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "The target page's or org view's name as it is now, read by insights: never text the connector wrote. Null for a Home (see `target_home`), another service's target, a create, a target that is gone, or a page in a project the person can no longer view.",
-      "title": "Target Name"
-     },
-     "target_revision": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "The target's revision the suggestion was checked against.",
-      "title": "Target Revision"
-     },
-     "target_tool": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/ToolPage"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "The tool of a tool page target, whose `target_name` is the tool's menu name; null otherwise."
-     }
-    },
-    "required": [
-     "id",
-     "command",
-     "target",
-     "status",
-     "client_name",
-     "created_at",
-     "expires_at",
-     "accept_path",
-     "target_name",
-     "target_home",
-     "target_tool",
-     "input",
-     "target_revision",
-     "preview",
-     "preview_withheld",
-     "shared_externally"
-    ],
-    "title": "ProposalOut",
-    "type": "object"
-   },
-   "ProposalPreview": {
-    "properties": {
-     "after": {
-      "anyOf": [
-       {
-        "items": {
-         "$ref": "#/components/schemas/PreviewItem"
-        },
-        "type": "array"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "What accepting it leaves; null: none (a delete).",
-      "title": "After"
-     },
-     "before": {
-      "anyOf": [
-       {
-        "items": {
-         "$ref": "#/components/schemas/PreviewItem"
-        },
-        "type": "array"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "The page's blocks or the view's menu now; null: none yet.",
-      "title": "Before"
-     },
-     "changes": {
-      "description": "What differs, in order: the text a screen reader gets.",
-      "items": {
-       "$ref": "#/components/schemas/PreviewChange"
-      },
-      "title": "Changes",
-      "type": "array"
-     }
-    },
-    "required": [
-     "before",
-     "after",
-     "changes"
-    ],
-    "title": "ProposalPreview",
-    "type": "object"
-   },
-   "ProposalStatus": {
-    "enum": [
-     "open",
-     "accepting",
-     "applied",
-     "stale",
-     "expired",
-     "dismissed"
-    ],
-    "title": "ProposalStatus",
-    "type": "string"
-   },
-   "ProposalSummary": {
-    "properties": {
-     "accept_path": {
-      "description": "The route that accepts it, under the owning service.",
-      "title": "Accept Path",
-      "type": "string"
-     },
-     "client_name": {
-      "description": "The AI connector that suggested it, as the app names it.",
-      "title": "Client Name",
-      "type": "string"
-     },
-     "command": {
-      "description": "The command it would run, e.g. `page.save`.",
-      "title": "Command",
-      "type": "string"
-     },
-     "created_at": {
-      "format": "date-time",
-      "title": "Created At",
-      "type": "string"
-     },
-     "expires_at": {
-      "format": "date-time",
-      "title": "Expires At",
-      "type": "string"
-     },
-     "id": {
-      "format": "uuid",
-      "title": "Id",
-      "type": "string"
-     },
-     "status": {
-      "$ref": "#/components/schemas/ProposalStatus"
-     },
-     "target": {
-      "$ref": "#/components/schemas/ProposalTargetOut"
-     },
-     "target_home": {
-      "description": "The target is one of a project's persona Homes, which the app names.",
-      "title": "Target Home",
-      "type": "boolean"
-     },
-     "target_name": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "The target page's or org view's name as it is now, read by insights: never text the connector wrote. Null for a Home (see `target_home`), another service's target, a create, a target that is gone, or a page in a project the person can no longer view.",
-      "title": "Target Name"
-     },
-     "target_tool": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/ToolPage"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "The tool of a tool page target, whose `target_name` is the tool's menu name; null otherwise."
-     }
-    },
-    "required": [
-     "id",
-     "command",
-     "target",
-     "status",
-     "client_name",
-     "created_at",
-     "expires_at",
-     "accept_path",
-     "target_name",
-     "target_home",
-     "target_tool"
-    ],
-    "title": "ProposalSummary",
-    "type": "object"
-   },
-   "ProposalTargetOut": {
-    "properties": {
-     "id": {
-      "description": "The target's id; empty for a create.",
-      "title": "Id",
-      "type": "string"
-     },
-     "kind": {
-      "description": "`page`, `org_view`, `member`, or another service's target kind.",
-      "title": "Kind",
-      "type": "string"
-     },
-     "project_id": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Project Id"
-     }
-    },
-    "required": [
-     "kind",
-     "id",
-     "project_id"
-    ],
-    "title": "ProposalTargetOut",
-    "type": "object"
-   },
-   "ProposedOut": {
-    "description": "The 202 a proposable route answers an AI connector.",
-    "properties": {
-     "expires_at": {
-      "description": "When it expires unless the person decides first.",
-      "format": "date-time",
-      "title": "Expires At",
-      "type": "string"
-     },
-     "proposal_id": {
-      "description": "The proposal, as `proposal get` reads it.",
-      "format": "uuid",
-      "title": "Proposal Id",
-      "type": "string"
-     },
-     "review_url": {
-      "description": "Where the person reviews it, accepts or dismisses it.",
-      "title": "Review Url",
-      "type": "string"
-     },
-     "status": {
-      "const": "proposed",
-      "description": "The change was not applied: it waits for the person.",
-      "title": "Status",
-      "type": "string"
-     }
-    },
-    "required": [
-     "status",
-     "proposal_id",
-     "review_url",
-     "expires_at"
-    ],
-    "title": "ProposedOut",
     "type": "object"
    },
    "Provider": {
@@ -32587,170 +32214,6 @@
     "title": "Share",
     "type": "object"
    },
-   "ShareLinkOut": {
-    "properties": {
-     "confirmed_cards": {
-      "items": {
-       "type": "string"
-      },
-      "title": "Confirmed Cards",
-      "type": "array"
-     },
-     "created_at": {
-      "format": "date-time",
-      "title": "Created At",
-      "type": "string"
-     },
-     "created_by": {
-      "title": "Created By",
-      "type": "string"
-     },
-     "custom_range": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/ShareRange"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
-     "default_preset": {
-      "title": "Default Preset",
-      "type": "string"
-     },
-     "embeddable": {
-      "title": "Embeddable",
-      "type": "boolean"
-     },
-     "expires_at": {
-      "format": "date-time",
-      "title": "Expires At",
-      "type": "string"
-     },
-     "frozen_at": {
-      "anyOf": [
-       {
-        "format": "date-time",
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Frozen At"
-     },
-     "highlight_block": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Highlight Block"
-     },
-     "id": {
-      "format": "uuid",
-      "title": "Id",
-      "type": "string"
-     },
-     "presets": {
-      "items": {
-       "enum": [
-        "last_7_days",
-        "last_30_days",
-        "last_90_days",
-        "last_365_days",
-        "this_month",
-        "last_month",
-        "this_quarter",
-        "last_quarter",
-        "this_year",
-        "last_year"
-       ],
-       "type": "string"
-      },
-      "title": "Presets",
-      "type": "array"
-     },
-     "refresh_interval_s": {
-      "anyOf": [
-       {
-        "enum": [
-         60,
-         300,
-         900,
-         1800,
-         3600
-        ],
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Refresh Interval S"
-     },
-     "url": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "The address to give people outside the organization; null on a change's answer when it can't be shown again (rotate the link for a new one).",
-      "title": "Url"
-     },
-     "variables": {
-      "additionalProperties": true,
-      "title": "Variables",
-      "type": "object"
-     }
-    },
-    "required": [
-     "id",
-     "url",
-     "refresh_interval_s",
-     "presets",
-     "custom_range",
-     "default_preset",
-     "variables",
-     "highlight_block",
-     "confirmed_cards",
-     "embeddable",
-     "expires_at",
-     "frozen_at",
-     "created_by",
-     "created_at"
-    ],
-    "title": "ShareLinkOut",
-    "type": "object"
-   },
-   "ShareRange": {
-    "additionalProperties": false,
-    "properties": {
-     "end": {
-      "format": "date",
-      "title": "End",
-      "type": "string"
-     },
-     "start": {
-      "format": "date",
-      "title": "Start",
-      "type": "string"
-     }
-    },
-    "required": [
-     "start",
-     "end"
-    ],
-    "title": "ShareRange",
-    "type": "object"
-   },
    "ShareRequest": {
     "properties": {
      "target_project_id": {
@@ -34082,6 +33545,20 @@
       "description": "Consent to land a restricted project's tables in the organization-wide data hub, where every member can see them. Without it such a project answers `app_sync_needs_destination`.",
       "title": "Acknowledge Org Visible",
       "type": "boolean"
+     },
+     "consent": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "An AI connector's yes to `acknowledge_org_visible`: the `consent` value of the 409 `app_sync_needs_destination` that carried a `warning`. The web app sends none.",
+      "title": "Consent"
      }
     },
     "required": [
@@ -35679,11 +35156,6 @@
       "title": "Notices",
       "type": "array"
      },
-     "proposals_open": {
-      "description": "How many changes AI connectors suggested wait for the person: the Suggested changes badge.",
-      "title": "Proposals Open",
-      "type": "integer"
-     },
      "source": {
       "$ref": "#/components/schemas/ViewSource",
       "description": "`stored`: the person's selection, which their goal's or invitation's view becomes after its first read; `assigned`: an org admin set it; `goal`: it follows the goal they gave when they created the organization; `invite`: the view the invitation they joined by named; `default`: none of these, so the default persona."
@@ -35716,8 +35188,7 @@
      "view_name",
      "menu",
      "changes",
-     "notices",
-     "proposals_open"
+     "notices"
     ],
     "title": "ViewOut",
     "type": "object"
@@ -35751,11 +35222,6 @@
       "title": "Notices",
       "type": "array"
      },
-     "proposals_open": {
-      "description": "How many changes AI connectors suggested wait for the person: the Suggested changes badge.",
-      "title": "Proposals Open",
-      "type": "integer"
-     },
      "source": {
       "$ref": "#/components/schemas/ViewSource",
       "description": "`stored`: the person's selection, which their goal's or invitation's view becomes after its first read; `assigned`: an org admin set it; `goal`: it follows the goal they gave when they created the organization; `invite`: the view the invitation they joined by named; `default`: none of these, so the default persona."
@@ -35789,7 +35255,6 @@
      "menu",
      "changes",
      "notices",
-     "proposals_open",
      "changed"
     ],
     "title": "ViewSelectOut",
@@ -37188,7 +36653,7 @@
   },
   "/api/cdc/app-sync/{project_id}/sources/{source_id}/sync": {
    "post": {
-    "description": "Set up an app source's reports again, into this project, for you: after a data hub is picked or an upgrade.\n\nAn AI connector's run is not applied: it answers 202 with the proposal the person accepts or dismisses.",
+    "description": "Set up an app source's reports again, into this project, for you: after a data hub is picked or an upgrade.",
     "operationId": "source_sync_app",
     "parameters": [
      {
@@ -37231,16 +36696,6 @@
       },
       "description": "Successful Response"
      },
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProposedOut"
-        }
-       }
-      },
-      "description": "An AI connector's change was not applied: it waits for the person to accept or dismiss it. A connector over its open suggestions answers 422 `request_invalid` (`proposals` `cap`, or `input` `too_large`); past its hourly window, 429 `agent_rate_limited`."
-     },
      "403": {
       "description": "`api_key_not_allowed`, or `permission_denied`: not a project editor"
      },
@@ -37248,16 +36703,10 @@
       "description": "`resource_not_visible`: no such project or source, or a hidden one"
      },
      "409": {
-      "description": "`app_sync_needs_destination`: pick a data hub first (`states`); `app_sync_stopped_by_plan`: the plan stopped some reports (`started`, `stopped`, `states`, `quota`); `app_sync_other_project`: the app syncs in `project_id`"
+      "description": "`app_sync_needs_destination`: pick a data hub first (`states`), or, for an AI connector's `acknowledge_org_visible`, show the person `warning` and send its `consent`; `app_sync_stopped_by_plan`: the plan stopped some reports (`started`, `stopped`, `states`, `quota`); `app_sync_other_project`: the app syncs in `project_id`"
      },
      "422": {
-      "description": "`source_not_an_app`: a database or file source; `request_invalid` (`proposals` `cap`): an AI connector's suggestion was not kept"
-     },
-     "429": {
-      "description": "`agent_rate_limited`: an AI connector's hourly window"
-     },
-     "503": {
-      "description": "`insights_unavailable`: an AI connector's suggestion could not be kept; nothing changed"
+      "description": "`source_not_an_app`: a database or file source"
      }
     },
     "security": [
@@ -37281,7 +36730,6 @@
      "kind": "exposed",
      "noun": "source",
      "project": "path:project_id",
-     "proposable": true,
      "verb": "sync-app"
     }
    }
@@ -43118,7 +42566,7 @@
     }
    },
    "put": {
-    "description": "Set whether apps connected from now on sync by themselves; sources already connected keep their setup.\n\nAn AI connector's change is not applied: it answers 202 with the proposal the admin accepts or dismisses.\n\n- 403 `api_key_not_allowed`: an org API key cannot change an organization setting;\n- 403 `permission_denied`: only org admins can change it;\n- 422 `request_invalid` (`proposals` `cap`), 429 `agent_rate_limited`: an AI connector's suggestion was not kept;\n- 503 `insights_unavailable`: an AI connector's suggestion could not be kept; nothing changed, retry.",
+    "description": "Set whether apps connected from now on sync by themselves; sources already connected keep their setup.\n\n- 403 `api_key_not_allowed`: an org API key cannot change an organization setting;\n- 403 `permission_denied`: only org admins can change it;",
     "operationId": "org_settings_set_app_sync",
     "requestBody": {
      "content": {
@@ -43140,16 +42588,6 @@
        }
       },
       "description": "Successful Response"
-     },
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProposedOut"
-        }
-       }
-      },
-      "description": "An AI connector's change was not applied: it waits for the person to accept or dismiss it. A connector over its open suggestions answers 422 `request_invalid` (`proposals` `cap`, or `input` `too_large`); past its hourly window, 429 `agent_rate_limited`."
      },
      "422": {
       "content": {
@@ -43182,7 +42620,6 @@
      "idempotent": false,
      "kind": "exposed",
      "noun": "org-settings",
-     "proposable": true,
      "verb": "set-app-sync"
     }
    }
@@ -51366,7 +50803,7 @@
     }
    },
    "patch": {
-    "description": "Change a card's title, query, chart or data hub, everywhere it sits.\n\nAn AI connector's call is checked the same way and answers 202: the change waits for the person to accept it.",
+    "description": "Change a card's title, query, chart or data hub, everywhere it sits.",
     "operationId": "dashboards_card_update",
     "parameters": [
      {
@@ -51400,16 +50837,6 @@
       },
       "description": "Successful Response"
      },
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProposedOut"
-        }
-       }
-      },
-      "description": "An AI connector's change was not applied: it waits for the person to accept or dismiss it. A connector over its open suggestions answers 422 `request_invalid` (`proposals` `cap`, or `input` `too_large`); past its hourly window, 429 `agent_rate_limited`."
-     },
      "422": {
       "content": {
        "application/json": {
@@ -51441,7 +50868,6 @@
      "idempotent": false,
      "kind": "exposed",
      "noun": "dashboards-card",
-     "proposable": true,
      "verb": "update"
     }
    }
@@ -51684,7 +51110,7 @@
   },
   "/api/insights/me/menu/hide": {
    "post": {
-    "description": "Hide an item of the view's menu; it moves to the Hidden list. Hiding a hidden item answers `changed: false`.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `resource_not_visible`: the organization has no such org view;\n- 404 `project_not_found`: `project_id` names a project the caller cannot view;\n- 422 `request_invalid` (`cannot_hide`): Home and pinned pages cannot be hidden;\n- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.",
+    "description": "Hide an item of the view's menu; it moves to the Hidden list. Hiding a hidden item answers `changed: false`.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `resource_not_visible`: the organization has no such org view;\n- 404 `project_not_found`: `project_id` names a project the caller cannot view;\n- 422 `request_invalid` (`cannot_hide`): Home and pinned pages cannot be hidden.",
     "operationId": "menu_hide",
     "requestBody": {
      "content": {
@@ -51744,7 +51170,7 @@
   },
   "/api/insights/me/menu/move": {
    "post": {
-    "description": "Place an item right after `after` in its own section, a page within the Pages group.\n\n`prior_after` is the item before it in the menu read; Undo swaps the two. A move to where it is changes nothing.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `resource_not_visible`: the organization has no such org view;\n- 409 `layout_revision_conflict`: the menu changed since it was read; the answer carries it as `menu`;\n- 422 `request_invalid`: `cannot_move`, `before_home`, `not_in_menu`, `anchor_not_in_menu`, `other_section`,\n  `anchor_is_key`, `project_required`;\n- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.",
+    "description": "Place an item right after `after` in its own section, a page within the Pages group.\n\n`prior_after` is the item before it in the menu read; Undo swaps the two. A move to where it is changes nothing.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `resource_not_visible`: the organization has no such org view;\n- 409 `layout_revision_conflict`: the menu changed since it was read; the answer carries it as `menu`;\n- 422 `request_invalid`: `cannot_move`, `before_home`, `not_in_menu`, `anchor_not_in_menu`, `other_section`,\n  `anchor_is_key`, `project_required`.",
     "operationId": "menu_move",
     "requestBody": {
      "content": {
@@ -51804,7 +51230,7 @@
   },
   "/api/insights/me/menu/pin": {
    "post": {
-    "description": "Add an item from \"More\" to the end of the menu, or the end of its section on a view with sections.\n\nA page key (`page:<id>`) goes last in the Pages group: a live page of `project_id` the caller sees.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found` / `resource_not_visible`: no such project, org view, or page in the project;\n- 422 `request_invalid`: `already_in_menu`, `hidden`, `cannot_pin_home`, `cannot_pin_tool_page`, `project_required`;\n- 503 `workspace_unavailable`: a page key's project cannot be checked now; retry;\n- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.",
+    "description": "Add an item from \"More\" to the end of the menu, or the end of its section on a view with sections.\n\nA page key (`page:<id>`) goes last in the Pages group: a live page of `project_id` the caller sees.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found` / `resource_not_visible`: no such project, org view, or page in the project;\n- 422 `request_invalid`: `already_in_menu`, `hidden`, `cannot_pin_home`, `cannot_pin_tool_page`, `project_required`;\n- 503 `workspace_unavailable`: a page key's project cannot be checked now; retry.",
     "operationId": "menu_pin",
     "requestBody": {
      "content": {
@@ -51864,7 +51290,7 @@
   },
   "/api/insights/me/menu/reset": {
    "post": {
-    "description": "Undo every edit the person made to the view's menu; `removed` says how many. A reset has no Undo.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `resource_not_visible`: the organization has no such org view;\n- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.",
+    "description": "Undo every edit the person made to the view's menu; `removed` says how many. A reset has no Undo.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `resource_not_visible`: the organization has no such org view.",
     "operationId": "menu_reset",
     "requestBody": {
      "content": {
@@ -51924,7 +51350,7 @@
   },
   "/api/insights/me/menu/unhide": {
    "post": {
-    "description": "Show a hidden item again, where it was. An item that is not hidden answers `changed: false`.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `resource_not_visible`: the organization has no such org view;\n- 422 `request_invalid` (`not_for_pages`): a page key;\n- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.",
+    "description": "Show a hidden item again, where it was. An item that is not hidden answers `changed: false`.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `resource_not_visible`: the organization has no such org view;\n- 422 `request_invalid` (`not_for_pages`): a page key.",
     "operationId": "menu_unhide",
     "requestBody": {
      "content": {
@@ -51984,7 +51410,7 @@
   },
   "/api/insights/me/menu/unpin": {
    "post": {
-    "description": "Send an item the person added back to \"More\", or take a page out of the Pages group.\n\nAn item they did not add answers `changed: false`.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `resource_not_visible`: the organization has no such org view;\n- 422 `request_invalid`: `hidden` (show the item first), or `project_required` with a page key;\n- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.",
+    "description": "Send an item the person added back to \"More\", or take a page out of the Pages group.\n\nAn item they did not add answers `changed: false`.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `resource_not_visible`: the organization has no such org view;\n- 422 `request_invalid`: `hidden` (show the item first), or `project_required` with a page key.",
     "operationId": "menu_unpin",
     "requestBody": {
      "content": {
@@ -52039,267 +51465,6 @@
      "kind": "exposed",
      "noun": "menu",
      "verb": "unpin"
-    }
-   }
-  },
-  "/api/insights/me/proposals": {
-   "get": {
-    "description": "List the changes AI connectors suggested to the caller, newest first; `open` counts the ones waiting.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations.",
-    "operationId": "proposal_list",
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProposalListOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "List My Proposals",
-    "tags": [
-     "insights"
-    ],
-    "x-databay-client": {
-     "agent": "read",
-     "agent_shape": "direct",
-     "columns": [],
-     "destructive": false,
-     "examples": [
-      "databurst proposal list"
-     ],
-     "idempotent": false,
-     "kind": "exposed",
-     "noun": "proposal",
-     "verb": "list"
-    }
-   }
-  },
-  "/api/insights/me/proposals/{proposal_id}": {
-   "get": {
-    "description": "Read one suggested change, with the page or menu before and after it.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `resource_not_visible`: no such suggestion for the caller.",
-    "operationId": "proposal_get",
-    "parameters": [
-     {
-      "description": "The proposal's id.",
-      "in": "path",
-      "name": "proposal_id",
-      "required": true,
-      "schema": {
-       "description": "The proposal's id.",
-       "format": "uuid",
-       "title": "Proposal Id",
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProposalOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "Read My Proposal",
-    "tags": [
-     "insights"
-    ],
-    "x-databay-client": {
-     "agent": "read",
-     "agent_shape": "direct",
-     "columns": [],
-     "destructive": false,
-     "examples": [
-      "databurst proposal get <proposal-id>"
-     ],
-     "idempotent": false,
-     "kind": "exposed",
-     "noun": "proposal",
-     "verb": "get"
-    }
-   }
-  },
-  "/api/insights/me/proposals/{proposal_id}/accept": {
-   "post": {
-    "description": "Apply a suggested change as the caller, and answer what its command answers. Never an AI connector's. The command checks the caller's rights, the plan and the target again, as if they sent it themselves.\n\n- 403 `connector_not_allowed`: an AI connector cannot accept, in any connector mode;\n- 403 `permission_denied`, `project_forbidden`, `feature_not_in_plan`, `external_sharing_disabled`: the caller may no longer make the change; it stays open;\n- 503 `auth_unavailable`: a share link's org settings cannot be read now; it stays open, retry;\n- 409 `proposal_not_open` (`status`): it is no longer open; `stale` when the target changed since, so it closed;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `resource_not_visible`: no such suggestion for the caller.",
-    "operationId": "proposal_accept",
-    "parameters": [
-     {
-      "description": "The proposal's id.",
-      "in": "path",
-      "name": "proposal_id",
-      "required": true,
-      "schema": {
-       "description": "The proposal's id.",
-       "format": "uuid",
-       "title": "Proposal Id",
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "anyOf": [
-          {
-           "$ref": "#/components/schemas/PageOut"
-          },
-          {
-           "$ref": "#/components/schemas/PageDeleteOut"
-          },
-          {
-           "$ref": "#/components/schemas/PageVisibilityOut"
-          },
-          {
-           "$ref": "#/components/schemas/OrgViewOut"
-          },
-          {
-           "$ref": "#/components/schemas/OrgViewDeleteOut"
-          },
-          {
-           "$ref": "#/components/schemas/MemberViewOut"
-          },
-          {
-           "$ref": "#/components/schemas/ShareLinkOut"
-          },
-          {
-           "$ref": "#/components/schemas/CardOut"
-          },
-          {
-           "$ref": "#/components/schemas/PinCardOut"
-          }
-         ],
-         "title": "Response Proposal Accept"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "Accept My Proposal",
-    "tags": [
-     "insights"
-    ],
-    "x-databay-client": {
-     "agent": "denied",
-     "agent_shape": "direct",
-     "columns": [],
-     "destructive": true,
-     "examples": [
-      "databurst proposal accept <proposal-id> --yes"
-     ],
-     "idempotent": false,
-     "kind": "exposed",
-     "noun": "proposal",
-     "verb": "accept"
-    }
-   }
-  },
-  "/api/insights/me/proposals/{proposal_id}/dismiss": {
-   "post": {
-    "description": "Dismiss a suggested change; nothing is applied. An AI connector dismisses only the ones it suggested.\n\n- 403 `permission_denied`: an AI connector named another connector's suggestion;\n- 409 `proposal_not_open`: it was already applied, dismissed or closed; `status` says which;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `resource_not_visible`: no such suggestion for the caller.",
-    "operationId": "proposal_dismiss",
-    "parameters": [
-     {
-      "description": "The proposal's id.",
-      "in": "path",
-      "name": "proposal_id",
-      "required": true,
-      "schema": {
-       "description": "The proposal's id.",
-       "format": "uuid",
-       "title": "Proposal Id",
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProposalSummary"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "Dismiss My Proposal",
-    "tags": [
-     "insights"
-    ],
-    "x-databay-client": {
-     "agent": "personal",
-     "agent_shape": "direct",
-     "columns": [],
-     "destructive": false,
-     "examples": [
-      "databurst proposal dismiss <proposal-id>"
-     ],
-     "idempotent": false,
-     "kind": "exposed",
-     "noun": "proposal",
-     "verb": "dismiss"
     }
    }
   },
@@ -52379,7 +51544,7 @@
     }
    },
    "put": {
-    "description": "Switch the caller to a view; it applies to them only, in this organization.\n\nSelecting the view the caller is on changes nothing and answers `changed: false`.\n\n- 403 `api_key_not_allowed`: an org API key has no view;\n- 403 `ambiguous_org`: the token does not name exactly one organization;\n- 404 `resource_not_visible`: the organization has no such live org view;\n- 404 `persona_unknown`: the persona is retired or unknown; `live` lists the live persona view ids;\n- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`;\n- 503 `auth_unavailable`: with no stored view, the view the caller is on cannot be read right now; retry.",
+    "description": "Switch the caller to a view; it applies to them only, in this organization.\n\nSelecting the view the caller is on changes nothing and answers `changed: false`.\n\n- 403 `api_key_not_allowed`: an org API key has no view;\n- 403 `ambiguous_org`: the token does not name exactly one organization;\n- 404 `resource_not_visible`: the organization has no such live org view;\n- 404 `persona_unknown`: the persona is retired or unknown; `live` lists the live persona view ids;\n- 503 `auth_unavailable`: with no stored view, the view the caller is on cannot be read right now; retry.",
     "operationId": "view_select",
     "requestBody": {
      "content": {
@@ -52484,16 +51649,6 @@
       },
       "description": "Successful Response"
      },
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProposedOut"
-        }
-       }
-      },
-      "description": "An AI connector's change was not applied: it waits for the person to accept or dismiss it. A connector over its open suggestions answers 422 `request_invalid` (`proposals` `cap`, or `input` `too_large`); past its hourly window, 429 `agent_rate_limited`."
-     },
      "422": {
       "content": {
        "application/json": {
@@ -52525,7 +51680,6 @@
      "idempotent": true,
      "kind": "exposed",
      "noun": "org-view",
-     "proposable": true,
      "verb": "create"
     }
    }
@@ -52572,16 +51726,6 @@
       },
       "description": "Successful Response"
      },
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProposedOut"
-        }
-       }
-      },
-      "description": "An AI connector's change was not applied: it waits for the person to accept or dismiss it. A connector over its open suggestions answers 422 `request_invalid` (`proposals` `cap`, or `input` `too_large`); past its hourly window, 429 `agent_rate_limited`."
-     },
      "422": {
       "content": {
        "application/json": {
@@ -52613,7 +51757,6 @@
      "idempotent": false,
      "kind": "exposed",
      "noun": "org-view",
-     "proposable": true,
      "verb": "delete"
     }
    },
@@ -52717,16 +51860,6 @@
       },
       "description": "Successful Response"
      },
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProposedOut"
-        }
-       }
-      },
-      "description": "An AI connector's change was not applied: it waits for the person to accept or dismiss it. A connector over its open suggestions answers 422 `request_invalid` (`proposals` `cap`, or `input` `too_large`); past its hourly window, 429 `agent_rate_limited`."
-     },
      "422": {
       "content": {
        "application/json": {
@@ -52758,7 +51891,6 @@
      "idempotent": false,
      "kind": "exposed",
      "noun": "org-view",
-     "proposable": true,
      "verb": "save"
     }
    }
@@ -52815,16 +51947,6 @@
       },
       "description": "Successful Response"
      },
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProposedOut"
-        }
-       }
-      },
-      "description": "An AI connector's change was not applied: it waits for the person to accept or dismiss it. A connector over its open suggestions answers 422 `request_invalid` (`proposals` `cap`, or `input` `too_large`); past its hourly window, 429 `agent_rate_limited`."
-     },
      "422": {
       "content": {
        "application/json": {
@@ -52857,7 +51979,6 @@
      "kind": "exposed",
      "noun": "org-view",
      "project": "path:project_id",
-     "proposable": true,
      "verb": "set-home"
     }
    }
@@ -52901,16 +52022,6 @@
       },
       "description": "Successful Response"
      },
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProposedOut"
-        }
-       }
-      },
-      "description": "An AI connector's change was not applied: it waits for the person to accept or dismiss it. A connector over its open suggestions answers 422 `request_invalid` (`proposals` `cap`, or `input` `too_large`); past its hourly window, 429 `agent_rate_limited`."
-     },
      "422": {
       "content": {
        "application/json": {
@@ -52942,7 +52053,6 @@
      "idempotent": false,
      "kind": "exposed",
      "noun": "org-view",
-     "proposable": true,
      "verb": "restore"
     }
    }
@@ -53091,16 +52201,6 @@
       },
       "description": "Successful Response"
      },
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProposedOut"
-        }
-       }
-      },
-      "description": "An AI connector's change was not applied: it waits for the person to accept or dismiss it. A connector over its open suggestions answers 422 `request_invalid` (`proposals` `cap`, or `input` `too_large`); past its hourly window, 429 `agent_rate_limited`."
-     },
      "422": {
       "content": {
        "application/json": {
@@ -53132,7 +52232,6 @@
      "idempotent": false,
      "kind": "exposed",
      "noun": "member",
-     "proposable": true,
      "verb": "set-view"
     }
    }
@@ -54153,7 +53252,7 @@
     }
    },
    "post": {
-    "description": "Make an empty page only the caller sees, to fill and share later; `menu_view` also pins it to their menu there.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 403 `feature_not_in_plan`: the plan has no custom pages;\n- 404 `project_not_found` / `resource_not_visible`: no such project for the caller / no such `menu_view`;\n- 409 `idempotency_key_reused`: the `Idempotency-Key` was used for a different request;\n- 422 `request_invalid` (`pages` `cap`): the project has as many pages as it can have;\n- 422 `data_hub_not_in_project`: the subject is not a data hub the project sees;\n- 503 `workspace_unavailable`: the subject cannot be checked now; retry;\n- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.",
+    "description": "Make an empty page only the caller sees, to fill and share later; `menu_view` also pins it to their menu there.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 403 `feature_not_in_plan`: the plan has no custom pages;\n- 404 `project_not_found` / `resource_not_visible`: no such project for the caller / no such `menu_view`;\n- 409 `idempotency_key_reused`: the `Idempotency-Key` was used for a different request;\n- 422 `request_invalid` (`pages` `cap`): the project has as many pages as it can have;\n- 422 `data_hub_not_in_project`: the subject is not a data hub the project sees;\n- 503 `workspace_unavailable`: the subject cannot be checked now; retry.",
     "operationId": "page_create",
     "parameters": [
      {
@@ -54449,7 +53548,7 @@
   },
   "/api/insights/projects/{project_id}/pages/{page_id}": {
    "delete": {
-    "description": "Delete the page for everyone. It can be restored for 90 days; `people` says up to how many others had it in their own layout or pinned in a menu.\n\n- 403 `permission_denied`: a shared page is deleted only by its creator, while they can edit the project, or by a project admin;\n- 422 `request_invalid` (`cannot_delete_home`): a project's Home can't be deleted;\n- 422 `request_invalid` (`cannot_delete_tool_page`): a tool page can't be deleted;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 409 `layout_revision_conflict`: someone changed the page since `revision`; `current_revision` says to what.\n\nAn AI connector's call is checked the same way and answers 202: the change waits for the person to accept it.",
+    "description": "Delete the page for everyone. It can be restored for 90 days; `people` says up to how many others had it in their own layout or pinned in a menu.\n\n- 403 `permission_denied`: a shared page is deleted only by its creator, while they can edit the project, or by a project admin;\n- 422 `request_invalid` (`cannot_delete_home`): a project's Home can't be deleted;\n- 422 `request_invalid` (`cannot_delete_tool_page`): a tool page can't be deleted;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 409 `layout_revision_conflict`: someone changed the page since `revision`; `current_revision` says to what.",
     "operationId": "page_delete",
     "parameters": [
      {
@@ -54500,16 +53599,6 @@
       },
       "description": "Successful Response"
      },
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProposedOut"
-        }
-       }
-      },
-      "description": "An AI connector's change was not applied: it waits for the person to accept or dismiss it. A connector over its open suggestions answers 422 `request_invalid` (`proposals` `cap`, or `input` `too_large`); past its hourly window, 429 `agent_rate_limited`."
-     },
      "422": {
       "content": {
        "application/json": {
@@ -54542,7 +53631,6 @@
      "kind": "exposed",
      "noun": "page",
      "project": "path:project_id",
-     "proposable": true,
      "verb": "delete"
     }
    },
@@ -54621,7 +53709,7 @@
     }
    },
    "put": {
-    "description": "Save the page for everyone in the project, as \"Edit for everyone\" drafted it: its name (null for a Home or tool page), subject, filters and whole project layer, at the revision read. People's own layouts stay on top. Saves by the same person and client within ten minutes extend one version.\n\n- 403 `project_forbidden`: only people who can edit the project, or a private page's creator, save it;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is not a persona Home;\n- 422 `request_invalid`: `name`, `key_layer`, `key_taken`, `not_on_page`, `unknown_block`, `retired_block`, `missing_input`, `invalid_input`, `too_large`, `outside_grid`, `below_min_width`, `below_min_height`, `card_not_usable`, `tool_block_on_page`, `own_tool_block`, `tool_block_not_here`, `blocks` `cap`, `tool_page_subject` (a tool page takes no subject), `agent_built_in`, `agent_personal_only` (only a person hides the agent block);\n- 403 `feature_not_in_plan`: a block it adds or changes needs a feature the plan withholds (`feature`);\n- 422 `data_hub_not_in_project`: the subject is not a data hub the project sees;\n- 503 `workspace_unavailable`: the subject cannot be checked now; retry;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 409 `layout_revision_conflict`: someone changed the page since `revision`; `current_revision` says to what.\n\nAn AI connector's call is checked the same way and answers 202: the change waits for the person to accept it.",
+    "description": "Save the page for everyone in the project, as \"Edit for everyone\" drafted it: its name (null for a Home or tool page), subject, filters and whole project layer, at the revision read. People's own layouts stay on top. Saves by the same person and client within ten minutes extend one version.\n\n- 403 `project_forbidden`: only people who can edit the project, or a private page's creator, save it;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is not a persona Home;\n- 422 `request_invalid`: `name`, `key_layer`, `key_taken`, `not_on_page`, `unknown_block`, `retired_block`, `missing_input`, `invalid_input`, `too_large`, `outside_grid`, `below_min_width`, `below_min_height`, `card_not_usable`, `tool_block_on_page`, `own_tool_block`, `tool_block_not_here`, `blocks` `cap`, `tool_page_subject` (a tool page takes no subject), `agent_built_in`, `agent_personal_only` (only a person hides the agent block);\n- 403 `feature_not_in_plan`: a block it adds or changes needs a feature the plan withholds (`feature`);\n- 422 `data_hub_not_in_project`: the subject is not a data hub the project sees;\n- 503 `workspace_unavailable`: the subject cannot be checked now; retry;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 409 `layout_revision_conflict`: someone changed the page since `revision`; `current_revision` says to what.",
     "operationId": "page_save",
     "parameters": [
      {
@@ -54669,16 +53757,6 @@
       },
       "description": "Successful Response"
      },
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProposedOut"
-        }
-       }
-      },
-      "description": "An AI connector's change was not applied: it waits for the person to accept or dismiss it. A connector over its open suggestions answers 422 `request_invalid` (`proposals` `cap`, or `input` `too_large`); past its hourly window, 429 `agent_rate_limited`."
-     },
      "422": {
       "content": {
        "application/json": {
@@ -54711,14 +53789,13 @@
      "kind": "exposed",
      "noun": "page",
      "project": "path:project_id",
-     "proposable": true,
      "verb": "save"
     }
    }
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/cards": {
    "post": {
-    "description": "Pin a card to the page for everyone: a new card with its own chart, shown only on this page, and a `card` block for it at `position` on the project layer, placed as a save places it. It applies at the page's current revision and writes a version. The same key with the same title, data hub and spec answers the card it pinned, `changed: false`. Undo: save the page without the block, which detaches the card.\n\n- 403 `project_forbidden`: only people who can edit the project, or a private page's creator, pin to it;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is not a persona Home;\n- 409 `layout_revision_conflict`: another change landed while this one was written; retry;\n- 422 `request_invalid`: the body or the spec's shape does not parse; `project_key_layer`, `key_taken`, `outside_grid`, `below_min_width`, `below_min_height`, `blocks` `cap`;\n- 422 `invalid_spec`: the SQL or the chart is not a card a page can show;\n- 422 `filter_type_conflict`: the card reads one of the page's variables as another type;\n- 422 `data_hub_not_in_project`: the data hub is not one of the project's;\n- 503 `workspace_unavailable` / `semantic_unavailable`: retry;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page.\n\nAn AI connector's call is checked the same way and answers 202: the pin waits for the person to accept it.",
+    "description": "Pin a card to the page for everyone: a new card with its own chart, shown only on this page, and a `card` block for it at `position` on the project layer, placed as a save places it. It applies at the page's current revision and writes a version. The same key with the same title, data hub and spec answers the card it pinned, `changed: false`. Undo: save the page without the block, which detaches the card.\n\n- 403 `project_forbidden`: only people who can edit the project, or a private page's creator, pin to it;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is not a persona Home;\n- 409 `layout_revision_conflict`: another change landed while this one was written; retry;\n- 422 `request_invalid`: the body or the spec's shape does not parse; `project_key_layer`, `key_taken`, `outside_grid`, `below_min_width`, `below_min_height`, `blocks` `cap`;\n- 422 `invalid_spec`: the SQL or the chart is not a card a page can show;\n- 422 `filter_type_conflict`: the card reads one of the page's variables as another type;\n- 422 `data_hub_not_in_project`: the data hub is not one of the project's;\n- 503 `workspace_unavailable` / `semantic_unavailable`: retry;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page.",
     "operationId": "page_pin_card",
     "parameters": [
      {
@@ -54766,16 +53843,6 @@
       },
       "description": "Successful Response"
      },
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProposedOut"
-        }
-       }
-      },
-      "description": "An AI connector's change was not applied: it waits for the person to accept or dismiss it. A connector over its open suggestions answers 422 `request_invalid` (`proposals` `cap`, or `input` `too_large`); past its hourly window, 429 `agent_rate_limited`."
-     },
      "422": {
       "content": {
        "application/json": {
@@ -54809,7 +53876,6 @@
      "kind": "exposed",
      "noun": "page",
      "project": "path:project_id",
-     "proposable": true,
      "verb": "pin-card"
     }
    }
@@ -54913,7 +53979,7 @@
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/me/add": {
    "post": {
-    "description": "Add a block of the caller's own at `position` on the page's grid of 6 columns: blocks it covers move below it, then every block rises to fill gaps, so a `y` past the last block puts it at the bottom. The same key with the same block answers `changed: false`. Undo: `remove` with the key.\n\n- 422 `request_invalid`: `unknown_block`, `retired_block`, `missing_input`, `invalid_input`, `too_large`, `outside_grid`, `below_min_width`, `below_min_height`, `key_layer`, `key_taken`, `card_not_usable`, `answer_on_page`, `tool_block_on_page`, `own_tool_block`, `tool_block_not_here`, `blocks` `cap`, `agent_built_in`, `undo_unavailable`;\n- 403 `feature_not_in_plan`: the block's type needs a feature the plan withholds (`feature`);\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is neither a persona Home nor the caller's\n  own private page;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.",
+    "description": "Add a block of the caller's own at `position` on the page's grid of 6 columns: blocks it covers move below it, then every block rises to fill gaps, so a `y` past the last block puts it at the bottom. The same key with the same block answers `changed: false`. Undo: `remove` with the key.\n\n- 422 `request_invalid`: `unknown_block`, `retired_block`, `missing_input`, `invalid_input`, `too_large`, `outside_grid`, `below_min_width`, `below_min_height`, `key_layer`, `key_taken`, `card_not_usable`, `answer_on_page`, `tool_block_on_page`, `own_tool_block`, `tool_block_not_here`, `blocks` `cap`, `agent_built_in`, `undo_unavailable`;\n- 403 `feature_not_in_plan`: the block's type needs a feature the plan withholds (`feature`);\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is neither a persona Home nor the caller's\n  own private page;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page.",
     "operationId": "page_add_block",
     "parameters": [
      {
@@ -54999,7 +54065,7 @@
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/me/answers": {
    "post": {
-    "description": "Pin an answer to the caller's own page: a new card only they see, shown only on this page, and an `answer` block for it at `position`, placed as `add` places a block. The card runs its SQL; the question is its caption. Undo: `remove` with the key, which detaches the card.\n\n- 422 `request_invalid`: `key_layer`, `key_taken`, `outside_grid`, `below_min_width`, `below_min_height`, `blocks` `cap`;\n- 422 `invalid_spec`: the SQL or the chart is not a card a page can show;\n- 422 `data_hub_not_in_project`: the data hub is not one of the project's;\n- 503 `workspace_unavailable` / `semantic_unavailable`: retry;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is neither a persona Home nor the caller's\n  own private page;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.",
+    "description": "Pin an answer to the caller's own page: a new card only they see, shown only on this page, and an `answer` block for it at `position`, placed as `add` places a block. The card runs its SQL; the question is its caption. Undo: `remove` with the key, which detaches the card.\n\n- 422 `request_invalid`: `key_layer`, `key_taken`, `outside_grid`, `below_min_width`, `below_min_height`, `blocks` `cap`;\n- 422 `invalid_spec`: the SQL or the chart is not a card a page can show;\n- 422 `data_hub_not_in_project`: the data hub is not one of the project's;\n- 503 `workspace_unavailable` / `semantic_unavailable`: retry;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is neither a persona Home nor the caller's\n  own private page;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page.",
     "operationId": "page_pin_answer",
     "parameters": [
      {
@@ -55085,7 +54151,7 @@
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/me/inputs": {
    "post": {
-    "description": "Change the inputs of a block the caller added; `prior_inputs` are its inputs in the page they read. The same inputs answer `changed: false`. Undo swaps `inputs` and `prior_inputs`.\n\n- 409 `layout_revision_conflict`: the page changed since it was read; the answer carries it as `page`;\n- 422 `request_invalid`: `not_added_by_you`, `not_on_page`, `missing_input`, `invalid_input`, `too_large`, `card_not_usable`, `answer_card_fixed`, `undo_unavailable`;\n- 403 `feature_not_in_plan`: the block's type needs a feature the plan withholds (`feature`);\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is neither a persona Home nor the caller's\n  own private page;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.",
+    "description": "Change the inputs of a block the caller added; `prior_inputs` are its inputs in the page they read. The same inputs answer `changed: false`. Undo swaps `inputs` and `prior_inputs`.\n\n- 409 `layout_revision_conflict`: the page changed since it was read; the answer carries it as `page`;\n- 422 `request_invalid`: `not_added_by_you`, `not_on_page`, `missing_input`, `invalid_input`, `too_large`, `card_not_usable`, `answer_card_fixed`, `undo_unavailable`;\n- 403 `feature_not_in_plan`: the block's type needs a feature the plan withholds (`feature`);\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is neither a persona Home nor the caller's\n  own private page;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page.",
     "operationId": "page_set_block_inputs",
     "parameters": [
      {
@@ -55171,7 +54237,7 @@
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/me/move": {
    "post": {
-    "description": "Move a shown block to column `x` and row `y` of the page's grid; `prior_x` and `prior_y` are where it is in the page the caller read. Blocks it covers move below it, then every block rises to fill gaps, so it may settle higher than `y`. Where it settles is stored; a move that settles where it was answers `changed: false`. Undo: `me/save` with the layout before it (`undo: true`, `revision: null`, the `mine_revision` this move made).\n\n- 409 `layout_revision_conflict`: the page changed since it was read; the answer carries it as `page`;\n- 422 `request_invalid`: `not_on_page`, `outside_grid`;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is neither a persona Home nor the caller's\n  own private page;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.",
+    "description": "Move a shown block to column `x` and row `y` of the page's grid; `prior_x` and `prior_y` are where it is in the page the caller read. Blocks it covers move below it, then every block rises to fill gaps, so it may settle higher than `y`. Where it settles is stored; a move that settles where it was answers `changed: false`. Undo: `me/save` with the layout before it (`undo: true`, `revision: null`, the `mine_revision` this move made).\n\n- 409 `layout_revision_conflict`: the page changed since it was read; the answer carries it as `page`;\n- 422 `request_invalid`: `not_on_page`, `outside_grid`;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is neither a persona Home nor the caller's\n  own private page;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page.",
     "operationId": "page_move_block",
     "parameters": [
      {
@@ -55257,7 +54323,7 @@
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/me/place": {
    "post": {
-    "description": "Float the agent block in the corner (`floating`) or dock it in the page's grid (`docked`) for the caller; `prior_placement` is where it is in the page the caller read. A docked block takes its stored position; the built-in one starts at the page's bottom. The same placement answers `changed: false`. Undo swaps `placement` and `prior_placement`.\n\n- 409 `layout_revision_conflict`: the page changed since it was read; the answer carries it as `page`;\n- 422 `request_invalid`: `not_on_page`, `invalid_input` (not an agent block), `undo_unavailable`;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is neither a persona Home nor the caller's\n  own private page;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.",
+    "description": "Float the agent block in the corner (`floating`) or dock it in the page's grid (`docked`) for the caller; `prior_placement` is where it is in the page the caller read. A docked block takes its stored position; the built-in one starts at the page's bottom. The same placement answers `changed: false`. Undo swaps `placement` and `prior_placement`.\n\n- 409 `layout_revision_conflict`: the page changed since it was read; the answer carries it as `page`;\n- 422 `request_invalid`: `not_on_page`, `invalid_input` (not an agent block), `undo_unavailable`;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is neither a persona Home nor the caller's\n  own private page;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page.",
     "operationId": "page_place_block",
     "parameters": [
      {
@@ -55343,7 +54409,7 @@
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/me/remove": {
    "post": {
-    "description": "Take a block off the caller's own page: a block they added is deleted, any other goes to their Hidden tray. A pinned answer's card is detached. Removing a hidden block answers `changed: false`. Undo: `add` with the deleted block and its position, or `show`.\n\n- 422 `request_invalid`: `not_on_page`, `undo_unavailable`;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.",
+    "description": "Take a block off the caller's own page: a block they added is deleted, any other goes to their Hidden tray. A pinned answer's card is detached. Removing a hidden block answers `changed: false`. Undo: `add` with the deleted block and its position, or `show`.\n\n- 422 `request_invalid`: `not_on_page`, `undo_unavailable`;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page.",
     "operationId": "page_remove_block",
     "parameters": [
      {
@@ -55429,7 +54495,7 @@
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/me/reset": {
    "post": {
-    "description": "Undo every change the caller made to the page; `removed` says how many. Their pinned answers' cards are detached; their date range stays. A reset has no Undo.\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.",
+    "description": "Undo every change the caller made to the page; `removed` says how many. Their pinned answers' cards are detached; their date range stays. A reset has no Undo.\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page.",
     "operationId": "page_reset",
     "parameters": [
      {
@@ -55505,7 +54571,7 @@
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/me/resize": {
    "post": {
-    "description": "Change a shown block's width `w` (grid columns of 6) and height `h` (grid rows); `prior_w` and `prior_h` are its size in the page the caller read. Blocks it then covers move below it, and every block rises to fill gaps. The same size answers `changed: false`. Undo: `me/save` with the layout before it, as a move's.\n\n- 409 `layout_revision_conflict`: the page changed since it was read; the answer carries it as `page`;\n- 422 `request_invalid`: `outside_grid`, `below_min_width`, `below_min_height`, `not_on_page`;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is neither a persona Home nor the caller's\n  own private page;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.",
+    "description": "Change a shown block's width `w` (grid columns of 6) and height `h` (grid rows); `prior_w` and `prior_h` are its size in the page the caller read. Blocks it then covers move below it, and every block rises to fill gaps. The same size answers `changed: false`. Undo: `me/save` with the layout before it, as a move's.\n\n- 409 `layout_revision_conflict`: the page changed since it was read; the answer carries it as `page`;\n- 422 `request_invalid`: `outside_grid`, `below_min_width`, `below_min_height`, `not_on_page`;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is neither a persona Home nor the caller's\n  own private page;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page.",
     "operationId": "page_resize_block",
     "parameters": [
      {
@@ -55591,7 +54657,7 @@
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/me/show": {
    "post": {
-    "description": "Show a block from the caller's Hidden tray again, at the position it had. A shown block answers `changed: false`. Undo: `remove`.\n\n- 422 `request_invalid`: `not_on_page`, `undo_unavailable`;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.",
+    "description": "Show a block from the caller's Hidden tray again, at the position it had. A shown block answers `changed: false`. Undo: `remove`.\n\n- 422 `request_invalid`: `not_on_page`, `undo_unavailable`;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page.",
     "operationId": "page_show_block",
     "parameters": [
      {
@@ -55677,7 +54743,7 @@
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/restore": {
    "post": {
-    "description": "Restore a version's name, subject, filters and blocks as the page's next revision; a deleted page comes back. Who sees the page does not change.\n\n- 403 `project_forbidden`: only people who can edit the project, or a private page's creator, restore it;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is not a persona Home;\n- 404 `resource_not_visible`: no such version, or the purge removed it;\n- 422 `request_invalid`: `card_not_usable` (a card the version shows is gone or private), or `pages` `cap` (restoring a deleted page into a full project);\n- 422 `data_hub_not_in_project`: the version's subject is no longer a data hub the project sees;\n- 503 `workspace_unavailable`: the subject cannot be checked now; retry;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 409 `layout_revision_conflict`: someone changed the page since `revision`; `current_revision` says to what.\n\nAn AI connector's call is checked the same way and answers 202: the change waits for the person to accept it.",
+    "description": "Restore a version's name, subject, filters and blocks as the page's next revision; a deleted page comes back. Who sees the page does not change.\n\n- 403 `project_forbidden`: only people who can edit the project, or a private page's creator, restore it;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is not a persona Home;\n- 404 `resource_not_visible`: no such version, or the purge removed it;\n- 422 `request_invalid`: `card_not_usable` (a card the version shows is gone or private), or `pages` `cap` (restoring a deleted page into a full project);\n- 422 `data_hub_not_in_project`: the version's subject is no longer a data hub the project sees;\n- 503 `workspace_unavailable`: the subject cannot be checked now; retry;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 409 `layout_revision_conflict`: someone changed the page since `revision`; `current_revision` says to what.",
     "operationId": "page_restore",
     "parameters": [
      {
@@ -55725,16 +54791,6 @@
       },
       "description": "Successful Response"
      },
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProposedOut"
-        }
-       }
-      },
-      "description": "An AI connector's change was not applied: it waits for the person to accept or dismiss it. A connector over its open suggestions answers 422 `request_invalid` (`proposals` `cap`, or `input` `too_large`); past its hourly window, 429 `agent_rate_limited`."
-     },
      "422": {
       "content": {
        "application/json": {
@@ -55767,7 +54823,6 @@
      "kind": "exposed",
      "noun": "page",
      "project": "path:project_id",
-     "proposable": true,
      "verb": "restore"
     }
    }
@@ -55850,7 +54905,7 @@
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/visibility": {
    "put": {
-    "description": "Share the page with everyone who can view the project, or make it private to its creator again. Its creator only. Sharing carries their own layout of it over to everyone. Making it private removes everyone else's own layout of it and their pinned answers on it, and tells each of them once; `people` says how many.\n\n- 403 `permission_denied`: only the page's creator changes who sees it;\n- 403 `project_forbidden`: sharing needs edit rights on the project;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is not a persona Home;\n- 422 `request_invalid` (`cannot_change_home_visibility`): a project's Home is always shared;\n- 422 `request_invalid` (`cannot_change_tool_page_visibility`): a tool page is always shared;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 409 `layout_revision_conflict`: someone changed the page since `revision`; `current_revision` says to what.\n\nAn AI connector's call is checked the same way and answers 202: the change waits for the person to accept it.",
+    "description": "Share the page with everyone who can view the project, or make it private to its creator again. Its creator only. Sharing carries their own layout of it over to everyone. Making it private removes everyone else's own layout of it and their pinned answers on it, and tells each of them once; `people` says how many.\n\n- 403 `permission_denied`: only the page's creator changes who sees it;\n- 403 `project_forbidden`: sharing needs edit rights on the project;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is not a persona Home;\n- 422 `request_invalid` (`cannot_change_home_visibility`): a project's Home is always shared;\n- 422 `request_invalid` (`cannot_change_tool_page_visibility`): a tool page is always shared;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 409 `layout_revision_conflict`: someone changed the page since `revision`; `current_revision` says to what.",
     "operationId": "page_set_visibility",
     "parameters": [
      {
@@ -55898,16 +54953,6 @@
       },
       "description": "Successful Response"
      },
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProposedOut"
-        }
-       }
-      },
-      "description": "An AI connector's change was not applied: it waits for the person to accept or dismiss it. A connector over its open suggestions answers 422 `request_invalid` (`proposals` `cap`, or `input` `too_large`); past its hourly window, 429 `agent_rate_limited`."
-     },
      "422": {
       "content": {
        "application/json": {
@@ -55940,7 +54985,6 @@
      "kind": "exposed",
      "noun": "page",
      "project": "path:project_id",
-     "proposable": true,
      "verb": "set-visibility"
     }
    }

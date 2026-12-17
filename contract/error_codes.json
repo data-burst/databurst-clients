@@ -806,12 +806,6 @@
    "side_effects": "none",
    "max_retries": null
   },
-  "agent_rate_limited": {
-   "hint": "Wait for the Retry-After interval before changing this person's menu again.",
-   "action": "retry",
-   "side_effects": "none",
-   "max_retries": 1
-  },
   "agent_unavailable": {
    "hint": "The server did not answer the agent; try again in a moment.",
    "action": "retry",
@@ -3482,12 +3476,6 @@
    "side_effects": "none",
    "max_retries": null
   },
-  "proposal_not_open": {
-   "hint": "Read the target again and suggest the change again.",
-   "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
   "provider_unavailable": {
    "hint": "Retry in a moment.",
    "action": "retry",
@@ -4029,8 +4017,8 @@
    "max_retries": 1
   },
   "share_scope_unconfirmed": {
-   "hint": "Confirm the listed charts in confirmed_cards or confirmed_pages, or make them use the fixed values.",
-   "action": "fix_and_retry",
+   "hint": "Show the person the warning, ask, then send it confirmed.",
+   "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
   },

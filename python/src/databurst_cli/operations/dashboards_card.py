@@ -352,7 +352,7 @@ DASHBOARDS_CARD_UPDATE = Operation(
     method='patch',
     path='/api/insights/cards/{card_id}',
     summary='Change a card',
-    description="Change a card's title, query, chart or data hub, everywhere it sits.\n\nAn AI connector's call is checked the same way and answers 202: the change waits for the person to accept it.",
+    description="Change a card's title, query, chart or data hub, everywhere it sits.",
     project=None,
     destructive=False,
     idempotent=False,
@@ -383,6 +383,14 @@ DASHBOARDS_CARD_UPDATE = Operation(
                 required=False,
                 description="Shared pages whose link may show the charts this change leaves ignoring one of the link's fixed values, as 422 `share_scope_unconfirmed` lists them under `pages`.",
                 item_kind='string',
+            ),
+            Param(
+                name='consent',
+                location='body',
+                kind='string',
+                required=False,
+                description="An AI connector's yes: the `consent` value of the 409 `shared_externally` or 422 `share_scope_unconfirmed` whose `warning` the person agreed to. A connector's `acknowledge_external` or `confirmed_pages` applies only with it; the web app sends none.",
+                nullable=True,
             ),
             Param(
                 name='data_hub_id',

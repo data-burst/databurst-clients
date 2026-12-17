@@ -41,7 +41,7 @@ MEMBER_SET_VIEW = Operation(
     ),
     response=Response(
         kind='json',
-        model='shared:MemberViewOut',
+        model='member:MemberViewOut',
         shape='object',
     ),
     examples=(

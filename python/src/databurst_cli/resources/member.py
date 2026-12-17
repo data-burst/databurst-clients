@@ -11,8 +11,7 @@ from databurst_cli.operations import member as _ops
 from databurst_cli.resource import Resource
 
 if TYPE_CHECKING:
-    from databurst_cli.models.member import MemberViewsOut
-    from databurst_cli.models.shared import MemberViewOut
+    from databurst_cli.models.member import MemberViewOut, MemberViewsOut
 
 
 class MemberResource(Resource):

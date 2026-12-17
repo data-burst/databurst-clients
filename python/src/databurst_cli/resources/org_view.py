@@ -11,8 +11,7 @@ from databurst_cli.operations import org_view as _ops
 from databurst_cli.resource import Resource, UNSET, Unset
 
 if TYPE_CHECKING:
-    from databurst_cli.models.org_view import OrgViewVersionsOut
-    from databurst_cli.models.shared import OrgViewDeleteOut, OrgViewOut
+    from databurst_cli.models.org_view import OrgViewDeleteOut, OrgViewOut, OrgViewVersionsOut
 
 
 class OrgViewResource(Resource):

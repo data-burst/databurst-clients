@@ -1315,8 +1315,6 @@ Usage: `databurst dashboards-card run CARD_ID [OPTIONS]`
 
 Change a card's title, query, chart or data hub, everywhere it sits.
 
-An AI connector's call is checked the same way and answers 202: the change waits for the person to accept it.
-
 ```
 Examples:
   databurst dashboards-card update <card_id> --revision <revision> --title <title>
@@ -1329,6 +1327,7 @@ Usage: `databurst dashboards-card update CARD_ID [OPTIONS]`
 | `CARD_ID` | yes | Card Id |
 | `--acknowledge-external` / `--no-acknowledge-external` |  | True once the person agreed the change reaches people outside the organization through a page's share link; without it such a change answers 409 `shared_externally`. |
 | `--confirmed-pages LIST` (repeat) |  | Shared pages whose link may show the charts this change leaves ignoring one of the link's fixed values, as 422 `share_scope_unconfirmed` lists them under `pages`. |
+| `--consent STRING` |  | An AI connector's yes: the `consent` value of the 409 `shared_externally` or 422 `share_scope_unconfirmed` whose `warning` the person agreed to. A connector's `acknowledge_external` or `confirmed_pages` applies only with it; the web app sends none. |
 | `--data-hub-id STRING` |  | The data hub of the project the card's query runs in. |
 | `--revision INTEGER` | yes | The card revision this change was made on. |
 | `--spec JSON` |  | A card spec: {spec_version: 1, query: {sql, ...}, chart: {type, ...}}; 422 invalid_spec when it does not fit. (JSON) |
@@ -4220,8 +4219,7 @@ Hide an item of the view's menu; it moves to the Hidden list. Hiding a hidden it
 - 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;
 - 404 `resource_not_visible`: the organization has no such org view;
 - 404 `project_not_found`: `project_id` names a project the caller cannot view;
-- 422 `request_invalid` (`cannot_hide`): Home and pinned pages cannot be hidden;
-- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.
+- 422 `request_invalid` (`cannot_hide`): Home and pinned pages cannot be hidden.
 
 ```
 Examples:
@@ -4251,8 +4249,7 @@ Place an item right after `after` in its own section, a page within the Pages gr
 - 404 `resource_not_visible`: the organization has no such org view;
 - 409 `layout_revision_conflict`: the menu changed since it was read; the answer carries it as `menu`;
 - 422 `request_invalid`: `cannot_move`, `before_home`, `not_in_menu`, `anchor_not_in_menu`, `other_section`,
-  `anchor_is_key`, `project_required`;
-- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.
+  `anchor_is_key`, `project_required`.
 
 ```
 Examples:
@@ -4283,8 +4280,7 @@ A page key (`page:<id>`) goes last in the Pages group: a live page of `project_i
 - 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;
 - 404 `project_not_found` / `resource_not_visible`: no such project, org view, or page in the project;
 - 422 `request_invalid`: `already_in_menu`, `hidden`, `cannot_pin_home`, `cannot_pin_tool_page`, `project_required`;
-- 503 `workspace_unavailable`: a page key's project cannot be checked now; retry;
-- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.
+- 503 `workspace_unavailable`: a page key's project cannot be checked now; retry.
 
 ```
 Examples:
@@ -4309,8 +4305,7 @@ Usage: `databurst menu pin [OPTIONS]`
 Undo every edit the person made to the view's menu; `removed` says how many. A reset has no Undo.
 
 - 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;
-- 404 `resource_not_visible`: the organization has no such org view;
-- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.
+- 404 `resource_not_visible`: the organization has no such org view.
 
 Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
 
@@ -4338,8 +4333,7 @@ Show a hidden item again, where it was. An item that is not hidden answers `chan
 
 - 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;
 - 404 `resource_not_visible`: the organization has no such org view;
-- 422 `request_invalid` (`not_for_pages`): a page key;
-- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.
+- 422 `request_invalid` (`not_for_pages`): a page key.
 
 ```
 Examples:
@@ -4367,8 +4361,7 @@ An item they did not add answers `changed: false`.
 
 - 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;
 - 404 `resource_not_visible`: the organization has no such org view;
-- 422 `request_invalid`: `hidden` (show the item first), or `project_required` with a page key;
-- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.
+- 422 `request_invalid`: `hidden` (show the item first), or `project_required` with a page key.
 
 ```
 Examples:
@@ -5131,12 +5124,8 @@ Usage: `databurst org-settings get-app-sync [OPTIONS]`
 
 Set whether apps connected from now on sync by themselves; sources already connected keep their setup.
 
-An AI connector's change is not applied: it answers 202 with the proposal the admin accepts or dismisses.
-
 - 403 `api_key_not_allowed`: an org API key cannot change an organization setting;
 - 403 `permission_denied`: only org admins can change it;
-- 422 `request_invalid` (`proposals` `cap`), 429 `agent_rate_limited`: an AI connector's suggestion was not kept;
-- 503 `insights_unavailable`: an AI connector's suggestion could not be kept; nothing changed, retry.
 
 ```
 Examples:
@@ -5363,8 +5352,7 @@ Add a block of the caller's own at `position` on the page's grid of 6 columns: b
 - 403 `feature_not_in_plan`: the plan has no custom pages, and this is neither a persona Home nor the caller's
   own private page;
 - 404 `project_not_found`: no such project, or the caller cannot view it;
-- 404 `resource_not_visible`: no such page in the project, or another person's private page;
-- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.
+- 404 `resource_not_visible`: no such page in the project, or another person's private page.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -5402,8 +5390,7 @@ Make an empty page only the caller sees, to fill and share later; `menu_view` al
 - 409 `idempotency_key_reused`: the `Idempotency-Key` was used for a different request;
 - 422 `request_invalid` (`pages` `cap`): the project has as many pages as it can have;
 - 422 `data_hub_not_in_project`: the subject is not a data hub the project sees;
-- 503 `workspace_unavailable`: the subject cannot be checked now; retry;
-- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.
+- 503 `workspace_unavailable`: the subject cannot be checked now; retry.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -5439,8 +5426,6 @@ Delete the page for everyone. It can be restored for 90 days; `people` says up t
 - 404 `project_not_found`: no such project, or the caller cannot view it;
 - 404 `resource_not_visible`: no such page in the project, or another person's private page;
 - 409 `layout_revision_conflict`: someone changed the page since `revision`; `current_revision` says to what.
-
-An AI connector's call is checked the same way and answers 202: the change waits for the person to accept it.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -5591,8 +5576,7 @@ Move a shown block to column `x` and row `y` of the page's grid; `prior_x` and `
 - 403 `feature_not_in_plan`: the plan has no custom pages, and this is neither a persona Home nor the caller's
   own private page;
 - 404 `project_not_found`: no such project, or the caller cannot view it;
-- 404 `resource_not_visible`: no such page in the project, or another person's private page;
-- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.
+- 404 `resource_not_visible`: no such page in the project, or another person's private page.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -5631,8 +5615,7 @@ Pin an answer to the caller's own page: a new card only they see, shown only on 
 - 403 `feature_not_in_plan`: the plan has no custom pages, and this is neither a persona Home nor the caller's
   own private page;
 - 404 `project_not_found`: no such project, or the caller cannot view it;
-- 404 `resource_not_visible`: no such page in the project, or another person's private page;
-- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.
+- 404 `resource_not_visible`: no such page in the project, or another person's private page.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -5676,8 +5659,6 @@ Pin a card to the page for everyone: a new card with its own chart, shown only o
 - 404 `project_not_found`: no such project, or the caller cannot view it;
 - 404 `resource_not_visible`: no such page in the project, or another person's private page.
 
-An AI connector's call is checked the same way and answers 202: the pin waits for the person to accept it.
-
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
 ```
@@ -5693,6 +5674,7 @@ Usage: `databurst page pin-card 1 PROJECT_ID PAGE_ID [OPTIONS]`
 | `PAGE_ID` | yes | The page id; a Home's is derived from its project. |
 | `--acknowledge-external` / `--no-acknowledge-external` |  | True once the person agreed the change reaches people outside the organization through a page's share link; without it such a change answers 409 `shared_externally`. |
 | `--confirmed-pages LIST` (repeat) |  | Shared pages whose link may show the charts this change leaves ignoring one of the link's fixed values, as 422 `share_scope_unconfirmed` lists them under `pages`. |
+| `--consent STRING` |  | An AI connector's yes: the `consent` value of the 409 `shared_externally` or 422 `share_scope_unconfirmed` whose `warning` the person agreed to. A connector's `acknowledge_external` or `confirmed_pages` applies only with it; the web app sends none. |
 | `--data-hub-id STRING` | yes | A data hub of the project. |
 | `--key STRING` | yes | A key of the page's project layer for the new `card` block, `p_` and 12 lowercase letters or digits. The same key with the same title, data hub and spec answers the card it pinned. |
 | `--position JSON` | yes | Where to put it; blocks it covers move below it, then every block rises to fill gaps. (JSON) |
@@ -5722,8 +5704,6 @@ Pin a card to the page for everyone: a new card with its own chart, shown only o
 - 404 `project_not_found`: no such project, or the caller cannot view it;
 - 404 `resource_not_visible`: no such page in the project, or another person's private page.
 
-An AI connector's call is checked the same way and answers 202: the pin waits for the person to accept it.
-
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
 ```
@@ -5739,6 +5719,7 @@ Usage: `databurst page pin-card 2 PROJECT_ID PAGE_ID [OPTIONS]`
 | `PAGE_ID` | yes | The page id; a Home's is derived from its project. |
 | `--acknowledge-external` / `--no-acknowledge-external` |  | True once the person agreed the change reaches people outside the organization through a page's share link; without it such a change answers 409 `shared_externally`. |
 | `--confirmed-pages LIST` (repeat) |  | Shared pages whose link may show the charts this change leaves ignoring one of the link's fixed values, as 422 `share_scope_unconfirmed` lists them under `pages`. |
+| `--consent STRING` |  | An AI connector's yes: the `consent` value of the 409 `shared_externally` or 422 `share_scope_unconfirmed` whose `warning` the person agreed to. A connector's `acknowledge_external` or `confirmed_pages` applies only with it; the web app sends none. |
 | `--data-hub-id STRING` | yes | A data hub of the project. |
 | `--key STRING` | yes | A key of the page's project layer for the new `card` block, `p_` and 12 lowercase letters or digits. The same key with the same title, data hub and spec answers the card it pinned. |
 | `--position JSON` | yes | Where to put it; blocks it covers move below it, then every block rises to fill gaps. (JSON) |
@@ -5762,8 +5743,7 @@ Float the agent block in the corner (`floating`) or dock it in the page's grid (
 - 403 `feature_not_in_plan`: the plan has no custom pages, and this is neither a persona Home nor the caller's
   own private page;
 - 404 `project_not_found`: no such project, or the caller cannot view it;
-- 404 `resource_not_visible`: no such page in the project, or another person's private page;
-- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.
+- 404 `resource_not_visible`: no such page in the project, or another person's private page.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -5796,8 +5776,7 @@ Take a block off the caller's own page: a block they added is deleted, any other
 - 422 `request_invalid`: `not_on_page`, `undo_unavailable`;
 - 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;
 - 404 `project_not_found`: no such project, or the caller cannot view it;
-- 404 `resource_not_visible`: no such page in the project, or another person's private page;
-- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.
+- 404 `resource_not_visible`: no such page in the project, or another person's private page.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -5826,8 +5805,7 @@ Usage: `databurst page remove-block PROJECT_ID PAGE_ID [OPTIONS]`
 Undo every change the caller made to the page; `removed` says how many. Their pinned answers' cards are detached; their date range stays. A reset has no Undo.
 - 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;
 - 404 `project_not_found`: no such project, or the caller cannot view it;
-- 404 `resource_not_visible`: no such page in the project, or another person's private page;
-- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.
+- 404 `resource_not_visible`: no such page in the project, or another person's private page.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -5861,8 +5839,7 @@ Change a shown block's width `w` (grid columns of 6) and height `h` (grid rows);
 - 403 `feature_not_in_plan`: the plan has no custom pages, and this is neither a persona Home nor the caller's
   own private page;
 - 404 `project_not_found`: no such project, or the caller cannot view it;
-- 404 `resource_not_visible`: no such page in the project, or another person's private page;
-- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.
+- 404 `resource_not_visible`: no such page in the project, or another person's private page.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -5904,8 +5881,6 @@ Restore a version's name, subject, filters and blocks as the page's next revisio
 - 404 `resource_not_visible`: no such page in the project, or another person's private page;
 - 409 `layout_revision_conflict`: someone changed the page since `revision`; `current_revision` says to what.
 
-An AI connector's call is checked the same way and answers 202: the change waits for the person to accept it.
-
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
 Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
@@ -5923,6 +5898,7 @@ Usage: `databurst page restore PROJECT_ID PAGE_ID [OPTIONS]`
 | `PAGE_ID` | yes | The page id; a Home's is derived from its project. |
 | `--acknowledge-external` / `--no-acknowledge-external` |  | True once the person agreed the change reaches people outside the organization through a page's share link; without it such a change answers 409 `shared_externally`. |
 | `--confirmed-pages LIST` (repeat) |  | Shared pages whose link may show the charts this change leaves ignoring one of the link's fixed values, as 422 `share_scope_unconfirmed` lists them under `pages`. |
+| `--consent STRING` |  | An AI connector's yes: the `consent` value of the 409 `shared_externally` or 422 `share_scope_unconfirmed` whose `warning` the person agreed to. A connector's `acknowledge_external` or `confirmed_pages` applies only with it; the web app sends none. |
 | `--revision INTEGER` | yes | The page's revision the caller read. |
 | `--version-id STRING` | yes | The version to restore, by the `id` `page.versions` answers. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
@@ -5983,8 +5959,6 @@ Save the page for everyone in the project, as "Edit for everyone" drafted it: it
 - 404 `resource_not_visible`: no such page in the project, or another person's private page;
 - 409 `layout_revision_conflict`: someone changed the page since `revision`; `current_revision` says to what.
 
-An AI connector's call is checked the same way and answers 202: the change waits for the person to accept it.
-
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
 ```
@@ -6000,6 +5974,7 @@ Usage: `databurst page save PROJECT_ID PAGE_ID [OPTIONS]`
 | `PAGE_ID` | yes | The page id; a Home's is derived from its project. |
 | `--acknowledge-external` / `--no-acknowledge-external` |  | True once the person agreed the change reaches people outside the organization through a page's share link; without it such a change answers 409 `shared_externally`. |
 | `--confirmed-pages LIST` (repeat) |  | Shared pages whose link may show the charts this change leaves ignoring one of the link's fixed values, as 422 `share_scope_unconfirmed` lists them under `pages`. |
+| `--consent STRING` |  | An AI connector's yes: the `consent` value of the 409 `shared_externally` or 422 `share_scope_unconfirmed` whose `warning` the person agreed to. A connector's `acknowledge_external` or `confirmed_pages` applies only with it; the web app sends none. |
 | `--filters JSON` |  | Deprecated: a mirror of the `range` variable's `default`; sent with `variables`, it must agree. (JSON) |
 | `--layer JSON` | yes | The project layer: blocks it adds (`p_` keys) with their positions, Databay blocks it hides, and the positions of Databay blocks it moved or resized. (JSON) |
 | `--name STRING` | yes | The page's name, 1 to 60 characters; null for a Home or a tool page. |
@@ -6024,8 +5999,7 @@ Change the inputs of a block the caller added; `prior_inputs` are its inputs in 
 - 403 `feature_not_in_plan`: the plan has no custom pages, and this is neither a persona Home nor the caller's
   own private page;
 - 404 `project_not_found`: no such project, or the caller cannot view it;
-- 404 `resource_not_visible`: no such page in the project, or another person's private page;
-- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.
+- 404 `resource_not_visible`: no such page in the project, or another person's private page.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -6065,8 +6039,6 @@ Share the page with everyone who can view the project, or make it private to its
 - 404 `resource_not_visible`: no such page in the project, or another person's private page;
 - 409 `layout_revision_conflict`: someone changed the page since `revision`; `current_revision` says to what.
 
-An AI connector's call is checked the same way and answers 202: the change waits for the person to accept it.
-
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
 Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
@@ -6099,8 +6071,7 @@ Show a block from the caller's Hidden tray again, at the position it had. A show
 - 422 `request_invalid`: `not_on_page`, `undo_unavailable`;
 - 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;
 - 404 `project_not_found`: no such project, or the caller cannot view it;
-- 404 `resource_not_visible`: no such page in the project, or another person's private page;
-- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`.
+- 404 `resource_not_visible`: no such page in the project, or another person's private page.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -7423,103 +7394,6 @@ Usage: `databurst project-share revoke RESOURCE_TYPE RESOURCE_ID TARGET_PROJECT_
 | `RESOURCE_ID` | yes | Resource Id |
 | `TARGET_PROJECT_ID` | yes | Target Project Id |
 | `--yes` |  | confirm: this removes or overwrites state |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-## proposal
-
-### databurst proposal accept
-
-Apply a suggested change as the caller, and answer what its command answers. Never an AI connector's. The command checks the caller's rights, the plan and the target again, as if they sent it themselves.
-
-- 403 `connector_not_allowed`: an AI connector cannot accept, in any connector mode;
-- 403 `permission_denied`, `project_forbidden`, `feature_not_in_plan`, `external_sharing_disabled`: the caller may no longer make the change; it stays open;
-- 503 `auth_unavailable`: a share link's org settings cannot be read now; it stays open, retry;
-- 409 `proposal_not_open` (`status`): it is no longer open; `stale` when the target changed since, so it closed;
-- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;
-- 404 `resource_not_visible`: no such suggestion for the caller.
-
-Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
-
-```
-Examples:
-  databurst proposal accept <proposal-id> --yes
-```
-
-Usage: `databurst proposal accept PROPOSAL_ID [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PROPOSAL_ID` | yes | The proposal's id. |
-| `--yes` |  | confirm: this removes or overwrites state |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-### databurst proposal dismiss
-
-Dismiss a suggested change; nothing is applied. An AI connector dismisses only the ones it suggested.
-
-- 403 `permission_denied`: an AI connector named another connector's suggestion;
-- 409 `proposal_not_open`: it was already applied, dismissed or closed; `status` says which;
-- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;
-- 404 `resource_not_visible`: no such suggestion for the caller.
-
-```
-Examples:
-  databurst proposal dismiss <proposal-id>
-```
-
-Usage: `databurst proposal dismiss PROPOSAL_ID [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PROPOSAL_ID` | yes | The proposal's id. |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-### databurst proposal get
-
-Read one suggested change, with the page or menu before and after it.
-
-- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;
-- 404 `resource_not_visible`: no such suggestion for the caller.
-
-```
-Examples:
-  databurst proposal get <proposal-id>
-```
-
-Usage: `databurst proposal get PROPOSAL_ID [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PROPOSAL_ID` | yes | The proposal's id. |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-### databurst proposal list
-
-List the changes AI connectors suggested to the caller, newest first; `open` counts the ones waiting.
-
-- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations.
-
-```
-Examples:
-  databurst proposal list
-```
-
-Usage: `databurst proposal list [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
 | `--verbose` |  | log each request on stderr, secrets redacted |
@@ -9264,8 +9138,6 @@ Usage: `databurst source setup-script SOURCE_UUID [OPTIONS]`
 
 Set up an app source's reports again, into this project, for you: after a data hub is picked or an upgrade.
 
-An AI connector's run is not applied: it answers 202 with the proposal the person accepts or dismisses.
-
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
 ```
@@ -9280,6 +9152,7 @@ Usage: `databurst source sync-app PROJECT_ID SOURCE_ID [OPTIONS]`
 | `PROJECT_ID` | yes | Project Id |
 | `SOURCE_ID` | yes | Source Id |
 | `--acknowledge-org-visible` / `--no-acknowledge-org-visible` | yes | Consent to land a restricted project's tables in the organization-wide data hub, where every member can see them. Without it such a project answers `app_sync_needs_destination`. |
+| `--consent STRING` |  | An AI connector's yes to `acknowledge_org_visible`: the `consent` value of the 409 `app_sync_needs_destination` that carried a `warning`. The web app sends none. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
@@ -10032,7 +9905,6 @@ Selecting the view the caller is on changes nothing and answers `changed: false`
 - 403 `ambiguous_org`: the token does not name exactly one organization;
 - 404 `resource_not_visible`: the organization has no such live org view;
 - 404 `persona_unknown`: the persona is retired or unknown; `live` lists the live persona view ids;
-- 429 `agent_rate_limited`: an AI connector made too many changes this hour; wait `Retry-After`;
 - 503 `auth_unavailable`: with no stored view, the view the caller is on cannot be read right now; retry.
 
 ```

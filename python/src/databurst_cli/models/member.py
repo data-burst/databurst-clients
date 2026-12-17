@@ -8,6 +8,13 @@ from __future__ import annotations
 from databurst_cli.model_base import RequestModel, ResponseModel
 
 
+class MemberViewOut(ResponseModel):
+    changed: bool
+    previous_view: str
+    user_id: str
+    view_id: str
+
+
 class MemberViewRequest(RequestModel):
     view: str
 

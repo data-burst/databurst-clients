@@ -21,7 +21,6 @@ REGISTRY: dict[str, ErrorInfo] = {
     'actor_required': ErrorInfo('Name an acting user who belongs to an organization.', 'fix_and_retry', 'none', None),
     'agent_node_in_progress': ErrorInfo('Wait for the running agent step to finish.', 'do_first', 'none', None),
     'agent_node_spend_gate': ErrorInfo('Run the workflow again in the next billing cycle, or ask an admin to raise the agent allowance.', 'ask_human', 'none', None),
-    'agent_rate_limited': ErrorInfo("Wait for the Retry-After interval before changing this person's menu again.", 'retry', 'none', 1),
     'agent_unavailable': ErrorInfo('The server did not answer the agent; try again in a moment.', 'retry', 'none', 3),
     'ai_busy_today': ErrorInfo('Try again after resets_at, or write the query in the SQL editor.', 'do_first', 'none', None),
     'ai_daily_limit': ErrorInfo('Wait until resets_at, or contact us for more questions.', 'do_first', 'none', None),
@@ -467,7 +466,6 @@ REGISTRY: dict[str, ErrorInfo] = {
     'project_revision_conflict': ErrorInfo('Reload the canvas to get the current revision, reapply your change, then save again.', 'do_first', 'none', None),
     'property_id_invalid': ErrorInfo('Send the numeric GA4 property id.', 'fix_and_retry', 'none', None),
     'property_not_readable': ErrorInfo('Grant the key Viewer access on the property, then try again.', 'ask_human', 'none', None),
-    'proposal_not_open': ErrorInfo('Read the target again and suggest the change again.', 'fix_and_retry', 'none', None),
     'provider_unavailable': ErrorInfo('Retry in a moment.', 'retry', 'none', 3),
     'publication_mode_locked': ErrorInfo("Keep the current choice, or delete this source's pipelines before changing it.", 'ask_human', 'none', None),
     'publication_mode_not_applicable': ErrorInfo('Leave the publication choice out: only Postgres sources have one.', 'fix_and_retry', 'none', None),
@@ -558,7 +556,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'share_not_found': ErrorInfo("List the resource's shares and pick one of them.", 'fix_and_retry', 'none', None),
     'share_numbers_unavailable': ErrorInfo('Try again later.', 'retry', 'none', 1),
     'share_rate_limited': ErrorInfo('Wait for the Retry-After interval, then try again.', 'retry', 'none', 1),
-    'share_scope_unconfirmed': ErrorInfo('Confirm the listed charts in confirmed_cards or confirmed_pages, or make them use the fixed values.', 'fix_and_retry', 'none', None),
+    'share_scope_unconfirmed': ErrorInfo('Show the person the warning, ask, then send it confirmed.', 'ask_human', 'none', None),
     'shared_externally': ErrorInfo('Ask the person whether people outside the organization may see this change, then send it acknowledged.', 'ask_human', 'none', None),
     'shared_readers_disabled': ErrorInfo('Create the pipe without reader_id; it then gets a reader of its own.', 'fix_and_retry', 'none', None),
     'sheet_columns_limit_reached': ErrorInfo('Remove columns from the tab, then choose the spreadsheet again.', 'fix_and_retry', 'none', None),
@@ -776,10 +774,6 @@ class AgentNodeInProgressError(DataburstApiError):
 
 class AgentNodeSpendGateError(DataburstApiError):
     code = 'agent_node_spend_gate'
-
-
-class AgentRateLimitedError(DataburstApiError):
-    code = 'agent_rate_limited'
 
 
 class AgentUnavailableError(DataburstApiError):
@@ -2562,10 +2556,6 @@ class PropertyNotReadableError(DataburstApiError):
     code = 'property_not_readable'
 
 
-class ProposalNotOpenError(DataburstApiError):
-    code = 'proposal_not_open'
-
-
 class ProviderUnavailableError(DataburstApiError):
     code = 'provider_unavailable'
 
@@ -3570,7 +3560,6 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'actor_required': ActorRequiredError,
     'agent_node_in_progress': AgentNodeInProgressError,
     'agent_node_spend_gate': AgentNodeSpendGateError,
-    'agent_rate_limited': AgentRateLimitedError,
     'agent_unavailable': AgentUnavailableError,
     'ai_busy_today': AiBusyTodayError,
     'ai_daily_limit': AiDailyLimitError,
@@ -4016,7 +4005,6 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'project_revision_conflict': ProjectRevisionConflictError,
     'property_id_invalid': PropertyIdInvalidError,
     'property_not_readable': PropertyNotReadableError,
-    'proposal_not_open': ProposalNotOpenError,
     'provider_unavailable': ProviderUnavailableError,
     'publication_mode_locked': PublicationModeLockedError,
     'publication_mode_not_applicable': PublicationModeNotApplicableError,
