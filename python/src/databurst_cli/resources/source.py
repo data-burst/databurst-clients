@@ -25,7 +25,7 @@ class SourceResource(Resource):
         source_uuid: str,
         project: str | None = None,
     ) -> SourceCascadeDeleteResponse:
-        """Connected Source Cascade Delete. ``databurst source cascade-delete``."""
+        """Delete a source and its pipes. ``databurst source cascade-delete``."""
         return self._call(_ops.SOURCE_CASCADE_DELETE, {'source_uuid': source_uuid}, project=project)
 
     def create(
@@ -40,7 +40,7 @@ class SourceResource(Resource):
         project: str | None = None,
         idempotency_key: str | None = None,
     ) -> ConnectedSourceResponse:
-        """Connected Source Create. ``databurst source create``."""
+        """Connect a source. ``databurst source create``."""
         return self._call(_ops.SOURCE_CREATE, {'acknowledge_org_visible': acknowledge_org_visible, 'allow_incomplete': allow_incomplete, 'name': name, 'publication_mode': publication_mode, 'setup_id': setup_id}, project=project, idempotency_key=idempotency_key, body=config)
 
     def delete(
@@ -49,7 +49,7 @@ class SourceResource(Resource):
         source_uuid: str,
         project: str | None = None,
     ) -> None:
-        """Connected Source Delete. ``databurst source delete``."""
+        """Delete a source. ``databurst source delete``."""
         return self._call(_ops.SOURCE_DELETE, {'source_uuid': source_uuid}, project=project)
 
     def force_delete(
@@ -57,7 +57,7 @@ class SourceResource(Resource):
         *,
         source_uuid: str,
     ) -> SourceForceDeleteResponse:
-        """Connected Source Force Delete. ``databurst source force-delete``."""
+        """Delete a source by force. ``databurst source force-delete``."""
         return self._call(_ops.SOURCE_FORCE_DELETE, {'source_uuid': source_uuid})
 
     def get(
@@ -83,7 +83,7 @@ class SourceResource(Resource):
         body: ClickHouseConnectedConfig | MongoDBConnectedConfig | MSSQLConnectedConfig | MySQLConnectedConfig | PostgresConnectedConfig | dict[str, Any],
         publication_mode: str | Unset = UNSET,
     ) -> PrecheckReportView:
-        """Connected Source Precheck. ``databurst source precheck``."""
+        """Check a source before connecting it. ``databurst source precheck``."""
         return self._call(_ops.SOURCE_PRECHECK, {'publication_mode': publication_mode}, body=body)
 
     def recheck(
@@ -92,7 +92,7 @@ class SourceResource(Resource):
         source_uuid: str,
         project: str | None = None,
     ) -> PrecheckReportView:
-        """Connected Source Recheck. ``databurst source recheck``."""
+        """Check a source again. ``databurst source recheck``."""
         return self._call(_ops.SOURCE_RECHECK, {'source_uuid': source_uuid}, project=project)
 
     def renew_credentials(
@@ -123,7 +123,7 @@ class SourceResource(Resource):
         consent: str | None | Unset = UNSET,
         project: str | None = None,
     ) -> SyncAppOut:
-        """Sync App Source. ``databurst source sync-app``."""
+        """Sync an app source now. ``databurst source sync-app``."""
         return self._call(_ops.SOURCE_SYNC_APP, {'project_id': project_id, 'source_id': source_id, 'acknowledge_org_visible': acknowledge_org_visible, 'consent': consent}, project=project)
 
     def update(
@@ -141,5 +141,5 @@ class SourceResource(Resource):
         username: str | None | Unset = UNSET,
         project: str | None = None,
     ) -> ConnectedSourceResponse:
-        """Connected Source Patch. ``databurst source update``."""
+        """Change a source. ``databurst source update``."""
         return self._call(_ops.SOURCE_UPDATE, {'source_uuid': source_uuid, 'allow_incomplete': allow_incomplete, 'db_name': db_name, 'host': host, 'name': name, 'password': password, 'port': port, 'source_type': source_type, 'ssl_mode': ssl_mode, 'username': username}, project=project)

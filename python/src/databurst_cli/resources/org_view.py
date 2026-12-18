@@ -24,7 +24,7 @@ class OrgViewResource(Resource):
         name: str,
         idempotency_key: str | None = None,
     ) -> OrgViewOut:
-        """Create View. ``databurst org-view create``."""
+        """Create a view. ``databurst org-view create``."""
         return self._call(_ops.ORG_VIEW_CREATE, {'base': base, 'main': main, 'name': name}, idempotency_key=idempotency_key)
 
     def delete(
@@ -33,7 +33,7 @@ class OrgViewResource(Resource):
         view_id: str,
         revision: int,
     ) -> OrgViewDeleteOut:
-        """Delete View. ``databurst org-view delete``."""
+        """Delete a view. ``databurst org-view delete``."""
         return self._call(_ops.ORG_VIEW_DELETE, {'view_id': view_id, 'revision': revision})
 
     def get(
@@ -51,7 +51,7 @@ class OrgViewResource(Resource):
         revision: int,
         version: int,
     ) -> OrgViewOut:
-        """Restore View. ``databurst org-view restore``."""
+        """Restore a view. ``databurst org-view restore``."""
         return self._call(_ops.ORG_VIEW_RESTORE, {'view_id': view_id, 'revision': revision, 'version': version})
 
     def save(
@@ -63,7 +63,7 @@ class OrgViewResource(Resource):
         name: str,
         revision: int,
     ) -> OrgViewOut:
-        """Save View. ``databurst org-view save``."""
+        """Save a view. ``databurst org-view save``."""
         return self._call(_ops.ORG_VIEW_SAVE, {'view_id': view_id, 'base': base, 'main': main, 'name': name, 'revision': revision})
 
     def set_home(
@@ -75,7 +75,7 @@ class OrgViewResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> OrgViewOut:
-        """Set View Home. ``databurst org-view set-home``."""
+        """Set a view's home page. ``databurst org-view set-home``."""
         return self._call(_ops.ORG_VIEW_SET_HOME, {'view_id': view_id, 'project_id': project_id, 'page_id': page_id, 'revision': revision}, project=project)
 
     def versions(

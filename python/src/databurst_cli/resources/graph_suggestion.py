@@ -25,7 +25,7 @@ class GraphSuggestionResource(Resource):
         data_hub: str | Unset = UNSET,
         project: str | None = None,
     ) -> GraphSuggestionOut:
-        """Post Suggestion Apply. ``databurst graph-suggestion apply``."""
+        """Apply a business graph suggestion. ``databurst graph-suggestion apply``."""
         return self._call(_ops.GRAPH_SUGGESTION_APPLY, {'project_id': project_id, 'suggestion_id': suggestion_id, 'data_hub': data_hub, 'revision': revision}, project=project)
 
     def dismiss(
@@ -37,5 +37,5 @@ class GraphSuggestionResource(Resource):
         data_hub: str | Unset = UNSET,
         project: str | None = None,
     ) -> GraphSuggestionOut:
-        """Post Suggestion Dismiss. ``databurst graph-suggestion dismiss``."""
+        """Dismiss a business graph suggestion. ``databurst graph-suggestion dismiss``."""
         return self._call(_ops.GRAPH_SUGGESTION_DISMISS, {'project_id': project_id, 'suggestion_id': suggestion_id, 'data_hub': data_hub, 'reason': reason}, project=project)

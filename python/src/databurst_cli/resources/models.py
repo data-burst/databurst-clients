@@ -30,7 +30,7 @@ class ModelsResource(Resource):
         *,
         project: str | None = None,
     ) -> GitConnectionOut:
-        """Sync Now. ``databurst models sync``."""
+        """Sync models from git now. ``databurst models sync``."""
         return self._call(_ops.MODELS_SYNC, {}, project=project)
 
     def sync_status(

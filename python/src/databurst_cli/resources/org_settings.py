@@ -25,5 +25,5 @@ class OrgSettingsResource(Resource):
         *,
         app_sync: str,
     ) -> AppSyncOut:
-        """Put App Sync. ``databurst org-settings set-app-sync``."""
+        """Change how apps sync. ``databurst org-settings set-app-sync``."""
         return self._call(_ops.ORG_SETTINGS_SET_APP_SYNC, {'app_sync': app_sync})

@@ -23,7 +23,7 @@ class ProjectResource(Resource):
         access: str | Unset = UNSET,
         idempotency_key: str | None = None,
     ) -> Project:
-        """Create Project. ``databurst project create``."""
+        """Create a project. ``databurst project create``."""
         return self._call(_ops.PROJECT_CREATE, {'access': access, 'name': name}, idempotency_key=idempotency_key)
 
     def delete(
@@ -35,7 +35,7 @@ class ProjectResource(Resource):
         manifest_version: int | Unset = UNSET,
         project: str | None = None,
     ) -> None:
-        """Delete Project. ``databurst project delete``."""
+        """Delete a project. ``databurst project delete``."""
         return self._call(_ops.PROJECT_DELETE, {'project_id': project_id, 'force': force, 'target_project_id': target_project_id, 'manifest_version': manifest_version}, project=project)
 
     def delete_preview(
@@ -54,7 +54,7 @@ class ProjectResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> DeleteRetry:
-        """Retry Project Delete. ``databurst project delete-retry``."""
+        """Retry deleting a project. ``databurst project delete-retry``."""
         return self._call(_ops.PROJECT_DELETE_RETRY, {'project_id': project_id}, project=project)
 
     def get(
@@ -88,5 +88,5 @@ class ProjectResource(Resource):
         new_columns_default: str | None | Unset = UNSET,
         project: str | None = None,
     ) -> Project:
-        """Update Project. ``databurst project update``."""
+        """Change a project. ``databurst project update``."""
         return self._call(_ops.PROJECT_UPDATE, {'project_id': project_id, 'access': access, 'name': name, 'new_columns_default': new_columns_default}, project=project)

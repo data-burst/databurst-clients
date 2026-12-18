@@ -36,7 +36,7 @@ class EltModelResource(Resource):
         project: str | None = None,
         idempotency_key: str | None = None,
     ) -> ModelSaved:
-        """Create Model. ``databurst elt-model create``."""
+        """Create a model. ``databurst elt-model create``."""
         return self._call(_ops.ELT_MODEL_CREATE, {'data_hub_uuid': data_hub_uuid, 'folder': folder, 'name': name, 'refresh': refresh, 'sql': sql}, project=project, idempotency_key=idempotency_key)
 
     def delete(
@@ -45,7 +45,7 @@ class EltModelResource(Resource):
         model_id: str,
         confirm: bool,
     ) -> ModelDeleted:
-        """Delete Model. ``databurst elt-model delete``."""
+        """Delete a model. ``databurst elt-model delete``."""
         return self._call(_ops.ELT_MODEL_DELETE, {'model_id': model_id, 'confirm': confirm})
 
     def get(
@@ -78,7 +78,7 @@ class EltModelResource(Resource):
         model_id: str,
         folder: str,
     ) -> ModelOut:
-        """Move Model. ``databurst elt-model move``."""
+        """Move a model to a folder. ``databurst elt-model move``."""
         return self._call(_ops.ELT_MODEL_MOVE, {'model_id': model_id, 'folder': folder})
 
     def preview(
@@ -98,7 +98,7 @@ class EltModelResource(Resource):
         *,
         model_id: str,
     ) -> RunNowOut:
-        """Rebuild Model. ``databurst elt-model rebuild``."""
+        """Rebuild a model. ``databurst elt-model rebuild``."""
         return self._call(_ops.ELT_MODEL_REBUILD, {'model_id': model_id})
 
     def rename(
@@ -107,7 +107,7 @@ class EltModelResource(Resource):
         model_id: str,
         name: str,
     ) -> ModelRenamed:
-        """Rename Model. ``databurst elt-model rename``."""
+        """Rename a model. ``databurst elt-model rename``."""
         return self._call(_ops.ELT_MODEL_RENAME, {'model_id': model_id, 'name': name})
 
     def run(
@@ -115,7 +115,7 @@ class EltModelResource(Resource):
         *,
         model_id: str,
     ) -> RunNowOut:
-        """Run Model. ``databurst elt-model run``."""
+        """Run a model. ``databurst elt-model run``."""
         return self._call(_ops.ELT_MODEL_RUN, {'model_id': model_id})
 
     def save(
@@ -126,7 +126,7 @@ class EltModelResource(Resource):
         refresh: str,
         sql: str,
     ) -> ModelSaved:
-        """Save Model. ``databurst elt-model save``."""
+        """Save a model. ``databurst elt-model save``."""
         return self._call(_ops.ELT_MODEL_SAVE, {'model_id': model_id, 'base_version': base_version, 'refresh': refresh, 'sql': sql})
 
     def storage_preview(

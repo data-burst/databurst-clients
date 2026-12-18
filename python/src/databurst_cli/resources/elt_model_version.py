@@ -41,5 +41,5 @@ class EltModelVersionResource(Resource):
         version: int,
         base_version: int,
     ) -> ModelSaved:
-        """Restore Version. ``databurst elt-model-version restore``."""
+        """Restore a model version. ``databurst elt-model-version restore``."""
         return self._call(_ops.ELT_MODEL_VERSION_RESTORE, {'model_id': model_id, 'version': version, 'base_version': base_version})

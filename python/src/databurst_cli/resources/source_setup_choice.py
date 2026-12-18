@@ -25,7 +25,7 @@ class SourceSetupChoiceResource(Resource):
         value: str,
         project: str | None = None,
     ) -> CheckRunResponse:
-        """Setup Choice Check. ``databurst source-setup-choice check``."""
+        """Check a source setup choice. ``databurst source-setup-choice check``."""
         return self._call(_ops.SOURCE_SETUP_CHOICE_CHECK, {'source_uuid': source_uuid, 'choice': choice, 'value': value}, project=project)
 
     def get(
@@ -46,5 +46,5 @@ class SourceSetupChoiceResource(Resource):
         value: str,
         project: str | None = None,
     ) -> ConnectedSourceResponse:
-        """Setup Choice Set. ``databurst source-setup-choice set``."""
+        """Make a source setup choice. ``databurst source-setup-choice set``."""
         return self._call(_ops.SOURCE_SETUP_CHOICE_SET, {'source_uuid': source_uuid, 'choice': choice, 'value': value}, project=project)

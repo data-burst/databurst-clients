@@ -27,7 +27,7 @@ class CanvasResource(Resource):
         secrets: dict[str, Any] | Unset = UNSET,
         project: str | None = None,
     ) -> ActivationOut:
-        """Activate. ``databurst canvas activate``."""
+        """Activate items on the canvas. ``databurst canvas activate``."""
         return self._call(_ops.CANVAS_ACTIVATE, {'project_id': project_id, 'acknowledge_org_visible': acknowledge_org_visible, 'agent_block_id': agent_block_id, 'item_ids': item_ids, 'revision': revision, 'secrets': secrets}, project=project)
 
     def list(self) -> CanvasListResponse:

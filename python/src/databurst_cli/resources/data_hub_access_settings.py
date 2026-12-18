@@ -41,7 +41,7 @@ class DataHubAccessSettingsResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> AccessSettingsOut:
-        """Put Settings. ``databurst data-hub-access-settings set``."""
+        """Change the data hub access settings. ``databurst data-hub-access-settings set``."""
         return self._call(_ops.DATA_HUB_ACCESS_SETTINGS_SET, {'project_id': project_id, 'personal_logins_enabled': personal_logins_enabled}, project=project)
 
     def set_default_role(
@@ -52,5 +52,5 @@ class DataHubAccessSettingsResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> DefaultRoleOut:
-        """Put Default Role. ``databurst data-hub-access-settings set-default-role``."""
+        """Set the default data hub role. ``databurst data-hub-access-settings set-default-role``."""
         return self._call(_ops.DATA_HUB_ACCESS_SETTINGS_SET_DEFAULT_ROLE, {'project_id': project_id, 'revision': revision, 'role_id': role_id}, project=project)

@@ -9875,7 +9875,8 @@
      "mcp_org_not_ready",
      "mcp_write_outcome_unknown",
      "mcp_upstream_unavailable",
-     "mcp_answer_unreadable"
+     "mcp_answer_unreadable",
+     "mcp_tool_not_offered"
     ],
     "title": "ErrorCode",
     "type": "string"
@@ -35178,7 +35179,12 @@
      "kind": "exposed",
      "noun": "api-key",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "org_admin"
+     ]
+    ]
    },
    "post": {
     "description": "Create a key for CI or an agent; its secret is shown once, in this answer.",
@@ -35259,7 +35265,12 @@
      "kind": "exposed",
      "noun": "api-key",
      "verb": "create"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "org_admin"
+     ]
+    ]
    }
   },
   "/api/auth/api-keys/{key_id}": {
@@ -35306,7 +35317,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Revoke Key",
+    "summary": "Revoke an API key",
     "tags": [
      "auth",
      "api-keys"
@@ -35323,7 +35334,12 @@
      "kind": "exposed",
      "noun": "api-key",
      "verb": "revoke"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "org_admin"
+     ]
+    ]
    },
    "get": {
     "operationId": "api_key_get",
@@ -35384,7 +35400,12 @@
      "kind": "exposed",
      "noun": "api-key",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "org_admin"
+     ]
+    ]
    }
   },
   "/api/auth/api-keys/{key_id}/projects/{project_id}": {
@@ -35442,7 +35463,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Remove Project",
+    "summary": "Take a project off an API key",
     "tags": [
      "auth",
      "api-keys"
@@ -35460,7 +35481,12 @@
      "noun": "api-key-project",
      "project": "path:project_id",
      "verb": "remove"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "org_admin"
+     ]
+    ]
    },
    "put": {
     "description": "Let the key reach one more project, with its role.",
@@ -35516,7 +35542,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Add Project",
+    "summary": "Give an API key a project",
     "tags": [
      "auth",
      "api-keys"
@@ -35534,7 +35560,12 @@
      "noun": "api-key-project",
      "project": "path:project_id",
      "verb": "add"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "org_admin"
+     ]
+    ]
    }
   },
   "/api/auth/api-keys/{key_id}/projects/{project_id}/bi-connection": {
@@ -35610,7 +35641,12 @@
      "noun": "api-key-project",
      "project": "path:project_id",
      "verb": "bi-connection"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "org_admin"
+     ]
+    ]
    }
   },
   "/api/auth/api-keys/{key_id}/rotate": {
@@ -35674,7 +35710,12 @@
      "kind": "exposed",
      "noun": "api-key",
      "verb": "rotate"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "org_admin"
+     ]
+    ]
    }
   },
   "/api/auth/me": {
@@ -35805,7 +35846,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Put Active Org",
+    "summary": "Switch my organization",
     "tags": [
      "auth",
      "organization"
@@ -35949,7 +35990,12 @@
      "kind": "exposed",
      "noun": "org-member",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "org_admin"
+     ]
+    ]
    },
    "post": {
     "description": "Add a person who has an account, or invite an address that has none (`status: invited`).\n\nA person already in another organization is invited too. An invited address joins when its owner signs in\nand accepts.\nA retry of an add with the same `Idempotency-Key` returns the first answer; on this route a key does not\nexpire. A repeated invite answers `already_invited` with the same invitation.",
@@ -36013,7 +36059,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Add Member",
+    "summary": "Add a member to the organization",
     "tags": [
      "auth",
      "organization"
@@ -36030,7 +36076,12 @@
      "kind": "exposed",
      "noun": "org-member",
      "verb": "add"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "org_admin"
+     ]
+    ]
    }
   },
   "/api/auth/org/members/{user_id}": {
@@ -36095,7 +36146,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Remove Member",
+    "summary": "Remove a member from the organization",
     "tags": [
      "auth",
      "organization"
@@ -36112,7 +36163,12 @@
      "kind": "exposed",
      "noun": "org-member",
      "verb": "remove"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "org_admin"
+     ]
+    ]
    }
   },
   "/api/auth/org/members/{user_id}/role": {
@@ -36187,7 +36243,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Change Member Role",
+    "summary": "Change a member's role",
     "tags": [
      "auth",
      "organization"
@@ -36204,7 +36260,12 @@
      "kind": "exposed",
      "noun": "org-member",
      "verb": "set-role"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "org_admin"
+     ]
+    ]
    }
   },
   "/api/cdc/app-sync/{project_id}": {
@@ -36266,7 +36327,13 @@
      "noun": "app-sync",
      "project": "path:project_id",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/app-sync/{project_id}/sources/{source_id}/sync": {
@@ -36332,7 +36399,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Sync App Source",
+    "summary": "Sync an app source now",
     "tags": [
      "app-sync"
     ],
@@ -36349,7 +36416,13 @@
      "noun": "source",
      "project": "path:project_id",
      "verb": "sync-app"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/backfill": {
@@ -36415,7 +36488,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Trigger Backfill",
+    "summary": "Start a backfill",
     "tags": [
      "cdc-v2",
      "backfill",
@@ -36452,7 +36525,12 @@
        "finished"
       ]
      }
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/cdc/backfill/reason-codes": {
@@ -36498,7 +36576,12 @@
      "kind": "exposed",
      "noun": "backfill-reason-code",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/backfill/runs": {
@@ -36603,7 +36686,12 @@
      "kind": "exposed",
      "noun": "backfill-run",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/backfill/runs/{run_uuid}": {
@@ -36650,7 +36738,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Cancel Backfill",
+    "summary": "Cancel a backfill",
     "tags": [
      "cdc-v2",
      "backfill",
@@ -36668,7 +36756,12 @@
      "kind": "exposed",
      "noun": "backfill-run",
      "verb": "cancel"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    },
    "get": {
     "description": "One backfill run, by the ``run_uuid`` the trigger response returned.\n\nPoll it until it reaches a terminal state.",
@@ -36731,7 +36824,12 @@
      "kind": "exposed",
      "noun": "backfill-run",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/canvases": {
@@ -36775,7 +36873,13 @@
      "kind": "exposed",
      "noun": "canvas",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/canvases/{project_id}/activate": {
@@ -36829,7 +36933,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Activate",
+    "summary": "Activate items on the canvas",
     "tags": [
      "canvases"
     ],
@@ -36846,7 +36950,13 @@
      "noun": "canvas",
      "project": "path:project_id",
      "verb": "activate"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/canvases/{project_id}/graph": {
@@ -36907,7 +37017,13 @@
      "noun": "canvas-graph",
      "project": "path:project_id",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    },
    "put": {
     "operationId": "canvas_graph_put",
@@ -36975,7 +37091,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Save Graph",
+    "summary": "Save the canvas",
     "tags": [
      "canvases"
     ],
@@ -36992,7 +37108,13 @@
      "noun": "canvas-graph",
      "project": "path:project_id",
      "verb": "put"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/canvases/{project_id}/table-checks": {
@@ -37049,7 +37171,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Table Check Start",
+    "summary": "Check tables for the canvas",
     "tags": [
      "canvases"
     ],
@@ -37066,7 +37188,13 @@
      "noun": "canvas-table-check",
      "project": "path:project_id",
      "verb": "start"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/canvases/{project_id}/table-checks/{run_id}": {
@@ -37137,7 +37265,13 @@
      "noun": "canvas-table-check",
      "project": "path:project_id",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/canvases/{project_id}/volumes": {
@@ -37199,7 +37333,13 @@
      "noun": "canvas",
      "project": "path:project_id",
      "verb": "volumes"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe": {
@@ -37492,7 +37632,12 @@
      "noun": "pipe",
      "project": "query:project_id",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "post": {
     "description": "Create a pipe asynchronously for any registered source type.\n\nThe request validates the source (404 missing, 412 needs re-auth, 409 uninstalled),\nresolves the sink (``sink_db_uuid`` or the organization's default), runs the\ndestination guards, and stores the pipe. A database pipe returns ``status=pending`` at once;\nprovisioning continues in the background until the pipe is ACTIVE or FAILED with\n``last_error``. Poll ``GET /pipe/{uuid}/status`` for progress. A pipe on an API source that\nloads on demand has nothing to provision: it returns ACTIVE and its first load is queued.",
@@ -37565,7 +37710,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Create Pipe",
+    "summary": "Create a pipe",
     "tags": [
      "cdc-v2",
      "pipe",
@@ -37608,7 +37753,12 @@
        "active"
       ]
      }
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe-leftovers": {
@@ -37679,7 +37829,12 @@
      "noun": "pipe-leftover",
      "project": "query:project_id",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe-leftovers/{leftover_id}/check": {
@@ -37724,7 +37879,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Check Leftover",
+    "summary": "Check a leftover table",
     "tags": [
      "pipe"
     ],
@@ -37740,7 +37895,12 @@
      "kind": "exposed",
      "noun": "pipe-leftover",
      "verb": "check"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe-leftovers/{leftover_id}/dismiss": {
@@ -37785,7 +37945,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Dismiss Leftover",
+    "summary": "Dismiss a leftover table",
     "tags": [
      "pipe"
     ],
@@ -37801,7 +37961,12 @@
      "kind": "exposed",
      "noun": "pipe-leftover",
      "verb": "dismiss"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe-stuck-deletes": {
@@ -37890,7 +38055,12 @@
      "noun": "pipe-stuck-delete",
      "project": "query:project_id",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe/config-options": {
@@ -38022,7 +38192,12 @@
      "kind": "exposed",
      "noun": "sink-data-type",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe/destination-check": {
@@ -38084,7 +38259,12 @@
      "kind": "exposed",
      "noun": "pipe-destination",
      "verb": "check"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe/destination-preview": {
@@ -38247,7 +38427,12 @@
      "kind": "exposed",
      "noun": "pipe-destination",
      "verb": "preview"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe/rollup": {
@@ -38346,7 +38531,12 @@
      "noun": "pipe",
      "project": "query:project_id",
      "verb": "rollup"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe/source-types": {
@@ -38434,7 +38624,12 @@
      "kind": "exposed",
      "noun": "pipe-status-bucket",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe/{pipe_uuid}": {
@@ -38491,7 +38686,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Delete Pipe",
+    "summary": "Delete a pipe",
     "tags": [
      "cdc-v2",
      "pipe",
@@ -38510,7 +38705,12 @@
      "kind": "exposed",
      "noun": "pipe",
      "verb": "delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    },
    "get": {
     "operationId": "pipe_get",
@@ -38570,7 +38770,12 @@
      "kind": "exposed",
      "noun": "pipe",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "patch": {
     "description": "Change whether new source columns are added automatically or wait for a decision.\n\n422 ``new_columns_unsupported`` for ``ask`` on a pipe that syncs on a schedule, in a Shopify store, or\nwhere source schema changes are not tracked.",
@@ -38623,7 +38828,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Update Pipe",
+    "summary": "Change a pipe",
     "tags": [
      "cdc-v2",
      "pipe",
@@ -38641,7 +38846,12 @@
      "kind": "exposed",
      "noun": "pipe",
      "verb": "update"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe/{pipe_uuid}/backfill/runs": {
@@ -38756,7 +38966,12 @@
      "kind": "exposed",
      "noun": "pipe-backfill-run",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe/{pipe_uuid}/destination": {
@@ -38819,7 +39034,12 @@
      "kind": "exposed",
      "noun": "pipe-destination",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe/{pipe_uuid}/move": {
@@ -38890,7 +39110,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Move Pipe",
+    "summary": "Move a pipe to another project",
     "tags": [
      "cdc-v2",
      "pipe"
@@ -38907,7 +39127,12 @@
      "kind": "exposed",
      "noun": "pipe",
      "verb": "move"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe/{pipe_uuid}/pause": {
@@ -38951,7 +39176,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Pause Pipe",
+    "summary": "Pause a pipe",
     "tags": [
      "cdc-v2",
      "pipe",
@@ -38969,7 +39194,12 @@
      "kind": "exposed",
      "noun": "pipe",
      "verb": "pause"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe/{pipe_uuid}/rebuild": {
@@ -39035,7 +39265,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Rebuild Pipe",
+    "summary": "Rebuild a pipe",
     "tags": [
      "pipe"
     ],
@@ -39051,7 +39281,12 @@
      "kind": "exposed",
      "noun": "pipe",
      "verb": "rebuild"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe/{pipe_uuid}/restart": {
@@ -39096,7 +39331,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Restart Pipe",
+    "summary": "Restart a pipe",
     "tags": [
      "cdc-v2",
      "pipe",
@@ -39114,7 +39349,12 @@
      "kind": "exposed",
      "noun": "pipe",
      "verb": "restart"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe/{pipe_uuid}/resume": {
@@ -39159,7 +39399,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Resume Pipe",
+    "summary": "Resume a pipe",
     "tags": [
      "cdc-v2",
      "pipe",
@@ -39177,7 +39417,12 @@
      "kind": "exposed",
      "noun": "pipe",
      "verb": "resume"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe/{pipe_uuid}/retry": {
@@ -39222,7 +39467,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Retry Pipe",
+    "summary": "Retry a failed pipe",
     "tags": [
      "cdc-v2",
      "pipe",
@@ -39264,7 +39509,12 @@
        "active"
       ]
      }
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/cdc/pipe/{pipe_uuid}/status": {
@@ -39327,7 +39577,12 @@
      "kind": "exposed",
      "noun": "pipe",
      "verb": "status"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/cdc/transform-types": {
@@ -39435,7 +39690,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Notify",
+    "summary": "Send an alert to the webhooks",
     "tags": [
      "configstore",
      "alerting"
@@ -39453,7 +39708,15 @@
      "noun": "alerting-webhook",
      "project": "header",
      "verb": "notify"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/alerting/undelivered": {
@@ -39523,7 +39786,12 @@
      "noun": "alerting-webhook-undelivered",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/alerting/undelivered/{alert_uuid}/replay": {
@@ -39564,7 +39832,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Replay Undelivered",
+    "summary": "Send an undelivered alert again",
     "tags": [
      "configstore",
      "alerting"
@@ -39582,7 +39850,15 @@
      "noun": "alerting-webhook-undelivered",
      "project": "header",
      "verb": "replay"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/alerting/webhook": {
@@ -39634,7 +39910,12 @@
      "noun": "alerting-webhook",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "post": {
     "description": "Create a webhook for the active project (``scope: project``, the default) or the organization.\n\n``scope: organization`` receives alerts from every project and needs an org admin (403\n``webhook_forbidden``).",
@@ -39718,7 +39999,15 @@
      "noun": "alerting-webhook",
      "project": "header",
      "verb": "create"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/alerting/webhook/tags": {
@@ -39846,7 +40135,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Delete Alerting Webhook",
+    "summary": "Delete an alert webhook",
     "tags": [
      "configstore",
      "alerting"
@@ -39864,7 +40153,15 @@
      "noun": "alerting-webhook",
      "project": "header",
      "verb": "delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    },
    "get": {
     "description": "One webhook; a project webhook the caller cannot see answers like a missing one.",
@@ -39927,7 +40224,12 @@
      "noun": "alerting-webhook",
      "project": "header",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "put": {
     "description": "Replace a webhook's URL, name, type, activity subscription and (``scope``) project.\n\nReuses ``AlertingWebhookCreate`` so unknown tags and unaddressable URLs get the same\n422 they get on create. Project editors change their project's webhooks; org admins\nchange organization-wide ones (403 ``webhook_forbidden`` otherwise).",
@@ -40002,7 +40304,15 @@
      "noun": "alerting-webhook",
      "project": "header",
      "verb": "update"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/announcements": {
@@ -40072,7 +40382,12 @@
      "kind": "exposed",
      "noun": "announcement",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/announcements/read-all": {
@@ -40088,7 +40403,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Mark All Announcements Read",
+    "summary": "Mark all announcements read",
     "tags": [
      "announcements"
     ],
@@ -40104,7 +40419,12 @@
      "kind": "exposed",
      "noun": "announcement",
      "verb": "mark-all-read"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/announcements/{announcement_uuid}/read": {
@@ -40142,7 +40462,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Mark Announcement Unread",
+    "summary": "Mark an announcement unread",
     "tags": [
      "announcements"
     ],
@@ -40158,7 +40478,12 @@
      "kind": "exposed",
      "noun": "announcement",
      "verb": "mark-unread"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "post": {
     "operationId": "announcement_mark_read",
@@ -40194,7 +40519,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Mark Announcement Read",
+    "summary": "Mark an announcement read",
     "tags": [
      "announcements"
     ],
@@ -40210,7 +40535,12 @@
      "kind": "exposed",
      "noun": "announcement",
      "verb": "mark-read"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/app-sign-in": {
@@ -40253,7 +40583,12 @@
      "kind": "exposed",
      "noun": "app-sign-in",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/connect-links": {
@@ -40321,7 +40656,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Post Connect Link",
+    "summary": "Create a link to connect a source",
     "tags": [
      "connect-links"
     ],
@@ -40338,7 +40673,12 @@
      "noun": "connect-link",
      "project": "header",
      "verb": "create"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/connect-links/{link_id}": {
@@ -40413,7 +40753,12 @@
      "kind": "exposed",
      "noun": "connect-link",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/data-hub-access/login-policy": {
@@ -40453,7 +40798,12 @@
      "kind": "exposed",
      "noun": "data-hub-login",
      "verb": "policy"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/data-hub-access/my-logins": {
@@ -40504,7 +40854,12 @@
      "kind": "exposed",
      "noun": "data-hub-login",
      "verb": "list-mine"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/data-hub-access/principals": {
@@ -40555,7 +40910,12 @@
      "kind": "exposed",
      "noun": "data-hub-principal",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "org_admin"
+     ]
+    ]
    }
   },
   "/api/configstore/databases": {
@@ -40604,7 +40964,12 @@
      "noun": "data-hub",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "post": {
     "description": "Reserve a data hub and provision it in the background: 202 with ``Location``.\n\nThe data hub starts ``pending``, homed in the active project.",
@@ -40705,7 +41070,15 @@
        "ready"
       ]
      }
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/databases/stats": {
@@ -40746,7 +41119,12 @@
      "noun": "data-hub",
      "project": "header",
      "verb": "stats"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/databases/{db_uuid}": {
@@ -40810,7 +41188,15 @@
      "noun": "data-hub",
      "project": "header",
      "verb": "delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    },
    "get": {
     "operationId": "data_hub_get",
@@ -40871,7 +41257,12 @@
      "noun": "data-hub",
      "project": "header",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "patch": {
     "description": "Change the chosen name only; the old one stays held for 30 days.",
@@ -40943,7 +41334,15 @@
      "noun": "data-hub",
      "project": "header",
      "verb": "rename"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/databases/{db_uuid}/impact": {
@@ -41007,7 +41406,12 @@
      "noun": "data-hub",
      "project": "header",
      "verb": "impact"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/databases/{db_uuid}/retry": {
@@ -41091,7 +41495,15 @@
        "ready"
       ]
      }
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/db": {
@@ -41142,7 +41554,12 @@
      "noun": "db",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/db/{db_name}/name": {
@@ -41206,7 +41623,12 @@
      "noun": "db",
      "project": "header",
      "verb": "get-by-name"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/db/{db_uuid}": {
@@ -41256,7 +41678,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Delete Db",
+    "summary": "Delete an unused data hub",
     "tags": [
      "configstore",
      "db"
@@ -41274,7 +41696,15 @@
      "noun": "db",
      "project": "header",
      "verb": "delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    },
    "get": {
     "description": "One data hub, with ``relation`` and ``home_project_id`` in an org that scopes resources.",
@@ -41337,7 +41767,12 @@
      "noun": "db",
      "project": "header",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/db/{db_uuid}/schema/{schema_name}/table/{table_name}/columns": {
@@ -41428,7 +41863,13 @@
      "noun": "db-column",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader",
+      "service_account"
+     ]
+    ]
    }
   },
   "/api/configstore/docs/article/{slug}": {
@@ -41668,7 +42109,12 @@
      "noun": "google-ads-source",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/google-analytics/accounts-connected": {
@@ -41716,7 +42162,12 @@
      "noun": "google-analytics-source",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/instagram/accounts-connected": {
@@ -41765,7 +42216,12 @@
      "noun": "instagram-source",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/instagram/list-accounts": {
@@ -41825,7 +42281,12 @@
      "kind": "exposed",
      "noun": "instagram-account",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/configstore/linkedin/accounts-connected": {
@@ -41874,7 +42335,12 @@
      "noun": "linkedin-source",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/linkedin/list-accounts": {
@@ -41934,7 +42400,12 @@
      "kind": "exposed",
      "noun": "linkedin-account",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/configstore/meta-ads/accounts-connected": {
@@ -41983,7 +42454,12 @@
      "noun": "meta-ads-source",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/notebook-credentials": {
@@ -42024,7 +42500,12 @@
      "noun": "notebook-credential",
      "project": "header",
      "verb": "issue"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/notebook-credentials/binding": {
@@ -42096,7 +42577,12 @@
      "kind": "exposed",
      "noun": "notebook-credential",
      "verb": "get-binding"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/notebook-credentials/renew": {
@@ -42137,7 +42623,12 @@
      "noun": "notebook-credential",
      "project": "header",
      "verb": "renew"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/org/app-sync": {
@@ -42181,7 +42672,12 @@
      "kind": "exposed",
      "noun": "org-settings",
      "verb": "get-app-sync"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "put": {
     "description": "Set whether apps connected from now on sync by themselves; sources already connected keep their setup.\n\n- 403 `api_key_not_allowed`: an org API key cannot change an organization setting;\n- 403 `permission_denied`: only org admins can change it;",
@@ -42223,7 +42719,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Put App Sync",
+    "summary": "Change how apps sync",
     "tags": [
      "org-settings"
     ],
@@ -42239,7 +42735,12 @@
      "kind": "exposed",
      "noun": "org-settings",
      "verb": "set-app-sync"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "org_admin"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/assignments": {
@@ -42311,7 +42812,12 @@
      "noun": "data-hub-access-assignment",
      "project": "path:project_id",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "put": {
     "description": "Replace one holder's roles (revision-checked); 409 ``conflicting_table_rules`` when they clash on a table.",
@@ -42369,7 +42875,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Put Assignment",
+    "summary": "Give a member data hub roles",
     "tags": [
      "data-hub-access"
     ],
@@ -42386,7 +42892,12 @@
      "noun": "data-hub-access-assignment",
      "project": "path:project_id",
      "verb": "set"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/data-hubs/{db_uuid}/schema": {
@@ -42460,7 +42971,12 @@
      "noun": "data-hub-access-role",
      "project": "path:project_id",
      "verb": "list-tables"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/default-role": {
@@ -42524,7 +43040,12 @@
      "noun": "data-hub-access-settings",
      "project": "path:project_id",
      "verb": "get-default-role"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "put": {
     "description": "Change or clear (``role_id`` null) the default role (revision-checked).",
@@ -42579,7 +43100,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Put Default Role",
+    "summary": "Set the default data hub role",
     "tags": [
      "data-hub-access"
     ],
@@ -42596,7 +43117,12 @@
      "noun": "data-hub-access-settings",
      "project": "path:project_id",
      "verb": "set-default-role"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/logins": {
@@ -42670,7 +43196,12 @@
      "noun": "data-hub-principal",
      "project": "path:project_id",
      "verb": "list-project"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/my-roles": {
@@ -42746,7 +43277,12 @@
      "noun": "data-hub-access-role",
      "project": "path:project_id",
      "verb": "list-mine"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/personal-logins": {
@@ -42820,7 +43356,12 @@
      "noun": "data-hub-login",
      "project": "path:project_id",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "post": {
     "description": "Create the caller's login for one data hub and return its password, once.\n\n403 ``personal_logins_disabled`` while the project's personal logins are off; a replay of the same\n``Idempotency-Key`` is 409 ``credential_already_issued``, since the password is not stored.",
@@ -42915,7 +43456,12 @@
      "noun": "data-hub-login",
      "project": "path:project_id",
      "verb": "create"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/personal-logins/{principal_id}": {
@@ -42966,7 +43512,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Delete Personal Login",
+    "summary": "Delete a personal data hub login",
     "tags": [
      "data-hub-access"
     ],
@@ -42983,7 +43529,12 @@
      "noun": "data-hub-login",
      "project": "path:project_id",
      "verb": "delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "patch": {
     "description": "Change the login's expiry or allowed hosts; ``null`` clears one.",
@@ -43049,7 +43600,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Update Personal Login",
+    "summary": "Change a personal data hub login",
     "tags": [
      "data-hub-access"
     ],
@@ -43066,7 +43617,12 @@
      "noun": "data-hub-login",
      "project": "path:project_id",
      "verb": "update"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/personal-logins/{principal_id}/rotate": {
@@ -43178,7 +43734,12 @@
      "noun": "data-hub-login",
      "project": "path:project_id",
      "verb": "rotate"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/preview": {
@@ -43255,7 +43816,12 @@
      "noun": "data-hub-access-assignment",
      "project": "path:project_id",
      "verb": "preview"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/principals/{principal_id}/disable": {
@@ -43323,7 +43889,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Disable Principal",
+    "summary": "Turn off a data hub login",
     "tags": [
      "data-hub-access"
     ],
@@ -43340,7 +43906,12 @@
      "noun": "data-hub-principal",
      "project": "path:project_id",
      "verb": "disable"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/principals/{principal_id}/enable": {
@@ -43398,7 +43969,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Enable Principal",
+    "summary": "Turn on a data hub login",
     "tags": [
      "data-hub-access"
     ],
@@ -43415,7 +43986,12 @@
      "noun": "data-hub-principal",
      "project": "path:project_id",
      "verb": "enable"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/roles": {
@@ -43488,7 +44064,12 @@
      "noun": "data-hub-access-role",
      "project": "path:project_id",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "post": {
     "description": "Create an access role with no rules; add them with ``PUT .../rules``.",
@@ -43563,7 +44144,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Create Role",
+    "summary": "Create a data hub role",
     "tags": [
      "data-hub-access"
     ],
@@ -43580,7 +44161,12 @@
      "noun": "data-hub-access-role",
      "project": "path:project_id",
      "verb": "create"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/roles/{role_id}": {
@@ -43631,7 +44217,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Delete Role",
+    "summary": "Delete a data hub role",
     "tags": [
      "data-hub-access"
     ],
@@ -43648,7 +44234,12 @@
      "noun": "data-hub-access-role",
      "project": "path:project_id",
      "verb": "delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "patch": {
     "description": "Rename or redescribe a role (revision-checked).",
@@ -43714,7 +44305,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Update Role",
+    "summary": "Change a data hub role",
     "tags": [
      "data-hub-access"
     ],
@@ -43731,7 +44322,12 @@
      "noun": "data-hub-access-role",
      "project": "path:project_id",
      "verb": "update"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/roles/{role_id}/metrics": {
@@ -43806,7 +44402,12 @@
      "noun": "data-hub-access-role",
      "project": "path:project_id",
      "verb": "get-metrics"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "put": {
     "description": "Replace the role's metric grant (revision-checked); names are stored as given, semantic checks them.\n\n``include`` reads only the named metrics, ``exclude`` all but them. Refusals: 422 ``request_invalid`` for a\nname that is not a distinct snake_case identifier; 409 ``access_role_revision_conflict``.",
@@ -43875,7 +44476,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Put Metric Grant",
+    "summary": "Choose the metrics a data hub role reads",
     "tags": [
      "data-hub-access"
     ],
@@ -43892,7 +44493,12 @@
      "noun": "data-hub-access-role",
      "project": "path:project_id",
      "verb": "set-metrics"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/roles/{role_id}/rules": {
@@ -43963,7 +44569,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Put Rules",
+    "summary": "Set a data hub role's rules",
     "tags": [
      "data-hub-access"
     ],
@@ -43980,7 +44586,12 @@
      "noun": "data-hub-access-role",
      "project": "path:project_id",
      "verb": "set-rules"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/roles/{role_id}/scope-mode": {
@@ -44051,7 +44662,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Set Scope Mode",
+    "summary": "Choose what a data hub role reaches",
     "tags": [
      "data-hub-access"
     ],
@@ -44068,7 +44679,12 @@
      "noun": "data-hub-access-role",
      "project": "path:project_id",
      "verb": "set-scope-mode"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/service-accounts": {
@@ -44141,7 +44757,12 @@
      "noun": "data-hub-service-account",
      "project": "path:project_id",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "post": {
     "description": "Create a service account with at least one access role (422 ``service_account_needs_access_role``).",
@@ -44219,7 +44840,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Create Service Account",
+    "summary": "Create a service account",
     "tags": [
      "data-hub-access"
     ],
@@ -44236,7 +44857,12 @@
      "noun": "data-hub-service-account",
      "project": "path:project_id",
      "verb": "create"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/service-accounts/{service_account_id}": {
@@ -44287,7 +44913,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Delete Service Account",
+    "summary": "Delete a service account",
     "tags": [
      "data-hub-access"
     ],
@@ -44304,7 +44930,12 @@
      "noun": "data-hub-service-account",
      "project": "path:project_id",
      "verb": "delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "patch": {
     "description": "Rename or redescribe the account.",
@@ -44370,7 +45001,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Update Service Account",
+    "summary": "Change a service account",
     "tags": [
      "data-hub-access"
     ],
@@ -44387,7 +45018,12 @@
      "noun": "data-hub-service-account",
      "project": "path:project_id",
      "verb": "update"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/service-accounts/{service_account_id}/credentials": {
@@ -44472,7 +45108,12 @@
      "noun": "data-hub-service-account-credential",
      "project": "path:project_id",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "post": {
     "description": "Create the account's credential for one data hub its roles read, and return its password, once.",
@@ -44578,7 +45219,12 @@
      "noun": "data-hub-service-account-credential",
      "project": "path:project_id",
      "verb": "create"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/service-accounts/{service_account_id}/credentials/{principal_id}": {
@@ -44640,7 +45286,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Delete Service Credential",
+    "summary": "Delete a service account credential",
     "tags": [
      "data-hub-access"
     ],
@@ -44657,7 +45303,12 @@
      "noun": "data-hub-service-account-credential",
      "project": "path:project_id",
      "verb": "delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "patch": {
     "description": "Change the credential's expiry or allowed hosts; ``null`` clears one.",
@@ -44734,7 +45385,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Update Service Credential",
+    "summary": "Change a service account credential",
     "tags": [
      "data-hub-access"
     ],
@@ -44751,7 +45402,12 @@
      "noun": "data-hub-service-account-credential",
      "project": "path:project_id",
      "verb": "update"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/service-accounts/{service_account_id}/credentials/{principal_id}/rotate": {
@@ -44857,7 +45513,12 @@
      "noun": "data-hub-service-account-credential",
      "project": "path:project_id",
      "verb": "rotate"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/projects/{project_id}/data-hub-access/settings": {
@@ -44921,7 +45582,12 @@
      "noun": "data-hub-access-settings",
      "project": "path:project_id",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "put": {
     "description": "Turn personal logins on or off; off disables every personal login in the project until its member rotates it.",
@@ -44976,7 +45642,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Put Settings",
+    "summary": "Change the data hub access settings",
     "tags": [
      "data-hub-access"
     ],
@@ -44993,7 +45659,12 @@
      "noun": "data-hub-access-settings",
      "project": "path:project_id",
      "verb": "set"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/provision/defaults": {
@@ -45017,7 +45688,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Provision Defaults",
+    "summary": "Set up the default data hub",
     "tags": [
      "configstore",
      "provisioning"
@@ -45034,7 +45705,12 @@
      "kind": "exposed",
      "noun": "provision",
      "verb": "ensure-defaults"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/configstore/registry": {
@@ -45119,7 +45795,12 @@
      "noun": "shopify-store",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source": {
@@ -45171,7 +45852,12 @@
      "noun": "source",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "post": {
     "description": "Connect a source: check its credentials and setup, then store it encrypted.\n\nA connection that fails is refused unless ``allow_incomplete`` is set; a failing setup check\nsaves as ``setup_incomplete``, and the source's readiness report is the to-do list.",
@@ -45237,7 +45923,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Connected Source Create",
+    "summary": "Connect a source",
     "tags": [
      "connected-source",
      "source"
@@ -45269,7 +45955,15 @@
      "noun": "source",
      "project": "header",
      "verb": "create"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source-catalog": {
@@ -45318,7 +46012,12 @@
      "kind": "exposed",
      "noun": "source-catalog",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source-catalog/{source_type}/setup.sql": {
@@ -45453,7 +46152,12 @@
      "kind": "exposed",
      "noun": "source-catalog",
      "verb": "setup-script"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/check-runs": {
@@ -45521,7 +46225,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Source Check Run Start",
+    "summary": "Check a source's connection",
     "tags": [
      "source-check-run",
      "source"
@@ -45540,7 +46244,15 @@
      "noun": "source-check-run",
      "project": "header",
      "verb": "start"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/check-runs/{run_id}": {
@@ -45605,7 +46317,12 @@
      "noun": "source-check-run",
      "project": "header",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/hidden-types": {
@@ -45673,7 +46390,12 @@
      "kind": "exposed",
      "noun": "source-hidden-type",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/name-check": {
@@ -45737,7 +46459,15 @@
      "noun": "source-name",
      "project": "header",
      "verb": "check"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/precheck": {
@@ -45829,7 +46559,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Connected Source Precheck",
+    "summary": "Check a source before connecting it",
     "tags": [
      "connected-source",
      "source"
@@ -45855,7 +46585,12 @@
        "true"
       ]
      }
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/configstore/source/table-prefixes": {
@@ -45923,7 +46658,12 @@
      "kind": "exposed",
      "noun": "source-table-prefix",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/{source_uuid}": {
@@ -45963,7 +46703,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Connected Source Delete",
+    "summary": "Delete a source",
     "tags": [
      "connected-source",
      "source"
@@ -45981,7 +46721,15 @@
      "noun": "source",
      "project": "header",
      "verb": "delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    },
    "get": {
     "description": "Detail view for one source: the allowlisted connection params + timestamps.\n\nOnly the source type's allowlisted, non-secret connection params are returned.\n``secrets_set`` reports only *whether* each credential is populated, never its value.",
@@ -46044,7 +46792,12 @@
      "noun": "source",
      "project": "header",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "patch": {
     "description": "Update a source's name and/or connection credentials.\n\n**200** when no live pipes hold the old credentials, or only ``name`` changed; **202 +\nstatus=UPDATING** when live pipes need the new credentials pushed to them.\n\n``source_type`` / ``db_name`` are rejected on change, not on presence: create a new\nsource instead. OAuth sources accept ``name`` only. Credentials are re-verified against\nthe merged config with the check ``POST /source`` runs. A ``host``/``port`` change fails\nlive streaming pipes with a terminal error instead of resuming from the old server's\nposition.",
@@ -46111,7 +46864,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Connected Source Patch",
+    "summary": "Change a source",
     "tags": [
      "connected-source",
      "source"
@@ -46130,7 +46883,15 @@
      "noun": "source",
      "project": "header",
      "verb": "update"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/{source_uuid}/cascade-delete": {
@@ -46177,7 +46938,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Connected Source Cascade Delete",
+    "summary": "Delete a source and its pipes",
     "tags": [
      "connected-source",
      "source"
@@ -46195,7 +46956,15 @@
      "noun": "source",
      "project": "header",
      "verb": "cascade-delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/{source_uuid}/check-runs/latest": {
@@ -46268,7 +47037,12 @@
      "noun": "source-check-run",
      "project": "header",
      "verb": "latest"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/{source_uuid}/check-runs/{run_id}/tables": {
@@ -46390,7 +47164,12 @@
      "noun": "source-check-run",
      "project": "header",
      "verb": "tables"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/{source_uuid}/credentials": {
@@ -46467,7 +47246,15 @@
      "noun": "source",
      "project": "header",
      "verb": "renew-credentials"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/{source_uuid}/force-delete": {
@@ -46514,7 +47301,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Connected Source Force Delete",
+    "summary": "Delete a source by force",
     "tags": [
      "connected-source",
      "source"
@@ -46531,7 +47318,12 @@
      "kind": "exposed",
      "noun": "source",
      "verb": "force-delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "superadmin"
+     ]
+    ]
    }
   },
   "/api/configstore/source/{source_uuid}/pipes": {
@@ -46623,7 +47415,12 @@
      "noun": "source-pipe",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/{source_uuid}/precheck": {
@@ -46670,7 +47467,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Connected Source Recheck",
+    "summary": "Check a source again",
     "tags": [
      "connected-source",
      "source"
@@ -46697,7 +47494,15 @@
        "true"
       ]
      }
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/{source_uuid}/publication": {
@@ -46762,7 +47567,12 @@
      "noun": "source-publication",
      "project": "header",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "put": {
     "description": "Save who creates this Postgres source's publication: ``customer_managed`` (your admin) or ``databay_managed``.\n\nThe source is then held to that path's checks: the admin path finishes setup whether or not the publication exists\nyet, and the Databay path waits for ``CREATE`` on the database to pass. Refusals: 409\n``publication_mode_locked`` once the source has pipelines, 409 ``publication_mode_unsupported`` where the admin path\ncan't run (``reason``: ``engine``, ``postgres_version`` or ``version_unknown``), 409 ``publication_modes_off``, 409\n``publication_mode_not_applicable``, and 503 ``publication_state_unavailable`` when it cannot be read.",
@@ -46819,7 +47629,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Source Publication Set",
+    "summary": "Set a source's publication",
     "tags": [
      "source-publication",
      "source"
@@ -46837,7 +47647,15 @@
      "noun": "source-publication",
      "project": "header",
      "verb": "set"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/{source_uuid}/publication/check": {
@@ -46896,7 +47714,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Source Publication Check",
+    "summary": "Check a source's publication",
     "tags": [
      "source-publication",
      "source"
@@ -46914,7 +47732,15 @@
      "noun": "source-publication",
      "project": "header",
      "verb": "check"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/{source_uuid}/readiness-override": {
@@ -46961,7 +47787,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Connected Source Clear Readiness Override",
+    "summary": "Clear a source's accepted setup checks",
     "tags": [
      "connected-source",
      "source"
@@ -46979,7 +47805,16 @@
      "noun": "source-readiness-override",
      "project": "header",
      "verb": "delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "superadmin"
+     ],
+     [
+      "reader"
+     ]
+    ]
    },
    "post": {
     "description": "Accept failing setup checks on a source, audited.\n\nA source type with guided setup takes no new override from anyone: 403 ``source_override_not_offered``.\nOn any other type, support (superadmin) may accept any failing check: the escape hatch when\na check is wrong about a database, until the check is fixed. Anyone else may only acknowledge\na check Databay couldn't verify (\"I've verified this manually\"); a failed check needs\nsupport. The override survives re-checks for the checks it accepted and clears itself\nonce they pass. 409 ``not_checked`` before the first check; 422 ``not_blocking``;\n403 ``requires_support``.",
@@ -47036,7 +47871,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Connected Source Readiness Override",
+    "summary": "Accept a source's failing setup checks",
     "tags": [
      "connected-source",
      "source"
@@ -47054,7 +47889,16 @@
      "noun": "source-readiness-override",
      "project": "header",
      "verb": "set"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "superadmin"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/{source_uuid}/schemas/{schema_name}/tables/readiness": {
@@ -47137,7 +47981,12 @@
        "true"
       ]
      }
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/{source_uuid}/setup.sql": {
@@ -47202,7 +48051,15 @@
      "noun": "source",
      "project": "header",
      "verb": "setup-script"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/{source_uuid}/setup/choices/{choice}": {
@@ -47278,7 +48135,12 @@
      "noun": "source-setup-choice",
      "project": "header",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "put": {
     "description": "Save a guided-setup choice; the source is then held to that option's checks.\n\n422 ``request_invalid`` when ``value`` is not one of the choice's options (``allowed`` lists them). ``publication``\nanswers the publication route's refusals: 409 ``publication_mode_locked``, ``publication_mode_unsupported``,\n``publication_modes_off`` or ``publication_mode_not_applicable``, and 503 ``publication_state_unavailable``.",
@@ -47346,7 +48208,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Setup Choice Set",
+    "summary": "Make a source setup choice",
     "tags": [
      "source-setup-choice",
      "source"
@@ -47364,7 +48226,15 @@
      "noun": "source-setup-choice",
      "project": "header",
      "verb": "set"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/{source_uuid}/setup/choices/{choice}/check": {
@@ -47434,7 +48304,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Setup Choice Check",
+    "summary": "Check a source setup choice",
     "tags": [
      "source-setup-choice",
      "source"
@@ -47452,7 +48322,15 @@
      "noun": "source-setup-choice",
      "project": "header",
      "verb": "check"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ],
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/{source_uuid}/streams": {
@@ -47536,7 +48414,12 @@
      "noun": "source-stream",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/source/{source_uuid}/streams/shape": {
@@ -47623,7 +48506,12 @@
      "noun": "source-stream",
      "project": "header",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/configstore/sql/execute": {
@@ -47687,7 +48575,12 @@
      "noun": "sql",
      "project": "header",
      "verb": "execute"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/data-quality/completeness": {
@@ -47762,7 +48655,12 @@
      "noun": "dq-rule",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/data-quality/completeness/generate-dag/{rule_uuid}": {
@@ -47844,7 +48742,12 @@
      "kind": "exposed",
      "noun": "dq-rule",
      "verb": "dag"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/data-quality/completeness/rule": {
@@ -47911,7 +48814,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Create Completeness Rule",
+    "summary": "Add a completeness rule",
     "tags": [
      "data-quality"
     ],
@@ -47927,7 +48830,12 @@
      "kind": "exposed",
      "noun": "dq-rule",
      "verb": "create"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/data-quality/completeness/{rule_uuid}/results": {
@@ -47994,7 +48902,12 @@
      "kind": "exposed",
      "noun": "dq-result",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/git/connection": {
@@ -48041,7 +48954,13 @@
      "noun": "models",
      "project": "header",
      "verb": "sync-status"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/git/connection/check": {
@@ -48115,7 +49034,13 @@
        "true"
       ]
      }
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/git/connection/sync": {
@@ -48139,7 +49064,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Sync Now",
+    "summary": "Sync models from git now",
     "tags": [
      "elt"
     ],
@@ -48160,7 +49085,13 @@
      "noun": "models",
      "project": "header",
      "verb": "sync"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/model-builds": {
@@ -48206,7 +49137,13 @@
      "noun": "elt-model-build",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/model-lineage": {
@@ -48246,7 +49183,13 @@
      "noun": "elt-model",
      "project": "header",
      "verb": "lineage"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/model-preview": {
@@ -48307,7 +49250,13 @@
      "noun": "elt-model",
      "project": "header",
      "verb": "preview"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/model-sources": {
@@ -48348,7 +49297,13 @@
      "noun": "elt-model-source",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/models": {
@@ -48395,7 +49350,13 @@
      "noun": "elt-model",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    },
    "post": {
     "description": "Answer a repeated ``Idempotency-Key`` with 201 and its model as it is now; see docs/elt/models.md.",
@@ -48459,7 +49420,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Create Model",
+    "summary": "Create a model",
     "tags": [
      "elt"
     ],
@@ -48476,7 +49437,13 @@
      "noun": "elt-model",
      "project": "header",
      "verb": "create"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/models/{model_id}": {
@@ -48532,7 +49499,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Delete Model",
+    "summary": "Delete a model",
     "tags": [
      "elt"
     ],
@@ -48548,7 +49515,13 @@
      "kind": "exposed",
      "noun": "elt-model",
      "verb": "delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    },
    "get": {
     "operationId": "elt_model_get",
@@ -48607,7 +49580,13 @@
      "kind": "exposed",
      "noun": "elt-model",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    },
    "put": {
     "operationId": "elt_model_save",
@@ -48660,7 +49639,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Save Model",
+    "summary": "Save a model",
     "tags": [
      "elt"
     ],
@@ -48676,7 +49655,13 @@
      "kind": "exposed",
      "noun": "elt-model",
      "verb": "save"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/models/{model_id}/advice": {
@@ -48737,7 +49722,13 @@
      "kind": "exposed",
      "noun": "elt-model",
      "verb": "advice"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/models/{model_id}/folder": {
@@ -48792,7 +49783,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Move Model",
+    "summary": "Move a model to a folder",
     "tags": [
      "elt"
     ],
@@ -48808,7 +49799,13 @@
      "kind": "exposed",
      "noun": "elt-model",
      "verb": "move"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/models/{model_id}/name": {
@@ -48863,7 +49860,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Rename Model",
+    "summary": "Rename a model",
     "tags": [
      "elt"
     ],
@@ -48879,7 +49876,13 @@
      "kind": "exposed",
      "noun": "elt-model",
      "verb": "rename"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/models/{model_id}/rebuild": {
@@ -48925,7 +49928,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Rebuild Model",
+    "summary": "Rebuild a model",
     "tags": [
      "elt"
     ],
@@ -48941,7 +49944,13 @@
      "kind": "exposed",
      "noun": "elt-model",
      "verb": "rebuild"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/models/{model_id}/run": {
@@ -48987,7 +49996,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Run Model",
+    "summary": "Run a model",
     "tags": [
      "elt"
     ],
@@ -49003,7 +50012,13 @@
      "kind": "exposed",
      "noun": "elt-model",
      "verb": "run"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/models/{model_id}/runs": {
@@ -49083,7 +50098,13 @@
      "kind": "exposed",
      "noun": "elt-model-run",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/models/{model_id}/storage": {
@@ -49156,7 +50177,13 @@
      "kind": "exposed",
      "noun": "elt-model",
      "verb": "storage-preview"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/models/{model_id}/versions": {
@@ -49224,7 +50251,13 @@
      "kind": "exposed",
      "noun": "elt-model-version",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/models/{model_id}/versions/{version}": {
@@ -49295,7 +50328,13 @@
      "kind": "exposed",
      "noun": "elt-model-version",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/elt/models/{model_id}/versions/{version}/restore": {
@@ -49360,7 +50399,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Restore Version",
+    "summary": "Restore a model version",
     "tags": [
      "elt"
     ],
@@ -49376,7 +50415,13 @@
      "kind": "exposed",
      "noun": "elt-model-version",
      "verb": "restore"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/entitlements/plans": {
@@ -49475,7 +50520,14 @@
      "noun": "project-budget",
      "project": "path:project_id",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "org_admin",
+      "reader"
+     ]
+    ]
    },
    "put": {
     "description": "Set or (``limit`` null) remove one budget; 409 ``budget_below_usage`` without ``confirm_pause``.",
@@ -49530,7 +50582,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Put Budget",
+    "summary": "Set a project's budget",
     "tags": [
      "entitlements"
     ],
@@ -49547,7 +50599,14 @@
      "noun": "project-budget",
      "project": "path:project_id",
      "verb": "set"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "org_admin",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/entitlements/usage": {
@@ -49587,7 +50646,14 @@
      "kind": "exposed",
      "noun": "usage",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "org_admin",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/blocks": {
@@ -49693,7 +50759,12 @@
      "kind": "exposed",
      "noun": "dashboards",
      "verb": "delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    },
    "get": {
     "description": "Return a dashboard with its filters, cards and placements; ``revision`` is what a change to it sends.",
@@ -49752,7 +50823,13 @@
      "kind": "exposed",
      "noun": "dashboards",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    },
    "patch": {
     "description": "Rename the board or move it to another folder of its project.",
@@ -49821,7 +50898,12 @@
      "kind": "exposed",
      "noun": "dashboards",
      "verb": "update"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    },
    "put": {
     "description": "Save the dashboard's details, filters and placements; a card left out is taken off it, never deleted.",
@@ -49890,7 +50972,12 @@
      "kind": "exposed",
      "noun": "dashboards",
      "verb": "replace"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/insights/boards/{board_id}/cards/{card_id}/run": {
@@ -49970,7 +51057,13 @@
      "kind": "exposed",
      "noun": "dashboards-placement",
      "verb": "run"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/boards/{board_id}/duplicate": {
@@ -50061,7 +51154,12 @@
      "kind": "exposed",
      "noun": "dashboards",
      "verb": "duplicate"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/insights/boards/{board_id}/placements": {
@@ -50152,7 +51250,12 @@
      "kind": "exposed",
      "noun": "dashboards-placement",
      "verb": "create"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/insights/boards/{board_id}/placements/{card_id}": {
@@ -50222,7 +51325,12 @@
      "kind": "exposed",
      "noun": "dashboards-placement",
      "verb": "delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/insights/boards/{board_id}/run": {
@@ -50293,7 +51401,13 @@
      "kind": "exposed",
      "noun": "dashboards",
      "verb": "run"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/cards/{card_id}": {
@@ -50359,7 +51473,12 @@
      "kind": "exposed",
      "noun": "dashboards-card",
      "verb": "delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    },
    "get": {
     "description": "Return a card with the dashboards it sits on; ``revision`` is what a change to it sends.",
@@ -50418,7 +51537,13 @@
      "kind": "exposed",
      "noun": "dashboards-card",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    },
    "patch": {
     "description": "Change a card's title, query, chart or data hub, everywhere it sits.",
@@ -50487,7 +51612,12 @@
      "kind": "exposed",
      "noun": "dashboards-card",
      "verb": "update"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/insights/cards/{card_id}/run": {
@@ -50600,7 +51730,13 @@
      "kind": "exposed",
      "noun": "dashboards-card",
      "verb": "run"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/folders/{folder_id}": {
@@ -50654,7 +51790,12 @@
      "kind": "exposed",
      "noun": "dashboards-folder",
      "verb": "delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    },
    "patch": {
     "description": "Rename a folder, or move it under another folder of its project.",
@@ -50723,7 +51864,12 @@
      "kind": "exposed",
      "noun": "dashboards-folder",
      "verb": "update"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/insights/me/menu/hide": {
@@ -50767,7 +51913,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Hide Menu Item",
+    "summary": "Hide a menu item",
     "tags": [
      "insights"
     ],
@@ -50827,7 +51973,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Move Menu Item",
+    "summary": "Move a menu item",
     "tags": [
      "insights"
     ],
@@ -50887,7 +52033,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Pin Menu Item",
+    "summary": "Pin a menu item",
     "tags": [
      "insights"
     ],
@@ -50947,7 +52093,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Reset My Menu",
+    "summary": "Reset my menu",
     "tags": [
      "insights"
     ],
@@ -51007,7 +52153,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Unhide Menu Item",
+    "summary": "Show a hidden menu item",
     "tags": [
      "insights"
     ],
@@ -51067,7 +52213,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Unpin Menu Item",
+    "summary": "Unpin a menu item",
     "tags": [
      "insights"
     ],
@@ -51201,7 +52347,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Put My View",
+    "summary": "Choose my view",
     "tags": [
      "insights"
     ],
@@ -51283,7 +52429,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Create View",
+    "summary": "Create a view",
     "tags": [
      "insights"
     ],
@@ -51360,7 +52506,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Delete View",
+    "summary": "Delete a view",
     "tags": [
      "insights"
     ],
@@ -51494,7 +52640,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Save View",
+    "summary": "Save a view",
     "tags": [
      "insights"
     ],
@@ -51581,7 +52727,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Set View Home",
+    "summary": "Set a view's home page",
     "tags": [
      "insights"
     ],
@@ -51656,7 +52802,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Restore View",
+    "summary": "Restore a view",
     "tags": [
      "insights"
     ],
@@ -51835,7 +52981,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Set Member View",
+    "summary": "Choose a member's view",
     "tags": [
      "insights"
     ],
@@ -51945,7 +53091,12 @@
      "noun": "dashboards",
      "project": "path:project_id",
      "verb": "create"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/cards": {
@@ -52080,7 +53231,13 @@
      "noun": "dashboards-card",
      "project": "path:project_id",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    },
    "post": {
     "description": "Add a card to the project; with ``board_id``, also place it below that dashboard's other cards.",
@@ -52172,7 +53329,12 @@
      "noun": "dashboards-card",
      "project": "path:project_id",
      "verb": "create"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/cards/preview": {
@@ -52246,7 +53408,13 @@
      "noun": "dashboards-card",
      "project": "path:project_id",
      "verb": "preview"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/datasets": {
@@ -52323,7 +53491,12 @@
      "noun": "dashboards-dataset",
      "project": "path:project_id",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/folders": {
@@ -52387,7 +53560,13 @@
      "noun": "dashboards",
      "project": "path:project_id",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    },
    "post": {
     "description": "Add a folder at the project's root, or under ``parent_id``; a sibling with the same name is 409.",
@@ -52479,7 +53658,12 @@
      "noun": "dashboards-folder",
      "project": "path:project_id",
      "verb": "create"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/home": {
@@ -52543,7 +53727,13 @@
      "noun": "dashboards-home",
      "project": "path:project_id",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    },
    "put": {
     "description": "Make a dashboard of the project its Overview for everyone in it, replacing the one it showed.",
@@ -52615,7 +53805,12 @@
      "noun": "dashboards-home",
      "project": "path:project_id",
      "verb": "set"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/home/placements": {
@@ -52709,7 +53904,12 @@
      "noun": "dashboards-home",
      "project": "path:project_id",
      "verb": "pin"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/home/placements/batch": {
@@ -52803,7 +54003,12 @@
      "noun": "dashboards-home",
      "project": "path:project_id",
      "verb": "pin-many"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages": {
@@ -52867,7 +54072,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    },
    "post": {
     "description": "Make an empty page only the caller sees, to fill and share later; `menu_view` also pins it to their menu there.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 403 `feature_not_in_plan`: the plan has no custom pages;\n- 404 `project_not_found` / `resource_not_visible`: no such project for the caller / no such `menu_view`;\n- 409 `idempotency_key_reused`: the `Idempotency-Key` was used for a different request;\n- 422 `request_invalid` (`pages` `cap`): the project has as many pages as it can have;\n- 422 `data_hub_not_in_project`: the subject is not a data hub the project sees;\n- 503 `workspace_unavailable`: the subject cannot be checked now; retry.",
@@ -52942,7 +54153,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Create Project Page",
+    "summary": "Create a page",
     "tags": [
      "insights-pages"
     ],
@@ -52959,7 +54170,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "create"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/deleted": {
@@ -53023,7 +54240,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "list-deleted"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/home": {
@@ -53087,7 +54310,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "home"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/tools/{tool}": {
@@ -53161,7 +54390,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "tool"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/{page_id}": {
@@ -53233,7 +54468,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Delete Project Page",
+    "summary": "Delete a page",
     "tags": [
      "insights-pages"
     ],
@@ -53250,7 +54485,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    },
    "get": {
     "description": "Read a page as the caller sees it: the project default, their own layout over it and their Hidden tray.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page.",
@@ -53324,7 +54565,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    },
    "put": {
     "description": "Save the page for everyone in the project, as \"Edit for everyone\" drafted it: its name (null for a Home or tool page), subject, filters and whole project layer, at the revision read. People's own layouts stay on top. Saves by the same person and client within ten minutes extend one version.\n\n- 403 `project_forbidden`: only people who can edit the project, or a private page's creator, save it;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is not a persona Home;\n- 422 `request_invalid`: `name`, `key_layer`, `key_taken`, `not_on_page`, `unknown_block`, `retired_block`, `missing_input`, `invalid_input`, `too_large`, `outside_grid`, `below_min_width`, `below_min_height`, `card_not_usable`, `tool_block_on_page`, `own_tool_block`, `tool_block_not_here`, `blocks` `cap`, `tool_page_subject` (a tool page takes no subject), `agent_built_in`, `agent_personal_only` (only a person hides the agent block);\n- 403 `feature_not_in_plan`: a block it adds or changes needs a feature the plan withholds (`feature`);\n- 422 `data_hub_not_in_project`: the subject is not a data hub the project sees;\n- 503 `workspace_unavailable`: the subject cannot be checked now; retry;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 409 `layout_revision_conflict`: someone changed the page since `revision`; `current_revision` says to what.",
@@ -53391,7 +54638,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Save Project Page",
+    "summary": "Save a page",
     "tags": [
      "insights-pages"
     ],
@@ -53408,7 +54655,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "save"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/cards": {
@@ -53477,7 +54730,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Pin Page Card",
+    "summary": "Pin a card to a page",
     "tags": [
      "insights-pages"
     ],
@@ -53495,7 +54748,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "pin-card"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/cards/{card_id}/run": {
@@ -53592,7 +54851,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "run-card"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/me/add": {
@@ -53661,7 +54926,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Add Page Block",
+    "summary": "Add a block to my page",
     "tags": [
      "insights-pages"
     ],
@@ -53678,7 +54943,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "add-block"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/me/answers": {
@@ -53747,7 +55018,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Pin Page Answer",
+    "summary": "Pin an answer to my page",
     "tags": [
      "insights-pages"
     ],
@@ -53764,7 +55035,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "pin-answer"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/me/inputs": {
@@ -53833,7 +55110,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Set Page Block Inputs",
+    "summary": "Set a page block's inputs",
     "tags": [
      "insights-pages"
     ],
@@ -53850,7 +55127,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "set-block-inputs"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/me/move": {
@@ -53919,7 +55202,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Move Page Block",
+    "summary": "Move a page block",
     "tags": [
      "insights-pages"
     ],
@@ -53936,7 +55219,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "move-block"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/me/place": {
@@ -54005,7 +55294,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Place Page Block",
+    "summary": "Place a page block",
     "tags": [
      "insights-pages"
     ],
@@ -54022,7 +55311,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "place-block"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/me/remove": {
@@ -54091,7 +55386,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Remove Page Block",
+    "summary": "Remove a page block",
     "tags": [
      "insights-pages"
     ],
@@ -54108,7 +55403,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "remove-block"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/me/reset": {
@@ -54167,7 +55468,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Reset My Page",
+    "summary": "Reset my page",
     "tags": [
      "insights-pages"
     ],
@@ -54184,7 +55485,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "reset"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/me/resize": {
@@ -54253,7 +55560,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Resize Page Block",
+    "summary": "Resize a page block",
     "tags": [
      "insights-pages"
     ],
@@ -54270,7 +55577,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "resize-block"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/me/show": {
@@ -54339,7 +55652,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Show Page Block",
+    "summary": "Show a page block",
     "tags": [
      "insights-pages"
     ],
@@ -54356,7 +55669,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "show-block"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/restore": {
@@ -54425,7 +55744,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Restore Project Page",
+    "summary": "Restore a page",
     "tags": [
      "insights-pages"
     ],
@@ -54442,7 +55761,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "restore"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/versions": {
@@ -54518,7 +55843,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "versions"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/visibility": {
@@ -54587,7 +55918,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Set Project Page Visibility",
+    "summary": "Set who sees a page",
     "tags": [
      "insights-pages"
     ],
@@ -54604,7 +55935,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "set-visibility"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/visibility-impact": {
@@ -54680,7 +56017,13 @@
      "noun": "page",
      "project": "path:project_id",
      "verb": "visibility-impact"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/insights/views": {
@@ -54784,7 +56127,12 @@
      "kind": "exposed",
      "noun": "schema-version",
      "verb": "current"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/schema-evolution/pipe/{pipe_uuid}/schema-change-events": {
@@ -54869,7 +56217,12 @@
      "kind": "exposed",
      "noun": "schema-change",
      "verb": "pending"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/schema-evolution/pipe/{pipe_uuid}/schema-history": {
@@ -54936,7 +56289,12 @@
      "kind": "exposed",
      "noun": "schema-history",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/schema-evolution/pipe/{pipe_uuid}/schema-history/{version}": {
@@ -55010,7 +56368,12 @@
      "kind": "exposed",
      "noun": "schema-version",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/schema-evolution/pipe/{pipe_uuid}/schema-versions": {
@@ -55078,7 +56441,12 @@
      "kind": "exposed",
      "noun": "schema-version",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/schema-evolution/pipes/state": {
@@ -55198,7 +56566,12 @@
      "noun": "schema-change",
      "project": "header",
      "verb": "state"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/schema-evolution/schema-change-event/{event_uuid}/apply": {
@@ -55247,7 +56620,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Apply Schema Change Event",
+    "summary": "Apply a schema change",
     "tags": [
      "schema-evolution",
      "schema-change"
@@ -55265,7 +56638,12 @@
      "kind": "exposed",
      "noun": "schema-change",
      "verb": "apply"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/schema-evolution/schema-change-event/{event_uuid}/ignore": {
@@ -55305,7 +56683,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Ignore Schema Change Event",
+    "summary": "Ignore a schema change",
     "tags": [
      "schema-evolution",
      "schema-change"
@@ -55322,7 +56700,12 @@
      "kind": "exposed",
      "noun": "schema-change",
      "verb": "ignore"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/schema-evolution/schema-change-events": {
@@ -55416,7 +56799,12 @@
      "noun": "schema-change",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/schema-evolution/schema-history": {
@@ -55491,7 +56879,12 @@
      "noun": "schema-history",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "post": {
     "operationId": "schema_history_create",
@@ -55554,7 +56947,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Create Schema History",
+    "summary": "Record a schema change",
     "tags": [
      "schema-evolution",
      "schema-history"
@@ -55571,7 +56964,12 @@
      "kind": "exposed",
      "noun": "schema-history",
      "verb": "create"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor"
+     ]
+    ]
    }
   },
   "/api/schema-evolution/schema-history/summary": {
@@ -55647,7 +57045,12 @@
      "noun": "schema-history",
      "project": "header",
      "verb": "summary"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/graph": {
@@ -55730,7 +57133,12 @@
      "noun": "graph",
      "project": "path:project_id",
      "verb": "status"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/graph/draft": {
@@ -55824,7 +57232,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Delete Draft",
+    "summary": "Discard the business graph draft",
     "tags": [
      "business graph"
     ],
@@ -55841,7 +57249,12 @@
      "noun": "graph",
      "project": "path:project_id",
      "verb": "discard"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "get": {
     "description": "Show the project's draft business graph, or the starter when it has none, with its suggestions.\n\nA member who cannot publish reads the draft with their own proposals and suggestions only.",
@@ -55922,7 +57335,12 @@
      "noun": "graph",
      "project": "path:project_id",
      "verb": "pull"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "put": {
     "description": "Store a business graph document as the project's draft, at the revision it was read at.\n\nA member who cannot publish writes their proposals: new items and their own, the rest as they read them. Give\n`reasons` for removed items, a removed member's proposal included; its author is told.",
@@ -56002,7 +57420,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Put Draft",
+    "summary": "Save the business graph draft",
     "tags": [
      "business graph"
     ],
@@ -56019,7 +57437,12 @@
      "noun": "graph",
      "project": "path:project_id",
      "verb": "push"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/graph/draft/pieces": {
@@ -56105,7 +57528,12 @@
      "noun": "graph",
      "project": "path:project_id",
      "verb": "pieces"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/graph/draft/suggestions": {
@@ -56187,7 +57615,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Post Suggestion",
+    "summary": "Suggest a business graph change",
     "tags": [
      "business graph"
     ],
@@ -56204,7 +57632,12 @@
      "noun": "graph",
      "project": "path:project_id",
      "verb": "suggest"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/graph/draft/suggestions/{suggestion_id}/apply": {
@@ -56297,7 +57730,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Post Suggestion Apply",
+    "summary": "Apply a business graph suggestion",
     "tags": [
      "business graph"
     ],
@@ -56314,7 +57747,12 @@
      "noun": "graph-suggestion",
      "project": "path:project_id",
      "verb": "apply"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/graph/draft/suggestions/{suggestion_id}/dismiss": {
@@ -56407,7 +57845,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Post Suggestion Dismiss",
+    "summary": "Dismiss a business graph suggestion",
     "tags": [
      "business graph"
     ],
@@ -56424,7 +57862,12 @@
      "noun": "graph-suggestion",
      "project": "path:project_id",
      "verb": "dismiss"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/graph/draft/validate": {
@@ -56517,7 +57960,12 @@
      "noun": "graph",
      "project": "path:project_id",
      "verb": "validate"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/graph/preview": {
@@ -56656,7 +58104,12 @@
        "done"
       ]
      }
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/graph/previews/{preview_id}": {
@@ -56737,7 +58190,12 @@
      "noun": "graph-preview",
      "project": "path:project_id",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/graph/publish": {
@@ -56839,7 +58297,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Post Publish",
+    "summary": "Publish the business graph",
     "tags": [
      "business graph"
     ],
@@ -56879,7 +58337,12 @@
        "superseded"
       ]
      }
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/graph/revert": {
@@ -56981,7 +58444,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Post Revert",
+    "summary": "Revert the business graph",
     "tags": [
      "business graph"
     ],
@@ -57021,7 +58484,12 @@
        "superseded"
       ]
      }
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/graph/versions": {
@@ -57104,7 +58572,12 @@
      "noun": "graph",
      "project": "path:project_id",
      "verb": "versions"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/graph/versions/{version}": {
@@ -57199,7 +58672,12 @@
      "noun": "graph-version",
      "project": "path:project_id",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/graph/versions/{version}/cancel": {
@@ -57283,7 +58761,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Post Cancel",
+    "summary": "Cancel a business graph version build",
     "tags": [
      "business graph"
     ],
@@ -57300,7 +58778,12 @@
      "noun": "graph-version",
      "project": "path:project_id",
      "verb": "cancel"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/graph/versions/{version}/rebuild": {
@@ -57414,7 +58897,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Post Rebuild",
+    "summary": "Rebuild a business graph version",
     "tags": [
      "business graph"
     ],
@@ -57454,7 +58937,12 @@
        "superseded"
       ]
      }
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/metrics": {
@@ -57523,7 +59011,12 @@
      "noun": "metrics",
      "project": "path:project_id",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/metrics/query": {
@@ -57620,7 +59113,12 @@
      "noun": "metrics",
      "project": "path:project_id",
      "verb": "query"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/metrics/{metric}": {
@@ -57700,7 +59198,12 @@
      "noun": "metrics",
      "project": "path:project_id",
      "verb": "describe"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/models/changes": {
@@ -57757,7 +59260,12 @@
      "noun": "metric-models",
      "project": "path:project_id",
      "verb": "changes"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/models/draft": {
@@ -57824,7 +59332,12 @@
      "noun": "metric-models",
      "project": "path:project_id",
      "verb": "show-draft"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "put": {
     "description": "Validate a metric model and store it as the project's draft, replacing the draft there is.",
@@ -57875,7 +59388,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Put Draft",
+    "summary": "Save the metric models draft",
     "tags": [
      "customer models"
     ],
@@ -57892,7 +59405,12 @@
      "noun": "metric-models",
      "project": "path:project_id",
      "verb": "push"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/models/draft/metrics": {
@@ -57956,7 +59474,12 @@
      "noun": "metric-models",
      "project": "path:project_id",
      "verb": "metric-list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "post": {
     "description": "Add one metric to the draft metric model.",
@@ -58010,7 +59533,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Post Metric",
+    "summary": "Add a metric",
     "tags": [
      "customer models"
     ],
@@ -58027,7 +59550,12 @@
      "noun": "metric-models",
      "project": "path:project_id",
      "verb": "metric-add"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/models/draft/metrics/{metric_name}": {
@@ -58095,7 +59623,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Delete Metric",
+    "summary": "Remove a metric",
     "tags": [
      "customer models"
     ],
@@ -58112,7 +59640,12 @@
      "noun": "metric-models",
      "project": "path:project_id",
      "verb": "metric-remove"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    },
    "put": {
     "description": "Replace one metric of the draft metric model.",
@@ -58177,7 +59710,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Put Metric",
+    "summary": "Change a metric",
     "tags": [
      "customer models"
     ],
@@ -58194,7 +59727,12 @@
      "noun": "metric-models",
      "project": "path:project_id",
      "verb": "metric-update"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/models/draft/tables/{table}/breakdowns": {
@@ -58261,7 +59799,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Put Breakdowns",
+    "summary": "Set a table's breakdowns",
     "tags": [
      "customer models"
     ],
@@ -58278,7 +59816,12 @@
      "noun": "metric-models",
      "project": "path:project_id",
      "verb": "set-breakdowns"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/models/import-dbt": {
@@ -58334,7 +59877,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Post Import Dbt",
+    "summary": "Import metric models from dbt",
     "tags": [
      "customer models"
     ],
@@ -58351,7 +59894,12 @@
      "noun": "metric-models",
      "project": "path:project_id",
      "verb": "import-dbt"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/models/publish": {
@@ -58414,7 +59962,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Post Publish",
+    "summary": "Publish the metric models",
     "tags": [
      "customer models"
     ],
@@ -58431,7 +59979,12 @@
      "noun": "metric-models",
      "project": "path:project_id",
      "verb": "publish"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/models/published": {
@@ -58498,7 +60051,12 @@
      "noun": "metric-models",
      "project": "path:project_id",
      "verb": "show-published"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/models/validate": {
@@ -58565,7 +60123,12 @@
      "noun": "metric-models",
      "project": "path:project_id",
      "verb": "validate"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/semantic/projects/{project_id}/models/versions": {
@@ -58629,7 +60192,12 @@
      "noun": "metric-models",
      "project": "path:project_id",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
    }
   },
   "/api/workflows": {
@@ -58676,7 +60244,13 @@
      "noun": "workflow",
      "project": "header",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    },
    "post": {
     "operationId": "workflow_create",
@@ -58739,7 +60313,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Create Workflow",
+    "summary": "Create a workflow",
     "tags": [
      "workflows"
     ],
@@ -58756,7 +60330,13 @@
      "noun": "workflow",
      "project": "header",
      "verb": "create"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/workflows/node-kinds": {
@@ -58799,7 +60379,13 @@
      "kind": "exposed",
      "noun": "workflow-node-kind",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/workflows/{workflow_id}": {
@@ -58844,7 +60430,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Delete Workflow",
+    "summary": "Delete a workflow",
     "tags": [
      "workflows"
     ],
@@ -58860,7 +60446,13 @@
      "kind": "exposed",
      "noun": "workflow",
      "verb": "delete"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    },
    "get": {
     "operationId": "workflow_get",
@@ -58918,7 +60510,13 @@
      "kind": "exposed",
      "noun": "workflow",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    },
    "put": {
     "description": "Validate the graph and save it as a new version; earlier versions never change.",
@@ -58971,7 +60569,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Save Workflow",
+    "summary": "Save a workflow",
     "tags": [
      "workflows"
     ],
@@ -58987,7 +60585,13 @@
      "kind": "exposed",
      "noun": "workflow",
      "verb": "save"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/workflows/{workflow_id}/pause": {
@@ -59032,7 +60636,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Pause Workflow",
+    "summary": "Pause a workflow",
     "tags": [
      "workflows"
     ],
@@ -59048,7 +60652,13 @@
      "kind": "exposed",
      "noun": "workflow",
      "verb": "pause"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/workflows/{workflow_id}/resume": {
@@ -59092,7 +60702,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Resume Workflow",
+    "summary": "Resume a workflow",
     "tags": [
      "workflows"
     ],
@@ -59108,7 +60718,13 @@
      "kind": "exposed",
      "noun": "workflow",
      "verb": "resume"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/workflows/{workflow_id}/runs": {
@@ -59175,7 +60791,13 @@
      "kind": "exposed",
      "noun": "workflow-run",
      "verb": "list"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/workflows/{workflow_id}/runs/{run_id}": {
@@ -59245,7 +60867,13 @@
      "kind": "exposed",
      "noun": "workflow-run",
      "verb": "get"
-    }
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
    }
   },
   "/api/workspace/orgs/members/{user_id}/offboarding": {
@@ -59415,7 +61043,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Create Project",
+    "summary": "Create a project",
     "tags": [
      "workspace"
     ],
@@ -59513,7 +61141,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Delete Project",
+    "summary": "Delete a project",
     "tags": [
      "workspace"
     ],
@@ -59642,7 +61270,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Update Project",
+    "summary": "Change a project",
     "tags": [
      "workspace"
     ],
@@ -59840,7 +61468,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Retry Project Delete",
+    "summary": "Retry deleting a project",
     "tags": [
      "workspace"
     ],
@@ -60065,7 +61693,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Remove Member",
+    "summary": "Remove a member from a project",
     "tags": [
      "workspace"
     ],
@@ -60143,7 +61771,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Put Member",
+    "summary": "Add or change a project member",
     "tags": [
      "workspace"
     ],
@@ -60219,7 +61847,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Revoke Privilege",
+    "summary": "Take a privilege from a project member",
     "tags": [
      "workspace"
     ],
@@ -60301,7 +61929,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Grant Privilege",
+    "summary": "Give a project member a privilege",
     "tags": [
      "workspace"
     ],
@@ -60589,7 +62217,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Transfer Resource Home",
+    "summary": "Move to another home project",
     "tags": [
      "workspace"
     ],
@@ -60780,7 +62408,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Share Resource",
+    "summary": "Share with another project",
     "tags": [
      "workspace"
     ],
@@ -60867,7 +62495,7 @@
       "HTTPBearer": []
      }
     ],
-    "summary": "Unshare Resource",
+    "summary": "Stop sharing with a project",
     "tags": [
      "workspace"
     ],

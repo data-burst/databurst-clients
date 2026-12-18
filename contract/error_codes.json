@@ -2552,6 +2552,12 @@
    "side_effects": "none",
    "max_retries": 3
   },
+  "mcp_tool_not_offered": {
+   "hint": "Use one of the tools this app lists, or make the change in the web app.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "mcp_upstream_unavailable": {
    "hint": "Try again in a minute.",
    "action": "retry",

@@ -23,7 +23,7 @@ class MenuResource(Resource):
         view: str,
         project_id: str | None | Unset = UNSET,
     ) -> MenuChangeOut:
-        """Hide Menu Item. ``databurst menu hide``."""
+        """Hide a menu item. ``databurst menu hide``."""
         return self._call(_ops.MENU_HIDE, {'key': key, 'project_id': project_id, 'view': view})
 
     def move(
@@ -35,7 +35,7 @@ class MenuResource(Resource):
         prior_after: Any | None | Unset = UNSET,
         project_id: str | None | Unset = UNSET,
     ) -> MenuChangeOut:
-        """Move Menu Item. ``databurst menu move``."""
+        """Move a menu item. ``databurst menu move``."""
         return self._call(_ops.MENU_MOVE, {'after': after, 'key': key, 'prior_after': prior_after, 'project_id': project_id, 'view': view})
 
     def pin(
@@ -45,7 +45,7 @@ class MenuResource(Resource):
         view: str,
         project_id: str | None | Unset = UNSET,
     ) -> MenuChangeOut:
-        """Pin Menu Item. ``databurst menu pin``."""
+        """Pin a menu item. ``databurst menu pin``."""
         return self._call(_ops.MENU_PIN, {'key': key, 'project_id': project_id, 'view': view})
 
     def reset(
@@ -54,7 +54,7 @@ class MenuResource(Resource):
         view: str,
         project_id: str | None | Unset = UNSET,
     ) -> MenuResetOut:
-        """Reset My Menu. ``databurst menu reset``."""
+        """Reset my menu. ``databurst menu reset``."""
         return self._call(_ops.MENU_RESET, {'project_id': project_id, 'view': view})
 
     def unhide(
@@ -64,7 +64,7 @@ class MenuResource(Resource):
         view: str,
         project_id: str | None | Unset = UNSET,
     ) -> MenuChangeOut:
-        """Unhide Menu Item. ``databurst menu unhide``."""
+        """Show a hidden menu item. ``databurst menu unhide``."""
         return self._call(_ops.MENU_UNHIDE, {'key': key, 'project_id': project_id, 'view': view})
 
     def unpin(
@@ -74,5 +74,5 @@ class MenuResource(Resource):
         view: str,
         project_id: str | None | Unset = UNSET,
     ) -> MenuChangeOut:
-        """Unpin Menu Item. ``databurst menu unpin``."""
+        """Unpin a menu item. ``databurst menu unpin``."""
         return self._call(_ops.MENU_UNPIN, {'key': key, 'project_id': project_id, 'view': view})

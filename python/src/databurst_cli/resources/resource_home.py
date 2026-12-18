@@ -25,5 +25,5 @@ class ResourceHomeResource(Resource):
         dry_run: bool | Unset = UNSET,
         keep_previous_as_share: bool | Unset = UNSET,
     ) -> HomeTransferResult:
-        """Transfer Resource Home. ``databurst resource-home transfer``."""
+        """Move to another home project. ``databurst resource-home transfer``."""
         return self._call(_ops.RESOURCE_HOME_TRANSFER, {'resource_type': resource_type, 'resource_id': resource_id, 'dry_run': dry_run, 'keep_previous_as_share': keep_previous_as_share, 'target_project_id': target_project_id})

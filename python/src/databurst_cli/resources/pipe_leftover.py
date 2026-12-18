@@ -21,7 +21,7 @@ class PipeLeftoverResource(Resource):
         *,
         leftover_id: str,
     ) -> PipeLeftoverResult:
-        """Check Leftover. ``databurst pipe-leftover check``."""
+        """Check a leftover table. ``databurst pipe-leftover check``."""
         return self._call(_ops.PIPE_LEFTOVER_CHECK, {'leftover_id': leftover_id})
 
     def dismiss(
@@ -29,7 +29,7 @@ class PipeLeftoverResource(Resource):
         *,
         leftover_id: str,
     ) -> PipeLeftoverResult:
-        """Dismiss Leftover. ``databurst pipe-leftover dismiss``."""
+        """Dismiss a leftover table. ``databurst pipe-leftover dismiss``."""
         return self._call(_ops.PIPE_LEFTOVER_DISMISS, {'leftover_id': leftover_id})
 
     def list(

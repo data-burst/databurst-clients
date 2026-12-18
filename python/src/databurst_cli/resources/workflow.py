@@ -26,7 +26,7 @@ class WorkflowResource(Resource):
         project: str | None = None,
         idempotency_key: str | None = None,
     ) -> WorkflowOut:
-        """Create Workflow. ``databurst workflow create``."""
+        """Create a workflow. ``databurst workflow create``."""
         return self._call(_ops.WORKFLOW_CREATE, {'graph': graph, 'name': name, 'permissions': permissions}, project=project, idempotency_key=idempotency_key, body=trigger)
 
     def delete(
@@ -34,7 +34,7 @@ class WorkflowResource(Resource):
         *,
         workflow_id: str,
     ) -> WorkflowDeleted:
-        """Delete Workflow. ``databurst workflow delete``."""
+        """Delete a workflow. ``databurst workflow delete``."""
         return self._call(_ops.WORKFLOW_DELETE, {'workflow_id': workflow_id})
 
     def get(
@@ -58,7 +58,7 @@ class WorkflowResource(Resource):
         *,
         workflow_id: str,
     ) -> WorkflowOut:
-        """Pause Workflow. ``databurst workflow pause``."""
+        """Pause a workflow. ``databurst workflow pause``."""
         return self._call(_ops.WORKFLOW_PAUSE, {'workflow_id': workflow_id})
 
     def resume(
@@ -66,7 +66,7 @@ class WorkflowResource(Resource):
         *,
         workflow_id: str,
     ) -> WorkflowOut:
-        """Resume Workflow. ``databurst workflow resume``."""
+        """Resume a workflow. ``databurst workflow resume``."""
         return self._call(_ops.WORKFLOW_RESUME, {'workflow_id': workflow_id})
 
     def save(
@@ -77,5 +77,5 @@ class WorkflowResource(Resource):
         permissions: list[str],
         trigger: EventTrigger | ScheduleTrigger | dict[str, Any],
     ) -> WorkflowOut:
-        """Save Workflow. ``databurst workflow save``."""
+        """Save a workflow. ``databurst workflow save``."""
         return self._call(_ops.WORKFLOW_SAVE, {'workflow_id': workflow_id, 'graph': graph, 'permissions': permissions}, body=trigger)

@@ -26,7 +26,7 @@ class OrgMemberResource(Resource):
         last_name: str | None | Unset = UNSET,
         idempotency_key: str | None = None,
     ) -> OrgMemberAddResponse:
-        """Add Member. ``databurst org-member add``."""
+        """Add a member to the organization. ``databurst org-member add``."""
         return self._call(_ops.ORG_MEMBER_ADD, {'email': email, 'first_name': first_name, 'language': language, 'last_name': last_name, 'role': role}, idempotency_key=idempotency_key)
 
     def list(self) -> OrgMembersResponse:
@@ -39,7 +39,7 @@ class OrgMemberResource(Resource):
         user_id: str,
         idempotency_key: str | None = None,
     ) -> OrgMemberChangeResponse:
-        """Remove Member. ``databurst org-member remove``."""
+        """Remove a member from the organization. ``databurst org-member remove``."""
         return self._call(_ops.ORG_MEMBER_REMOVE, {'user_id': user_id}, idempotency_key=idempotency_key)
 
     def set_role(
@@ -49,5 +49,5 @@ class OrgMemberResource(Resource):
         role: str,
         idempotency_key: str | None = None,
     ) -> OrgMemberChangeResponse:
-        """Change Member Role. ``databurst org-member set-role``."""
+        """Change a member's role. ``databurst org-member set-role``."""
         return self._call(_ops.ORG_MEMBER_SET_ROLE, {'user_id': user_id, 'role': role}, idempotency_key=idempotency_key)

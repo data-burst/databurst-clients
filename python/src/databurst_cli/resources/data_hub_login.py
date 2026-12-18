@@ -38,7 +38,7 @@ class DataHubLoginResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> None:
-        """Delete Personal Login. ``databurst data-hub-login delete``."""
+        """Delete a personal data hub login. ``databurst data-hub-login delete``."""
         return self._call(_ops.DATA_HUB_LOGIN_DELETE, {'project_id': project_id, 'principal_id': principal_id}, project=project)
 
     def list(
@@ -79,5 +79,5 @@ class DataHubLoginResource(Resource):
         valid_until: str | None | Unset = UNSET,
         project: str | None = None,
     ) -> LoginOut:
-        """Update Personal Login. ``databurst data-hub-login update``."""
+        """Change a personal data hub login. ``databurst data-hub-login update``."""
         return self._call(_ops.DATA_HUB_LOGIN_UPDATE, {'project_id': project_id, 'principal_id': principal_id, 'allowed_hosts': allowed_hosts, 'valid_until': valid_until}, project=project)

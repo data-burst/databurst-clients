@@ -22,7 +22,7 @@ class SourceReadinessOverrideResource(Resource):
         source_uuid: str,
         project: str | None = None,
     ) -> ConnectedSourceResponse:
-        """Connected Source Clear Readiness Override. ``databurst source-readiness-override delete``."""
+        """Clear a source's accepted setup checks. ``databurst source-readiness-override delete``."""
         return self._call(_ops.SOURCE_READINESS_OVERRIDE_DELETE, {'source_uuid': source_uuid}, project=project)
 
     def set(
@@ -33,5 +33,5 @@ class SourceReadinessOverrideResource(Resource):
         requirement_ids: list[str] | None | Unset = UNSET,
         project: str | None = None,
     ) -> ConnectedSourceResponse:
-        """Connected Source Readiness Override. ``databurst source-readiness-override set``."""
+        """Accept a source's failing setup checks. ``databurst source-readiness-override set``."""
         return self._call(_ops.SOURCE_READINESS_OVERRIDE_SET, {'source_uuid': source_uuid, 'reason': reason, 'requirement_ids': requirement_ids}, project=project)

@@ -24,7 +24,7 @@ class ProjectShareResource(Resource):
         target_project_id: str,
         idempotency_key: str | None = None,
     ) -> Binding:
-        """Share Resource. ``databurst project-share create``."""
+        """Share with another project. ``databurst project-share create``."""
         return self._call(_ops.PROJECT_SHARE_CREATE, {'resource_type': resource_type, 'resource_id': resource_id, 'target_project_id': target_project_id}, idempotency_key=idempotency_key)
 
     def list(
@@ -43,5 +43,5 @@ class ProjectShareResource(Resource):
         resource_id: str,
         target_project_id: str,
     ) -> UnshareResult:
-        """Unshare Resource. ``databurst project-share revoke``."""
+        """Stop sharing with a project. ``databurst project-share revoke``."""
         return self._call(_ops.PROJECT_SHARE_REVOKE, {'resource_type': resource_type, 'resource_id': resource_id, 'target_project_id': target_project_id})

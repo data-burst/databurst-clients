@@ -51,7 +51,7 @@ class ProjectMemberResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> None:
-        """Remove Member. ``databurst project-member remove``."""
+        """Remove a member from a project. ``databurst project-member remove``."""
         return self._call(_ops.PROJECT_MEMBER_REMOVE, {'project_id': project_id, 'user_id': user_id}, project=project)
 
     def search(
@@ -73,5 +73,5 @@ class ProjectMemberResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> Member:
-        """Put Member. ``databurst project-member set``."""
+        """Add or change a project member. ``databurst project-member set``."""
         return self._call(_ops.PROJECT_MEMBER_SET, {'project_id': project_id, 'user_id': user_id, 'role': role}, project=project)

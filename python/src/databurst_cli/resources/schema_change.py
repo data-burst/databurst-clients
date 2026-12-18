@@ -22,7 +22,7 @@ class SchemaChangeResource(Resource):
         event_uuid: str,
         backfill: bool | None | Unset = UNSET,
     ) -> None:
-        """Apply Schema Change Event. ``databurst schema-change apply``."""
+        """Apply a schema change. ``databurst schema-change apply``."""
         return self._call(_ops.SCHEMA_CHANGE_APPLY, {'event_uuid': event_uuid, 'backfill': backfill})
 
     def ignore(
@@ -30,7 +30,7 @@ class SchemaChangeResource(Resource):
         *,
         event_uuid: str,
     ) -> None:
-        """Ignore Schema Change Event. ``databurst schema-change ignore``."""
+        """Ignore a schema change. ``databurst schema-change ignore``."""
         return self._call(_ops.SCHEMA_CHANGE_IGNORE, {'event_uuid': event_uuid})
 
     def list(

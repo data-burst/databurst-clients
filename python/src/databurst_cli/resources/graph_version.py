@@ -25,7 +25,7 @@ class GraphVersionResource(Resource):
         data_hub: str | Unset = UNSET,
         project: str | None = None,
     ) -> GraphVersionOut:
-        """Post Cancel. ``databurst graph-version cancel``."""
+        """Cancel a business graph version build. ``databurst graph-version cancel``."""
         return self._call(_ops.GRAPH_VERSION_CANCEL, {'project_id': project_id, 'version': version, 'data_hub': data_hub}, project=project)
 
     @overload
@@ -107,5 +107,5 @@ class GraphVersionResource(Resource):
         wait: bool = False,
         timeout: float | None = None,
     ) -> GraphVersionOut | Waited[GraphVersionOut]:
-        """Post Rebuild. ``databurst graph-version rebuild``."""
+        """Rebuild a business graph version. ``databurst graph-version rebuild``."""
         return self._call(_ops.GRAPH_VERSION_REBUILD, {'project_id': project_id, 'version': version, 'data_hub': data_hub, 'preview_id': preview_id}, project=project, idempotency_key=idempotency_key, wait=wait, timeout=timeout)

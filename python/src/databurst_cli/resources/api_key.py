@@ -44,7 +44,7 @@ class ApiKeyResource(Resource):
         *,
         key_id: str,
     ) -> ApiKeyOut:
-        """Revoke Key. ``databurst api-key revoke``."""
+        """Revoke an API key. ``databurst api-key revoke``."""
         return self._call(_ops.API_KEY_REVOKE, {'key_id': key_id})
 
     def rotate(

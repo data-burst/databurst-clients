@@ -23,7 +23,7 @@ class ApiKeyProjectResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> ApiKeyProjectOut:
-        """Add Project. ``databurst api-key-project add``."""
+        """Give an API key a project. ``databurst api-key-project add``."""
         return self._call(_ops.API_KEY_PROJECT_ADD, {'key_id': key_id, 'project_id': project_id}, project=project)
 
     def bi_connection(
@@ -43,5 +43,5 @@ class ApiKeyProjectResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> ApiKeyProjectOut:
-        """Remove Project. ``databurst api-key-project remove``."""
+        """Take a project off an API key. ``databurst api-key-project remove``."""
         return self._call(_ops.API_KEY_PROJECT_REMOVE, {'key_id': key_id, 'project_id': project_id}, project=project)

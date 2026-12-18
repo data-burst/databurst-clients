@@ -14,6 +14,7 @@ from databurst_cli.error_codes import EXCEPTIONS, REGISTRY, OrgDisabledError
 from databurst_cli.errors import DataburstFeatureDisabled
 from databurst_cli.feature_header import FEATURE_SOURCE_HINTS
 from databurst_cli.sdk import Databurst
+from databurst_cli.spec import API_VERSION
 from databurst_cli.tokens import StaticToken
 from databurst_cli.version import CLIENT_VERSION
 
@@ -104,7 +105,7 @@ def test_the_error_object_carries_recovery_from_the_registry_and_context(cli, se
     assert context["server"] == SERVER
     assert context["profile"] == "test"
     assert context["cli_version"] == CLIENT_VERSION
-    assert context["api_version"] == "1.0"
+    assert context["api_version"] == API_VERSION
     assert context["request_id"] == server.calls("GET", PIPE_PATH)[0].headers["x-correlation-id"]
 
 

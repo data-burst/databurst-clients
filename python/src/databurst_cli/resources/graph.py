@@ -26,7 +26,7 @@ class GraphResource(Resource):
         reason: str | None | Unset = UNSET,
         project: str | None = None,
     ) -> GraphDraftOut:
-        """Delete Draft. ``databurst graph discard``."""
+        """Discard the business graph draft. ``databurst graph discard``."""
         return self._call(_ops.GRAPH_DISCARD, {'project_id': project_id, 'revision': revision, 'data_hub': data_hub, 'reason': reason}, project=project)
 
     def pieces(
@@ -121,7 +121,7 @@ class GraphResource(Resource):
         wait: bool = False,
         timeout: float | None = None,
     ) -> GraphVersionOut | Waited[GraphVersionOut]:
-        """Post Publish. ``databurst graph publish``."""
+        """Publish the business graph. ``databurst graph publish``."""
         return self._call(_ops.GRAPH_PUBLISH, {'project_id': project_id, 'data_hub': data_hub, 'confirmation': confirmation, 'preview_id': preview_id, 'revision': revision}, project=project, idempotency_key=idempotency_key, wait=wait, timeout=timeout)
 
     def pull(
@@ -147,7 +147,7 @@ class GraphResource(Resource):
         reasons: Any | Unset = UNSET,
         project: str | None = None,
     ) -> GraphDraftOut:
-        """Put Draft. ``databurst graph push``."""
+        """Save the business graph draft. ``databurst graph push``."""
         return self._call(_ops.GRAPH_PUSH, {'project_id': project_id, 'data_hub': data_hub, 'edges': edges, 'force': force, 'nodes': nodes, 'reasons': reasons, 'revision': revision, 'schema_version': schema_version}, project=project)
 
     @overload
@@ -194,7 +194,7 @@ class GraphResource(Resource):
         wait: bool = False,
         timeout: float | None = None,
     ) -> GraphVersionOut | Waited[GraphVersionOut]:
-        """Post Revert. ``databurst graph revert``."""
+        """Revert the business graph. ``databurst graph revert``."""
         return self._call(_ops.GRAPH_REVERT, {'project_id': project_id, 'data_hub': data_hub, 'confirmation': confirmation, 'preview_id': preview_id, 'version': version}, project=project, idempotency_key=idempotency_key, wait=wait, timeout=timeout)
 
     def status(
@@ -219,7 +219,7 @@ class GraphResource(Resource):
         text: str | None | Unset = UNSET,
         project: str | None = None,
     ) -> GraphSuggestionOut:
-        """Post Suggestion. ``databurst graph suggest``."""
+        """Suggest a business graph change. ``databurst graph suggest``."""
         return self._call(_ops.GRAPH_SUGGEST, {'project_id': project_id, 'data_hub': data_hub, 'item': item, 'node': node, 'revision': revision, 'statement': statement, 'text': text}, project=project)
 
     def validate(
