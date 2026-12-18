@@ -9878,6 +9878,49 @@ Usage: `databurst view select [OPTIONS]`
 
 ## workflow
 
+### databurst workflow check event
+
+Answer the refusal a create or a save of this body would meet for a graph rule; nothing is stored.
+
+```
+Examples:
+  databurst workflow check event --file workflow.json
+```
+
+Usage: `databurst workflow check event [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `--graph JSON` | yes | (JSON) |
+| `--name STRING` |  | Name |
+| `--permissions LIST` (repeat) | yes | Permissions. One of: read_data, deliver, build_models, run_pipes. |
+| `--cooldown-s INTEGER` |  | Cooldown S |
+| `--event-type STRING` | yes | Event Type |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst workflow check schedule
+
+Answer the refusal a create or a save of this body would meet for a graph rule; nothing is stored.
+
+Usage: `databurst workflow check schedule [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `--graph JSON` | yes | (JSON) |
+| `--name STRING` |  | Name |
+| `--permissions LIST` (repeat) | yes | Permissions. One of: read_data, deliver, build_models, run_pipes. |
+| `--cron STRING` | yes | Cron |
+| `--timezone STRING` | yes | Timezone |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ### databurst workflow create event
 
 Create a workflow

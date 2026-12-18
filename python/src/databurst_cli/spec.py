@@ -110,7 +110,7 @@ NOUNS: dict[str, tuple[str, tuple[str, ...]]] = {
     'transform-type': ('transform_type', ('list',)),
     'usage': ('usage', ('get',)),
     'view': ('view', ('get', 'list', 'select')),
-    'workflow': ('workflow', ('create', 'delete', 'get', 'list', 'pause', 'resume', 'save')),
+    'workflow': ('workflow', ('check', 'create', 'delete', 'get', 'list', 'pause', 'resume', 'save')),
     'workflow-node-kind': ('workflow_node_kind', ('list',)),
     'workflow-run': ('workflow_run', ('get', 'list')),
 }
@@ -457,6 +457,7 @@ OPERATIONS = {
     'view_get': ('view', 'VIEW_GET'),
     'view_list': ('view', 'VIEW_LIST'),
     'view_select': ('view', 'VIEW_SELECT'),
+    'workflow_check': ('workflow', 'WORKFLOW_CHECK'),
     'workflow_create': ('workflow', 'WORKFLOW_CREATE'),
     'workflow_delete': ('workflow', 'WORKFLOW_DELETE'),
     'workflow_get': ('workflow', 'WORKFLOW_GET'),
