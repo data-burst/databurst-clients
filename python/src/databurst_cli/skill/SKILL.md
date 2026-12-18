@@ -342,6 +342,7 @@ owner. List the node kinds and their config first, write the body to a file, the
 
 ```
 databurst workflow-node-kind list --output json
+databurst workflow check schedule --file workflow.json --output json
 databurst workflow create schedule --file workflow.json --output json
 databurst workflow list --output json
 databurst workflow-run list <workflow_id> --output json
@@ -353,6 +354,11 @@ and `permissions` (from `read_data`, `deliver`, `build_models`, `run_pipes`); th
 trigger's `kind`. A node's `inputs` map each of its input ports to an output: another node's as
 `<node id>.<output port>`, or the trigger's as `trigger.<port>`, never a bare node name. `workflow-node-kind list`
 names each kind's ports and the trigger's (`trigger_outputs`). For example, `"inputs": {"source": "trigger.occurrence"}`.
+A `condition` node needs a `default` (the nodes that run on any other verdict) and a branch in `branches` for each
+verdict its input can give, and no other: an `agent` node gives its own `verdicts` plus `unknown`, `data_missing`
+and `not_approved`; a `wait` gives its `choices`, or `approved` and `not_approved` for an approval. Run
+`workflow check` on the file before `workflow create` or `save`: it answers the refusal a graph rule would give,
+and stores nothing.
 `workflow save` writes a new version, and `workflow pause`, `resume` and `delete` change one.
 `feature_not_in_plan` means the organization's plan does not include workflows: tell the user the `hint`.
 
