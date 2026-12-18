@@ -52,6 +52,13 @@ class ScheduleTrigger(ResponseModel):
     timezone: str
 
 
+class CheckWorkflowRequest(RequestModel):
+    graph: Graph
+    name: str | None = None
+    permissions: list[RunAsPermission]
+    trigger: Annotated[EventTrigger | ScheduleTrigger, Field(discriminator='kind')]
+
+
 class CreateWorkflowRequest(RequestModel):
     graph: Graph
     name: str
@@ -63,6 +70,10 @@ class SaveWorkflowRequest(RequestModel):
     graph: Graph
     permissions: list[RunAsPermission]
     trigger: Annotated[EventTrigger | ScheduleTrigger, Field(discriminator='kind')]
+
+
+class WorkflowCheck(ResponseModel):
+    valid: Literal[True] = True
 
 
 class WorkflowDeleted(ResponseModel):

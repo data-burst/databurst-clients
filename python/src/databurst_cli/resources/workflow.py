@@ -8,13 +8,24 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from databurst_cli.operations import workflow as _ops
-from databurst_cli.resource import Resource
+from databurst_cli.resource import Resource, UNSET, Unset
 
 if TYPE_CHECKING:
-    from databurst_cli.models.workflow import EventTrigger, ScheduleTrigger, WorkflowDeleted, WorkflowList, WorkflowOut
+    from databurst_cli.models.workflow import EventTrigger, ScheduleTrigger, WorkflowCheck, WorkflowDeleted, WorkflowList, WorkflowOut
 
 
 class WorkflowResource(Resource):
+
+    def check(
+        self,
+        *,
+        graph: Any,
+        permissions: list[str],
+        trigger: EventTrigger | ScheduleTrigger | dict[str, Any],
+        name: str | None | Unset = UNSET,
+    ) -> WorkflowCheck:
+        """Check a workflow. ``databurst workflow check``."""
+        return self._call(_ops.WORKFLOW_CHECK, {'graph': graph, 'name': name, 'permissions': permissions}, body=trigger)
 
     def create(
         self,

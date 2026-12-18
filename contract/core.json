@@ -5728,6 +5728,61 @@
     "title": "CheckRunTablesResponse",
     "type": "object"
    },
+   "CheckWorkflowRequest": {
+    "additionalProperties": false,
+    "description": "A create's or a save's body: a save sends no ``name``.",
+    "properties": {
+     "graph": {
+      "$ref": "#/components/schemas/Graph"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "permissions": {
+      "items": {
+       "$ref": "#/components/schemas/RunAsPermission"
+      },
+      "maxItems": 4,
+      "title": "Permissions",
+      "type": "array"
+     },
+     "trigger": {
+      "discriminator": {
+       "mapping": {
+        "event": "#/components/schemas/EventTrigger",
+        "schedule": "#/components/schemas/ScheduleTrigger"
+       },
+       "propertyName": "kind"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/EventTrigger"
+       },
+       {
+        "$ref": "#/components/schemas/ScheduleTrigger"
+       }
+      ],
+      "title": "Trigger"
+     }
+    },
+    "required": [
+     "trigger",
+     "graph",
+     "permissions"
+    ],
+    "title": "CheckWorkflowRequest",
+    "type": "object"
+   },
    "CheckedGitModel": {
     "additionalProperties": false,
     "description": "A model of a checked commit: how it would be stored and refreshed, and ``EXPLAIN ESTIMATE``'s rows.",
@@ -34946,6 +35001,19 @@
     "title": "WooCommerceConnectedConfig",
     "type": "object"
    },
+   "WorkflowCheck": {
+    "description": "The body passed every rule a create or a save checks; a body that breaks one is answered its refusal.",
+    "properties": {
+     "valid": {
+      "const": true,
+      "default": true,
+      "title": "Valid",
+      "type": "boolean"
+     }
+    },
+    "title": "WorkflowCheck",
+    "type": "object"
+   },
    "WorkflowDeleted": {
     "properties": {
      "workflow_id": {
@@ -60330,6 +60398,72 @@
      "noun": "workflow",
      "project": "header",
      "verb": "create"
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/workflows/check": {
+   "post": {
+    "description": "Answer the refusal a create or a save of this body would meet for a graph rule; nothing is stored.",
+    "operationId": "workflow_check",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CheckWorkflowRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WorkflowCheck"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Check a workflow",
+    "tags": [
+     "workflows"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst workflow check event --file workflow.json"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "workflow",
+     "verb": "check"
     },
     "x-databay-roles": [
      [

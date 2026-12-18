@@ -9,6 +9,7 @@ from databurst_cli.operations import workflow as _ops
 group = noun_group(
     'workflow',
     (
+        _ops.WORKFLOW_CHECK,
         _ops.WORKFLOW_CREATE,
         _ops.WORKFLOW_DELETE,
         _ops.WORKFLOW_GET,
