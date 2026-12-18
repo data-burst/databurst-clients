@@ -312,6 +312,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'mask_columns_not_selected': ErrorInfo('Mask only columns the selection includes, or add the columns listed in columns to the selection.', 'fix_and_retry', 'none', None),
     'mcp_answer_unreadable': ErrorInfo('Contact support with the trace id.', 'ask_human', 'none', None),
     'mcp_org_not_ready': ErrorInfo('Your organization is still being set up; try again in a few seconds.', 'retry', 'none', 3),
+    'mcp_tool_not_offered': ErrorInfo('Use one of the tools this app lists, or make the change in the web app.', 'ask_human', 'none', None),
     'mcp_upstream_unavailable': ErrorInfo('Try again in a minute.', 'retry', 'none', 3),
     'mcp_write_outcome_unknown': ErrorInfo('Call data_status or show_pipelines to see whether the change was made before you try again.', 'do_first', 'unknown', None),
     'member_access_unchanged': ErrorInfo("Reload the member's status; the change you asked for is already in place.", 'fix_and_retry', 'none', None),
@@ -1946,6 +1947,10 @@ class McpAnswerUnreadableError(DataburstApiError):
 
 class McpOrgNotReadyError(DataburstApiError):
     code = 'mcp_org_not_ready'
+
+
+class McpToolNotOfferedError(DataburstApiError):
+    code = 'mcp_tool_not_offered'
 
 
 class McpUpstreamUnavailableError(DataburstApiError):
@@ -3891,6 +3896,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'mask_columns_not_selected': MaskColumnsNotSelectedError,
     'mcp_answer_unreadable': McpAnswerUnreadableError,
     'mcp_org_not_ready': McpOrgNotReadyError,
+    'mcp_tool_not_offered': McpToolNotOfferedError,
     'mcp_upstream_unavailable': McpUpstreamUnavailableError,
     'mcp_write_outcome_unknown': McpWriteOutcomeUnknownError,
     'member_access_unchanged': MemberAccessUnchangedError,

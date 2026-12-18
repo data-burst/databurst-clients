@@ -382,6 +382,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `mask_columns_not_selected` | 1 | fix_and_retry | none |  | Mask only columns the selection includes, or add the columns listed in columns to the selection. |
 | `mcp_answer_unreadable` | 1 | ask_human | none |  | Contact support with the trace id. |
 | `mcp_org_not_ready` | 6 | retry | none | 3 | Your organization is still being set up; try again in a few seconds. |
+| `mcp_tool_not_offered` | 1 | ask_human | none |  | Use one of the tools this app lists, or make the change in the web app. |
 | `mcp_upstream_unavailable` | 6 | retry | none | 3 | Try again in a minute. |
 | `mcp_write_outcome_unknown` | 1 | do_first | unknown |  | Call data_status or show_pipelines to see whether the change was made before you try again. |
 | `member_access_unchanged` | 1 | fix_and_retry | none |  | Reload the member's status; the change you asked for is already in place. |

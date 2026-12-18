@@ -48,5 +48,5 @@ class DataHubAccessAssignmentResource(Resource):
         agent_block_id: str | None | Unset = UNSET,
         project: str | None = None,
     ) -> AssignmentOut:
-        """Put Assignment. ``databurst data-hub-access-assignment set``."""
+        """Give a member data hub roles. ``databurst data-hub-access-assignment set``."""
         return self._call(_ops.DATA_HUB_ACCESS_ASSIGNMENT_SET, {'project_id': project_id, 'agent_block_id': agent_block_id, 'holder_id': holder_id, 'holder_kind': holder_kind, 'revision': revision, 'role_ids': role_ids}, project=project)

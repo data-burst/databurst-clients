@@ -22,7 +22,7 @@ class MemberResource(Resource):
         user_id: str,
         view: str,
     ) -> MemberViewOut:
-        """Set Member View. ``databurst member set-view``."""
+        """Choose a member's view. ``databurst member set-view``."""
         return self._call(_ops.MEMBER_SET_VIEW, {'user_id': user_id, 'view': view})
 
     def views(self) -> MemberViewsOut:

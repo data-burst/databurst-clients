@@ -31,5 +31,5 @@ class AlertingWebhookUndeliveredResource(Resource):
         alert_uuid: str,
         project: str | None = None,
     ) -> None:
-        """Replay Undelivered. ``databurst alerting-webhook-undelivered replay``."""
+        """Send an undelivered alert again. ``databurst alerting-webhook-undelivered replay``."""
         return self._call(_ops.ALERTING_WEBHOOK_UNDELIVERED_REPLAY, {'alert_uuid': alert_uuid}, project=project)

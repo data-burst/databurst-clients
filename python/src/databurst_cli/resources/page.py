@@ -30,7 +30,7 @@ class PageResource(Resource):
         undo: bool | Unset = UNSET,
         project: str | None = None,
     ) -> PageChangeOut:
-        """Add Page Block. ``databurst page add-block``."""
+        """Add a block to my page. ``databurst page add-block``."""
         return self._call(_ops.PAGE_ADD_BLOCK, {'project_id': project_id, 'page_id': page_id, 'inputs': inputs, 'key': key, 'position': position, 'type': type, 'undo': undo, 'version': version}, project=project)
 
     def create(
@@ -43,7 +43,7 @@ class PageResource(Resource):
         project: str | None = None,
         idempotency_key: str | None = None,
     ) -> PageOut:
-        """Create Project Page. ``databurst page create``."""
+        """Create a page. ``databurst page create``."""
         return self._call(_ops.PAGE_CREATE, {'project_id': project_id, 'menu_view': menu_view, 'name': name, 'subject': subject}, project=project, idempotency_key=idempotency_key)
 
     def delete(
@@ -54,7 +54,7 @@ class PageResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> PageDeleteOut:
-        """Delete Project Page. ``databurst page delete``."""
+        """Delete a page. ``databurst page delete``."""
         return self._call(_ops.PAGE_DELETE, {'project_id': project_id, 'page_id': page_id, 'revision': revision}, project=project)
 
     def get(
@@ -106,7 +106,7 @@ class PageResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> PageChangeOut:
-        """Move Page Block. ``databurst page move-block``."""
+        """Move a page block. ``databurst page move-block``."""
         return self._call(_ops.PAGE_MOVE_BLOCK, {'project_id': project_id, 'page_id': page_id, 'key': key, 'prior_x': prior_x, 'prior_y': prior_y, 'x': x, 'y': y}, project=project)
 
     def pin_answer(
@@ -122,7 +122,7 @@ class PageResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> PinAnswerOut:
-        """Pin Page Answer. ``databurst page pin-answer``."""
+        """Pin an answer to my page. ``databurst page pin-answer``."""
         return self._call(_ops.PAGE_PIN_ANSWER, {'project_id': project_id, 'page_id': page_id, 'chart': chart, 'data_hub_id': data_hub_id, 'key': key, 'position': position, 'question': question, 'sql': sql}, project=project)
 
     def pin_card(
@@ -140,7 +140,7 @@ class PageResource(Resource):
         consent: str | None | Unset = UNSET,
         project: str | None = None,
     ) -> PinCardOut:
-        """Pin Page Card. ``databurst page pin-card``."""
+        """Pin a card to a page. ``databurst page pin-card``."""
         return self._call(_ops.PAGE_PIN_CARD, {'project_id': project_id, 'page_id': page_id, 'acknowledge_external': acknowledge_external, 'confirmed_pages': confirmed_pages, 'consent': consent, 'data_hub_id': data_hub_id, 'key': key, 'position': position, 'title': title}, project=project, body=spec)
 
     def place_block(
@@ -154,7 +154,7 @@ class PageResource(Resource):
         undo: bool | Unset = UNSET,
         project: str | None = None,
     ) -> PageChangeOut:
-        """Place Page Block. ``databurst page place-block``."""
+        """Place a page block. ``databurst page place-block``."""
         return self._call(_ops.PAGE_PLACE_BLOCK, {'project_id': project_id, 'page_id': page_id, 'key': key, 'placement': placement, 'prior_placement': prior_placement, 'undo': undo}, project=project)
 
     def remove_block(
@@ -166,7 +166,7 @@ class PageResource(Resource):
         undo: bool | Unset = UNSET,
         project: str | None = None,
     ) -> PageChangeOut:
-        """Remove Page Block. ``databurst page remove-block``."""
+        """Remove a page block. ``databurst page remove-block``."""
         return self._call(_ops.PAGE_REMOVE_BLOCK, {'project_id': project_id, 'page_id': page_id, 'key': key, 'undo': undo}, project=project)
 
     def reset(
@@ -176,7 +176,7 @@ class PageResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> PageResetOut:
-        """Reset My Page. ``databurst page reset``."""
+        """Reset my page. ``databurst page reset``."""
         return self._call(_ops.PAGE_RESET, {'project_id': project_id, 'page_id': page_id}, project=project)
 
     def resize_block(
@@ -191,7 +191,7 @@ class PageResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> PageChangeOut:
-        """Resize Page Block. ``databurst page resize-block``."""
+        """Resize a page block. ``databurst page resize-block``."""
         return self._call(_ops.PAGE_RESIZE_BLOCK, {'project_id': project_id, 'page_id': page_id, 'h': h, 'key': key, 'prior_h': prior_h, 'prior_w': prior_w, 'w': w}, project=project)
 
     def restore(
@@ -206,7 +206,7 @@ class PageResource(Resource):
         consent: str | None | Unset = UNSET,
         project: str | None = None,
     ) -> PageOut:
-        """Restore Project Page. ``databurst page restore``."""
+        """Restore a page. ``databurst page restore``."""
         return self._call(_ops.PAGE_RESTORE, {'project_id': project_id, 'page_id': page_id, 'acknowledge_external': acknowledge_external, 'confirmed_pages': confirmed_pages, 'consent': consent, 'revision': revision, 'version_id': version_id}, project=project)
 
     def run_card(
@@ -238,7 +238,7 @@ class PageResource(Resource):
         variables: Any | None | Unset = UNSET,
         project: str | None = None,
     ) -> PageOut:
-        """Save Project Page. ``databurst page save``."""
+        """Save a page. ``databurst page save``."""
         return self._call(_ops.PAGE_SAVE, {'project_id': project_id, 'page_id': page_id, 'acknowledge_external': acknowledge_external, 'confirmed_pages': confirmed_pages, 'consent': consent, 'filters': filters, 'layer': layer, 'name': name, 'revision': revision, 'subject': subject, 'variables': variables}, project=project)
 
     def set_block_inputs(
@@ -252,7 +252,7 @@ class PageResource(Resource):
         undo: bool | Unset = UNSET,
         project: str | None = None,
     ) -> PageChangeOut:
-        """Set Page Block Inputs. ``databurst page set-block-inputs``."""
+        """Set a page block's inputs. ``databurst page set-block-inputs``."""
         return self._call(_ops.PAGE_SET_BLOCK_INPUTS, {'project_id': project_id, 'page_id': page_id, 'inputs': inputs, 'key': key, 'prior_inputs': prior_inputs, 'undo': undo}, project=project)
 
     def set_visibility(
@@ -264,7 +264,7 @@ class PageResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> PageVisibilityOut:
-        """Set Project Page Visibility. ``databurst page set-visibility``."""
+        """Set who sees a page. ``databurst page set-visibility``."""
         return self._call(_ops.PAGE_SET_VISIBILITY, {'project_id': project_id, 'page_id': page_id, 'revision': revision, 'visibility': visibility}, project=project)
 
     def show_block(
@@ -276,7 +276,7 @@ class PageResource(Resource):
         undo: bool | Unset = UNSET,
         project: str | None = None,
     ) -> PageChangeOut:
-        """Show Page Block. ``databurst page show-block``."""
+        """Show a page block. ``databurst page show-block``."""
         return self._call(_ops.PAGE_SHOW_BLOCK, {'project_id': project_id, 'page_id': page_id, 'key': key, 'undo': undo}, project=project)
 
     def tool(

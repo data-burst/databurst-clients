@@ -22,7 +22,7 @@ class BackfillRunResource(Resource):
         *,
         run_uuid: str,
     ) -> BackfillRunCancelResponse:
-        """Cancel Backfill. ``databurst backfill-run cancel``."""
+        """Cancel a backfill. ``databurst backfill-run cancel``."""
         return self._call(_ops.BACKFILL_RUN_CANCEL, {'run_uuid': run_uuid})
 
     def create(
@@ -35,7 +35,7 @@ class BackfillRunResource(Resource):
         where_clause: str | None | Unset = UNSET,
         idempotency_key: str | None = None,
     ) -> BackfillV2Response:
-        """Trigger Backfill. ``databurst backfill-run create``."""
+        """Start a backfill. ``databurst backfill-run create``."""
         return self._call(_ops.BACKFILL_RUN_CREATE, {'cursor_field': cursor_field, 'pipe_uuid': pipe_uuid, 'snapshot_type': snapshot_type, 'start_date': start_date, 'where_clause': where_clause}, idempotency_key=idempotency_key)
 
     @overload

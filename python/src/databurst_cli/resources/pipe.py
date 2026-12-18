@@ -46,7 +46,7 @@ class PipeResource(Resource):
         project: str | None = None,
         idempotency_key: str | None = None,
     ) -> PipeV2CreateResponse:
-        """Create Pipe. ``databurst pipe create``."""
+        """Create a pipe. ``databurst pipe create``."""
         return self._call(_ops.PIPE_CREATE, {'acknowledge_org_visible': acknowledge_org_visible, 'backend': backend, 'batch_strategy': batch_strategy, 'column_types': column_types, 'columns': columns, 'cron_expression': cron_expression, 'cursor_column': cursor_column, 'dest_table_name': dest_table_name, 'mask_fields': mask_fields, 'mask_secret': mask_secret, 'new_columns': new_columns, 'nullable_overrides': nullable_overrides, 'primary_key': primary_key, 'project_id': project_id, 'read_mode': read_mode, 'reader_id': reader_id, 'schedule_type': schedule_type, 'schema_name': schema_name, 'sink_db_uuid': sink_db_uuid, 'source_id': source_id, 'sync_mode': sync_mode, 'table_name': table_name}, project=project, idempotency_key=idempotency_key)
 
     def delete(
@@ -55,7 +55,7 @@ class PipeResource(Resource):
         pipe_uuid: str,
         drop_destination: bool | Unset = UNSET,
     ) -> PipeDeleteAccepted:
-        """Delete Pipe. ``databurst pipe delete``."""
+        """Delete a pipe. ``databurst pipe delete``."""
         return self._call(_ops.PIPE_DELETE, {'pipe_uuid': pipe_uuid, 'drop_destination': drop_destination})
 
     def get(
@@ -94,7 +94,7 @@ class PipeResource(Resource):
         target_project_id: str,
         x_realtime_conn_id: str | Unset = UNSET,
     ) -> PipelineMoved:
-        """Move Pipe. ``databurst pipe move``."""
+        """Move a pipe to another project. ``databurst pipe move``."""
         return self._call(_ops.PIPE_MOVE, {'pipe_uuid': pipe_uuid, 'X-Realtime-Conn-Id': x_realtime_conn_id, 'target_project_id': target_project_id})
 
     def pause(
@@ -102,7 +102,7 @@ class PipeResource(Resource):
         *,
         pipe_uuid: str,
     ) -> PipePauseResponse:
-        """Pause Pipe. ``databurst pipe pause``."""
+        """Pause a pipe. ``databurst pipe pause``."""
         return self._call(_ops.PIPE_PAUSE, {'pipe_uuid': pipe_uuid})
 
     def rebuild(
@@ -113,7 +113,7 @@ class PipeResource(Resource):
         reason: str | None | Unset = UNSET,
         idempotency_key: str | None = None,
     ) -> PipeRebuildAccepted:
-        """Rebuild Pipe. ``databurst pipe rebuild``."""
+        """Rebuild a pipe. ``databurst pipe rebuild``."""
         return self._call(_ops.PIPE_REBUILD, {'pipe_uuid': pipe_uuid, 'reason': reason, 'source': source}, idempotency_key=idempotency_key)
 
     def restart(
@@ -121,7 +121,7 @@ class PipeResource(Resource):
         *,
         pipe_uuid: str,
     ) -> PipeRestartAccepted:
-        """Restart Pipe. ``databurst pipe restart``."""
+        """Restart a pipe. ``databurst pipe restart``."""
         return self._call(_ops.PIPE_RESTART, {'pipe_uuid': pipe_uuid})
 
     def resume(
@@ -129,7 +129,7 @@ class PipeResource(Resource):
         *,
         pipe_uuid: str,
     ) -> PipeResumeResponse:
-        """Resume Pipe. ``databurst pipe resume``."""
+        """Resume a pipe. ``databurst pipe resume``."""
         return self._call(_ops.PIPE_RESUME, {'pipe_uuid': pipe_uuid})
 
     @overload
@@ -158,7 +158,7 @@ class PipeResource(Resource):
         wait: bool = False,
         timeout: float | None = None,
     ) -> PipeRetryAccepted | Waited[PipeRetryAccepted]:
-        """Retry Pipe. ``databurst pipe retry``."""
+        """Retry a failed pipe. ``databurst pipe retry``."""
         return self._call(_ops.PIPE_RETRY, {'pipe_uuid': pipe_uuid}, wait=wait, timeout=timeout)
 
     def rollup(
@@ -207,5 +207,5 @@ class PipeResource(Resource):
         pipe_uuid: str,
         new_columns: str,
     ) -> PipeNewColumnsResponse:
-        """Update Pipe. ``databurst pipe update``."""
+        """Change a pipe. ``databurst pipe update``."""
         return self._call(_ops.PIPE_UPDATE, {'pipe_uuid': pipe_uuid, 'new_columns': new_columns})

@@ -34,5 +34,5 @@ class CanvasTableCheckResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> TableCheckRunOut:
-        """Table Check Start. ``databurst canvas-table-check start``."""
+        """Check tables for the canvas. ``databurst canvas-table-check start``."""
         return self._call(_ops.CANVAS_TABLE_CHECK_START, {'project_id': project_id, 'source_id': source_id, 'tables': tables}, project=project)

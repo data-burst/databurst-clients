@@ -35,7 +35,7 @@ class MetricModelsResource(Resource):
         revision: int | None | Unset = UNSET,
         project: str | None = None,
     ) -> DbtImportOut:
-        """Post Import Dbt. ``databurst metric-models import-dbt``."""
+        """Import metric models from dbt. ``databurst metric-models import-dbt``."""
         return self._call(_ops.METRIC_MODELS_IMPORT_DBT, {'project_id': project_id, 'dry_run': dry_run, 'relations': relations, 'replace_draft': replace_draft, 'revision': revision}, project=project)
 
     def list(
@@ -56,7 +56,7 @@ class MetricModelsResource(Resource):
         breakdowns: Any | None | Unset = UNSET,
         project: str | None = None,
     ) -> MetricEditOut:
-        """Post Metric. ``databurst metric-models metric-add``."""
+        """Add a metric. ``databurst metric-models metric-add``."""
         return self._call(_ops.METRIC_MODELS_METRIC_ADD, {'project_id': project_id, 'breakdowns': breakdowns, 'metric': metric, 'revision': revision}, project=project)
 
     def metric_list(
@@ -76,7 +76,7 @@ class MetricModelsResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> MetricEditOut:
-        """Delete Metric. ``databurst metric-models metric-remove``."""
+        """Remove a metric. ``databurst metric-models metric-remove``."""
         return self._call(_ops.METRIC_MODELS_METRIC_REMOVE, {'project_id': project_id, 'metric_name': metric_name, 'revision': revision}, project=project)
 
     def metric_update(
@@ -89,7 +89,7 @@ class MetricModelsResource(Resource):
         breakdowns: Any | None | Unset = UNSET,
         project: str | None = None,
     ) -> MetricEditOut:
-        """Put Metric. ``databurst metric-models metric-update``."""
+        """Change a metric. ``databurst metric-models metric-update``."""
         return self._call(_ops.METRIC_MODELS_METRIC_UPDATE, {'project_id': project_id, 'metric_name': metric_name, 'breakdowns': breakdowns, 'metric': metric, 'revision': revision}, project=project)
 
     def publish(
@@ -99,7 +99,7 @@ class MetricModelsResource(Resource):
         revision: int | None | Unset = UNSET,
         project: str | None = None,
     ) -> ModelVersionOut:
-        """Post Publish. ``databurst metric-models publish``."""
+        """Publish the metric models. ``databurst metric-models publish``."""
         return self._call(_ops.METRIC_MODELS_PUBLISH, {'project_id': project_id, 'revision': revision}, project=project)
 
     def push(
@@ -110,7 +110,7 @@ class MetricModelsResource(Resource):
         revision: int | None | Unset = UNSET,
         project: str | None = None,
     ) -> ModelVersionOut:
-        """Put Draft. ``databurst metric-models push``."""
+        """Save the metric models draft. ``databurst metric-models push``."""
         return self._call(_ops.METRIC_MODELS_PUSH, {'project_id': project_id, 'revision': revision, 'yaml': yaml}, project=project)
 
     def set_breakdowns(
@@ -122,7 +122,7 @@ class MetricModelsResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> MetricEditOut:
-        """Put Breakdowns. ``databurst metric-models set-breakdowns``."""
+        """Set a table's breakdowns. ``databurst metric-models set-breakdowns``."""
         return self._call(_ops.METRIC_MODELS_SET_BREAKDOWNS, {'project_id': project_id, 'table': table, 'breakdowns': breakdowns, 'revision': revision}, project=project)
 
     def show_draft(

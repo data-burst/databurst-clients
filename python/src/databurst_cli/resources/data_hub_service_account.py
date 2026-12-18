@@ -26,7 +26,7 @@ class DataHubServiceAccountResource(Resource):
         project: str | None = None,
         idempotency_key: str | None = None,
     ) -> ServiceAccountOut:
-        """Create Service Account. ``databurst data-hub-service-account create``."""
+        """Create a service account. ``databurst data-hub-service-account create``."""
         return self._call(_ops.DATA_HUB_SERVICE_ACCOUNT_CREATE, {'project_id': project_id, 'description': description, 'name': name, 'role_ids': role_ids}, project=project, idempotency_key=idempotency_key)
 
     def delete(
@@ -36,7 +36,7 @@ class DataHubServiceAccountResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> None:
-        """Delete Service Account. ``databurst data-hub-service-account delete``."""
+        """Delete a service account. ``databurst data-hub-service-account delete``."""
         return self._call(_ops.DATA_HUB_SERVICE_ACCOUNT_DELETE, {'project_id': project_id, 'service_account_id': service_account_id}, project=project)
 
     def list(
@@ -57,5 +57,5 @@ class DataHubServiceAccountResource(Resource):
         name: str | None | Unset = UNSET,
         project: str | None = None,
     ) -> ServiceAccountOut:
-        """Update Service Account. ``databurst data-hub-service-account update``."""
+        """Change a service account. ``databurst data-hub-service-account update``."""
         return self._call(_ops.DATA_HUB_SERVICE_ACCOUNT_UPDATE, {'project_id': project_id, 'service_account_id': service_account_id, 'description': description, 'name': name}, project=project)

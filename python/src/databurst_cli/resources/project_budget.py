@@ -34,5 +34,5 @@ class ProjectBudgetResource(Resource):
         limit: int | None | Unset = UNSET,
         project: str | None = None,
     ) -> ProjectBudgetsView:
-        """Put Budget. ``databurst project-budget set``."""
+        """Set a project's budget. ``databurst project-budget set``."""
         return self._call(_ops.PROJECT_BUDGET_SET, {'project_id': project_id, 'confirm_pause': confirm_pause, 'limit': limit, 'meter': meter}, project=project)

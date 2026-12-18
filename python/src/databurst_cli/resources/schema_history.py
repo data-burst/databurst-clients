@@ -24,7 +24,7 @@ class SchemaHistoryResource(Resource):
         pipe_uuid: str,
         idempotency_key: str | None = None,
     ) -> SchemaHistoryResponse:
-        """Create Schema History. ``databurst schema-history create``."""
+        """Record a schema change. ``databurst schema-history create``."""
         return self._call(_ops.SCHEMA_HISTORY_CREATE, {'ddl': ddl, 'pipe_uuid': pipe_uuid}, idempotency_key=idempotency_key)
 
     def get(

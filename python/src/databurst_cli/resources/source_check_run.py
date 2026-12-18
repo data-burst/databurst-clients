@@ -50,7 +50,7 @@ class SourceCheckRunResource(Resource):
         project: str | None = None,
         idempotency_key: str | None = None,
     ) -> CheckRunResponse:
-        """Source Check Run Start. ``databurst source-check-run start``."""
+        """Check a source's connection. ``databurst source-check-run start``."""
         return self._call(_ops.SOURCE_CHECK_RUN_START, {'active_probes': active_probes, 'config': config, 'name': name, 'password': password, 'setup_id': setup_id, 'source_id': source_id, 'source_type': source_type}, project=project, idempotency_key=idempotency_key)
 
     def tables(

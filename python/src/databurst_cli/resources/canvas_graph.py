@@ -34,5 +34,5 @@ class CanvasGraphResource(Resource):
         x_realtime_conn_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> ProjectGraphOut:
-        """Save Graph. ``databurst canvas-graph put``."""
+        """Save the canvas. ``databurst canvas-graph put``."""
         return self._call(_ops.CANVAS_GRAPH_PUT, {'project_id': project_id, 'X-Realtime-Conn-Id': x_realtime_conn_id, 'graph': graph, 'revision': revision}, project=project)

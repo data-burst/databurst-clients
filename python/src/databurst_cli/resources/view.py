@@ -33,5 +33,5 @@ class ViewResource(Resource):
         *,
         view: str,
     ) -> ViewSelectOut:
-        """Put My View. ``databurst view select``."""
+        """Choose my view. ``databurst view select``."""
         return self._call(_ops.VIEW_SELECT, {'view': view})

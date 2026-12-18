@@ -27,7 +27,7 @@ class DqRuleResource(Resource):
         is_temporal_table: bool | Unset = UNSET,
         idempotency_key: str | None = None,
     ) -> CompletenessRuleCreated:
-        """Create Completeness Rule. ``databurst dq-rule create``."""
+        """Add a completeness rule. ``databurst dq-rule create``."""
         return self._call(_ops.DQ_RULE_CREATE, {'cadence_unit': cadence_unit, 'cadence_window_size': cadence_window_size, 'datetime_column': datetime_column, 'is_temporal_table': is_temporal_table, 'pipe_uuid': pipe_uuid, 'schedule_interval': schedule_interval}, idempotency_key=idempotency_key)
 
     def dag(

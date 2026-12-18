@@ -25,7 +25,7 @@ class DataHubAccessRoleResource(Resource):
         project: str | None = None,
         idempotency_key: str | None = None,
     ) -> AccessRoleOut:
-        """Create Role. ``databurst data-hub-access-role create``."""
+        """Create a data hub role. ``databurst data-hub-access-role create``."""
         return self._call(_ops.DATA_HUB_ACCESS_ROLE_CREATE, {'project_id': project_id, 'description': description, 'name': name}, project=project, idempotency_key=idempotency_key)
 
     def delete(
@@ -35,7 +35,7 @@ class DataHubAccessRoleResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> None:
-        """Delete Role. ``databurst data-hub-access-role delete``."""
+        """Delete a data hub role. ``databurst data-hub-access-role delete``."""
         return self._call(_ops.DATA_HUB_ACCESS_ROLE_DELETE, {'project_id': project_id, 'role_id': role_id}, project=project)
 
     def get_metrics(
@@ -86,7 +86,7 @@ class DataHubAccessRoleResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> RoleMetricsOut:
-        """Put Metric Grant. ``databurst data-hub-access-role set-metrics``."""
+        """Choose the metrics a data hub role reads. ``databurst data-hub-access-role set-metrics``."""
         return self._call(_ops.DATA_HUB_ACCESS_ROLE_SET_METRICS, {'project_id': project_id, 'role_id': role_id, 'metrics': metrics, 'mode': mode, 'revision': revision}, project=project)
 
     def set_rules(
@@ -98,7 +98,7 @@ class DataHubAccessRoleResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> AccessRoleOut:
-        """Put Rules. ``databurst data-hub-access-role set-rules``."""
+        """Set a data hub role's rules. ``databurst data-hub-access-role set-rules``."""
         return self._call(_ops.DATA_HUB_ACCESS_ROLE_SET_RULES, {'project_id': project_id, 'role_id': role_id, 'revision': revision, 'rules': rules}, project=project)
 
     def set_scope_mode(
@@ -110,7 +110,7 @@ class DataHubAccessRoleResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> AccessRoleOut:
-        """Set Scope Mode. ``databurst data-hub-access-role set-scope-mode``."""
+        """Choose what a data hub role reaches. ``databurst data-hub-access-role set-scope-mode``."""
         return self._call(_ops.DATA_HUB_ACCESS_ROLE_SET_SCOPE_MODE, {'project_id': project_id, 'role_id': role_id, 'revision': revision, 'scope_mode': scope_mode}, project=project)
 
     def update(
@@ -123,5 +123,5 @@ class DataHubAccessRoleResource(Resource):
         name: str | None | Unset = UNSET,
         project: str | None = None,
     ) -> AccessRoleOut:
-        """Update Role. ``databurst data-hub-access-role update``."""
+        """Change a data hub role. ``databurst data-hub-access-role update``."""
         return self._call(_ops.DATA_HUB_ACCESS_ROLE_UPDATE, {'project_id': project_id, 'role_id': role_id, 'description': description, 'name': name, 'revision': revision}, project=project)

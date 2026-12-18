@@ -24,7 +24,7 @@ class ConnectLinkResource(Resource):
         project: str | None = None,
         idempotency_key: str | None = None,
     ) -> ConnectLinkCreated:
-        """Post Connect Link. ``databurst connect-link create``."""
+        """Create a link to connect a source. ``databurst connect-link create``."""
         return self._call(_ops.CONNECT_LINK_CREATE, {'app': app, 'project_id': project_id}, project=project, idempotency_key=idempotency_key)
 
     def get(

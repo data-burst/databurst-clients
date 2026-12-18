@@ -38,7 +38,7 @@ class AlertingWebhookResource(Resource):
         webhook_uuid: str,
         project: str | None = None,
     ) -> None:
-        """Delete Alerting Webhook. ``databurst alerting-webhook delete``."""
+        """Delete an alert webhook. ``databurst alerting-webhook delete``."""
         return self._call(_ops.ALERTING_WEBHOOK_DELETE, {'webhook_uuid': webhook_uuid}, project=project)
 
     def get(
@@ -66,7 +66,7 @@ class AlertingWebhookResource(Resource):
         tags: list[str] | Unset = UNSET,
         project: str | None = None,
     ) -> None:
-        """Notify. ``databurst alerting-webhook notify``."""
+        """Send an alert to the webhooks. ``databurst alerting-webhook notify``."""
         return self._call(_ops.ALERTING_WEBHOOK_NOTIFY, {'tags': tags, 'body': body, 'title': title}, project=project)
 
     def update(

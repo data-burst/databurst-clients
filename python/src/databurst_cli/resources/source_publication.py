@@ -24,7 +24,7 @@ class SourcePublicationResource(Resource):
         publication_mode: str,
         project: str | None = None,
     ) -> CheckRunResponse:
-        """Source Publication Check. ``databurst source-publication check``."""
+        """Check a source's publication. ``databurst source-publication check``."""
         return self._call(_ops.SOURCE_PUBLICATION_CHECK, {'source_uuid': source_uuid, 'publication_mode': publication_mode}, project=project)
 
     def get(
@@ -43,5 +43,5 @@ class SourcePublicationResource(Resource):
         publication_mode: str,
         project: str | None = None,
     ) -> ConnectedSourceResponse:
-        """Source Publication Set. ``databurst source-publication set``."""
+        """Set a source's publication. ``databurst source-publication set``."""
         return self._call(_ops.SOURCE_PUBLICATION_SET, {'source_uuid': source_uuid, 'publication_mode': publication_mode}, project=project)

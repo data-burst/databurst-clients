@@ -40,7 +40,7 @@ Usage: `databurst alerting-webhook create [OPTIONS]`
 
 ### databurst alerting-webhook delete
 
-Delete Alerting Webhook
+Delete an alert webhook
 
 Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
 
@@ -291,7 +291,7 @@ Usage: `databurst announcement list [OPTIONS]`
 
 ### databurst announcement mark-all-read
 
-Mark All Announcements Read
+Mark all announcements read
 
 ```
 Examples:
@@ -309,7 +309,7 @@ Usage: `databurst announcement mark-all-read [OPTIONS]`
 
 ### databurst announcement mark-read
 
-Mark Announcement Read
+Mark an announcement read
 
 ```
 Examples:
@@ -328,7 +328,7 @@ Usage: `databurst announcement mark-read ANNOUNCEMENT_UUID [OPTIONS]`
 
 ### databurst announcement mark-unread
 
-Mark Announcement Unread
+Mark an announcement unread
 
 ```
 Examples:
@@ -732,7 +732,7 @@ Usage: `databurst block list [OPTIONS]`
 
 ### databurst canvas activate
 
-Activate
+Activate items on the canvas
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -825,7 +825,7 @@ Usage: `databurst canvas-graph get [PROJECT_ID] [OPTIONS]`
 
 ### databurst canvas-graph put
 
-Save Graph
+Save the canvas
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -2977,7 +2977,7 @@ Usage: `databurst dq-result list RULE_UUID [OPTIONS]`
 
 ### databurst dq-rule create
 
-Create Completeness Rule
+Add a completeness rule
 
 ```
 Examples:
@@ -3094,7 +3094,7 @@ Usage: `databurst elt-model create [OPTIONS]`
 
 ### databurst elt-model delete
 
-Delete Model
+Delete a model
 
 Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
 
@@ -3178,7 +3178,7 @@ Usage: `databurst elt-model list [OPTIONS]`
 
 ### databurst elt-model move
 
-Move Model
+Move a model to a folder
 
 ```
 Examples:
@@ -3252,7 +3252,7 @@ Usage: `databurst elt-model rebuild MODEL_ID [OPTIONS]`
 
 ### databurst elt-model rename
 
-Rename Model
+Rename a model
 
 Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
 
@@ -3295,7 +3295,7 @@ Usage: `databurst elt-model run MODEL_ID [OPTIONS]`
 
 ### databurst elt-model save
 
-Save Model
+Save a model
 
 Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
 
@@ -3453,7 +3453,7 @@ Usage: `databurst elt-model-version list MODEL_ID [OPTIONS]`
 
 ### databurst elt-model-version restore
 
-Restore Version
+Restore a model version
 
 Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
 
@@ -6307,7 +6307,7 @@ Usage: `databurst pipe move PIPE_UUID [OPTIONS]`
 
 ### databurst pipe pause
 
-Pause Pipe
+Pause a pipe
 
 Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
 
@@ -6984,7 +6984,7 @@ Usage: `databurst project my-access [PROJECT_ID] [OPTIONS]`
 
 ### databurst project update
 
-Update Project
+Change a project
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -7130,7 +7130,7 @@ Usage: `databurst project-member people [PROJECT_ID] [OPTIONS]`
 
 ### databurst project-member remove
 
-Remove Member
+Remove a member from a project
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -7180,7 +7180,7 @@ Usage: `databurst project-member search [PROJECT_ID] [OPTIONS]`
 
 ### databurst project-member set
 
-Put Member
+Add or change a project member
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -7256,7 +7256,7 @@ Usage: `databurst project-privilege list [PROJECT_ID] [OPTIONS]`
 
 ### databurst project-privilege revoke
 
-Revoke Privilege
+Take a privilege from a project member
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -7572,7 +7572,7 @@ Usage: `databurst schema-change state [OPTIONS]`
 
 ### databurst schema-history create
 
-Create Schema History
+Record a schema change
 
 ```
 Examples:
@@ -9880,7 +9880,7 @@ Usage: `databurst view select [OPTIONS]`
 
 ### databurst workflow create event
 
-Create Workflow
+Create a workflow
 
 Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
 
@@ -9908,7 +9908,7 @@ Usage: `databurst workflow create event [OPTIONS]`
 
 ### databurst workflow create schedule
 
-Create Workflow
+Create a workflow
 
 Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
 
@@ -10012,7 +10012,7 @@ Usage: `databurst workflow pause WORKFLOW_ID [OPTIONS]`
 
 ### databurst workflow resume
 
-Resume Workflow
+Resume a workflow
 
 ```
 Examples:

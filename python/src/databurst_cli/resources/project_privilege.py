@@ -24,7 +24,7 @@ class ProjectPrivilegeResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> MemberPrivilege:
-        """Grant Privilege. ``databurst project-privilege grant``."""
+        """Give a project member a privilege. ``databurst project-privilege grant``."""
         return self._call(_ops.PROJECT_PRIVILEGE_GRANT, {'project_id': project_id, 'user_id': user_id, 'privilege': privilege}, project=project)
 
     def list(
@@ -44,5 +44,5 @@ class ProjectPrivilegeResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> None:
-        """Revoke Privilege. ``databurst project-privilege revoke``."""
+        """Take a privilege from a project member. ``databurst project-privilege revoke``."""
         return self._call(_ops.PROJECT_PRIVILEGE_REVOKE, {'project_id': project_id, 'user_id': user_id, 'privilege': privilege}, project=project)

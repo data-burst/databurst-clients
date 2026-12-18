@@ -850,6 +850,7 @@ class ErrorCode(OpenStrEnum):
     MCP_WRITE_OUTCOME_UNKNOWN = 'mcp_write_outcome_unknown'
     MCP_UPSTREAM_UNAVAILABLE = 'mcp_upstream_unavailable'
     MCP_ANSWER_UNREADABLE = 'mcp_answer_unreadable'
+    MCP_TOOL_NOT_OFFERED = 'mcp_tool_not_offered'
 
 
 class FreshnessState(OpenStrEnum):

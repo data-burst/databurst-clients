@@ -25,7 +25,7 @@ class AnnouncementResource(Resource):
         return self._call(_ops.ANNOUNCEMENT_LIST, {'locale': locale})
 
     def mark_all_read(self) -> None:
-        """Mark All Announcements Read. ``databurst announcement mark-all-read``."""
+        """Mark all announcements read. ``databurst announcement mark-all-read``."""
         return self._call(_ops.ANNOUNCEMENT_MARK_ALL_READ, {})
 
     def mark_read(
@@ -33,7 +33,7 @@ class AnnouncementResource(Resource):
         *,
         announcement_uuid: str,
     ) -> None:
-        """Mark Announcement Read. ``databurst announcement mark-read``."""
+        """Mark an announcement read. ``databurst announcement mark-read``."""
         return self._call(_ops.ANNOUNCEMENT_MARK_READ, {'announcement_uuid': announcement_uuid})
 
     def mark_unread(
@@ -41,5 +41,5 @@ class AnnouncementResource(Resource):
         *,
         announcement_uuid: str,
     ) -> None:
-        """Mark Announcement Unread. ``databurst announcement mark-unread``."""
+        """Mark an announcement unread. ``databurst announcement mark-unread``."""
         return self._call(_ops.ANNOUNCEMENT_MARK_UNREAD, {'announcement_uuid': announcement_uuid})

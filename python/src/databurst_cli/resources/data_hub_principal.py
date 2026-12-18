@@ -24,7 +24,7 @@ class DataHubPrincipalResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> PrincipalStateOut:
-        """Disable Principal. ``databurst data-hub-principal disable``."""
+        """Turn off a data hub login. ``databurst data-hub-principal disable``."""
         return self._call(_ops.DATA_HUB_PRINCIPAL_DISABLE, {'project_id': project_id, 'principal_id': principal_id, 'reason': reason}, project=project)
 
     def enable(
@@ -34,7 +34,7 @@ class DataHubPrincipalResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> PrincipalStateOut:
-        """Enable Principal. ``databurst data-hub-principal enable``."""
+        """Turn on a data hub login. ``databurst data-hub-principal enable``."""
         return self._call(_ops.DATA_HUB_PRINCIPAL_ENABLE, {'project_id': project_id, 'principal_id': principal_id}, project=project)
 
     def list(self) -> DataHubPrincipalListResponse:

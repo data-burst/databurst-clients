@@ -39,7 +39,7 @@ class DataHubServiceAccountCredentialResource(Resource):
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> None:
-        """Delete Service Credential. ``databurst data-hub-service-account-credential delete``."""
+        """Delete a service account credential. ``databurst data-hub-service-account-credential delete``."""
         return self._call(_ops.DATA_HUB_SERVICE_ACCOUNT_CREDENTIAL_DELETE, {'project_id': project_id, 'service_account_id': service_account_id, 'principal_id': principal_id}, project=project)
 
     def list(
@@ -74,5 +74,5 @@ class DataHubServiceAccountCredentialResource(Resource):
         valid_until: str | None | Unset = UNSET,
         project: str | None = None,
     ) -> LoginOut:
-        """Update Service Credential. ``databurst data-hub-service-account-credential update``."""
+        """Change a service account credential. ``databurst data-hub-service-account-credential update``."""
         return self._call(_ops.DATA_HUB_SERVICE_ACCOUNT_CREDENTIAL_UPDATE, {'project_id': project_id, 'service_account_id': service_account_id, 'principal_id': principal_id, 'allowed_hosts': allowed_hosts, 'valid_until': valid_until}, project=project)

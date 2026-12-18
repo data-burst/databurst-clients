@@ -25,5 +25,5 @@ class OrgResource(Resource):
         *,
         organization: str,
     ) -> ActiveOrgResponse:
-        """Put Active Org. ``databurst org switch``."""
+        """Switch my organization. ``databurst org switch``."""
         return self._call(_ops.ORG_SWITCH, {'organization': organization})
