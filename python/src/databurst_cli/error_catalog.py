@@ -212,8 +212,8 @@ LOCAL_CODES: dict[str, LocalCode] = {
         7,
         "do_first",
         "none",
-        "This builder state was saved by another client or graph schema version: pull the draft again and redo "
-        "its changes.",
+        "This builder state was saved by another client or graph schema version, or is damaged: pull the draft "
+        "again and redo its changes.",
     ),
     "unsupported_product": LocalCode(
         7, "ask_human", "none", "This server runs Databurst for Shopify, which the CLI does not support."

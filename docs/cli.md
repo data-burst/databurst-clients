@@ -108,7 +108,8 @@ with Databurst.from_profile() as client:
 - `state()` answers what the builder holds as JSON: `clients_version`, `schema_version`, the `document` (the
   draft read and the program's items over it) and the `checks` of each previewed node, with the node as the
   preview counted it. `GraphBuilder.restore(state, client)` rebuilds it, in another process too; a state from
-  another clients or graph schema version is refused with `graph_state_mismatch`, and the program pulls again.
+  another clients or graph schema version, or a damaged one, is refused with `graph_state_mismatch`, and the
+  program pulls again.
   A preview started and not collected is not kept: start it again after a restore.
 - Every call names the project and data hub the pull resolved. Once `save()` succeeds the builder is spent:
   every further call or write is refused, and the program pulls again.

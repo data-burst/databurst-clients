@@ -29,10 +29,12 @@ from typing import TYPE_CHECKING, Any, Protocol, get_args
 from pydantic import BaseModel, ValidationError
 
 from databurst_cli.errors import (
+    DataburstError,
     DataburstResponseInvalid,
     DataburstStateMismatch,
     DataburstUnknownCodeError,
     DataburstUsageError,
+    DataburstWaitError,
     api_error,
 )
 from databurst_cli.graph_document import document_problems
@@ -66,6 +68,7 @@ from databurst_cli.models.shared import (
 )
 from databurst_cli.operation import Response
 from databurst_cli.operations import graph as graph_ops
+from databurst_cli.operations import graph_preview as graph_preview_ops
 from databurst_cli.resource import call_values
 from databurst_cli.version import CLIENT_VERSION
 
@@ -573,12 +576,22 @@ class GraphBuilder:
         Each counted node's checks are kept for ``save``, with the node as counted; a preview that fails keeps
         none. A preview already running is ``graph_preview_running``: the builder does not wait for it.
         """
-        preview_id = self.start_preview()
-        waited = self._previews().get(preview_id=preview_id, project=self.project, wait=True, timeout=timeout)
+        started = self._start()
+        try:
+            waited = self._previews().get(
+                preview_id=started.preview_id, project=self.project, wait=True, timeout=timeout
+            )
+        except DataburstError as exc:
+            # The preview did start: the caller keeps its answer to collect or report it.
+            exc.result = started
+            raise
         return self._record(GraphPreviewOut.model_validate(waited.wait.status), self._collected())
 
     def start_preview(self) -> str:
         """Start counting the added and changed items as ``preview`` does, and answer the preview's id at once."""
+        return self._start().preview_id
+
+    def _start(self) -> GraphPreviewOut:
         self._checked_document()
         nodes, edges = self._changed()
         if not nodes and not edges:
@@ -589,7 +602,7 @@ class GraphBuilder:
             "preview", body=CandidatesPreview(of="candidates", revision=self.revision, nodes=nodes, edges=edges)
         )
         self._started = (started.preview_id, {node.id: _rule(node) for node in nodes})
-        return started.preview_id
+        return started
 
     def collect_preview(self, preview_id: str) -> Previewed | PreviewRunning:
         """
@@ -606,6 +619,13 @@ class GraphBuilder:
         answer = self._previews().get(preview_id=preview_id, project=self.project)
         if answer.status == "running":
             return PreviewRunning(preview_id, answer.started_at, answer.deadline_at)
+        if answer.status not in {"done", "failed"}:
+            raise DataburstWaitError(
+                f"{graph_preview_ops.GRAPH_PREVIEW_GET.command}: status is {str(answer.status)!r}, "
+                "a state this CLI does not know",
+                code="unexpected_wait_state",
+                details={"state": str(answer.status)},
+            )
         counted_as = self._collected()
         if answer.status == "failed":
             details = {"preview_id": preview_id, "cause": answer.cause}
@@ -641,7 +661,7 @@ class GraphBuilder:
 
     @classmethod
     def restore(cls, state: dict[str, Any], client: Databurst | None) -> GraphBuilder:
-        """The builder ``state()`` kept; a state from another clients or graph schema version is refused."""
+        """The builder ``state()`` kept; a damaged state, or one from another clients or schema version, is refused."""
         versions = {"clients_version": CLIENT_VERSION, "schema_version": SCHEMA_VERSION}
         if any(state.get(key) != value for key, value in versions.items()):
             raise DataburstStateMismatch(
@@ -649,18 +669,23 @@ class GraphBuilder:
                 f"{state.get('schema_version')}; this is clients {CLIENT_VERSION} with schema {SCHEMA_VERSION}",
                 details={key: state.get(key) for key in versions} | {f"expected_{k}": v for k, v in versions.items()},
             )
-        document = state["document"]
-        parsed = GraphDraftPush.model_validate({key: document[key] for key in GraphDocument.model_fields})
-        builder = cls(
-            client,
-            revision=parsed.revision,
-            project=document["project"],
-            data_hub=document["data_hub"],
-            nodes=parsed.nodes,
-            edges=parsed.edges,
-        )
-        builder._read = document["read"]
-        builder._previewed = {node: (kept["rule"], kept["check_ids"]) for node, kept in state["checks"].items()}
+        try:
+            document = state["document"]
+            parsed = GraphDraftPush.model_validate({key: document[key] for key in GraphDocument.model_fields})
+            builder = cls(
+                client,
+                revision=parsed.revision,
+                project=document["project"],
+                data_hub=document["data_hub"],
+                nodes=parsed.nodes,
+                edges=parsed.edges,
+            )
+            builder._read = dict(document["read"])
+            builder._previewed = {node: (kept["rule"], kept["check_ids"]) for node, kept in state["checks"].items()}
+        except (KeyError, TypeError, AttributeError, ValueError) as exc:
+            raise DataburstStateMismatch(
+                f"the builder state is damaged ({type(exc).__name__}: {exc})", details={"error": type(exc).__name__}
+            ) from None
         return builder
 
     def _collected(self) -> dict[str, dict[str, Any]]:

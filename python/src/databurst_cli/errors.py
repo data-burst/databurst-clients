@@ -213,7 +213,7 @@ class DataburstNotReady(DataburstError):
 
 
 class DataburstStateMismatch(DataburstError):
-    """A saved graph builder state from another clients or schema version; ``details`` names both sides."""
+    """A saved graph builder state from another clients or schema version, or a damaged one."""
 
     code = "graph_state_mismatch"
 
