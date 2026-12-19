@@ -134,6 +134,14 @@ class DataHubErrorCode(OpenStrEnum):
     UNKNOWN = 'unknown'
 
 
+class DeliveryOutcome(OpenStrEnum):
+    DELIVERED = 'delivered'
+    REFUSED = 'refused'
+    PENDING = 'pending'
+    TABLES_UNKNOWN = 'tables_unknown'
+    HUBS_SPAN = 'hubs_span'
+
+
 class ErrorCode(OpenStrEnum):
     REQUEST_INVALID = 'request_invalid'
     TOKEN_INVALID = 'token_invalid'
@@ -783,6 +791,7 @@ class ErrorCode(OpenStrEnum):
     SANDBOX_LOST = 'sandbox_lost'
     SANDBOX_UNAVAILABLE = 'sandbox_unavailable'
     APPROVAL_STALE = 'approval_stale'
+    PROPOSED_WORKFLOW_UNREADABLE = 'proposed_workflow_unreadable'
     PLAN_CANCELLED = 'plan_cancelled'
     APPROVAL_INTERRUPTED = 'approval_interrupted'
     TURN_IN_PROGRESS = 'turn_in_progress'
@@ -844,6 +853,8 @@ class ErrorCode(OpenStrEnum):
     WORKFLOW_DEFAULT_BRANCH_MISSING = 'workflow_default_branch_missing'
     WORKFLOW_RUN_AS_NOT_A_PERSON = 'workflow_run_as_not_a_person'
     WORKFLOW_NODE_FEATURE_OFF = 'workflow_node_feature_off'
+    WORKFLOW_REVISION_CONFLICT = 'workflow_revision_conflict'
+    WORKFLOW_RECIPIENT_NOT_READER = 'workflow_recipient_not_reader'
     AGENT_NODE_SPEND_GATE = 'agent_node_spend_gate'
     AGENT_NODE_IN_PROGRESS = 'agent_node_in_progress'
     MCP_ORG_NOT_READY = 'mcp_org_not_ready'
@@ -1024,6 +1035,7 @@ class MeasureType(OpenStrEnum):
 
 class MenuKey(OpenStrEnum):
     HOME = 'home'
+    WORKFLOWS = 'workflows'
     SOURCES = 'sources'
     DATA_HUBS = 'data-hubs'
     BUSINESS_GRAPH = 'business-graph'
@@ -1184,6 +1196,12 @@ class ReadMode(OpenStrEnum):
     BATCH = 'batch'
 
 
+class RecipientsKind(OpenStrEnum):
+    OWNER = 'owner'
+    MEMBERS = 'members'
+    PROJECT_READERS = 'project_readers'
+
+
 class ReconcileState(OpenStrEnum):
     APPLYING = 'applying'
     APPLIED = 'applied'
@@ -1209,6 +1227,13 @@ class RowFilterOp(OpenStrEnum):
     GTE = 'gte'
     IS_NULL = 'is_null'
     IS_NOT_NULL = 'is_not_null'
+
+
+class RunAsPermission(OpenStrEnum):
+    READ_DATA = 'read_data'
+    DELIVER = 'deliver'
+    BUILD_MODELS = 'build_models'
+    RUN_PIPES = 'run_pipes'
 
 
 class SmtMaskTypeV2(OpenStrEnum):
@@ -1293,6 +1318,14 @@ class SyncMode(OpenStrEnum):
     INCREMENTAL_APPEND = 'incremental_append'
     FULL_REFRESH_OVERWRITE = 'full_refresh_overwrite'
     FULL_REFRESH_APPEND = 'full_refresh_append'
+
+
+class TablesReadCertainty(OpenStrEnum):
+    NONE = 'none'
+    SCHEMA = 'schema'
+    EXACT = 'exact'
+    OVER = 'over'
+    UNKNOWN = 'unknown'
 
 
 class CardChartFormat(OpenStrEnum):
@@ -1475,6 +1508,59 @@ class AnyOfOutput(ResponseModel):
 
 class AllOfOutput(ResponseModel):
     all: list[RowCondition | AllOfOutput | AnyOfOutput]
+
+
+class Fact(ResponseModel):
+    sources: list[str]
+    text: str
+
+
+class TableRead(ResponseModel):
+    data_hub_id: str
+    database: str | None = None
+    name: str
+
+
+class ProjectTables(ResponseModel):
+    project_id: str | None
+    tables: list[TableRead]
+
+
+class RunTables(ResponseModel):
+    by_project: list[ProjectTables]
+    calls: int
+    certainty: TablesReadCertainty
+    reasons: list[str]
+    tables: list[TableRead]
+
+
+class Usage(ResponseModel):
+    input_tokens: int
+    output_tokens: int
+
+
+class Digest(ResponseModel):
+    facts: list[Fact]
+    run_tables: RunTables | None = None
+    signals: dict[str, Any]
+    summary: str
+    tables_read: list[str]
+    usage: Usage
+
+
+class AttemptOut(ResponseModel):
+    attempt: int
+    attempt_id: str
+    claimed_at: datetime | None
+    digest: Digest | None
+    due_at: datetime
+    ended_at: datetime | None
+    error_type: str | None
+    generation: int
+    kind: str
+    node_id: str
+    retry_at: datetime | None
+    state: str
 
 
 class BackfillRunResponse(ResponseModel):
@@ -1827,11 +1913,23 @@ class DataHubAccessCapabilities(ResponseModel):
     row_filters: bool
 
 
+class DeliveryOut(ResponseModel):
+    node_id: str
+    outcome: DeliveryOutcome
+    recipient_id: str
+
+
 class DependentPipeView(ResponseModel):
     pipe_uuid: str
     schema_name: str = ''
     status: str = ''
     table_name: str = ''
+
+
+class EventTrigger(ResponseModel):
+    cooldown_s: int = 0
+    event_type: str
+    kind: Literal['event']
 
 
 class FolderOut(ResponseModel):
@@ -1850,6 +1948,17 @@ class GitOrigin(ResponseModel):
     line: int
     path: str
     short_commit: str
+
+
+class Node(ResponseModel):
+    config: dict[str, Any] | None = None
+    id: str
+    inputs: dict[str, str] | None = None
+    kind: str
+
+
+class Graph(ResponseModel):
+    nodes: list[Node]
 
 
 class GraphAsOf(ResponseModel):
@@ -2414,6 +2523,13 @@ class IssuedLoginOut(ResponseModel):
     valid_until: datetime | None
 
 
+class LastRun(ResponseModel):
+    ended_at: datetime | None
+    run_id: str
+    started_at: datetime
+    state: str
+
+
 class ReconcileOut(ResponseModel):
     applied_at: datetime | None
     consecutive_failures: int
@@ -2564,6 +2680,46 @@ class PublicDBResponse(ResponseModel):
     status_changed_at: datetime | None = None
     username: str
     uuid: str
+
+
+class Recipients(ResponseModel):
+    kind: RecipientsKind
+    member_ids: list[str] | None = None
+
+
+class ScheduleTrigger(ResponseModel):
+    cron: str
+    kind: Literal['schedule']
+    timezone: str
+
+
+class RunDetail(ResponseModel):
+    attempts: list[AttemptOut]
+    deliveries: list[DeliveryOut] | None
+    ended_at: datetime | None
+    graph: Graph
+    occurrences: int
+    results_withheld: bool
+    run_id: str
+    started_at: datetime
+    state: str
+    trigger: Annotated[EventTrigger | ScheduleTrigger, Field(discriminator='kind')] | None
+    version: int
+    workflow_id: str
+
+
+class RunOut(ResponseModel):
+    ended_at: datetime | None
+    occurrences: int
+    run_id: str
+    started_at: datetime
+    state: str
+    version: int
+    workflow_id: str
+
+
+class RunList(ResponseModel):
+    runs: list[RunOut]
 
 
 class SchemaHistoryResponse(ResponseModel):

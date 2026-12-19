@@ -2476,6 +2476,18 @@
       "title": "Node Id",
       "type": "string"
      },
+     "retry_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Retry At"
+     },
      "state": {
       "title": "State",
       "type": "string"
@@ -2492,7 +2504,8 @@
      "claimed_at",
      "ended_at",
      "digest",
-     "error_type"
+     "error_type",
+     "retry_at"
     ],
     "title": "AttemptOut",
     "type": "object"
@@ -4025,6 +4038,22 @@
     "title": "BudgetPut",
     "type": "object"
    },
+   "BuiltinList": {
+    "properties": {
+     "builtins": {
+      "items": {
+       "$ref": "#/components/schemas/BuiltinOut"
+      },
+      "title": "Builtins",
+      "type": "array"
+     }
+    },
+    "required": [
+     "builtins"
+    ],
+    "title": "BuiltinList",
+    "type": "object"
+   },
    "BuiltinOrigin": {
     "description": "The built-in a board was copied from, and which version of it.",
     "properties": {
@@ -4042,6 +4071,70 @@
      "version"
     ],
     "title": "BuiltinOrigin",
+    "type": "object"
+   },
+   "BuiltinOut": {
+    "properties": {
+     "graph": {
+      "$ref": "#/components/schemas/Graph"
+     },
+     "has_sent": {
+      "title": "Has Sent",
+      "type": "boolean"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "last_run": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LastRun"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "project_id": {
+      "title": "Project Id",
+      "type": "string"
+     },
+     "trigger": {
+      "$ref": "#/components/schemas/EventTrigger"
+     },
+     "version": {
+      "title": "Version",
+      "type": "integer"
+     },
+     "workflow_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workflow Id"
+     }
+    },
+    "required": [
+     "kind",
+     "name",
+     "version",
+     "trigger",
+     "graph",
+     "project_id",
+     "workflow_id",
+     "has_sent",
+     "last_run"
+    ],
+    "title": "BuiltinOut",
     "type": "object"
    },
    "CadenceUnit": {
@@ -5730,8 +5823,20 @@
    },
    "CheckWorkflowRequest": {
     "additionalProperties": false,
-    "description": "A create's or a save's body: a save sends no ``name``.",
+    "description": "A create's or a save's body: a save sends no ``name``, and the check ignores its ``base_version``.\n\nWith ``workflow_id`` (a save) or ``project_id`` (a create), the share and recipient refusals a save would meet are\nanswered too; the caller must read that workflow or project.",
     "properties": {
+     "base_version": {
+      "anyOf": [
+       {
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Base Version"
+     },
      "graph": {
       "$ref": "#/components/schemas/Graph"
      },
@@ -5756,6 +5861,30 @@
       "title": "Permissions",
       "type": "array"
      },
+     "project_id": {
+      "anyOf": [
+       {
+        "maxLength": 255,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Project Id"
+     },
+     "recipients": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Recipients"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Who its delivered items reach. Absent on a create: its owner alone; absent on a save: its current recipients."
+     },
      "trigger": {
       "discriminator": {
        "mapping": {
@@ -5773,6 +5902,19 @@
        }
       ],
       "title": "Trigger"
+     },
+     "workflow_id": {
+      "anyOf": [
+       {
+        "maxLength": 255,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workflow Id"
      }
     },
     "required": [
@@ -7250,6 +7392,17 @@
       "title": "Permissions",
       "type": "array"
      },
+     "recipients": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Recipients"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Who its delivered items reach. Absent on a create: its owner alone; absent on a save: its current recipients."
+     },
      "trigger": {
       "discriminator": {
        "mapping": {
@@ -8163,6 +8316,40 @@
     "title": "DeletedPagesOut",
     "type": "object"
    },
+   "DeliveryOut": {
+    "properties": {
+     "node_id": {
+      "title": "Node Id",
+      "type": "string"
+     },
+     "outcome": {
+      "$ref": "#/components/schemas/DeliveryOutcome"
+     },
+     "recipient_id": {
+      "title": "Recipient Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "node_id",
+     "recipient_id",
+     "outcome"
+    ],
+    "title": "DeliveryOut",
+    "type": "object"
+   },
+   "DeliveryOutcome": {
+    "description": "How one recipient's delivered item ended up.",
+    "enum": [
+     "delivered",
+     "refused",
+     "pending",
+     "tables_unknown",
+     "hubs_span"
+    ],
+    "title": "DeliveryOutcome",
+    "type": "string"
+   },
    "DependentPipePage": {
     "description": "A page of the pipelines depending on one source.\n\nField names match the pipes fleet list (`data`/`total`/`page`/`page_size`) so a client\ncan share one pagination helper across both.\n\nThere is no \"unavailable\" flag: when the pipeline service is unreachable the route\nanswers with an error, so a failed lookup never renders as an empty page.",
     "properties": {
@@ -8756,6 +8943,16 @@
       "maxItems": 50,
       "title": "Facts",
       "type": "array"
+     },
+     "run_tables": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RunTables"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "signals": {
       "additionalProperties": true,
@@ -9864,6 +10061,7 @@
      "sandbox_lost",
      "sandbox_unavailable",
      "approval_stale",
+     "proposed_workflow_unreadable",
      "plan_cancelled",
      "approval_interrupted",
      "turn_in_progress",
@@ -9925,6 +10123,8 @@
      "workflow_default_branch_missing",
      "workflow_run_as_not_a_person",
      "workflow_node_feature_off",
+     "workflow_revision_conflict",
+     "workflow_recipient_not_reader",
      "agent_node_spend_gate",
      "agent_node_in_progress",
      "mcp_org_not_ready",
@@ -9963,6 +10163,40 @@
      "event_type"
     ],
     "title": "EventTrigger",
+    "type": "object"
+   },
+   "EventType": {
+    "properties": {
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "topic": {
+      "title": "Topic",
+      "type": "string"
+     }
+    },
+    "required": [
+     "key",
+     "topic"
+    ],
+    "title": "EventType",
+    "type": "object"
+   },
+   "EventTypeCatalog": {
+    "properties": {
+     "event_types": {
+      "items": {
+       "$ref": "#/components/schemas/EventType"
+      },
+      "title": "Event Types",
+      "type": "array"
+     }
+    },
+    "required": [
+     "event_types"
+    ],
+    "title": "EventTypeCatalog",
     "type": "object"
    },
    "Explain": {
@@ -17904,6 +18138,44 @@
     "title": "KlaviyoConnectedConfig",
     "type": "object"
    },
+   "LastRun": {
+    "description": "A workflow's newest run.",
+    "properties": {
+     "ended_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ended At"
+     },
+     "run_id": {
+      "title": "Run Id",
+      "type": "string"
+     },
+     "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "run_id",
+     "state",
+     "started_at",
+     "ended_at"
+    ],
+    "title": "LastRun",
+    "type": "object"
+   },
    "LeftoverKind": {
     "enum": [
      "replication_slot",
@@ -18022,6 +18294,16 @@
     ],
     "title": "LinkedInPagesConnectedConfig",
     "type": "object"
+   },
+   "ListGroup": {
+    "description": "The list's group a workflow is shown under, for the caller who listed it.",
+    "enum": [
+     "yours",
+     "shared_with_you",
+     "members"
+    ],
+    "title": "ListGroup",
+    "type": "string"
    },
    "LivePreview": {
     "additionalProperties": false,
@@ -18369,6 +18651,15 @@
     ],
     "title": "MSSQLConnectedConfig",
     "type": "object"
+   },
+   "MadeBy": {
+    "description": "Who made a workflow version. ``supervisor`` is reserved for a run's supervisor; the database refuses it.",
+    "enum": [
+     "person",
+     "engine"
+    ],
+    "title": "MadeBy",
+    "type": "string"
    },
    "ManifestDraft": {
     "properties": {
@@ -18943,6 +19234,7 @@
     "description": "Every core menu item, in rail order. Shopify's rows and the footer rows (Settings, Docs) are not in it.",
     "enum": [
      "home",
+     "workflows",
      "sources",
      "data-hubs",
      "business-graph",
@@ -23265,7 +23557,7 @@
       "items": {
        "$ref": "#/components/schemas/MenuKey"
       },
-      "maxItems": 11,
+      "maxItems": 12,
       "title": "Main",
       "type": "array"
      },
@@ -23325,7 +23617,7 @@
       "items": {
        "$ref": "#/components/schemas/MenuKey"
       },
-      "maxItems": 11,
+      "maxItems": 12,
       "title": "Main",
       "type": "array"
      },
@@ -24824,7 +25116,8 @@
      "run_as_disabled",
      "run_as_demoted",
      "run_as_lost_project",
-     "project_deleted"
+     "project_deleted",
+     "saved_as_personal"
     ],
     "title": "PausedReason",
     "type": "string"
@@ -29382,6 +29675,36 @@
     "title": "ProjectPerson",
     "type": "object"
    },
+   "ProjectTables": {
+    "additionalProperties": false,
+    "description": "The tables a run read in one project.",
+    "properties": {
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Project Id"
+     },
+     "tables": {
+      "items": {
+       "$ref": "#/components/schemas/TableRead"
+      },
+      "title": "Tables",
+      "type": "array"
+     }
+    },
+    "required": [
+     "project_id",
+     "tables"
+    ],
+    "title": "ProjectTables",
+    "type": "object"
+   },
    "ProjectUpdate": {
     "properties": {
      "access": {
@@ -30394,6 +30717,47 @@
     "title": "RechargeConnectedConfig",
     "type": "object"
    },
+   "Recipients": {
+    "additionalProperties": false,
+    "description": "Who a workflow's delivered items reach; any kind but ``owner`` makes it a shared workflow.",
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/RecipientsKind"
+     },
+     "member_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "maxLength": 255,
+         "minLength": 1,
+         "type": "string"
+        },
+        "maxItems": 500,
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Member Ids"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "title": "Recipients",
+    "type": "object"
+   },
+   "RecipientsKind": {
+    "enum": [
+     "owner",
+     "members",
+     "project_readers"
+    ],
+    "title": "RecipientsKind",
+    "type": "string"
+   },
    "ReconcileOut": {
     "description": "How far the data hub has caught up; reconciles run per organization, so any pending change there is applying.",
     "properties": {
@@ -30446,6 +30810,63 @@
     ],
     "title": "Refresh",
     "type": "string"
+   },
+   "Refusal": {
+    "additionalProperties": true,
+    "description": "One refusal: the fields of the 4xx body a create or a save would answer, with its code's hint and action.",
+    "properties": {
+     "action": {
+      "enum": [
+       "retry",
+       "fix_and_retry",
+       "do_first",
+       "ask_human"
+      ],
+      "title": "Action",
+      "type": "string"
+     },
+     "code": {
+      "$ref": "#/components/schemas/ErrorCode"
+     },
+     "detail": {
+      "title": "Detail",
+      "type": "string"
+     },
+     "hint": {
+      "title": "Hint",
+      "type": "string"
+     },
+     "node_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Node Id"
+     },
+     "port": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Port"
+     }
+    },
+    "required": [
+     "detail",
+     "code",
+     "hint",
+     "action"
+    ],
+    "title": "Refusal",
+    "type": "object"
    },
    "RegistryManifestResponse": {
     "description": "``GET /registry``: which product this deployment is, its plugins, and the source settings a client needs.",
@@ -30847,6 +31268,20 @@
       "title": "Attempts",
       "type": "array"
      },
+     "deliveries": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/DeliveryOut"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deliveries"
+     },
      "ended_at": {
       "anyOf": [
        {
@@ -30859,9 +31294,16 @@
       ],
       "title": "Ended At"
      },
+     "graph": {
+      "$ref": "#/components/schemas/Graph"
+     },
      "occurrences": {
       "title": "Occurrences",
       "type": "integer"
+     },
+     "results_withheld": {
+      "title": "Results Withheld",
+      "type": "boolean"
      },
      "run_id": {
       "title": "Run Id",
@@ -30875,6 +31317,31 @@
      "state": {
       "title": "State",
       "type": "string"
+     },
+     "trigger": {
+      "anyOf": [
+       {
+        "discriminator": {
+         "mapping": {
+          "event": "#/components/schemas/EventTrigger",
+          "schedule": "#/components/schemas/ScheduleTrigger"
+         },
+         "propertyName": "kind"
+        },
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/EventTrigger"
+         },
+         {
+          "$ref": "#/components/schemas/ScheduleTrigger"
+         }
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trigger"
      },
      "version": {
       "title": "Version",
@@ -30893,7 +31360,11 @@
      "started_at",
      "ended_at",
      "occurrences",
-     "attempts"
+     "trigger",
+     "graph",
+     "results_withheld",
+     "attempts",
+     "deliveries"
     ],
     "title": "RunDetail",
     "type": "object"
@@ -30986,6 +31457,49 @@
     "title": "RunOut",
     "type": "object"
    },
+   "RunTables": {
+    "additionalProperties": false,
+    "description": "What a run's calls read so far: every session and turn of the run (``GetRunTables``).",
+    "properties": {
+     "by_project": {
+      "items": {
+       "$ref": "#/components/schemas/ProjectTables"
+      },
+      "title": "By Project",
+      "type": "array"
+     },
+     "calls": {
+      "title": "Calls",
+      "type": "integer"
+     },
+     "certainty": {
+      "$ref": "#/components/schemas/TablesReadCertainty"
+     },
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Reasons",
+      "type": "array"
+     },
+     "tables": {
+      "items": {
+       "$ref": "#/components/schemas/TableRead"
+      },
+      "title": "Tables",
+      "type": "array"
+     }
+    },
+    "required": [
+     "certainty",
+     "tables",
+     "by_project",
+     "reasons",
+     "calls"
+    ],
+    "title": "RunTables",
+    "type": "object"
+   },
    "SaveModelRequest": {
     "additionalProperties": false,
     "description": "A new version of the model's SQL and refresh, edited from ``base_version``.",
@@ -31016,6 +31530,18 @@
    "SaveWorkflowRequest": {
     "additionalProperties": false,
     "properties": {
+     "base_version": {
+      "anyOf": [
+       {
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Base Version"
+     },
      "graph": {
       "$ref": "#/components/schemas/Graph"
      },
@@ -31026,6 +31552,17 @@
       "maxItems": 4,
       "title": "Permissions",
       "type": "array"
+     },
+     "recipients": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Recipients"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Who its delivered items reach. Absent on a create: its owner alone; absent on a save: its current recipients."
      },
      "trigger": {
       "discriminator": {
@@ -33597,6 +34134,43 @@
     "title": "TableIssueView",
     "type": "object"
    },
+   "TableRead": {
+    "additionalProperties": false,
+    "description": "One table as the access policy names it (``AccessRuleSpec``'s data hub, built database and table).",
+    "properties": {
+     "data_hub_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Data Hub Id",
+      "type": "string"
+     },
+     "database": {
+      "anyOf": [
+       {
+        "maxLength": 255,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Database"
+     },
+     "name": {
+      "maxLength": 255,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "data_hub_id",
+     "name"
+    ],
+    "title": "TableRead",
+    "type": "object"
+   },
    "TableReadinessReport": {
     "description": "``GET /source/{uuid}/schemas/{schema}/tables/readiness``: every table's checks and one verdict.",
     "properties": {
@@ -33665,6 +34239,17 @@
     ],
     "title": "TableRef",
     "type": "object"
+   },
+   "TablesReadCertainty": {
+    "enum": [
+     "none",
+     "schema",
+     "exact",
+     "over",
+     "unknown"
+    ],
+    "title": "TablesReadCertainty",
+    "type": "string"
    },
    "TablesReadStatus": {
     "enum": [
@@ -34553,6 +35138,157 @@
     "title": "ValidationError",
     "type": "object"
    },
+   "VersionDetail": {
+    "properties": {
+     "author_id": {
+      "title": "Author Id",
+      "type": "string"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "graph": {
+      "$ref": "#/components/schemas/Graph"
+     },
+     "made_by": {
+      "$ref": "#/components/schemas/MadeBy"
+     },
+     "permissions": {
+      "items": {
+       "$ref": "#/components/schemas/RunAsPermission"
+      },
+      "title": "Permissions",
+      "type": "array"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "recipients": {
+      "$ref": "#/components/schemas/Recipients"
+     },
+     "trigger": {
+      "anyOf": [
+       {
+        "discriminator": {
+         "mapping": {
+          "event": "#/components/schemas/EventTrigger",
+          "schedule": "#/components/schemas/ScheduleTrigger"
+         },
+         "propertyName": "kind"
+        },
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/EventTrigger"
+         },
+         {
+          "$ref": "#/components/schemas/ScheduleTrigger"
+         }
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trigger"
+     },
+     "version": {
+      "title": "Version",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "version",
+     "author_id",
+     "created_at",
+     "made_by",
+     "reason",
+     "trigger",
+     "graph",
+     "permissions",
+     "recipients"
+    ],
+    "title": "VersionDetail",
+    "type": "object"
+   },
+   "VersionList": {
+    "properties": {
+     "versions": {
+      "items": {
+       "$ref": "#/components/schemas/VersionOut"
+      },
+      "title": "Versions",
+      "type": "array"
+     }
+    },
+    "required": [
+     "versions"
+    ],
+    "title": "VersionList",
+    "type": "object"
+   },
+   "VersionOut": {
+    "properties": {
+     "author_id": {
+      "title": "Author Id",
+      "type": "string"
+     },
+     "changes": {
+      "items": {
+       "enum": [
+        "trigger",
+        "steps",
+        "settings"
+       ],
+       "type": "string"
+      },
+      "title": "Changes",
+      "type": "array"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "made_by": {
+      "$ref": "#/components/schemas/MadeBy"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "version": {
+      "title": "Version",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "version",
+     "author_id",
+     "created_at",
+     "made_by",
+     "reason",
+     "changes"
+    ],
+    "title": "VersionOut",
+    "type": "object"
+   },
    "VersionPreview": {
     "additionalProperties": false,
     "properties": {
@@ -35031,7 +35767,7 @@
     "properties": {
      "workflows": {
       "items": {
-       "$ref": "#/components/schemas/WorkflowOut"
+       "$ref": "#/components/schemas/WorkflowListed"
       },
       "title": "Workflows",
       "type": "array"
@@ -35043,7 +35779,7 @@
     "title": "WorkflowList",
     "type": "object"
    },
-   "WorkflowOut": {
+   "WorkflowListed": {
     "properties": {
      "created_at": {
       "format": "date-time",
@@ -35052,6 +35788,19 @@
      },
      "graph": {
       "$ref": "#/components/schemas/Graph"
+     },
+     "group": {
+      "$ref": "#/components/schemas/ListGroup"
+     },
+     "last_run": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LastRun"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "name": {
       "title": "Name",
@@ -35104,6 +35853,9 @@
      "project_id": {
       "title": "Project Id",
       "type": "string"
+     },
+     "recipients": {
+      "$ref": "#/components/schemas/Recipients"
      },
      "run_as_id": {
       "title": "Run As Id",
@@ -35173,16 +35925,361 @@
      "taken_over_by",
      "taken_over_at",
      "permissions",
+     "recipients",
      "version",
      "trigger",
      "graph",
      "paused_at",
      "paused_reason",
      "paused_by",
+     "last_run",
+     "created_at",
+     "updated_at",
+     "group"
+    ],
+    "title": "WorkflowListed",
+    "type": "object"
+   },
+   "WorkflowOut": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "graph": {
+      "$ref": "#/components/schemas/Graph"
+     },
+     "last_run": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LastRun"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "owner_id": {
+      "title": "Owner Id",
+      "type": "string"
+     },
+     "paused_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paused At"
+     },
+     "paused_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paused By"
+     },
+     "paused_reason": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PausedReason"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "permissions": {
+      "items": {
+       "$ref": "#/components/schemas/RunAsPermission"
+      },
+      "title": "Permissions",
+      "type": "array"
+     },
+     "project_id": {
+      "title": "Project Id",
+      "type": "string"
+     },
+     "recipients": {
+      "$ref": "#/components/schemas/Recipients"
+     },
+     "run_as_id": {
+      "title": "Run As Id",
+      "type": "string"
+     },
+     "taken_over_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Taken Over At"
+     },
+     "taken_over_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Taken Over By"
+     },
+     "trigger": {
+      "discriminator": {
+       "mapping": {
+        "event": "#/components/schemas/EventTrigger",
+        "schedule": "#/components/schemas/ScheduleTrigger"
+       },
+       "propertyName": "kind"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/EventTrigger"
+       },
+       {
+        "$ref": "#/components/schemas/ScheduleTrigger"
+       }
+      ],
+      "title": "Trigger"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     },
+     "version": {
+      "title": "Version",
+      "type": "integer"
+     },
+     "workflow_id": {
+      "title": "Workflow Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "workflow_id",
+     "project_id",
+     "name",
+     "owner_id",
+     "run_as_id",
+     "taken_over_by",
+     "taken_over_at",
+     "permissions",
+     "recipients",
+     "version",
+     "trigger",
+     "graph",
+     "paused_at",
+     "paused_reason",
+     "paused_by",
+     "last_run",
      "created_at",
      "updated_at"
     ],
     "title": "WorkflowOut",
+    "type": "object"
+   },
+   "WorkflowRefusals": {
+    "description": "``/check?all=true``: every refusal, the first being the one a create or a save would answer.",
+    "properties": {
+     "refusals": {
+      "items": {
+       "$ref": "#/components/schemas/Refusal"
+      },
+      "title": "Refusals",
+      "type": "array"
+     },
+     "valid": {
+      "title": "Valid",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "valid",
+     "refusals"
+    ],
+    "title": "WorkflowRefusals",
+    "type": "object"
+   },
+   "WorkflowSaved": {
+    "description": "A save's, a pause's or a resume's answer.",
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "graph": {
+      "$ref": "#/components/schemas/Graph"
+     },
+     "last_run": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LastRun"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "owner_id": {
+      "title": "Owner Id",
+      "type": "string"
+     },
+     "paused_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paused At"
+     },
+     "paused_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paused By"
+     },
+     "paused_reason": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PausedReason"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "permissions": {
+      "items": {
+       "$ref": "#/components/schemas/RunAsPermission"
+      },
+      "title": "Permissions",
+      "type": "array"
+     },
+     "project_id": {
+      "title": "Project Id",
+      "type": "string"
+     },
+     "recipients": {
+      "$ref": "#/components/schemas/Recipients"
+     },
+     "run_as_changed": {
+      "title": "Run As Changed",
+      "type": "boolean"
+     },
+     "run_as_id": {
+      "title": "Run As Id",
+      "type": "string"
+     },
+     "taken_over_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Taken Over At"
+     },
+     "taken_over_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Taken Over By"
+     },
+     "trigger": {
+      "discriminator": {
+       "mapping": {
+        "event": "#/components/schemas/EventTrigger",
+        "schedule": "#/components/schemas/ScheduleTrigger"
+       },
+       "propertyName": "kind"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/EventTrigger"
+       },
+       {
+        "$ref": "#/components/schemas/ScheduleTrigger"
+       }
+      ],
+      "title": "Trigger"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     },
+     "version": {
+      "title": "Version",
+      "type": "integer"
+     },
+     "workflow_id": {
+      "title": "Workflow Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "workflow_id",
+     "project_id",
+     "name",
+     "owner_id",
+     "run_as_id",
+     "taken_over_by",
+     "taken_over_at",
+     "permissions",
+     "recipients",
+     "version",
+     "trigger",
+     "graph",
+     "paused_at",
+     "paused_reason",
+     "paused_by",
+     "last_run",
+     "created_at",
+     "updated_at",
+     "run_as_changed"
+    ],
+    "title": "WorkflowSaved",
     "type": "object"
    },
    "WriterKind": {
@@ -60270,7 +61367,7 @@
   },
   "/api/workflows": {
    "get": {
-    "description": "List the caller's own workflows of the project; a project admin gets everyone's.",
+    "description": "List the project's workflows the caller reads, each with its group: yours, shared with you, members'.",
     "operationId": "workflow_list",
     "responses": {
      "200": {
@@ -60407,10 +61504,291 @@
     ]
    }
   },
+  "/api/workflows/builtin": {
+   "get": {
+    "description": "List one built-in alert per kind the project can receive, including a kind that has not sent anything yet.",
+    "operationId": "workflow_builtin_list",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BuiltinList"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Builtins",
+    "tags": [
+     "workflows"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [
+      "kind",
+      "name",
+      "has_sent"
+     ],
+     "destructive": false,
+     "examples": [
+      "databurst workflow-builtin list"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "workflow-builtin",
+     "project": "header",
+     "verb": "list"
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/workflows/builtin/{kind}": {
+   "get": {
+    "operationId": "workflow_builtin_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "kind",
+      "required": true,
+      "schema": {
+       "title": "Kind",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BuiltinOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Builtin",
+    "tags": [
+     "workflows"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst workflow-builtin get elt.build_failed"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "workflow-builtin",
+     "project": "header",
+     "verb": "get"
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/workflows/builtin/{kind}/runs": {
+   "get": {
+    "description": "List the project's runs of this built-in alert, newest first.",
+    "operationId": "workflow_builtin_run_list",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "kind",
+      "required": true,
+      "schema": {
+       "title": "Kind",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunList"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Builtin Runs",
+    "tags": [
+     "workflows"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [
+      "run_id",
+      "version",
+      "state",
+      "started_at",
+      "ended_at"
+     ],
+     "destructive": false,
+     "examples": [
+      "databurst workflow-builtin-run list elt.build_failed"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "workflow-builtin-run",
+     "project": "header",
+     "verb": "list"
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/workflows/builtin/{kind}/runs/{run_id}": {
+   "get": {
+    "description": "One run with each step's attempts and what it wrote.",
+    "operationId": "workflow_builtin_run_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "kind",
+      "required": true,
+      "schema": {
+       "title": "Kind",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Builtin Run",
+    "tags": [
+     "workflows"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst workflow-builtin-run get elt.build_failed <run_id>"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "workflow-builtin-run",
+     "project": "header",
+     "verb": "get"
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
+   }
+  },
   "/api/workflows/check": {
    "post": {
-    "description": "Answer the refusal a create or a save of this body would meet for a graph rule; nothing is stored.",
+    "description": "Answer the refusal a create or a save of this body would meet for a graph rule; nothing is stored.\n\nWith ``all=true``, answer 200 with every refusal, the first being the one a create or a save would answer; naming\na workflow or a project adds the share and recipient refusals, for a caller who reads it.",
     "operationId": "workflow_check",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "all",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "All",
+       "type": "boolean"
+      }
+     }
+    ],
     "requestBody": {
      "content": {
       "application/json": {
@@ -60426,7 +61804,15 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/WorkflowCheck"
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/WorkflowCheck"
+          },
+          {
+           "$ref": "#/components/schemas/WorkflowRefusals"
+          }
+         ],
+         "title": "Response Workflow Check"
         }
        }
       },
@@ -60464,6 +61850,54 @@
      "kind": "exposed",
      "noun": "workflow",
      "verb": "check"
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/workflows/event-types": {
+   "get": {
+    "operationId": "workflow_event_type_list",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EventTypeCatalog"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Event Types",
+    "tags": [
+     "workflows"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [
+      "key",
+      "topic"
+     ],
+     "destructive": false,
+     "examples": [
+      "databurst workflow-event-type list"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "workflow-event-type",
+     "verb": "list"
     },
     "x-databay-roles": [
      [
@@ -60653,7 +62087,7 @@
     ]
    },
    "put": {
-    "description": "Validate the graph and save it as a new version; earlier versions never change.",
+    "description": "Validate the graph and save it, with its trigger, as a new version; earlier versions never change.\n\nA ``base_version`` older than the newest version is refused 409 ``workflow_revision_conflict``.",
     "operationId": "workflow_save",
     "parameters": [
      {
@@ -60681,7 +62115,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/WorkflowOut"
+         "$ref": "#/components/schemas/WorkflowSaved"
         }
        }
       },
@@ -60748,7 +62182,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/WorkflowOut"
+         "$ref": "#/components/schemas/WorkflowSaved"
         }
        }
       },
@@ -60814,7 +62248,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/WorkflowOut"
+         "$ref": "#/components/schemas/WorkflowSaved"
         }
        }
       },
@@ -60936,7 +62370,7 @@
   },
   "/api/workflows/{workflow_id}/runs/{run_id}": {
    "get": {
-    "description": "One run with each node attempt and the digest it wrote.",
+    "description": "One run with each node attempt; the digest each wrote only for the owner and the project's admins.",
     "operationId": "workflow_run_get",
     "parameters": [
      {
@@ -61000,6 +62434,155 @@
      "idempotent": false,
      "kind": "exposed",
      "noun": "workflow-run",
+     "verb": "get"
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/workflows/{workflow_id}/versions": {
+   "get": {
+    "description": "List the workflow's latest versions, newest first, each with what it changed against the one before.",
+    "operationId": "workflow_version_list",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workflow_id",
+      "required": true,
+      "schema": {
+       "title": "Workflow Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VersionList"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Versions",
+    "tags": [
+     "workflows"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [
+      "version",
+      "author_id",
+      "created_at",
+      "made_by",
+      "changes"
+     ],
+     "destructive": false,
+     "examples": [
+      "databurst workflow-version list <workflow_id>"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "workflow-version",
+     "verb": "list"
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/workflows/{workflow_id}/versions/{version}": {
+   "get": {
+    "description": "One version's trigger, graph and permissions: what to send back in a save to restore it.",
+    "operationId": "workflow_version_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workflow_id",
+      "required": true,
+      "schema": {
+       "title": "Workflow Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "version",
+      "required": true,
+      "schema": {
+       "title": "Version",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VersionDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Version",
+    "tags": [
+     "workflows"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst workflow-version get <workflow_id> 2"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "workflow-version",
      "verb": "get"
     },
     "x-databay-roles": [

@@ -13,15 +13,31 @@ WORKFLOW_CHECK = Operation(
     method='post',
     path='/api/workflows/check',
     summary='Check a workflow',
-    description='Answer the refusal a create or a save of this body would meet for a graph rule; nothing is stored.',
+    description='Answer the refusal a create or a save of this body would meet for a graph rule; nothing is stored.\n\nWith ``all=true``, answer 200 with every refusal, the first being the one a create or a save would answer; naming\na workflow or a project adds the share and recipient refusals, for a caller who reads it.',
     project=None,
     destructive=False,
     idempotent=False,
     since='1.1',
-    params=(),
+    params=(
+        Param(
+            name='all',
+            location='query',
+            kind='boolean',
+            required=False,
+            description='All',
+        ),
+    ),
     body=Body(
         schema='CheckWorkflowRequest',
         fields=(
+            Param(
+                name='base_version',
+                location='body',
+                kind='integer',
+                required=False,
+                description='Base Version',
+                nullable=True,
+            ),
             Param(
                 name='graph',
                 location='body',
@@ -49,6 +65,30 @@ WORKFLOW_CHECK = Operation(
                     'run_pipes',
                 ),
                 item_kind='string',
+            ),
+            Param(
+                name='project_id',
+                location='body',
+                kind='string',
+                required=False,
+                description='Project Id',
+                nullable=True,
+            ),
+            Param(
+                name='recipients',
+                location='body',
+                kind='json',
+                required=False,
+                description='Who its delivered items reach. Absent on a create: its owner alone; absent on a save: its current recipients.',
+                nullable=True,
+            ),
+            Param(
+                name='workflow_id',
+                location='body',
+                kind='string',
+                required=False,
+                description='Workflow Id',
+                nullable=True,
             ),
         ),
         discriminator='kind',
@@ -98,8 +138,7 @@ WORKFLOW_CHECK = Operation(
     ),
     response=Response(
         kind='json',
-        model='workflow:WorkflowCheck',
-        shape='object',
+        model='workflow:WorkflowCheckResponse',
     ),
     examples=(
         'databurst workflow check event --file workflow.json',
@@ -148,6 +187,14 @@ WORKFLOW_CREATE = Operation(
                     'run_pipes',
                 ),
                 item_kind='string',
+            ),
+            Param(
+                name='recipients',
+                location='body',
+                kind='json',
+                required=False,
+                description='Who its delivered items reach. Absent on a create: its owner alone; absent on a save: its current recipients.',
+                nullable=True,
             ),
         ),
         discriminator='kind',
@@ -276,7 +323,7 @@ WORKFLOW_LIST = Operation(
     method='get',
     path='/api/workflows',
     summary='List Workflows',
-    description="List the caller's own workflows of the project; a project admin gets everyone's.",
+    description="List the project's workflows the caller reads, each with its group: yours, shared with you, members'.",
     project='header',
     destructive=False,
     idempotent=False,
@@ -325,7 +372,7 @@ WORKFLOW_PAUSE = Operation(
     body=None,
     response=Response(
         kind='json',
-        model='workflow:WorkflowOut',
+        model='workflow:WorkflowSaved',
         shape='object',
     ),
     examples=(
@@ -357,7 +404,7 @@ WORKFLOW_RESUME = Operation(
     body=None,
     response=Response(
         kind='json',
-        model='workflow:WorkflowOut',
+        model='workflow:WorkflowSaved',
         shape='object',
     ),
     examples=(
@@ -372,7 +419,7 @@ WORKFLOW_SAVE = Operation(
     method='put',
     path='/api/workflows/{workflow_id}',
     summary='Save a workflow',
-    description='Validate the graph and save it as a new version; earlier versions never change.',
+    description='Validate the graph and save it, with its trigger, as a new version; earlier versions never change.\n\nA ``base_version`` older than the newest version is refused 409 ``workflow_revision_conflict``.',
     project=None,
     destructive=True,
     idempotent=False,
@@ -389,6 +436,14 @@ WORKFLOW_SAVE = Operation(
     body=Body(
         schema='SaveWorkflowRequest',
         fields=(
+            Param(
+                name='base_version',
+                location='body',
+                kind='integer',
+                required=False,
+                description='Base Version',
+                nullable=True,
+            ),
             Param(
                 name='graph',
                 location='body',
@@ -408,6 +463,14 @@ WORKFLOW_SAVE = Operation(
                     'run_pipes',
                 ),
                 item_kind='string',
+            ),
+            Param(
+                name='recipients',
+                location='body',
+                kind='json',
+                required=False,
+                description='Who its delivered items reach. Absent on a create: its owner alone; absent on a save: its current recipients.',
+                nullable=True,
             ),
         ),
         discriminator='kind',
@@ -457,7 +520,7 @@ WORKFLOW_SAVE = Operation(
     ),
     response=Response(
         kind='json',
-        model='workflow:WorkflowOut',
+        model='workflow:WorkflowSaved',
         shape='object',
     ),
     examples=(

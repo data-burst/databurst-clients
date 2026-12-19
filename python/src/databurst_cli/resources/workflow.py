@@ -11,7 +11,8 @@ from databurst_cli.operations import workflow as _ops
 from databurst_cli.resource import Resource, UNSET, Unset
 
 if TYPE_CHECKING:
-    from databurst_cli.models.workflow import EventTrigger, ScheduleTrigger, WorkflowCheck, WorkflowDeleted, WorkflowList, WorkflowOut
+    from databurst_cli.models.shared import EventTrigger, ScheduleTrigger
+    from databurst_cli.models.workflow import WorkflowCheckResponse, WorkflowDeleted, WorkflowList, WorkflowOut, WorkflowSaved
 
 
 class WorkflowResource(Resource):
@@ -22,10 +23,15 @@ class WorkflowResource(Resource):
         graph: Any,
         permissions: list[str],
         trigger: EventTrigger | ScheduleTrigger | dict[str, Any],
+        all: bool | Unset = UNSET,
+        base_version: int | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
-    ) -> WorkflowCheck:
+        project_id: str | None | Unset = UNSET,
+        recipients: Any | None | Unset = UNSET,
+        workflow_id: str | None | Unset = UNSET,
+    ) -> WorkflowCheckResponse:
         """Check a workflow. ``databurst workflow check``."""
-        return self._call(_ops.WORKFLOW_CHECK, {'graph': graph, 'name': name, 'permissions': permissions}, body=trigger)
+        return self._call(_ops.WORKFLOW_CHECK, {'all': all, 'base_version': base_version, 'graph': graph, 'name': name, 'permissions': permissions, 'project_id': project_id, 'recipients': recipients, 'workflow_id': workflow_id}, body=trigger)
 
     def create(
         self,
@@ -34,11 +40,12 @@ class WorkflowResource(Resource):
         name: str,
         permissions: list[str],
         trigger: EventTrigger | ScheduleTrigger | dict[str, Any],
+        recipients: Any | None | Unset = UNSET,
         project: str | None = None,
         idempotency_key: str | None = None,
     ) -> WorkflowOut:
         """Create a workflow. ``databurst workflow create``."""
-        return self._call(_ops.WORKFLOW_CREATE, {'graph': graph, 'name': name, 'permissions': permissions}, project=project, idempotency_key=idempotency_key, body=trigger)
+        return self._call(_ops.WORKFLOW_CREATE, {'graph': graph, 'name': name, 'permissions': permissions, 'recipients': recipients}, project=project, idempotency_key=idempotency_key, body=trigger)
 
     def delete(
         self,
@@ -68,7 +75,7 @@ class WorkflowResource(Resource):
         self,
         *,
         workflow_id: str,
-    ) -> WorkflowOut:
+    ) -> WorkflowSaved:
         """Pause a workflow. ``databurst workflow pause``."""
         return self._call(_ops.WORKFLOW_PAUSE, {'workflow_id': workflow_id})
 
@@ -76,7 +83,7 @@ class WorkflowResource(Resource):
         self,
         *,
         workflow_id: str,
-    ) -> WorkflowOut:
+    ) -> WorkflowSaved:
         """Resume a workflow. ``databurst workflow resume``."""
         return self._call(_ops.WORKFLOW_RESUME, {'workflow_id': workflow_id})
 
@@ -87,6 +94,8 @@ class WorkflowResource(Resource):
         graph: Any,
         permissions: list[str],
         trigger: EventTrigger | ScheduleTrigger | dict[str, Any],
-    ) -> WorkflowOut:
+        base_version: int | None | Unset = UNSET,
+        recipients: Any | None | Unset = UNSET,
+    ) -> WorkflowSaved:
         """Save a workflow. ``databurst workflow save``."""
-        return self._call(_ops.WORKFLOW_SAVE, {'workflow_id': workflow_id, 'graph': graph, 'permissions': permissions}, body=trigger)
+        return self._call(_ops.WORKFLOW_SAVE, {'workflow_id': workflow_id, 'base_version': base_version, 'graph': graph, 'permissions': permissions, 'recipients': recipients}, body=trigger)

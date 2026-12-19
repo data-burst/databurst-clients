@@ -542,6 +542,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `project_revision_conflict` | 1 | do_first | none |  | Reload the canvas to get the current revision, reapply your change, then save again. |
 | `property_id_invalid` | 1 | fix_and_retry | none |  | Send the numeric GA4 property id. |
 | `property_not_readable` | 1 | ask_human | none |  | Grant the key Viewer access on the property, then try again. |
+| `proposed_workflow_unreadable` | 1 | ask_human | none |  | Read the change's summary instead, or ask the agent to propose the workflow again. |
 | `provider_unavailable` | 6 | retry | none | 3 | Retry in a moment. |
 | `publication_mode_locked` | 1 | ask_human | none |  | Keep the current choice, or delete this source's pipelines before changing it. |
 | `publication_mode_not_applicable` | 1 | fix_and_retry | none |  | Leave the publication choice out: only Postgres sources have one. |
@@ -787,6 +788,8 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `workflow_node_feature_off` | 1 | ask_human | none |  | Remove the node, or ask an admin to turn on the feature it names. |
 | `workflow_node_invalid` | 1 | fix_and_retry | none |  | Fix the named node so its kind, settings, inputs and routes match the node kind list. |
 | `workflow_port_type_mismatch` | 1 | fix_and_retry | none |  | Bind the named input to an output of a type it accepts. |
+| `workflow_recipient_not_reader` | 1 | fix_and_retry | none |  | Remove the named members from the recipients, or ask a project admin to give them access, then save. |
+| `workflow_revision_conflict` | 1 | do_first | none |  | Read the workflow again, reapply your change to its newest version, then save. |
 | `workflow_run_as_not_a_person` | 1 | ask_human | none |  | Ask a member of the project to do this signed in as themselves. |
 | `workflow_too_many_nodes` | 1 | fix_and_retry | none |  | Split the workflow or remove nodes until it is within the limit. |
 | `workflow_verdict_unrouted` | 1 | fix_and_retry | none |  | Add a route for the named verdict value to the condition. |

@@ -37,6 +37,7 @@ ORG_VIEW_CREATE = Operation(
                 description='The menu items people see first, in order; every other item goes under More. Home stays first.',
                 choices=(
                     'home',
+                    'workflows',
                     'sources',
                     'data-hubs',
                     'business-graph',
@@ -229,6 +230,7 @@ ORG_VIEW_SAVE = Operation(
                 description='The menu items people see first, in order; every other item goes under More. Home stays first.',
                 choices=(
                     'home',
+                    'workflows',
                     'sources',
                     'data-hubs',
                     'business-graph',

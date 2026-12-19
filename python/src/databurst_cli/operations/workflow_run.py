@@ -13,7 +13,7 @@ WORKFLOW_RUN_GET = Operation(
     method='get',
     path='/api/workflows/{workflow_id}/runs/{run_id}',
     summary='Get Run',
-    description='One run with each node attempt and the digest it wrote.',
+    description="One run with each node attempt; the digest each wrote only for the owner and the project's admins.",
     project=None,
     destructive=False,
     idempotent=False,
@@ -37,7 +37,7 @@ WORKFLOW_RUN_GET = Operation(
     body=None,
     response=Response(
         kind='json',
-        model='workflow_run:RunDetail',
+        model='shared:RunDetail',
         shape='object',
     ),
     examples=(
@@ -69,7 +69,7 @@ WORKFLOW_RUN_LIST = Operation(
     body=None,
     response=Response(
         kind='json',
-        model='workflow_run:RunList',
+        model='shared:RunList',
         shape='object',
         rows='/runs',
     ),

@@ -472,6 +472,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'project_revision_conflict': ErrorInfo('Reload the canvas to get the current revision, reapply your change, then save again.', 'do_first', 'none', None),
     'property_id_invalid': ErrorInfo('Send the numeric GA4 property id.', 'fix_and_retry', 'none', None),
     'property_not_readable': ErrorInfo('Grant the key Viewer access on the property, then try again.', 'ask_human', 'none', None),
+    'proposed_workflow_unreadable': ErrorInfo("Read the change's summary instead, or ask the agent to propose the workflow again.", 'ask_human', 'none', None),
     'provider_unavailable': ErrorInfo('Retry in a moment.', 'retry', 'none', 3),
     'publication_mode_locked': ErrorInfo("Keep the current choice, or delete this source's pipelines before changing it.", 'ask_human', 'none', None),
     'publication_mode_not_applicable': ErrorInfo('Leave the publication choice out: only Postgres sources have one.', 'fix_and_retry', 'none', None),
@@ -717,6 +718,8 @@ REGISTRY: dict[str, ErrorInfo] = {
     'workflow_node_feature_off': ErrorInfo('Remove the node, or ask an admin to turn on the feature it names.', 'ask_human', 'none', None),
     'workflow_node_invalid': ErrorInfo('Fix the named node so its kind, settings, inputs and routes match the node kind list.', 'fix_and_retry', 'none', None),
     'workflow_port_type_mismatch': ErrorInfo('Bind the named input to an output of a type it accepts.', 'fix_and_retry', 'none', None),
+    'workflow_recipient_not_reader': ErrorInfo('Remove the named members from the recipients, or ask a project admin to give them access, then save.', 'fix_and_retry', 'none', None),
+    'workflow_revision_conflict': ErrorInfo('Read the workflow again, reapply your change to its newest version, then save.', 'do_first', 'none', None),
     'workflow_run_as_not_a_person': ErrorInfo('Ask a member of the project to do this signed in as themselves.', 'ask_human', 'none', None),
     'workflow_too_many_nodes': ErrorInfo('Split the workflow or remove nodes until it is within the limit.', 'fix_and_retry', 'none', None),
     'workflow_verdict_unrouted': ErrorInfo('Add a route for the named verdict value to the condition.', 'fix_and_retry', 'none', None),
@@ -2589,6 +2592,10 @@ class PropertyNotReadableError(DataburstApiError):
     code = 'property_not_readable'
 
 
+class ProposedWorkflowUnreadableError(DataburstApiError):
+    code = 'proposed_workflow_unreadable'
+
+
 class ProviderUnavailableError(DataburstApiError):
     code = 'provider_unavailable'
 
@@ -3569,6 +3576,14 @@ class WorkflowPortTypeMismatchError(DataburstApiError):
     code = 'workflow_port_type_mismatch'
 
 
+class WorkflowRecipientNotReaderError(DataburstApiError):
+    code = 'workflow_recipient_not_reader'
+
+
+class WorkflowRevisionConflictError(DataburstApiError):
+    code = 'workflow_revision_conflict'
+
+
 class WorkflowRunAsNotAPersonError(DataburstApiError):
     code = 'workflow_run_as_not_a_person'
 
@@ -4056,6 +4071,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'project_revision_conflict': ProjectRevisionConflictError,
     'property_id_invalid': PropertyIdInvalidError,
     'property_not_readable': PropertyNotReadableError,
+    'proposed_workflow_unreadable': ProposedWorkflowUnreadableError,
     'provider_unavailable': ProviderUnavailableError,
     'publication_mode_locked': PublicationModeLockedError,
     'publication_mode_not_applicable': PublicationModeNotApplicableError,
@@ -4301,6 +4317,8 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'workflow_node_feature_off': WorkflowNodeFeatureOffError,
     'workflow_node_invalid': WorkflowNodeInvalidError,
     'workflow_port_type_mismatch': WorkflowPortTypeMismatchError,
+    'workflow_recipient_not_reader': WorkflowRecipientNotReaderError,
+    'workflow_revision_conflict': WorkflowRevisionConflictError,
     'workflow_run_as_not_a_person': WorkflowRunAsNotAPersonError,
     'workflow_too_many_nodes': WorkflowTooManyNodesError,
     'workflow_verdict_unrouted': WorkflowVerdictUnroutedError,

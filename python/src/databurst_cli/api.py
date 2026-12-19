@@ -115,8 +115,12 @@ if TYPE_CHECKING:
     from databurst_cli.resources.usage import UsageResource
     from databurst_cli.resources.view import ViewResource
     from databurst_cli.resources.workflow import WorkflowResource
+    from databurst_cli.resources.workflow_builtin import WorkflowBuiltinResource
+    from databurst_cli.resources.workflow_builtin_run import WorkflowBuiltinRunResource
+    from databurst_cli.resources.workflow_event_type import WorkflowEventTypeResource
     from databurst_cli.resources.workflow_node_kind import WorkflowNodeKindResource
     from databurst_cli.resources.workflow_run import WorkflowRunResource
+    from databurst_cli.resources.workflow_version import WorkflowVersionResource
 
 
 class Api:
@@ -754,6 +758,24 @@ class Api:
         return WorkflowResource(self._session)
 
     @cached_property
+    def workflow_builtin(self) -> WorkflowBuiltinResource:
+        from databurst_cli.resources.workflow_builtin import WorkflowBuiltinResource
+
+        return WorkflowBuiltinResource(self._session)
+
+    @cached_property
+    def workflow_builtin_run(self) -> WorkflowBuiltinRunResource:
+        from databurst_cli.resources.workflow_builtin_run import WorkflowBuiltinRunResource
+
+        return WorkflowBuiltinRunResource(self._session)
+
+    @cached_property
+    def workflow_event_type(self) -> WorkflowEventTypeResource:
+        from databurst_cli.resources.workflow_event_type import WorkflowEventTypeResource
+
+        return WorkflowEventTypeResource(self._session)
+
+    @cached_property
     def workflow_node_kind(self) -> WorkflowNodeKindResource:
         from databurst_cli.resources.workflow_node_kind import WorkflowNodeKindResource
 
@@ -764,3 +786,9 @@ class Api:
         from databurst_cli.resources.workflow_run import WorkflowRunResource
 
         return WorkflowRunResource(self._session)
+
+    @cached_property
+    def workflow_version(self) -> WorkflowVersionResource:
+        from databurst_cli.resources.workflow_version import WorkflowVersionResource
+
+        return WorkflowVersionResource(self._session)
