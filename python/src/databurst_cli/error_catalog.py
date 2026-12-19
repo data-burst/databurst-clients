@@ -208,6 +208,13 @@ LOCAL_CODES: dict[str, LocalCode] = {
     "server_too_old": LocalCode(
         7, "ask_human", "none", "This command needs a newer server. Upgrade the server or use an older CLI."
     ),
+    "graph_state_mismatch": LocalCode(
+        7,
+        "do_first",
+        "none",
+        "This builder state was saved by another client or graph schema version, or is damaged: pull the draft "
+        "again and redo its changes.",
+    ),
     "unsupported_product": LocalCode(
         7, "ask_human", "none", "This server runs Databurst for Shopify, which the CLI does not support."
     ),

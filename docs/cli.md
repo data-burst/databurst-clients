@@ -100,6 +100,17 @@ with Databurst.from_profile() as client:
   server requires of an agent's write, and refuses a node changed since that preview counted it; a preview
   that fails keeps no checks. A member who cannot publish writes their proposals; in an agent's chat, the
   write waits for the member's approval.
+- `start_preview()` starts the same preview and answers its `preview_id` at once; `collect_preview(preview_id)`
+  reads it once without waiting. A preview still running answers `PreviewRunning` (its `started_at` and
+  `deadline_at`): wait, then collect again. A finished one answers what `preview()` does and keeps its checks the
+  same way; a failed one raises the error its `failure_code` names, with its `cause` in `details`. `preview()` is
+  `start_preview()`, a wait, and the collect.
+- `state()` answers what the builder holds as JSON: `clients_version`, `schema_version`, the `document` (the
+  draft read and the program's items over it) and the `checks` of each previewed node, with the node as the
+  preview counted it. `GraphBuilder.restore(state, client)` rebuilds it, in another process too; a state from
+  another clients or graph schema version, or a damaged one, is refused with `graph_state_mismatch`, and the
+  program pulls again.
+  A preview started and not collected is not kept: start it again after a restore.
 - Every call names the project and data hub the pull resolved. Once `save()` succeeds the builder is spent:
   every further call or write is refused, and the program pulls again.
 - A pull is checked as JSON before it parses (`databurst_cli.graph_document.document_problems`): a kind, key

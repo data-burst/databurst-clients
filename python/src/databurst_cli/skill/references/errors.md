@@ -32,6 +32,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `expired_token` | 3 | retry | none | The sign-in code expired before it was approved. Run databurst login again. |
 | `feature_disabled` | 1 | ask_human | none | This feature is off for you or on this server; `details` names it and why. Ask whoever runs the server. |
 | `graph_file_invalid` | 2 | fix_and_retry | none | Nothing was sent. Fix each path the message names in the graph file; a field a newer server added needs a newer databurst. |
+| `graph_state_mismatch` | 7 | do_first | none | This builder state was saved by another client or graph schema version, or is damaged: pull the draft again and redo its changes. |
 | `internal_error` | 8 | ask_human | unknown | The CLI failed unexpectedly. Report it with the crash log it names. |
 | `interrupted` | 1 | ask_human | unknown | Stopped after the request was sent: check its result before running it again. A create is safe to repeat only with the --idempotency-key it printed. |
 | `keyring_unavailable` | 3 | fix_and_retry | none | No usable OS keyring. Pass --token-store file to keep tokens in a 0600 file under the config dir. |
