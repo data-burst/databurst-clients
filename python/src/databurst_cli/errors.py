@@ -212,6 +212,12 @@ class DataburstNotReady(DataburstError):
         self.result = result
 
 
+class DataburstStateMismatch(DataburstError):
+    """A saved graph builder state from another clients or schema version; ``details`` names both sides."""
+
+    code = "graph_state_mismatch"
+
+
 @dataclass(frozen=True, slots=True)
 class ErrorInfo:
     """One server code's registry entry (``contract/error_codes.json``)."""

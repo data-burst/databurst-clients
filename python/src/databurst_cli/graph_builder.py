@@ -11,13 +11,14 @@ The business graph builder: a program writes a project's draft graph with the ge
                    value=GraphValue(column="user_id", cast="integer"), refers_to=users, cardinality="many_to_one")
     g.validate()                                     # every problem at once, nothing saved
     g.preview(timeout=600)                           # counts the changed items, unsaved; records their checks
+                                                     # (or start_preview(), then collect_preview(id) once it ends)
     g.save()                                         # writes the draft at the revision read
 
 Each operator adds an item and takes the fields of the generated class it writes (``databurst_cli.models``), by
 the same names; a nested shape is passed as its generated class. An item the builder already holds is changed
 through ``get_node``, ``get_entity`` or ``get_statement``, by setting the generated class's fields. The builder
 asks nothing again on its own: a refusal is raised as the server answered it, with its code, hint and details.
-A builder is for one thread.
+A builder is for one thread. ``state()`` keeps what it holds as JSON, and ``restore`` rebuilds it in a new process.
 """
 
 from __future__ import annotations
@@ -27,7 +28,13 @@ from typing import TYPE_CHECKING, Any, Protocol, get_args
 
 from pydantic import BaseModel, ValidationError
 
-from databurst_cli.errors import DataburstResponseInvalid, DataburstUsageError
+from databurst_cli.errors import (
+    DataburstResponseInvalid,
+    DataburstStateMismatch,
+    DataburstUnknownCodeError,
+    DataburstUsageError,
+    api_error,
+)
 from databurst_cli.graph_document import document_problems
 from databurst_cli.models.graph import (
     CandidatesPreview,
@@ -60,9 +67,12 @@ from databurst_cli.models.shared import (
 from databurst_cli.operation import Response
 from databurst_cli.operations import graph as graph_ops
 from databurst_cli.resource import call_values
+from databurst_cli.version import CLIENT_VERSION
 
 if TYPE_CHECKING:
-    from datetime import date
+    from datetime import date, datetime
+
+    from databurst_cli.resources.graph_preview import GraphPreviewResource
 
     from databurst_cli.models.graph import GraphDraftOut, GraphValidationOut
     from databurst_cli.models.shared import (
@@ -121,6 +131,16 @@ class Previewed:
     incomplete: bool
     #: Candidate items (nodes and mappings) the preview did not count, so they carry no check.
     uncounted: list[str]
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class PreviewRunning:
+    """A preview that has not ended: collect it again once it has."""
+
+    preview_id: str
+    started_at: datetime
+    #: When the server gives up on it.
+    deadline_at: datetime
 
 
 def _ref(item: str | HasId | None) -> str | None:
@@ -288,6 +308,8 @@ class GraphBuilder:
         self._read = {item.id: _dump(item) for item in [*self._nodes.values(), *self._edges.values()]}
         #: By node: the node as the last preview counted it (without check ids), and the checks it answered.
         self._previewed: dict[str, tuple[dict[str, Any], list[str]]] = {}
+        #: The preview this builder started and has not collected, and each candidate node as it counts it.
+        self._started: tuple[str, dict[str, dict[str, Any]]] | None = None
         self._saved = False
 
     @classmethod
@@ -552,19 +574,105 @@ class GraphBuilder:
         Each counted node's checks are kept for ``save``, with the node as counted; a preview that fails keeps
         none. A preview already running is ``graph_preview_running``: the builder does not wait for it.
         """
+        preview_id = self.start_preview()
+        waited = self._previews().get(preview_id=preview_id, project=self.project, wait=True, timeout=timeout)
+        return self._record(GraphPreviewOut.model_validate(waited.wait.status), self._collected())
+
+    def start_preview(self) -> str:
+        """Start counting the added and changed items as ``preview`` does, and answer the preview's id at once."""
         self._checked_document()
         nodes, edges = self._changed()
         if not nodes and not edges:
             raise DataburstUsageError("nothing to preview: no item was added or changed since the draft was read")
-        counted_as = {node.id: _rule(node) for node in nodes}
         self._previewed = {}
-        waited = self._call(
-            "preview",
-            body=CandidatesPreview(of="candidates", revision=self.revision, nodes=nodes, edges=edges),
-            wait=True,
-            timeout=timeout,
+        self._started = None
+        started = self._call(
+            "preview", body=CandidatesPreview(of="candidates", revision=self.revision, nodes=nodes, edges=edges)
         )
-        answer = GraphPreviewOut.model_validate(waited.wait.status)
+        self._started = (started.preview_id, {node.id: _rule(node) for node in nodes})
+        return started.preview_id
+
+    def collect_preview(self, preview_id: str) -> Previewed | PreviewRunning:
+        """
+        Read the preview ``start_preview`` started, once, without waiting: its figures and checks, as ``preview``.
+
+        A preview still running answers ``PreviewRunning``; one that failed raises the error its ``failure_code``
+        names, with its ``cause``.
+        """
+        self.writable()
+        if self._started is None or self._started[0] != preview_id:
+            raise DataburstUsageError(
+                f"this builder did not start preview {preview_id!r}, or already collected it: start_preview() first"
+            )
+        answer = self._previews().get(preview_id=preview_id, project=self.project)
+        if answer.status == "running":
+            return PreviewRunning(preview_id, answer.started_at, answer.deadline_at)
+        counted_as = self._collected()
+        if answer.status == "failed":
+            details = {"preview_id": preview_id, "cause": answer.cause}
+            message = f"preview {preview_id} failed" + (f": {answer.cause}" if answer.cause else "")
+            if answer.failure_code is None:
+                raise DataburstResponseInvalid(f"{message}, with no failure_code", details=details)
+            from databurst_cli.error_codes import EXCEPTIONS  # noqa: PLC0415 — loaded only on an error
+
+            if answer.failure_code not in EXCEPTIONS:
+                raise DataburstUnknownCodeError(f"{message} with {answer.failure_code}", details=details)
+            raise api_error(answer.failure_code, message, details=details)
+        return self._record(answer, counted_as)
+
+    def state(self) -> dict[str, Any]:
+        """
+        What the builder holds, as JSON: the draft read, the program's items over it, and each previewed node's checks.
+
+        ``restore`` rebuilds it only under the same clients and graph schema versions. A preview started and not
+        collected is not kept: start it again after a restore.
+        """
+        self.writable()
+        return {
+            "clients_version": CLIENT_VERSION,
+            "schema_version": SCHEMA_VERSION,
+            "document": {
+                **_dump(self.document()),
+                "project": self.project,
+                "data_hub": self.data_hub,
+                "read": self._read,
+            },
+            "checks": {node: {"rule": rule, "check_ids": ids} for node, (rule, ids) in self._previewed.items()},
+        }
+
+    @classmethod
+    def restore(cls, state: dict[str, Any], client: Databurst | None) -> GraphBuilder:
+        """The builder ``state()`` kept; a state from another clients or graph schema version is refused."""
+        versions = {"clients_version": CLIENT_VERSION, "schema_version": SCHEMA_VERSION}
+        if any(state.get(key) != value for key, value in versions.items()):
+            raise DataburstStateMismatch(
+                f"the builder state was saved by clients {state.get('clients_version')} with graph schema "
+                f"{state.get('schema_version')}; this is clients {CLIENT_VERSION} with schema {SCHEMA_VERSION}",
+                details={key: state.get(key) for key in versions} | {f"expected_{k}": v for k, v in versions.items()},
+            )
+        document = state["document"]
+        parsed = GraphDraftPush.model_validate({key: document[key] for key in GraphDocument.model_fields})
+        builder = cls(
+            client,
+            revision=parsed.revision,
+            project=document["project"],
+            data_hub=document["data_hub"],
+            nodes=parsed.nodes,
+            edges=parsed.edges,
+        )
+        builder._read = document["read"]
+        builder._previewed = {node: (kept["rule"], kept["check_ids"]) for node, kept in state["checks"].items()}
+        return builder
+
+    def _collected(self) -> dict[str, dict[str, Any]]:
+        """The started preview's candidate nodes as it counts them; the preview is no longer waiting."""
+        assert self._started is not None
+        counted_as = self._started[1]
+        self._started = None
+        return counted_as
+
+    def _record(self, answer: GraphPreviewOut, counted_as: dict[str, dict[str, Any]]) -> Previewed:
+        """Keep a finished preview's checks for ``save``, by node, with the node as the preview counted it."""
         items = answer.figures.items if answer.figures else []
         checks: dict[str, list[str]] = {}
         for counted in items:
@@ -658,10 +766,17 @@ class GraphBuilder:
 
     def _call(self, verb: str, **arguments: Any) -> Any:  # noqa: ANN401 — the generated method's answer
         """``client.graph.<verb>``, naming the project and data hub the pull resolved."""
+        method = getattr(self._client_or_refuse().graph, verb)
+        return method(**arguments, project=self.project, **_given(data_hub=self.data_hub))
+
+
+    def _previews(self) -> GraphPreviewResource:
+        return self._client_or_refuse().graph_preview
+
+    def _client_or_refuse(self) -> Databurst:
         if self._client is None:
             raise DataburstUsageError("this builder has no client: build it with GraphBuilder.pull(client)")
-        method = getattr(self._client.graph, verb)
-        return method(**arguments, project=self.project, **_given(data_hub=self.data_hub))
+        return self._client
 
 
 def _dump(item: BaseModel) -> dict[str, Any]:
