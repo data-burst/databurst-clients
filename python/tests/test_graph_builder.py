@@ -946,7 +946,9 @@ class TestAPreviewInSteps:
         server.on("GET", DRAFT, answer(200, _draft(READ)))
         server.on("POST", PREVIEW, answer(202, _preview("running")))
         counted = [_counted("map_shop_orders", "order", "chk_orders"), _counted("buyer", "buyer", "chk_buyer")]
-        server.on("GET", PREVIEW_GET, answer(200, _preview("running")), answer(200, _preview("done", _figures(counted))))
+        server.on(
+            "GET", PREVIEW_GET, answer(200, _preview("running")), answer(200, _preview("done", _figures(counted)))
+        )
         server.on("PUT", DRAFT, lambda request: answer(200, _saved(json.loads(request.content))))
 
         with _client(server) as client:

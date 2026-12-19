@@ -72,8 +72,6 @@ from databurst_cli.version import CLIENT_VERSION
 if TYPE_CHECKING:
     from datetime import date, datetime
 
-    from databurst_cli.resources.graph_preview import GraphPreviewResource
-
     from databurst_cli.models.graph import GraphDraftOut, GraphValidationOut
     from databurst_cli.models.shared import (
         GraphCardinality,
@@ -98,6 +96,7 @@ if TYPE_CHECKING:
         MeasureType,
         MetricFormat,
     )
+    from databurst_cli.resources.graph_preview import GraphPreviewResource
     from databurst_cli.sdk import Databurst
 
 SCHEMA_VERSION = 1
@@ -768,7 +767,6 @@ class GraphBuilder:
         """``client.graph.<verb>``, naming the project and data hub the pull resolved."""
         method = getattr(self._client_or_refuse().graph, verb)
         return method(**arguments, project=self.project, **_given(data_hub=self.data_hub))
-
 
     def _previews(self) -> GraphPreviewResource:
         return self._client_or_refuse().graph_preview
