@@ -360,6 +360,26 @@ and `not_approved`; a `wait` gives its `choices`, or `approved` and `not_approve
 `workflow check` on the file before `workflow create` or `save`: it answers the refusal a graph rule would give,
 and stores nothing.
 `workflow save` writes a new version, and `workflow pause`, `resume` and `delete` change one.
+
+To change a workflow, `workflow get` it, edit that body, and save it with the `version` you read as
+`--base-version` (or `"base_version"` in the file):
+
+```
+databurst workflow save schedule <workflow_id> --file workflow.json --base-version 3 --output json
+```
+
+`workflow_revision_conflict` (409) means someone saved a newer version first, named in `version` and `saved_by`:
+nothing was saved. Get the workflow again, reapply the change to its newest body, and save with that `version`;
+never resend the old body. Saving or resuming a workflow another member runs makes you its owner, and its runs then
+act with your access (`run_as_changed: true`): tell the user before you do it. `workflow-version list` and
+`workflow-version get` show earlier versions; to restore one, save its `trigger`, `graph` and `permissions` with
+the newest version as `base_version`.
+
+`recipients` in the body says who gets what its deliver steps send: `{"kind": "owner"}` (the owner alone, the
+default on create), `{"kind": "members", "member_ids": [...]}` or `{"kind": "project_readers"}`. Left out of a save,
+it keeps the current ones. Only the project's publishers (every admin is one) create or save a shared workflow:
+anyone else gets `permission_denied` with `required_role: "publisher"`. `workflow_recipient_not_reader` names in
+`member_ids` the members who cannot read the project: drop them or ask a project admin to add them.
 `feature_not_in_plan` means the organization's plan does not include workflows: tell the user the `hint`.
 
 ## Connect a BI tool
