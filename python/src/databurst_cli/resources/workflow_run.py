@@ -11,7 +11,7 @@ from databurst_cli.operations import workflow_run as _ops
 from databurst_cli.resource import Resource
 
 if TYPE_CHECKING:
-    from databurst_cli.models.workflow_run import RunDetail, RunList
+    from databurst_cli.models.shared import RunDetail, RunList
 
 
 class WorkflowRunResource(Resource):

@@ -5117,7 +5117,7 @@ Usage: `databurst org-view create [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `--base STRING` | yes | The persona view it starts from, `persona:<key>`: its Home, tool pages and sections come from it. |
-| `--main LIST` (repeat) | yes | The menu items people see first, in order; every other item goes under More. Home stays first. One of: home, sources, data-hubs, business-graph, pipelines, schema, quality, sql, ask, reports, ai-connections. |
+| `--main LIST` (repeat) | yes | The menu items people see first, in order; every other item goes under More. Home stays first. One of: home, workflows, sources, data-hubs, business-graph, pipelines, schema, quality, sql, ask, reports, ai-connections. |
 | `--name STRING` | yes | The view's name; unique in the organization, in any case. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--idempotency-key TEXT` |  | repeat an earlier call: the server answers it again and creates nothing (default: a new key) |
@@ -5227,7 +5227,7 @@ Usage: `databurst org-view save VIEW_ID [OPTIONS]`
 |---|---|---|
 | `VIEW_ID` | yes | The org view's id: the uuid of its view id `org:<uuid>`. |
 | `--base STRING` | yes | The persona view it starts from, `persona:<key>`: its Home, tool pages and sections come from it. |
-| `--main LIST` (repeat) | yes | The menu items people see first, in order; every other item goes under More. Home stays first. One of: home, sources, data-hubs, business-graph, pipelines, schema, quality, sql, ask, reports, ai-connections. |
+| `--main LIST` (repeat) | yes | The menu items people see first, in order; every other item goes under More. Home stays first. One of: home, workflows, sources, data-hubs, business-graph, pipelines, schema, quality, sql, ask, reports, ai-connections. |
 | `--name STRING` | yes | The view's name; unique in the organization, in any case. |
 | `--revision INTEGER` | yes | The revision read; 409 layout_revision_conflict when it has moved on. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
@@ -9882,6 +9882,9 @@ Usage: `databurst view select [OPTIONS]`
 
 Answer the refusal a create or a save of this body would meet for a graph rule; nothing is stored.
 
+With ``all=true``, answer 200 with every refusal, the first being the one a create or a save would answer; naming
+a workflow or a project adds the share and recipient refusals, for a caller who reads it.
+
 ```
 Examples:
   databurst workflow check event --file workflow.json
@@ -9891,9 +9894,14 @@ Usage: `databurst workflow check event [OPTIONS]`
 
 | Argument or flag | Required | Description |
 |---|---|---|
+| `--all` / `--no-all` |  | All |
+| `--base-version INTEGER` |  | Base Version |
 | `--graph JSON` | yes | (JSON) |
 | `--name STRING` |  | Name |
 | `--permissions LIST` (repeat) | yes | Permissions. One of: read_data, deliver, build_models, run_pipes. |
+| `--project-id STRING` |  | Project Id |
+| `--recipients JSON` |  | Who its delivered items reach. Absent on a create: its owner alone; absent on a save: its current recipients. (JSON) |
+| `--workflow-id STRING` |  | Workflow Id |
 | `--cooldown-s INTEGER` |  | Cooldown S |
 | `--event-type STRING` | yes | Event Type |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
@@ -9906,13 +9914,21 @@ Usage: `databurst workflow check event [OPTIONS]`
 
 Answer the refusal a create or a save of this body would meet for a graph rule; nothing is stored.
 
+With ``all=true``, answer 200 with every refusal, the first being the one a create or a save would answer; naming
+a workflow or a project adds the share and recipient refusals, for a caller who reads it.
+
 Usage: `databurst workflow check schedule [OPTIONS]`
 
 | Argument or flag | Required | Description |
 |---|---|---|
+| `--all` / `--no-all` |  | All |
+| `--base-version INTEGER` |  | Base Version |
 | `--graph JSON` | yes | (JSON) |
 | `--name STRING` |  | Name |
 | `--permissions LIST` (repeat) | yes | Permissions. One of: read_data, deliver, build_models, run_pipes. |
+| `--project-id STRING` |  | Project Id |
+| `--recipients JSON` |  | Who its delivered items reach. Absent on a create: its owner alone; absent on a save: its current recipients. (JSON) |
+| `--workflow-id STRING` |  | Workflow Id |
 | `--cron STRING` | yes | Cron |
 | `--timezone STRING` | yes | Timezone |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
@@ -9939,6 +9955,7 @@ Usage: `databurst workflow create event [OPTIONS]`
 | `--graph JSON` | yes | (JSON) |
 | `--name STRING` | yes | Name |
 | `--permissions LIST` (repeat) | yes | Permissions. One of: read_data, deliver, build_models, run_pipes. |
+| `--recipients JSON` |  | Who its delivered items reach. Absent on a create: its owner alone; absent on a save: its current recipients. (JSON) |
 | `--cooldown-s INTEGER` |  | Cooldown S |
 | `--event-type STRING` | yes | Event Type |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
@@ -9962,6 +9979,7 @@ Usage: `databurst workflow create schedule [OPTIONS]`
 | `--graph JSON` | yes | (JSON) |
 | `--name STRING` | yes | Name |
 | `--permissions LIST` (repeat) | yes | Permissions. One of: read_data, deliver, build_models, run_pipes. |
+| `--recipients JSON` |  | Who its delivered items reach. Absent on a create: its owner alone; absent on a save: its current recipients. (JSON) |
 | `--cron STRING` | yes | Cron |
 | `--timezone STRING` | yes | Timezone |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
@@ -10015,7 +10033,7 @@ Usage: `databurst workflow get WORKFLOW_ID [OPTIONS]`
 
 ### databurst workflow list
 
-List the caller's own workflows of the project; a project admin gets everyone's.
+List the project's workflows the caller reads, each with its group: yours, shared with you, members'.
 
 Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
 
@@ -10074,7 +10092,9 @@ Usage: `databurst workflow resume WORKFLOW_ID [OPTIONS]`
 
 ### databurst workflow save event
 
-Validate the graph and save it as a new version; earlier versions never change.
+Validate the graph and save it, with its trigger, as a new version; earlier versions never change.
+
+A ``base_version`` older than the newest version is refused 409 ``workflow_revision_conflict``.
 
 Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
 
@@ -10083,8 +10103,10 @@ Usage: `databurst workflow save event WORKFLOW_ID [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `WORKFLOW_ID` | yes | Workflow Id |
+| `--base-version INTEGER` |  | Base Version |
 | `--graph JSON` | yes | (JSON) |
 | `--permissions LIST` (repeat) | yes | Permissions. One of: read_data, deliver, build_models, run_pipes. |
+| `--recipients JSON` |  | Who its delivered items reach. Absent on a create: its owner alone; absent on a save: its current recipients. (JSON) |
 | `--cooldown-s INTEGER` |  | Cooldown S |
 | `--event-type STRING` | yes | Event Type |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
@@ -10096,7 +10118,9 @@ Usage: `databurst workflow save event WORKFLOW_ID [OPTIONS]`
 
 ### databurst workflow save schedule
 
-Validate the graph and save it as a new version; earlier versions never change.
+Validate the graph and save it, with its trigger, as a new version; earlier versions never change.
+
+A ``base_version`` older than the newest version is refused 409 ``workflow_revision_conflict``.
 
 Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
 
@@ -10110,12 +10134,126 @@ Usage: `databurst workflow save schedule WORKFLOW_ID [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `WORKFLOW_ID` | yes | Workflow Id |
+| `--base-version INTEGER` |  | Base Version |
 | `--graph JSON` | yes | (JSON) |
 | `--permissions LIST` (repeat) | yes | Permissions. One of: read_data, deliver, build_models, run_pipes. |
+| `--recipients JSON` |  | Who its delivered items reach. Absent on a create: its owner alone; absent on a save: its current recipients. (JSON) |
 | `--cron STRING` | yes | Cron |
 | `--timezone STRING` | yes | Timezone |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--yes` |  | confirm: this removes or overwrites state |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+## workflow-builtin
+
+### databurst workflow-builtin get
+
+Get Builtin
+
+Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
+
+```
+Examples:
+  databurst workflow-builtin get elt.build_failed
+```
+
+Usage: `databurst workflow-builtin get KIND [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `KIND` | yes | Kind |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst workflow-builtin list
+
+List one built-in alert per kind the project can receive, including a kind that has not sent anything yet.
+
+Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
+
+```
+Examples:
+  databurst workflow-builtin list
+```
+
+Usage: `databurst workflow-builtin list [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+## workflow-builtin-run
+
+### databurst workflow-builtin-run get
+
+One run with each step's attempts and what it wrote.
+
+Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
+
+```
+Examples:
+  databurst workflow-builtin-run get elt.build_failed <run_id>
+```
+
+Usage: `databurst workflow-builtin-run get KIND RUN_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `KIND` | yes | Kind |
+| `RUN_ID` | yes | Run Id |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst workflow-builtin-run list
+
+List the project's runs of this built-in alert, newest first.
+
+Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
+
+```
+Examples:
+  databurst workflow-builtin-run list elt.build_failed
+```
+
+Usage: `databurst workflow-builtin-run list KIND [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `KIND` | yes | Kind |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+## workflow-event-type
+
+### databurst workflow-event-type list
+
+List Event Types
+
+```
+Examples:
+  databurst workflow-event-type list
+```
+
+Usage: `databurst workflow-event-type list [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
 | `--verbose` |  | log each request on stderr, secrets redacted |
@@ -10145,7 +10283,7 @@ Usage: `databurst workflow-node-kind list [OPTIONS]`
 
 ### databurst workflow-run get
 
-One run with each node attempt and the digest it wrote.
+One run with each node attempt; the digest each wrote only for the owner and the project's admins.
 
 ```
 Examples:
@@ -10173,6 +10311,47 @@ Examples:
 ```
 
 Usage: `databurst workflow-run list WORKFLOW_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `WORKFLOW_ID` | yes | Workflow Id |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+## workflow-version
+
+### databurst workflow-version get
+
+One version's trigger, graph and permissions: what to send back in a save to restore it.
+
+```
+Examples:
+  databurst workflow-version get <workflow_id> 2
+```
+
+Usage: `databurst workflow-version get WORKFLOW_ID VERSION [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `WORKFLOW_ID` | yes | Workflow Id |
+| `VERSION` | yes | Version |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst workflow-version list
+
+List the workflow's latest versions, newest first, each with what it changed against the one before.
+
+```
+Examples:
+  databurst workflow-version list <workflow_id>
+```
+
+Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 
 | Argument or flag | Required | Description |
 |---|---|---|

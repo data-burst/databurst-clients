@@ -111,8 +111,12 @@ NOUNS: dict[str, tuple[str, tuple[str, ...]]] = {
     'usage': ('usage', ('get',)),
     'view': ('view', ('get', 'list', 'select')),
     'workflow': ('workflow', ('check', 'create', 'delete', 'get', 'list', 'pause', 'resume', 'save')),
+    'workflow-builtin': ('workflow_builtin', ('get', 'list')),
+    'workflow-builtin-run': ('workflow_builtin_run', ('get', 'list')),
+    'workflow-event-type': ('workflow_event_type', ('list',)),
     'workflow-node-kind': ('workflow_node_kind', ('list',)),
     'workflow-run': ('workflow_run', ('get', 'list')),
+    'workflow-version': ('workflow_version', ('get', 'list')),
 }
 
 #: Operation id -> (its module under ``databurst_cli.operations``, its constant).
@@ -457,9 +461,14 @@ OPERATIONS = {
     'view_get': ('view', 'VIEW_GET'),
     'view_list': ('view', 'VIEW_LIST'),
     'view_select': ('view', 'VIEW_SELECT'),
+    'workflow_builtin_get': ('workflow_builtin', 'WORKFLOW_BUILTIN_GET'),
+    'workflow_builtin_list': ('workflow_builtin', 'WORKFLOW_BUILTIN_LIST'),
+    'workflow_builtin_run_get': ('workflow_builtin_run', 'WORKFLOW_BUILTIN_RUN_GET'),
+    'workflow_builtin_run_list': ('workflow_builtin_run', 'WORKFLOW_BUILTIN_RUN_LIST'),
     'workflow_check': ('workflow', 'WORKFLOW_CHECK'),
     'workflow_create': ('workflow', 'WORKFLOW_CREATE'),
     'workflow_delete': ('workflow', 'WORKFLOW_DELETE'),
+    'workflow_event_type_list': ('workflow_event_type', 'WORKFLOW_EVENT_TYPE_LIST'),
     'workflow_get': ('workflow', 'WORKFLOW_GET'),
     'workflow_list': ('workflow', 'WORKFLOW_LIST'),
     'workflow_node_kind_list': ('workflow_node_kind', 'WORKFLOW_NODE_KIND_LIST'),
@@ -468,4 +477,6 @@ OPERATIONS = {
     'workflow_run_get': ('workflow_run', 'WORKFLOW_RUN_GET'),
     'workflow_run_list': ('workflow_run', 'WORKFLOW_RUN_LIST'),
     'workflow_save': ('workflow', 'WORKFLOW_SAVE'),
+    'workflow_version_get': ('workflow_version', 'WORKFLOW_VERSION_GET'),
+    'workflow_version_list': ('workflow_version', 'WORKFLOW_VERSION_LIST'),
 }

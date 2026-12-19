@@ -3512,6 +3512,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "proposed_workflow_unreadable": {
+   "hint": "Read the change's summary instead, or ask the agent to propose the workflow again.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "provider_unavailable": {
    "hint": "Retry in a moment.",
    "action": "retry",
@@ -4979,6 +4985,18 @@
   "workflow_port_type_mismatch": {
    "hint": "Bind the named input to an output of a type it accepts.",
    "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "workflow_recipient_not_reader": {
+   "hint": "Remove the named members from the recipients, or ask a project admin to give them access, then save.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "workflow_revision_conflict": {
+   "hint": "Read the workflow again, reapply your change to its newest version, then save.",
+   "action": "do_first",
    "side_effects": "none",
    "max_retries": null
   },
