@@ -13,7 +13,12 @@ from pydantic import TypeAdapter
 
 from databurst_cli import Databurst
 from databurst_cli.error_codes import DraftChangedError, GraphPreviewRunningError, GraphPreviewUnavailableError
-from databurst_cli.errors import DataburstResponseInvalid, DataburstStateMismatch, DataburstUsageError
+from databurst_cli.errors import (
+    DataburstResponseInvalid,
+    DataburstStateMismatch,
+    DataburstUsageError,
+    DataburstWaitError,
+)
 from databurst_cli.graph_builder import Entity, GraphBuilder, Mapping, PreviewRunning
 from databurst_cli.graph_document import SERVER_KEPT, document_problems
 from databurst_cli.models.graph import (
@@ -980,6 +985,37 @@ class TestAPreviewInSteps:
         assert caught.value.details == {"preview_id": PREVIEW_ID, "cause": "warehouse_timeout"}
         assert g.state()["checks"] == {}
 
+    def test_a_status_this_client_does_not_know_is_refused_and_the_preview_stays_collectable(self, server):
+        server.on("GET", DRAFT, answer(200, _draft(READ)))
+        server.on("POST", PREVIEW, answer(202, _preview("running")))
+        counted = [_counted("buyer", "buyer", "chk_buyer")]
+        server.on("GET", PREVIEW_GET, answer(200, _preview("queued")), answer(200, _preview("done", _figures(counted))))
+
+        with _client(server) as client:
+            g = GraphBuilder.pull(client)
+            _add_orders_and_a_buyer_segment(g)
+            preview_id = g.start_preview()
+            with pytest.raises(DataburstWaitError) as caught:
+                g.collect_preview(preview_id)
+            collected = g.collect_preview(preview_id)
+
+        assert (caught.value.code, caught.value.details) == ("unexpected_wait_state", {"state": "queued"})
+        assert g.state()["checks"]["buyer"]["check_ids"] == ["chk_buyer"]
+        assert collected.answer.status == "done"
+
+    def test_a_preview_that_does_not_end_in_time_keeps_the_started_preview_on_its_error(self, server):
+        server.on("GET", DRAFT, answer(200, _draft(READ)))
+        server.on("POST", PREVIEW, answer(202, _preview("running")))
+        server.on("GET", PREVIEW_GET, answer(200, _preview("running")))
+
+        with _client(server) as client:
+            g = GraphBuilder.pull(client)
+            _add_orders_and_a_buyer_segment(g)
+            with pytest.raises(DataburstWaitError) as caught:
+                g.preview(timeout=0)
+
+        assert (caught.value.code, caught.value.result.preview_id) == ("wait_pending", PREVIEW_ID)
+
     def test_collect_of_a_preview_this_builder_did_not_start_is_refused_before_anything_is_sent(self, server):
         server.on("GET", DRAFT, answer(200, _draft(READ)))
 
@@ -1026,6 +1062,22 @@ class TestTheBuildersState:
                 restored.save()
 
         assert server.calls("PUT", DRAFT) == []
+
+    @pytest.mark.parametrize(
+        "damage",
+        [
+            lambda state: state.pop("document"),
+            lambda state: state["document"].pop("read"),
+            lambda state: state["document"]["nodes"].append({"id": "x", "kind": "not_a_kind"}),
+            lambda state: state.update(checks=["buyer"]),
+        ],
+    )
+    def test_a_damaged_state_is_refused_with_its_code(self, server, damage):
+        with _client(server) as client:
+            state = json.loads(json.dumps(self._previewed(server, client).state()))
+            damage(state)
+            with pytest.raises(DataburstStateMismatch, match="damaged"):
+                GraphBuilder.restore(state, client)
 
     @pytest.mark.parametrize(("key", "value"), [("clients_version", "0.0.1"), ("schema_version", 2)])
     def test_a_state_from_another_version_is_refused(self, server, key, value):
