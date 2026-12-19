@@ -20,6 +20,57 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.8.0 (2026-12-19)
+
+### Bug Fixes
+
+- **sdk**: Refuse an unknown preview status, keep the started preview on a wait error, name a
+  damaged state
+  ([`030789b`](https://github.com/data-burst/databurst-clients/commit/030789b931d970b1a6edd15487221854949a3380))
+
+- **sdk**: Regenerate the error reference for graph_state_mismatch's hint
+  ([`18634ae`](https://github.com/data-burst/databurst-clients/commit/18634ae4f849073be4754a50310a299140beba01))
+
+### Chores
+
+- **contract**: Sync the contract from databay 08c1dd56e876
+  ([`4f4263c`](https://github.com/data-burst/databurst-clients/commit/4f4263c40310f2f2ea396d143f3381b3f7a60582))
+
+- **contract**: Sync the contract from databay 3da54b0eebb2
+  ([`8041864`](https://github.com/data-burst/databurst-clients/commit/8041864a154ce3b55cf2f8f4999b331238b5474f))
+
+- **contract**: Sync the contract from databay 78d0b4325888
+  ([`f8430c6`](https://github.com/data-burst/databurst-clients/commit/f8430c6fb16b0e9c8194fd73b050bade3e0135d3))
+
+### Documentation
+
+- **sdk**: The graph builder's preview in steps and its state
+  ([`f9a8f37`](https://github.com/data-burst/databurst-clients/commit/f9a8f3706894afb7e6272144558093e00572b6b6))
+
+- **skill**: A condition routes every verdict its input gives; check a workflow before create or
+  save
+  ([`1d87cc3`](https://github.com/data-burst/databurst-clients/commit/1d87cc3cb453ef8ba1a3a7ba29e5d502bbdba2cb))
+
+- **skill**: Save a workflow on its base version, the revision conflict, and sharing
+  ([`d2b6e2b`](https://github.com/data-burst/databurst-clients/commit/d2b6e2b3f44acebc043efee863a445bf8704276a))
+
+### Features
+
+- **sdk**: Start and collect a graph preview in steps, and keep the builder's state
+  ([`153931b`](https://github.com/data-burst/databurst-clients/commit/153931bb13f7a65908a93d2f0183ca2810e795b6))
+
+### Testing
+
+- The error context's api_version is the client's own, read from its spec
+  ([`4309447`](https://github.com/data-burst/databurst-clients/commit/4309447642428fe2a53ee4005cb36dad28a75a6d))
+
+- **sdk**: The graph builder's preview in steps and its state
+  ([`3bbd8e0`](https://github.com/data-burst/databurst-clients/commit/3bbd8e09a32eb8bb94d00ccd3a97ea24dcaa2929))
+
+- **sdk**: Unknown preview status, the wait error's answer and a damaged builder state
+  ([`a220944`](https://github.com/data-burst/databurst-clients/commit/a2209449c7ce8c580a721e319f7543650601f991))
+
+
 ## v0.7.0 (2026-12-17)
 
 ### Features
