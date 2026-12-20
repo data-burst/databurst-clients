@@ -20,6 +20,47 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.9.0 (2026-12-20)
+
+### Bug Fixes
+
+- **cli**: Graph study leaves answering time out of its limit, resends a failed answer, names the
+  start's retry
+  ([`7d53aa3`](https://github.com/data-burst/databurst-clients/commit/7d53aa32494414c890c7dcbf67145f1b0f64aa40))
+
+- **cli**: Graph study's lint
+  ([`2768dd9`](https://github.com/data-burst/databurst-clients/commit/2768dd9e1d61fbd8f03e2a6e145a5ff227f3acff))
+
+- **cli**: Graph study's tests run against a 1.1 server; the skill names the answer commands without
+  arguments
+  ([`faa4fd2`](https://github.com/data-burst/databurst-clients/commit/faa4fd2a5ba8a825255031586fcbb150803b6e27))
+
+### Chores
+
+- **contract**: Sync the contract from databay 67c36f52b894
+  ([`736b405`](https://github.com/data-burst/databurst-clients/commit/736b405ecab0c02a196098f7cd927009f998f267))
+
+- **contract**: Sync the contract from databay 86633834002a
+  ([`3d551b5`](https://github.com/data-burst/databurst-clients/commit/3d551b592299dff9fd974377c59ef1b5b26522ba))
+
+### Features
+
+- **cli**: Databurst graph study starts the business graph study and follows it
+  ([`bb50afd`](https://github.com/data-burst/databurst-clients/commit/bb50afd6b9b55f878dcbd103456aec8fd6bf1169))
+
+### Testing
+
+- **cli**: Graph study starts, follows, and answers the study's question in the terminal
+  ([`8765739`](https://github.com/data-burst/databurst-clients/commit/87657397203fde5f882c95bbd82e174f402ae584))
+
+- **cli**: Graph study's fake start answers workflow_id, as the synced contract requires
+  ([`83a76f7`](https://github.com/data-burst/databurst-clients/commit/83a76f76f51fc2ff05a64082fe36b7f5489d68cd))
+
+- **cli**: Graph study's prompt time, settled and resent answers, the start's retry, digits as own
+  words
+  ([`a26e176`](https://github.com/data-burst/databurst-clients/commit/a26e1764189f5bf931fc4e40e4450b51c68192a3))
+
+
 ## v0.8.0 (2026-12-19)
 
 ### Bug Fixes
