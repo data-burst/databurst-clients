@@ -69,10 +69,19 @@ class Clock:
         self.now += seconds
 
 
-def _follow(server, asker):
-    clock = Clock()
+def _follow(server, asker, *, clock: Clock | None = None, events: list | None = None):
+    clock = clock or Clock()
     transport = Transport(server=SERVER, tokens=StaticToken(TOKEN), client_kind="sdk", http=server.client())
-    return follow(Session(transport), PROJECT, "s-1", asker=asker, timeout_s=60, clock=clock, sleep=clock.sleep)
+    return follow(
+        Session(transport),
+        PROJECT,
+        "s-1",
+        asker=asker,
+        timeout_s=60,
+        events=lambda name, fields: (events if events is not None else []).append((name, fields)),
+        clock=clock,
+        sleep=clock.sleep,
+    )
 
 
 def test_a_study_is_started_in_the_active_project_and_followed_until_it_ends(cli, server):
@@ -88,6 +97,7 @@ def test_a_study_is_started_in_the_active_project_and_followed_until_it_ends(cli
     assert printed["result"]["phase"] == "done"
     assert printed["wait"]["outcome"] == "success"
     assert printed["next"] == f"databurst graph status --project {PROJECT}"
+    assert printed["follow"] == f"databurst graph study --request-id onboarding-1 --project {PROJECT}"
     assert run.events("study_started") == [{"event": "study_started", "start_id": "s-1", "request_id": "onboarding-1"}]
 
 
@@ -210,3 +220,81 @@ def test_s_skips_a_question_and_a_closed_stdin_is_an_error():
     assert asker([QUESTION]) == [{"kind": "skip", "choice": None, "text": None}]
     with pytest.raises(DataburstUsageError, match="stdin ended"):
         asker([QUESTION])
+
+
+def test_the_time_spent_at_the_prompt_does_not_count_against_the_follow(server):
+    server.on("GET", STATUS, _status("waiting_answer", waits_on_member=True), _status("done"))
+    _open_wait(server)
+    server.on("POST", f"{WAIT}/answer", answer(204))
+    clock = Clock()
+
+    def slow(questions):
+        clock.now += 10_000
+        return [{"kind": "choice", "choice": 0, "text": None}] * len(questions)
+
+    outcome = _follow(server, slow, clock=clock)
+
+    assert outcome.state == "done"
+    assert len(server.calls("POST", f"{WAIT}/answer")) == 1
+
+
+def test_a_question_settled_elsewhere_while_answering_is_said_and_the_follow_goes_on(server):
+    server.on("GET", STATUS, _status("waiting_answer", waits_on_member=True), _status("done"))
+    _open_wait(server)
+    closed = {"detail": "the run no longer waits on this question", "code": "workflow_wait_closed"}
+    server.on("POST", f"{WAIT}/answer", answer(409, closed))
+    events: list = []
+
+    outcome = _follow(server, lambda qs: [{"kind": "choice", "choice": 0, "text": None}] * len(qs), events=events)
+
+    assert outcome.state == "done"
+    assert [name for name, _ in events] == ["study_question_settled"]
+
+
+def test_a_failed_send_of_an_answer_sends_the_same_answer_again_without_asking_again(server):
+    server.on("GET", STATUS, _status("waiting_answer", waits_on_member=True), _status("done"))
+    _open_wait(server)
+    server.on("POST", f"{WAIT}/answer", answer(503, {"detail": "busy", "code": "workflows_unavailable"}), answer(204))
+    asked = []
+
+    def once(questions):
+        asked.append(questions)
+        return [{"kind": "choice", "choice": 1, "text": None}] * len(questions)
+
+    _follow(server, once)
+
+    sent = [json.loads(request.content) for request in server.calls("POST", f"{WAIT}/answer")]
+    assert len(asked) == 1
+    assert len(sent) == 2
+    assert sent[0] == sent[1]
+
+
+def test_a_start_that_fails_in_transit_names_the_same_request_id_retry(cli, server):
+    server.on("POST", START, answer(503, {"detail": "busy", "code": "workflows_unavailable"}))
+
+    run = cli("graph", "study", "--request-id", "onboarding-1", "--no-retry")
+
+    assert run.error()["next"] == f"databurst graph study --request-id onboarding-1 --project {PROJECT}"
+
+
+def test_an_interrupt_after_the_start_was_sent_names_its_request_id_and_the_retry(cli, server):
+    def interrupted(_request):
+        raise KeyboardInterrupt
+
+    server.on("POST", START, interrupted)
+
+    run = cli("graph", "study", "--request-id", "onboarding-1")
+
+    error = run.error()
+    assert error["code"] == "interrupted"
+    assert error["details"]["idempotency_key"] == "onboarding-1"
+    assert error["next"] == f"databurst graph study --request-id onboarding-1 --project {PROJECT}"
+
+
+def test_a_number_after_an_equals_sign_is_the_members_own_words_and_a_long_answer_is_asked_again():
+    stderr = Terminal()
+    asker = terminal_asker(Console(stderr=stderr), io.StringIO("x" * 2001 + "\n=42\n"))
+
+    assert asker([QUESTION]) == [{"kind": "free_text", "choice": None, "text": "42"}]
+    assert "2000" in stderr.getvalue()
+    assert "=" in stderr.getvalue().split("answer (", 1)[1].split(")", 1)[0]
