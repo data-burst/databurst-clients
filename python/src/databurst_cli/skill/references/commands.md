@@ -3812,33 +3812,6 @@ Usage: `databurst graph status [PROJECT_ID] [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
-### databurst graph study
-
-Start studying the project's tables for its business graph, as you.
-
-The study proposes items in the draft for your approval. Read where it stands with its `start_id`.
-
-Acts in a project, sent as path project_id: --project, else the profile's active project.
-
-```
-Examples:
-  databurst graph study
-  databurst graph study --request-id onboarding-1
-```
-
-Usage: `databurst graph study [PROJECT_ID] [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PROJECT_ID` |  | Project Id |
-| `--request-id STRING` |  | Your id for this start: sent again, it starts nothing and answers the first start. Absent, every request starts a study. |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
 ### databurst graph study-status
 
 Show where your start of the project's study stands, and whether it waits on you.
@@ -3847,7 +3820,7 @@ Acts in a project, sent as path project_id: --project, else the profile's active
 
 ```
 Examples:
-  databurst graph study-status <start_id>
+  databurst graph study-status <project_id> <start_id>
 ```
 
 Usage: `databurst graph study-status PROJECT_ID START_ID [OPTIONS]`
@@ -10510,6 +10483,7 @@ Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 | `GET /api/semantic/projects/{project_id}/graph/draft` | `databurst graph pull` |
 | `PUT /api/semantic/projects/{project_id}/graph/draft` | `databurst graph push` |
 | `POST /api/semantic/projects/{project_id}/graph/draft/validate` | `databurst graph validate` |
+| `POST /api/semantic/projects/{project_id}/graph/study` | `databurst graph study` |
 | `POST /api/semantic/projects/{project_id}/metrics/query` | `databurst metrics query` |
 | `GET /api/semantic/projects/{project_id}/metrics/{metric}` | `databurst metrics describe` |
 | `PUT /api/auth/me/active-org` | `databurst org switch` |

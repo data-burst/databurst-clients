@@ -684,7 +684,7 @@ GRAPH_STUDY_STATUS = Operation(
         shape='object',
     ),
     examples=(
-        'databurst graph study-status <start_id>',
+        'databurst graph study-status <project_id> <start_id>',
     ),
 )
 

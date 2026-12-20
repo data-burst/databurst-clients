@@ -16654,11 +16654,16 @@
      "waits_on_member": {
       "title": "Waits On Member",
       "type": "boolean"
+     },
+     "workflow_id": {
+      "title": "Workflow Id",
+      "type": "string"
      }
     },
     "required": [
      "phase",
      "run_id",
+     "workflow_id",
      "waits_on_member"
     ],
     "title": "GraphStudyRunOut",
@@ -16706,12 +16711,17 @@
      "start_id": {
       "title": "Start Id",
       "type": "string"
+     },
+     "workflow_id": {
+      "title": "Workflow Id",
+      "type": "string"
      }
     },
     "required": [
      "start_id",
      "phase",
-     "run_id"
+     "run_id",
+     "workflow_id"
     ],
     "title": "GraphStudyStartOut",
     "type": "object"
@@ -60199,7 +60209,7 @@
     ],
     "x-databay-client": {
      "agent": "shared",
-     "agent_shape": "direct",
+     "agent_shape": "curated:graph study",
      "columns": [],
      "destructive": false,
      "examples": [
@@ -60299,7 +60309,7 @@
      "columns": [],
      "destructive": false,
      "examples": [
-      "databurst graph study-status <start_id>"
+      "databurst graph study-status <project_id> <start_id>"
      ],
      "idempotent": false,
      "kind": "exposed",

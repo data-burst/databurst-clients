@@ -287,6 +287,7 @@ class GraphStudyRunOut(ResponseModel):
     phase: SystemRunPhase
     run_id: str | None
     waits_on_member: bool
+    workflow_id: str
 
 
 class GraphStudyStart(RequestModel):
@@ -297,6 +298,7 @@ class GraphStudyStartOut(ResponseModel):
     phase: SystemRunPhase
     run_id: str | None
     start_id: str
+    workflow_id: str
 
 
 class GraphSuggestionRequest(RequestModel):
