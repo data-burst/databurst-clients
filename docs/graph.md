@@ -146,10 +146,13 @@ databurst graph study --request-id onboarding-1   # sent again, it follows the f
 The study reads the project's tables as you and proposes items in the draft for your review. The
 command follows it until it ends. When it asks you a question on a terminal, it shows the question
 with its evidence and choices (the study's suggestion is marked, none is chosen for you): type a
-choice's number, your own words, or `s` to skip. Without a terminal, or while it waits on your
+choice's number, your own words (start with `=` for words that are only a number, as `=42`; at most 2000
+characters), or `s` to skip. Time spent answering does not count against `--timeout`; a reply that fails in
+transit is sent again, and one someone else settled first is said and the command follows on. Without a terminal, or while it waits on your
 approval in the web chat, it ends with reason `waits_on_you` and `next`: the
 `databurst workflow-run wait <workflow_id> <run_id>` that reads the question, or the same study command
-to follow on after you approved. A study that fails, is cancelled or ended exits 5.
+to follow on after you approved. The JSON answer's `follow` always holds that command, with the start's request
+id; a start that fails in transit or is interrupted names it as `next` too. A study that fails, is cancelled or ended exits 5.
 
 ## Exit codes
 

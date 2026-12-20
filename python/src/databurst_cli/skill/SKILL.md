@@ -294,10 +294,12 @@ them. Edit its draft as a YAML file, then publish it as a version; metrics read 
 7. **Study**, once the user asks: `databurst graph study --output json` starts the project's study as
    them; it proposes items in the draft for their review. It follows the study until it ends (`done`;
    exit 5 for `failed`, `cancelled`, `skipped` or `ended_by_admin`) or waits on the user (reason
-   `waits_on_you`). Waiting on a question, `next` is `databurst workflow-run wait <workflow_id> <run_id>`:
-   show the user each question with its evidence and choices, never pick for them, then send their
-   reply with the `workflow-run answer` or `workflow-run skip` command, and run the study again with its `--request-id`
-   to follow on. An approval is given in their web chat.
+   `waits_on_you`). The envelope's `follow` is the same command with the start's `--request-id`: run it to
+   follow the same study again (after a timeout, an approval or an answer), never a plain `graph study`,
+   which starts another. Waiting on a question, `next` is `databurst workflow-run wait <workflow_id> <run_id>`:
+   show the user each question with its evidence and choices, never pick for them, then send their reply
+   with the `workflow-run answer` or `workflow-run skip` command, and run `follow`. An approval is given in
+   their web chat.
 
 ## Dashboards
 
