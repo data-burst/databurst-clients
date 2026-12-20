@@ -60,6 +60,8 @@ class Refusal(ResponseModel):
     action: RefusalAction
     code: ErrorCode
     detail: str
+    error_type: str | None = None
+    field: str | None = None
     hint: str
     node_id: str | None = None
     port: str | None = None

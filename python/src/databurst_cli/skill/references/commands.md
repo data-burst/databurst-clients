@@ -3812,6 +3812,29 @@ Usage: `databurst graph status [PROJECT_ID] [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
+### databurst graph study-status
+
+Show where your start of the project's study stands, and whether it waits on you.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph study-status <project_id> <start_id>
+```
+
+Usage: `databurst graph study-status PROJECT_ID START_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `START_ID` | yes | Start Id |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ### databurst graph suggest
 
 Suggest a change to the business graph: an item as you would have it, your own words, or both.
@@ -10281,6 +10304,55 @@ Usage: `databurst workflow-node-kind list [OPTIONS]`
 
 ## workflow-run
 
+### databurst workflow-run answer
+
+Answer the questions the run waits on; the first answer resumes it, and a later one is refused 409.
+
+```
+Examples:
+  databurst workflow-run answer <workflow_id> <run_id> --file answers.json
+```
+
+Usage: `databurst workflow-run answer WORKFLOW_ID RUN_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `WORKFLOW_ID` | yes | Workflow Id |
+| `RUN_ID` | yes | Run Id |
+| `--answers JSON` | yes | Answers (JSON) |
+| `--attempt-id STRING` | yes | Attempt Id |
+| `--generation INTEGER` | yes | Generation |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst workflow-run end
+
+End a run that waits on a question, as an org admin; its starter reads the reason with the run's questions.
+
+Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
+
+```
+Examples:
+  databurst workflow-run end <workflow_id> <run_id> --file reason.json
+```
+
+Usage: `databurst workflow-run end WORKFLOW_ID RUN_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `WORKFLOW_ID` | yes | Workflow Id |
+| `RUN_ID` | yes | Run Id |
+| `--reason STRING` | yes | Reason |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--yes` |  | confirm: this removes or overwrites state |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ### databurst workflow-run get
 
 One run with each node attempt; the digest each wrote only for the owner and the project's admins.
@@ -10315,6 +10387,49 @@ Usage: `databurst workflow-run list WORKFLOW_ID [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `WORKFLOW_ID` | yes | Workflow Id |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst workflow-run skip
+
+Skip the questions the run waits on: it resumes with no answer.
+
+```
+Examples:
+  databurst workflow-run skip <workflow_id> <run_id> --file skip.json
+```
+
+Usage: `databurst workflow-run skip WORKFLOW_ID RUN_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `WORKFLOW_ID` | yes | Workflow Id |
+| `RUN_ID` | yes | Run Id |
+| `--attempt-id STRING` | yes | Attempt Id |
+| `--generation INTEGER` | yes | Generation |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst workflow-run wait
+
+Every question the run's agent asked and how each was settled; the questions only to whom they reach.
+
+```
+Examples:
+  databurst workflow-run wait <workflow_id> <run_id>
+```
+
+Usage: `databurst workflow-run wait WORKFLOW_ID RUN_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `WORKFLOW_ID` | yes | Workflow Id |
+| `RUN_ID` | yes | Run Id |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
 | `--verbose` |  | log each request on stderr, secrets redacted |
@@ -10368,6 +10483,7 @@ Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 | `GET /api/semantic/projects/{project_id}/graph/draft` | `databurst graph pull` |
 | `PUT /api/semantic/projects/{project_id}/graph/draft` | `databurst graph push` |
 | `POST /api/semantic/projects/{project_id}/graph/draft/validate` | `databurst graph validate` |
+| `POST /api/semantic/projects/{project_id}/graph/study` | `databurst graph study` |
 | `POST /api/semantic/projects/{project_id}/metrics/query` | `databurst metrics query` |
 | `GET /api/semantic/projects/{project_id}/metrics/{metric}` | `databurst metrics describe` |
 | `PUT /api/auth/me/active-org` | `databurst org switch` |
@@ -10381,6 +10497,7 @@ Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 |---|---|
 | `databurst graph pull` | Write the draft business graph to a YAML file |
 | `databurst graph push` | Store a graph file as the draft |
+| `databurst graph study` | Start the business graph study and follow it |
 | `databurst graph validate` | Check a graph file, storing nothing |
 | `databurst login` | Sign in and save a profile |
 | `databurst logout` | Sign out: revoke and delete the profile's credential |

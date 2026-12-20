@@ -25,5 +25,6 @@ HANDWRITTEN: dict[str, tuple[str, str, str]] = {
     "graph pull": ("databurst_cli.cli.graph_file", "pull", "Write the draft business graph to a YAML file"),
     "graph push": ("databurst_cli.cli.graph_file", "push", "Store a graph file as the draft"),
     "graph validate": ("databurst_cli.cli.graph_file", "validate", "Check a graph file, storing nothing"),
+    "graph study": ("databurst_cli.cli.graph_study", "study", "Start the business graph study and follow it"),
     "sql": ("databurst_cli.cli.sql", "sql", "Run one read-only SQL statement"),
 }

@@ -15,6 +15,7 @@ group = noun_group(
         _ops.GRAPH_PUBLISH,
         _ops.GRAPH_REVERT,
         _ops.GRAPH_STATUS,
+        _ops.GRAPH_STUDY_STATUS,
         _ops.GRAPH_SUGGEST,
         _ops.GRAPH_VERSIONS,
     ),
