@@ -38,7 +38,7 @@ def _api_1_1(server) -> None:
 
 
 def _started(server) -> None:
-    server.on("POST", START, answer(202, {"start_id": "s-1", "phase": "pending", "run_id": None}))
+    server.on("POST", START, answer(202, {"start_id": "s-1", "phase": "pending", "run_id": None, "workflow_id": "w-1"}))
 
 
 def _open_wait(server) -> None:
