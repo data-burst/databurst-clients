@@ -136,6 +136,21 @@ A revert publishes that version again as a new version; the draft is not touched
 `--confirmation '{"change_kind": "breaking", "largest_group": <largest_group>, "version": 2}'`.
 `databurst graph status` shows the live version and the draft's health.
 
+## 7. Let the study propose items
+
+```bash
+databurst graph study
+databurst graph study --request-id onboarding-1   # sent again, it follows the first start
+```
+
+The study reads the project's tables as you and proposes items in the draft for your review. The
+command follows it until it ends. When it asks you a question on a terminal, it shows the question
+with its evidence and choices (the study's suggestion is marked, none is chosen for you): type a
+choice's number, your own words, or `s` to skip. Without a terminal, or while it waits on your
+approval in the web chat, it ends with reason `waits_on_you` and `next`: the
+`databurst workflow-run wait <workflow_id> <run_id>` that reads the question, or the same study command
+to follow on after you approved. A study that fails, is cancelled or ended exits 5.
+
 ## Exit codes
 
 | Exit | Meaning |

@@ -10523,6 +10523,7 @@ Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 |---|---|
 | `databurst graph pull` | Write the draft business graph to a YAML file |
 | `databurst graph push` | Store a graph file as the draft |
+| `databurst graph study` | Start the business graph study and follow it |
 | `databurst graph validate` | Check a graph file, storing nothing |
 | `databurst login` | Sign in and save a profile |
 | `databurst logout` | Sign out: revoke and delete the profile's credential |
