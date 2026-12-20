@@ -794,6 +794,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "agent_node_answers_invalid": {
+   "hint": "Send one answer for each question the agent step asked, in the order it asked them.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "agent_node_in_progress": {
    "hint": "Wait for the running agent step to finish.",
    "action": "do_first",
@@ -2150,6 +2156,42 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "graph_study_needs_agent": {
+   "hint": "Ask an organization admin to add the agent to the plan.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_study_not_provisioned": {
+   "hint": "The study is still being set up for this project; try again later.",
+   "action": "retry",
+   "side_effects": "none",
+   "max_retries": 3
+  },
+  "graph_study_not_ready": {
+   "hint": "The study is not available on this server yet.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_study_run_stale": {
+   "hint": "Stop this attempt; a newer attempt of the same study run carries on.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_study_save_not_built": {
+   "hint": "Run the study as a member, who saves its proposals with their approval.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_study_workflow_unknown": {
+   "hint": "Start the study from the project's own study, not from another workflow.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "graph_suggestion_decided": {
    "hint": "Read the draft's suggestions again; this one was already applied or dismissed.",
    "action": "fix_and_retry",
@@ -3428,6 +3470,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "principal_not_found": {
+   "hint": "Check that the project still exists; the system makes its service principal, never a person.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "project_admin_required": {
    "hint": "Ask a project admin to do this, or to make you a project admin.",
    "action": "ask_human",
@@ -4550,6 +4598,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "study_read_unscreened": {
+   "hint": "Read the table with a query, a card or a metric instead.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "subscription_changed": {
    "hint": "Retry; the subscription changed while this ran.",
    "action": "retry",
@@ -4958,6 +5012,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "workflow_group_change_live_runs": {
+   "hint": "Wait for the workflow's running runs to end, then send the definition again.",
+   "action": "retry",
+   "side_effects": "none",
+   "max_retries": 3
+  },
   "workflow_input_unbound": {
    "hint": "Bind the named input to an output of an earlier node or of the trigger.",
    "action": "fix_and_retry",
@@ -4979,6 +5039,18 @@
   "workflow_node_invalid": {
    "hint": "Fix the named node so its kind, settings, inputs and routes match the node kind list.",
    "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "workflow_node_system_only": {
+   "hint": "Remove the node: only workflows the product makes may use its kind.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "workflow_paused": {
+   "hint": "Resume the workflow, or ask a project admin to, then start it again.",
+   "action": "do_first",
    "side_effects": "none",
    "max_retries": null
   },
@@ -5006,6 +5078,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "workflow_run_cap_reached": {
+   "hint": "The workflow ran as often as it may today; start it again after resets_at.",
+   "action": "retry",
+   "side_effects": "none",
+   "max_retries": 1
+  },
   "workflow_too_many_nodes": {
    "hint": "Split the workflow or remove nodes until it is within the limit.",
    "action": "fix_and_retry",
@@ -5017,6 +5095,18 @@
    "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
+  },
+  "workflow_wait_closed": {
+   "hint": "Read the run again: its question was already answered, asked again or ended.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "workflows_unavailable": {
+   "hint": "Retry in a moment with the same request id, which starts nothing twice.",
+   "action": "retry",
+   "side_effects": "unknown",
+   "max_retries": 3
   },
   "workspace_unavailable": {
    "hint": "Retry after the Retry-After interval.",

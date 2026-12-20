@@ -21,6 +21,20 @@ class GraphPieceLeftOutReason(OpenStrEnum):
     PERSON_FULL = 'person_full'
 
 
+class SystemRunPhase(OpenStrEnum):
+    PENDING = 'pending'
+    QUEUED_SLOT = 'queued_slot'
+    SKIPPED = 'skipped'
+    RUNNING = 'running'
+    QUEUED_CAPACITY = 'queued_capacity'
+    WAITING = 'waiting'
+    WAITING_ANSWER = 'waiting_answer'
+    DONE = 'done'
+    FAILED = 'failed'
+    CANCELLED = 'cancelled'
+    ENDED_BY_ADMIN = 'ended_by_admin'
+
+
 class GraphPreviewMarkOf(OpenStrEnum):
     DRAFT = 'draft'
     CANDIDATES = 'candidates'
@@ -267,6 +281,22 @@ class GraphRevertRequest(RequestModel):
     confirmation: GraphRevertConfirmation | None = None
     preview_id: str
     version: int
+
+
+class GraphStudyRunOut(ResponseModel):
+    phase: SystemRunPhase
+    run_id: str | None
+    waits_on_member: bool
+
+
+class GraphStudyStart(RequestModel):
+    request_id: str | None = None
+
+
+class GraphStudyStartOut(ResponseModel):
+    phase: SystemRunPhase
+    run_id: str | None
+    start_id: str
 
 
 class GraphSuggestionRequest(RequestModel):

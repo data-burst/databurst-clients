@@ -604,6 +604,90 @@ GRAPH_STATUS = Operation(
     ),
 )
 
+GRAPH_STUDY = Operation(
+    operation_id='graph_study',
+    noun='graph',
+    verb='study',
+    method='post',
+    path='/api/semantic/projects/{project_id}/graph/study',
+    summary='Start the business graph study',
+    description="Start studying the project's tables for its business graph, as you.\n\nThe study proposes items in the draft for your approval. Read where it stands with its `start_id`.",
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.1',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+    ),
+    body=Body(
+        schema='GraphStudyStart',
+        fields=(
+            Param(
+                name='request_id',
+                location='body',
+                kind='string',
+                required=False,
+                description='Your id for this start: sent again, it starts nothing and answers the first start. Absent, every request starts a study.',
+                nullable=True,
+            ),
+        ),
+    ),
+    response=Response(
+        kind='json',
+        model='graph:GraphStudyStartOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph study',
+        'databurst graph study --request-id onboarding-1',
+    ),
+)
+
+GRAPH_STUDY_STATUS = Operation(
+    operation_id='graph_study_status',
+    noun='graph',
+    verb='study-status',
+    method='get',
+    path='/api/semantic/projects/{project_id}/graph/study/{start_id}',
+    summary='Get Study',
+    description="Show where your start of the project's study stands, and whether it waits on you.",
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.1',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='start_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Start Id',
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:GraphStudyRunOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph study-status <start_id>',
+    ),
+)
+
 GRAPH_SUGGEST = Operation(
     operation_id='graph_suggest',
     noun='graph',
@@ -811,6 +895,8 @@ OPERATIONS = (
     GRAPH_PUSH,
     GRAPH_REVERT,
     GRAPH_STATUS,
+    GRAPH_STUDY,
+    GRAPH_STUDY_STATUS,
     GRAPH_SUGGEST,
     GRAPH_VALIDATE,
     GRAPH_VERSIONS,

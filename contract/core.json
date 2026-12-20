@@ -472,7 +472,7 @@
     "type": "object"
    },
    "AccessScopeMode": {
-    "description": "``all_visible`` grants every data hub visible in the project; only the default role may use it.",
+    "description": "``all_visible`` grants every data hub visible in the project; only the default and principal roles use it.",
     "enum": [
      "rules",
      "all_visible"
@@ -1037,6 +1037,101 @@
     "title": "AdviceReason",
     "type": "string"
    },
+   "AgentNodeAnswer": {
+    "additionalProperties": false,
+    "description": "The answer to one question, in the order asked: a choice, a free answer, a Skip, or ``no_answer``.\n\n``no_answer`` is given when nobody who may answer was asked; the agent reads it as it reads a Skip.",
+    "properties": {
+     "choice": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Choice"
+     },
+     "kind": {
+      "enum": [
+       "choice",
+       "free_text",
+       "skip",
+       "no_answer"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "text": {
+      "anyOf": [
+       {
+        "maxLength": 2000,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Text"
+     }
+    },
+    "required": [
+     "kind",
+     "choice",
+     "text"
+    ],
+    "title": "AgentNodeAnswer",
+    "type": "object"
+   },
+   "AgentNodeQuestion": {
+    "additionalProperties": false,
+    "description": "One question an agent node asks mid-run, with the evidence it rests on and the choices it offers.\n\nEvery place that shows it also offers a free answer and Skip. ``suggested`` marks the agent's suggestion; no\nchoice is pre-chosen.",
+    "properties": {
+     "choices": {
+      "items": {
+       "maxLength": 500,
+       "minLength": 1,
+       "type": "string"
+      },
+      "maxItems": 6,
+      "minItems": 1,
+      "title": "Choices",
+      "type": "array"
+     },
+     "evidence": {
+      "items": {
+       "maxLength": 500,
+       "minLength": 1,
+       "type": "string"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Evidence",
+      "type": "array"
+     },
+     "suggested": {
+      "minimum": 0.0,
+      "title": "Suggested",
+      "type": "integer"
+     },
+     "text": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text",
+     "evidence",
+     "choices",
+     "suggested"
+    ],
+    "title": "AgentNodeQuestion",
+    "type": "object"
+   },
    "AlertingMessage": {
     "properties": {
      "body": {
@@ -1384,6 +1479,39 @@
      "link"
     ],
     "title": "AnnouncementResponse",
+    "type": "object"
+   },
+   "AnswerWaitBody": {
+    "additionalProperties": false,
+    "description": "``POST \u2026/runs/{run_id}/wait/answer``: one answer per question, in the order asked.",
+    "properties": {
+     "answers": {
+      "items": {
+       "$ref": "#/components/schemas/AgentNodeAnswer"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Answers",
+      "type": "array"
+     },
+     "attempt_id": {
+      "maxLength": 36,
+      "minLength": 1,
+      "title": "Attempt Id",
+      "type": "string"
+     },
+     "generation": {
+      "minimum": 1.0,
+      "title": "Generation",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "attempt_id",
+     "generation",
+     "answers"
+    ],
+    "title": "AnswerWaitBody",
     "type": "object"
    },
    "AnyOf-Input": {
@@ -9411,6 +9539,23 @@
     "title": "EltModelVersionOut",
     "type": "object"
    },
+   "EndRunBody": {
+    "additionalProperties": false,
+    "description": "``POST \u2026/runs/{run_id}/end``: an org admin ends a waiting run; its starter reads ``reason``.",
+    "properties": {
+     "reason": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ],
+    "title": "EndRunBody",
+    "type": "object"
+   },
    "ErrorCode": {
     "enum": [
      "request_invalid",
@@ -9509,6 +9654,7 @@
      "model_version_unavailable",
      "draft_render_missing",
      "elt_unavailable",
+     "workflows_unavailable",
      "insights_unavailable",
      "numbers_updating",
      "currency_unreadable",
@@ -9547,6 +9693,7 @@
      "run_as_permission_undeclared",
      "run_as_right_missing",
      "run_as_route_not_allowed",
+     "principal_not_found",
      "organization_required",
      "resource_not_shared",
      "not_home",
@@ -10052,6 +10199,7 @@
      "connect_link_other_org",
      "connect_link_wrong_target",
      "operation_not_in_chat",
+     "study_read_unscreened",
      "sdk_version_unsupported",
      "agent_unavailable",
      "cell_timeout",
@@ -10112,6 +10260,12 @@
      "graph_suggestion_decided",
      "graph_suggestion_not_applicable",
      "graph_suggestion_item_changed",
+     "graph_study_run_stale",
+     "graph_study_workflow_unknown",
+     "graph_study_save_not_built",
+     "graph_study_not_provisioned",
+     "graph_study_needs_agent",
+     "graph_study_not_ready",
      "stored_secret_unreadable",
      "workflow_node_invalid",
      "workflow_too_many_nodes",
@@ -10123,10 +10277,16 @@
      "workflow_default_branch_missing",
      "workflow_run_as_not_a_person",
      "workflow_node_feature_off",
+     "workflow_node_system_only",
      "workflow_revision_conflict",
      "workflow_recipient_not_reader",
+     "workflow_paused",
+     "workflow_run_cap_reached",
+     "workflow_group_change_live_runs",
+     "workflow_wait_closed",
      "agent_node_spend_gate",
      "agent_node_in_progress",
+     "agent_node_answers_invalid",
      "mcp_org_not_ready",
      "mcp_write_outcome_unknown",
      "mcp_upstream_unavailable",
@@ -14482,7 +14642,8 @@
      "api_key",
      "agent_step",
      "piece",
-     "learning"
+     "learning",
+     "workflow"
     ],
     "title": "GraphOrigin",
     "type": "string"
@@ -16472,6 +16633,87 @@
      "object"
     ],
     "title": "GraphStatement",
+    "type": "object"
+   },
+   "GraphStudyRunOut": {
+    "properties": {
+     "phase": {
+      "$ref": "#/components/schemas/SystemRunPhase"
+     },
+     "run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Run Id"
+     },
+     "waits_on_member": {
+      "title": "Waits On Member",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "phase",
+     "run_id",
+     "waits_on_member"
+    ],
+    "title": "GraphStudyRunOut",
+    "type": "object"
+   },
+   "GraphStudyStart": {
+    "additionalProperties": false,
+    "description": "A member's start of the project's business graph study.",
+    "properties": {
+     "request_id": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Your id for this start: sent again, it starts nothing and answers the first start. Absent, every request starts a study.",
+      "title": "Request Id"
+     }
+    },
+    "title": "GraphStudyStart",
+    "type": "object"
+   },
+   "GraphStudyStartOut": {
+    "properties": {
+     "phase": {
+      "$ref": "#/components/schemas/SystemRunPhase"
+     },
+     "run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Run Id"
+     },
+     "start_id": {
+      "title": "Start Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "start_id",
+     "phase",
+     "run_id"
+    ],
+    "title": "GraphStudyStartOut",
     "type": "object"
    },
    "GraphSuggestionApply": {
@@ -30832,6 +31074,28 @@
       "title": "Detail",
       "type": "string"
      },
+     "error_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error Type"
+     },
+     "field": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Field"
+     },
      "hint": {
       "title": "Hint",
       "type": "string"
@@ -32676,6 +32940,29 @@
     "title": "SingleSelectVariable",
     "type": "object"
    },
+   "SkipWaitBody": {
+    "additionalProperties": false,
+    "description": "``POST \u2026/runs/{run_id}/wait/skip``: every question skipped.",
+    "properties": {
+     "attempt_id": {
+      "maxLength": 36,
+      "minLength": 1,
+      "title": "Attempt Id",
+      "type": "string"
+     },
+     "generation": {
+      "minimum": 1.0,
+      "title": "Generation",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "attempt_id",
+     "generation"
+    ],
+    "title": "SkipWaitBody",
+    "type": "object"
+   },
    "SmtMaskTypeV2": {
     "description": "Masking methods for a masked column.\n\n- ``md5`` / ``sha256``: one-way hash; column becomes irreversible.\n- ``reversible``: symmetric encryption keyed by the spec's ``secret``.\n  Use sparingly; reversibility means the secret is the security boundary.",
     "enum": [
@@ -33813,6 +34100,23 @@
      "full_refresh_append"
     ],
     "title": "SyncMode",
+    "type": "string"
+   },
+   "SystemRunPhase": {
+    "enum": [
+     "pending",
+     "queued_slot",
+     "skipped",
+     "running",
+     "queued_capacity",
+     "waiting",
+     "waiting_answer",
+     "done",
+     "failed",
+     "cancelled",
+     "ended_by_admin"
+    ],
+    "title": "SystemRunPhase",
     "type": "string"
    },
    "TableCheckFix": {
@@ -35697,6 +36001,169 @@
      "default"
     ],
     "title": "ViewSource",
+    "type": "string"
+   },
+   "WaitAddressed": {
+    "enum": [
+     "starter",
+     "group"
+    ],
+    "title": "WaitAddressed",
+    "type": "string"
+   },
+   "WaitList": {
+    "description": "Every question round of the run, oldest first; the run's admin end and its reason.",
+    "properties": {
+     "end_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "End Reason"
+     },
+     "ended_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ended By"
+     },
+     "run_id": {
+      "title": "Run Id",
+      "type": "string"
+     },
+     "waits": {
+      "items": {
+       "$ref": "#/components/schemas/WaitOut"
+      },
+      "title": "Waits",
+      "type": "array"
+     }
+    },
+    "required": [
+     "run_id",
+     "waits",
+     "ended_by",
+     "end_reason"
+    ],
+    "title": "WaitList",
+    "type": "object"
+   },
+   "WaitOut": {
+    "description": "One question round of a run's agent node, as the chat, the CLI and the MCP connector show it.",
+    "properties": {
+     "addressed": {
+      "$ref": "#/components/schemas/WaitAddressed"
+     },
+     "answered_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answered At"
+     },
+     "answered_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answered By"
+     },
+     "answers": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/AgentNodeAnswer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answers"
+     },
+     "asked_at": {
+      "format": "date-time",
+      "title": "Asked At",
+      "type": "string"
+     },
+     "attempt_id": {
+      "title": "Attempt Id",
+      "type": "string"
+     },
+     "generation": {
+      "title": "Generation",
+      "type": "integer"
+     },
+     "may_answer": {
+      "title": "May Answer",
+      "type": "boolean"
+     },
+     "node_id": {
+      "title": "Node Id",
+      "type": "string"
+     },
+     "questions": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/AgentNodeQuestion"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Questions"
+     },
+     "state": {
+      "$ref": "#/components/schemas/WaitState"
+     }
+    },
+    "required": [
+     "attempt_id",
+     "node_id",
+     "generation",
+     "state",
+     "addressed",
+     "may_answer",
+     "questions",
+     "answers",
+     "answered_by",
+     "answered_at",
+     "asked_at"
+    ],
+    "title": "WaitOut",
+    "type": "object"
+   },
+   "WaitState": {
+    "enum": [
+     "open",
+     "answered",
+     "skipped",
+     "no_reviewer",
+     "closed"
+    ],
+    "title": "WaitState",
     "type": "string"
    },
    "WooCommerceConnectedConfig": {
@@ -59657,6 +60124,196 @@
     ]
    }
   },
+  "/api/semantic/projects/{project_id}/graph/study": {
+   "post": {
+    "description": "Start studying the project's tables for its business graph, as you.\n\nThe study proposes items in the draft for your approval. Read where it stands with its `start_id`.",
+    "operationId": "graph_study",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GraphStudyStart"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphStudyStartOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "description": "token_invalid and the other token codes: the engine did not accept your sign-in"
+     },
+     "403": {
+      "description": "project_forbidden: you cannot read the project"
+     },
+     "404": {
+      "description": "resource_not_visible: the engine finds no study of the project you may start or read"
+     },
+     "409": {
+      "description": "graph_study_not_provisioned: the project's study is not set up; or workflow_paused: the study is paused"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "503": {
+      "description": "workflows_unavailable: the study could not be reached; retry with the same request id"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Start the business graph study",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "shared",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph study",
+      "databurst graph study --request-id onboarding-1"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "study"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/study/{start_id}": {
+   "get": {
+    "description": "Show where your start of the project's study stands, and whether it waits on you.",
+    "operationId": "graph_study_status",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "start_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Start Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphStudyRunOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "description": "token_invalid and the other token codes: the engine did not accept your sign-in"
+     },
+     "403": {
+      "description": "project_forbidden: you cannot read the project"
+     },
+     "404": {
+      "description": "resource_not_visible: the engine finds no study of the project you may start or read"
+     },
+     "409": {
+      "description": "graph_study_not_provisioned: the project's study is not set up; or workflow_paused: the study is paused"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "503": {
+      "description": "workflows_unavailable: the study could not be reached; retry with the same request id"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Study",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph study-status <start_id>"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "study-status"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
   "/api/semantic/projects/{project_id}/graph/versions": {
    "get": {
     "description": "List the graph's versions, newest first: who published what, when, and how each ended.",
@@ -62435,6 +63092,319 @@
      "kind": "exposed",
      "noun": "workflow-run",
      "verb": "get"
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/workflows/{workflow_id}/runs/{run_id}/end": {
+   "post": {
+    "description": "End a run that waits on a question, as an org admin; its starter reads the reason with the run's questions.",
+    "operationId": "workflow_run_end",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workflow_id",
+      "required": true,
+      "schema": {
+       "title": "Workflow Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EndRunBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "End a workflow run that waits on a question",
+    "tags": [
+     "workflows"
+    ],
+    "x-databay-client": {
+     "agent": "shared",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": true,
+     "examples": [
+      "databurst workflow-run end <workflow_id> <run_id> --file reason.json"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "workflow-run",
+     "verb": "end"
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/workflows/{workflow_id}/runs/{run_id}/wait": {
+   "get": {
+    "description": "Every question the run's agent asked and how each was settled; the questions only to whom they reach.",
+    "operationId": "workflow_run_wait",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workflow_id",
+      "required": true,
+      "schema": {
+       "title": "Workflow Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WaitList"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Run Wait",
+    "tags": [
+     "workflows"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst workflow-run wait <workflow_id> <run_id>"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "workflow-run",
+     "verb": "wait"
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/workflows/{workflow_id}/runs/{run_id}/wait/answer": {
+   "post": {
+    "description": "Answer the questions the run waits on; the first answer resumes it, and a later one is refused 409.",
+    "operationId": "workflow_run_answer",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workflow_id",
+      "required": true,
+      "schema": {
+       "title": "Workflow Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnswerWaitBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Answer a workflow run's question",
+    "tags": [
+     "workflows"
+    ],
+    "x-databay-client": {
+     "agent": "shared",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst workflow-run answer <workflow_id> <run_id> --file answers.json"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "workflow-run",
+     "verb": "answer"
+    },
+    "x-databay-roles": [
+     [
+      "editor",
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/workflows/{workflow_id}/runs/{run_id}/wait/skip": {
+   "post": {
+    "description": "Skip the questions the run waits on: it resumes with no answer.",
+    "operationId": "workflow_run_skip",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workflow_id",
+      "required": true,
+      "schema": {
+       "title": "Workflow Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SkipWaitBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Skip a workflow run's question",
+    "tags": [
+     "workflows"
+    ],
+    "x-databay-client": {
+     "agent": "shared",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst workflow-run skip <workflow_id> <run_id> --file skip.json"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "workflow-run",
+     "verb": "skip"
     },
     "x-databay-roles": [
      [

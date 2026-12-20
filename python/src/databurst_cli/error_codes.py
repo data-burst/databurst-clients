@@ -19,6 +19,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'activation_unavailable': ErrorInfo('Retry the activation; contact support if it keeps failing.', 'retry', 'unknown', 3),
     'active_org_not_stored': ErrorInfo('Contact support; your organization choice could not be saved.', 'ask_human', 'none', None),
     'actor_required': ErrorInfo('Name an acting user who belongs to an organization.', 'fix_and_retry', 'none', None),
+    'agent_node_answers_invalid': ErrorInfo('Send one answer for each question the agent step asked, in the order it asked them.', 'fix_and_retry', 'none', None),
     'agent_node_in_progress': ErrorInfo('Wait for the running agent step to finish.', 'do_first', 'none', None),
     'agent_node_spend_gate': ErrorInfo('Run the workflow again in the next billing cycle, or ask an admin to raise the agent allowance.', 'ask_human', 'none', None),
     'agent_unavailable': ErrorInfo('The server did not answer the agent; try again in a moment.', 'retry', 'none', 3),
@@ -245,6 +246,12 @@ REGISTRY: dict[str, ErrorInfo] = {
     'graph_rebuild_drops_items': ErrorInfo('Bring back what each listed item reads, or publish a draft that changes them, then build again.', 'fix_and_retry', 'none', None),
     'graph_rebuild_nothing_to_build': ErrorInfo("Fix what the items not built need, such as a source's sync or a setting, then build again.", 'fix_and_retry', 'none', None),
     'graph_stock_metric_over_time': ErrorInfo('Query this metric without a time dimension.', 'fix_and_retry', 'none', None),
+    'graph_study_needs_agent': ErrorInfo('Ask an organization admin to add the agent to the plan.', 'ask_human', 'none', None),
+    'graph_study_not_provisioned': ErrorInfo('The study is still being set up for this project; try again later.', 'retry', 'none', 3),
+    'graph_study_not_ready': ErrorInfo('The study is not available on this server yet.', 'ask_human', 'none', None),
+    'graph_study_run_stale': ErrorInfo('Stop this attempt; a newer attempt of the same study run carries on.', 'ask_human', 'none', None),
+    'graph_study_save_not_built': ErrorInfo('Run the study as a member, who saves its proposals with their approval.', 'ask_human', 'none', None),
+    'graph_study_workflow_unknown': ErrorInfo("Start the study from the project's own study, not from another workflow.", 'ask_human', 'none', None),
     'graph_suggestion_decided': ErrorInfo("Read the draft's suggestions again; this one was already applied or dismissed.", 'fix_and_retry', 'none', None),
     'graph_suggestion_item_changed': ErrorInfo('Read the item as it is now, then make the change yourself or dismiss the suggestion.', 'fix_and_retry', 'none', None),
     'graph_suggestion_not_applicable': ErrorInfo('Make the change in the draft yourself, or dismiss the suggestion.', 'fix_and_retry', 'none', None),
@@ -458,6 +465,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'preview_mismatch': ErrorInfo('Apply the change exactly as previewed, or preview the new change first.', 'fix_and_retry', 'none', None),
     'preview_not_found': ErrorInfo('Preview the change again and apply the new preview.', 'fix_and_retry', 'none', None),
     'principal_disabled': ErrorInfo('Ask a project admin to enable this login, then rotate it for a new password.', 'ask_human', 'none', None),
+    'principal_not_found': ErrorInfo('Check that the project still exists; the system makes its service principal, never a person.', 'ask_human', 'none', None),
     'project_admin_required': ErrorInfo('Ask a project admin to do this, or to make you a project admin.', 'ask_human', 'none', None),
     'project_conflict': ErrorInfo('Send one project: X-Databay-Project-ID must match the route and the body.', 'fix_and_retry', 'none', None),
     'project_forbidden': ErrorInfo('Pick another project or ask a project admin for access.', 'ask_human', 'none', None),
@@ -645,6 +653,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'staff_tag_limit_reached': ErrorInfo('Remove a tag from this organization, then add the new one.', 'do_first', 'none', None),
     'stored_secret_unreadable': ErrorInfo("Ask the operator to restore the server's secret key, or send the change again as a new version.", 'ask_human', 'none', None),
     'stream_not_found': ErrorInfo('Pick a stream the source has.', 'fix_and_retry', 'none', None),
+    'study_read_unscreened': ErrorInfo('Read the table with a query, a card or a metric instead.', 'fix_and_retry', 'none', None),
     'subscription_changed': ErrorInfo('Retry; the subscription changed while this ran.', 'retry', 'none', 3),
     'support_delivery_failed': ErrorInfo('Retry; the message was not sent.', 'retry', 'none', 2),
     'surface_disabled': ErrorInfo('Contact support, or whoever runs your server, to turn project scoping on for this surface.', 'ask_human', 'none', None),
@@ -713,16 +722,22 @@ REGISTRY: dict[str, ErrorInfo] = {
     'webhook_url_undeliverable': ErrorInfo('Use a URL this webhook type can deliver to.', 'fix_and_retry', 'none', None),
     'workflow_default_branch_missing': ErrorInfo('Give the named condition a default branch.', 'fix_and_retry', 'none', None),
     'workflow_graph_cycle': ErrorInfo("Change the named node's inputs or routes so no node leads back to itself.", 'fix_and_retry', 'none', None),
+    'workflow_group_change_live_runs': ErrorInfo("Wait for the workflow's running runs to end, then send the definition again.", 'retry', 'none', 3),
     'workflow_input_unbound': ErrorInfo('Bind the named input to an output of an earlier node or of the trigger.', 'fix_and_retry', 'none', None),
     'workflow_no_terminal_node': ErrorInfo('End the workflow with a node of a kind that may end one, such as format.', 'fix_and_retry', 'none', None),
     'workflow_node_feature_off': ErrorInfo('Remove the node, or ask an admin to turn on the feature it names.', 'ask_human', 'none', None),
     'workflow_node_invalid': ErrorInfo('Fix the named node so its kind, settings, inputs and routes match the node kind list.', 'fix_and_retry', 'none', None),
+    'workflow_node_system_only': ErrorInfo('Remove the node: only workflows the product makes may use its kind.', 'fix_and_retry', 'none', None),
+    'workflow_paused': ErrorInfo('Resume the workflow, or ask a project admin to, then start it again.', 'do_first', 'none', None),
     'workflow_port_type_mismatch': ErrorInfo('Bind the named input to an output of a type it accepts.', 'fix_and_retry', 'none', None),
     'workflow_recipient_not_reader': ErrorInfo('Remove the named members from the recipients, or ask a project admin to give them access, then save.', 'fix_and_retry', 'none', None),
     'workflow_revision_conflict': ErrorInfo('Read the workflow again, reapply your change to its newest version, then save.', 'do_first', 'none', None),
     'workflow_run_as_not_a_person': ErrorInfo('Ask a member of the project to do this signed in as themselves.', 'ask_human', 'none', None),
+    'workflow_run_cap_reached': ErrorInfo('The workflow ran as often as it may today; start it again after resets_at.', 'retry', 'none', 1),
     'workflow_too_many_nodes': ErrorInfo('Split the workflow or remove nodes until it is within the limit.', 'fix_and_retry', 'none', None),
     'workflow_verdict_unrouted': ErrorInfo('Add a route for the named verdict value to the condition.', 'fix_and_retry', 'none', None),
+    'workflow_wait_closed': ErrorInfo('Read the run again: its question was already answered, asked again or ended.', 'do_first', 'none', None),
+    'workflows_unavailable': ErrorInfo('Retry in a moment with the same request id, which starts nothing twice.', 'retry', 'unknown', 3),
     'workspace_unavailable': ErrorInfo('Retry after the Retry-After interval.', 'retry', 'none', 3),
     'wrong_credentials': ErrorInfo('Check the username and password, then sign in again.', 'fix_and_retry', 'none', None),
 }
@@ -778,6 +793,10 @@ class ActiveOrgNotStoredError(DataburstApiError):
 
 class ActorRequiredError(DataburstApiError):
     code = 'actor_required'
+
+
+class AgentNodeAnswersInvalidError(DataburstApiError):
+    code = 'agent_node_answers_invalid'
 
 
 class AgentNodeInProgressError(DataburstApiError):
@@ -1684,6 +1703,30 @@ class GraphStockMetricOverTimeError(DataburstApiError):
     code = 'graph_stock_metric_over_time'
 
 
+class GraphStudyNeedsAgentError(DataburstApiError):
+    code = 'graph_study_needs_agent'
+
+
+class GraphStudyNotProvisionedError(DataburstApiError):
+    code = 'graph_study_not_provisioned'
+
+
+class GraphStudyNotReadyError(DataburstApiError):
+    code = 'graph_study_not_ready'
+
+
+class GraphStudyRunStaleError(DataburstApiError):
+    code = 'graph_study_run_stale'
+
+
+class GraphStudySaveNotBuiltError(DataburstApiError):
+    code = 'graph_study_save_not_built'
+
+
+class GraphStudyWorkflowUnknownError(DataburstApiError):
+    code = 'graph_study_workflow_unknown'
+
+
 class GraphSuggestionDecidedError(DataburstApiError):
     code = 'graph_suggestion_decided'
 
@@ -2536,6 +2579,10 @@ class PrincipalDisabledError(DataburstApiError):
     code = 'principal_disabled'
 
 
+class PrincipalNotFoundError(DataburstApiError):
+    code = 'principal_not_found'
+
+
 class ProjectAdminRequiredError(DataburstApiError):
     code = 'project_admin_required'
 
@@ -3284,6 +3331,10 @@ class StreamNotFoundError(DataburstApiError):
     code = 'stream_not_found'
 
 
+class StudyReadUnscreenedError(DataburstApiError):
+    code = 'study_read_unscreened'
+
+
 class SubscriptionChangedError(DataburstApiError):
     code = 'subscription_changed'
 
@@ -3556,6 +3607,10 @@ class WorkflowGraphCycleError(DataburstApiError):
     code = 'workflow_graph_cycle'
 
 
+class WorkflowGroupChangeLiveRunsError(DataburstApiError):
+    code = 'workflow_group_change_live_runs'
+
+
 class WorkflowInputUnboundError(DataburstApiError):
     code = 'workflow_input_unbound'
 
@@ -3570,6 +3625,14 @@ class WorkflowNodeFeatureOffError(DataburstApiError):
 
 class WorkflowNodeInvalidError(DataburstApiError):
     code = 'workflow_node_invalid'
+
+
+class WorkflowNodeSystemOnlyError(DataburstApiError):
+    code = 'workflow_node_system_only'
+
+
+class WorkflowPausedError(DataburstApiError):
+    code = 'workflow_paused'
 
 
 class WorkflowPortTypeMismatchError(DataburstApiError):
@@ -3588,12 +3651,24 @@ class WorkflowRunAsNotAPersonError(DataburstApiError):
     code = 'workflow_run_as_not_a_person'
 
 
+class WorkflowRunCapReachedError(DataburstApiError):
+    code = 'workflow_run_cap_reached'
+
+
 class WorkflowTooManyNodesError(DataburstApiError):
     code = 'workflow_too_many_nodes'
 
 
 class WorkflowVerdictUnroutedError(DataburstApiError):
     code = 'workflow_verdict_unrouted'
+
+
+class WorkflowWaitClosedError(DataburstApiError):
+    code = 'workflow_wait_closed'
+
+
+class WorkflowsUnavailableError(DataburstApiError):
+    code = 'workflows_unavailable'
 
 
 class WorkspaceUnavailableError(DataburstApiError):
@@ -3618,6 +3693,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'activation_unavailable': ActivationUnavailableError,
     'active_org_not_stored': ActiveOrgNotStoredError,
     'actor_required': ActorRequiredError,
+    'agent_node_answers_invalid': AgentNodeAnswersInvalidError,
     'agent_node_in_progress': AgentNodeInProgressError,
     'agent_node_spend_gate': AgentNodeSpendGateError,
     'agent_unavailable': AgentUnavailableError,
@@ -3844,6 +3920,12 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'graph_rebuild_drops_items': GraphRebuildDropsItemsError,
     'graph_rebuild_nothing_to_build': GraphRebuildNothingToBuildError,
     'graph_stock_metric_over_time': GraphStockMetricOverTimeError,
+    'graph_study_needs_agent': GraphStudyNeedsAgentError,
+    'graph_study_not_provisioned': GraphStudyNotProvisionedError,
+    'graph_study_not_ready': GraphStudyNotReadyError,
+    'graph_study_run_stale': GraphStudyRunStaleError,
+    'graph_study_save_not_built': GraphStudySaveNotBuiltError,
+    'graph_study_workflow_unknown': GraphStudyWorkflowUnknownError,
     'graph_suggestion_decided': GraphSuggestionDecidedError,
     'graph_suggestion_item_changed': GraphSuggestionItemChangedError,
     'graph_suggestion_not_applicable': GraphSuggestionNotApplicableError,
@@ -4057,6 +4139,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'preview_mismatch': PreviewMismatchError,
     'preview_not_found': PreviewNotFoundError,
     'principal_disabled': PrincipalDisabledError,
+    'principal_not_found': PrincipalNotFoundError,
     'project_admin_required': ProjectAdminRequiredError,
     'project_conflict': ProjectConflictError,
     'project_forbidden': ProjectForbiddenError,
@@ -4244,6 +4327,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'staff_tag_limit_reached': StaffTagLimitReachedError,
     'stored_secret_unreadable': StoredSecretUnreadableError,
     'stream_not_found': StreamNotFoundError,
+    'study_read_unscreened': StudyReadUnscreenedError,
     'subscription_changed': SubscriptionChangedError,
     'support_delivery_failed': SupportDeliveryFailedError,
     'surface_disabled': SurfaceDisabledError,
@@ -4312,16 +4396,22 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'webhook_url_undeliverable': WebhookUrlUndeliverableError,
     'workflow_default_branch_missing': WorkflowDefaultBranchMissingError,
     'workflow_graph_cycle': WorkflowGraphCycleError,
+    'workflow_group_change_live_runs': WorkflowGroupChangeLiveRunsError,
     'workflow_input_unbound': WorkflowInputUnboundError,
     'workflow_no_terminal_node': WorkflowNoTerminalNodeError,
     'workflow_node_feature_off': WorkflowNodeFeatureOffError,
     'workflow_node_invalid': WorkflowNodeInvalidError,
+    'workflow_node_system_only': WorkflowNodeSystemOnlyError,
+    'workflow_paused': WorkflowPausedError,
     'workflow_port_type_mismatch': WorkflowPortTypeMismatchError,
     'workflow_recipient_not_reader': WorkflowRecipientNotReaderError,
     'workflow_revision_conflict': WorkflowRevisionConflictError,
     'workflow_run_as_not_a_person': WorkflowRunAsNotAPersonError,
+    'workflow_run_cap_reached': WorkflowRunCapReachedError,
     'workflow_too_many_nodes': WorkflowTooManyNodesError,
     'workflow_verdict_unrouted': WorkflowVerdictUnroutedError,
+    'workflow_wait_closed': WorkflowWaitClosedError,
+    'workflows_unavailable': WorkflowsUnavailableError,
     'workspace_unavailable': WorkspaceUnavailableError,
     'wrong_credentials': WrongCredentialsError,
 }

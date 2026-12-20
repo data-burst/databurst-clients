@@ -11,7 +11,7 @@ from databurst_cli.operations import graph as _ops
 from databurst_cli.resource import Resource, UNSET, Unset, Waited
 
 if TYPE_CHECKING:
-    from databurst_cli.models.graph import CandidatesPreview, DraftPreview, GraphDraftOut, GraphDraftRead, GraphLiveOut, GraphPiecesOut, GraphValidationOut, GraphVersionsOut, LivePreview, VersionPreview
+    from databurst_cli.models.graph import CandidatesPreview, DraftPreview, GraphDraftOut, GraphDraftRead, GraphLiveOut, GraphPiecesOut, GraphStudyRunOut, GraphStudyStartOut, GraphValidationOut, GraphVersionsOut, LivePreview, VersionPreview
     from databurst_cli.models.shared import GraphPreviewOut, GraphSuggestionOut, GraphVersionOut
 
 
@@ -206,6 +206,26 @@ class GraphResource(Resource):
     ) -> GraphLiveOut:
         """Get Graph. ``databurst graph status``."""
         return self._call(_ops.GRAPH_STATUS, {'project_id': project_id, 'data_hub': data_hub}, project=project)
+
+    def study(
+        self,
+        *,
+        project_id: str | Unset = UNSET,
+        request_id: str | None | Unset = UNSET,
+        project: str | None = None,
+    ) -> GraphStudyStartOut:
+        """Start the business graph study. ``databurst graph study``."""
+        return self._call(_ops.GRAPH_STUDY, {'project_id': project_id, 'request_id': request_id}, project=project)
+
+    def study_status(
+        self,
+        *,
+        start_id: str,
+        project_id: str | Unset = UNSET,
+        project: str | None = None,
+    ) -> GraphStudyRunOut:
+        """Get Study. ``databurst graph study-status``."""
+        return self._call(_ops.GRAPH_STUDY_STATUS, {'project_id': project_id, 'start_id': start_id}, project=project)
 
     def suggest(
         self,

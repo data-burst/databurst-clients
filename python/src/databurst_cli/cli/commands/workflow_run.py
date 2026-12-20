@@ -9,7 +9,11 @@ from databurst_cli.operations import workflow_run as _ops
 group = noun_group(
     'workflow-run',
     (
+        _ops.WORKFLOW_RUN_ANSWER,
+        _ops.WORKFLOW_RUN_END,
         _ops.WORKFLOW_RUN_GET,
         _ops.WORKFLOW_RUN_LIST,
+        _ops.WORKFLOW_RUN_SKIP,
+        _ops.WORKFLOW_RUN_WAIT,
     ),
 )

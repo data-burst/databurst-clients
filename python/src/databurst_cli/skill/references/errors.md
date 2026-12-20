@@ -90,6 +90,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `activation_unavailable` | 6 | retry | unknown | 3 | Retry the activation; contact support if it keeps failing. |
 | `active_org_not_stored` | 1 | ask_human | none |  | Contact support; your organization choice could not be saved. |
 | `actor_required` | 1 | fix_and_retry | none |  | Name an acting user who belongs to an organization. |
+| `agent_node_answers_invalid` | 1 | fix_and_retry | none |  | Send one answer for each question the agent step asked, in the order it asked them. |
 | `agent_node_in_progress` | 1 | do_first | none |  | Wait for the running agent step to finish. |
 | `agent_node_spend_gate` | 1 | ask_human | none |  | Run the workflow again in the next billing cycle, or ask an admin to raise the agent allowance. |
 | `agent_unavailable` | 6 | retry | none | 3 | The server did not answer the agent; try again in a moment. |
@@ -316,6 +317,12 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_rebuild_drops_items` | 1 | fix_and_retry | none |  | Bring back what each listed item reads, or publish a draft that changes them, then build again. |
 | `graph_rebuild_nothing_to_build` | 1 | fix_and_retry | none |  | Fix what the items not built need, such as a source's sync or a setting, then build again. |
 | `graph_stock_metric_over_time` | 1 | fix_and_retry | none |  | Query this metric without a time dimension. |
+| `graph_study_needs_agent` | 1 | ask_human | none |  | Ask an organization admin to add the agent to the plan. |
+| `graph_study_not_provisioned` | 6 | retry | none | 3 | The study is still being set up for this project; try again later. |
+| `graph_study_not_ready` | 1 | ask_human | none |  | The study is not available on this server yet. |
+| `graph_study_run_stale` | 1 | ask_human | none |  | Stop this attempt; a newer attempt of the same study run carries on. |
+| `graph_study_save_not_built` | 1 | ask_human | none |  | Run the study as a member, who saves its proposals with their approval. |
+| `graph_study_workflow_unknown` | 1 | ask_human | none |  | Start the study from the project's own study, not from another workflow. |
 | `graph_suggestion_decided` | 1 | fix_and_retry | none |  | Read the draft's suggestions again; this one was already applied or dismissed. |
 | `graph_suggestion_item_changed` | 1 | fix_and_retry | none |  | Read the item as it is now, then make the change yourself or dismiss the suggestion. |
 | `graph_suggestion_not_applicable` | 1 | fix_and_retry | none |  | Make the change in the draft yourself, or dismiss the suggestion. |
@@ -529,6 +536,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `preview_mismatch` | 1 | fix_and_retry | none |  | Apply the change exactly as previewed, or preview the new change first. |
 | `preview_not_found` | 1 | fix_and_retry | none |  | Preview the change again and apply the new preview. |
 | `principal_disabled` | 1 | ask_human | none |  | Ask a project admin to enable this login, then rotate it for a new password. |
+| `principal_not_found` | 1 | ask_human | none |  | Check that the project still exists; the system makes its service principal, never a person. |
 | `project_admin_required` | 1 | ask_human | none |  | Ask a project admin to do this, or to make you a project admin. |
 | `project_conflict` | 2 | fix_and_retry | none |  | Send one project: X-Databay-Project-ID must match the route and the body. |
 | `project_forbidden` | 1 | ask_human | none |  | Pick another project or ask a project admin for access. |
@@ -716,6 +724,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `staff_tag_limit_reached` | 1 | do_first | none |  | Remove a tag from this organization, then add the new one. |
 | `stored_secret_unreadable` | 1 | ask_human | none |  | Ask the operator to restore the server's secret key, or send the change again as a new version. |
 | `stream_not_found` | 1 | fix_and_retry | none |  | Pick a stream the source has. |
+| `study_read_unscreened` | 1 | fix_and_retry | none |  | Read the table with a query, a card or a metric instead. |
 | `subscription_changed` | 6 | retry | none | 3 | Retry; the subscription changed while this ran. |
 | `support_delivery_failed` | 6 | retry | none | 2 | Retry; the message was not sent. |
 | `surface_disabled` | 1 | ask_human | none |  | Contact support, or whoever runs your server, to turn project scoping on for this surface. |
@@ -784,16 +793,22 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `webhook_url_undeliverable` | 1 | fix_and_retry | none |  | Use a URL this webhook type can deliver to. |
 | `workflow_default_branch_missing` | 1 | fix_and_retry | none |  | Give the named condition a default branch. |
 | `workflow_graph_cycle` | 1 | fix_and_retry | none |  | Change the named node's inputs or routes so no node leads back to itself. |
+| `workflow_group_change_live_runs` | 6 | retry | none | 3 | Wait for the workflow's running runs to end, then send the definition again. |
 | `workflow_input_unbound` | 1 | fix_and_retry | none |  | Bind the named input to an output of an earlier node or of the trigger. |
 | `workflow_no_terminal_node` | 1 | fix_and_retry | none |  | End the workflow with a node of a kind that may end one, such as format. |
 | `workflow_node_feature_off` | 1 | ask_human | none |  | Remove the node, or ask an admin to turn on the feature it names. |
 | `workflow_node_invalid` | 1 | fix_and_retry | none |  | Fix the named node so its kind, settings, inputs and routes match the node kind list. |
+| `workflow_node_system_only` | 1 | fix_and_retry | none |  | Remove the node: only workflows the product makes may use its kind. |
+| `workflow_paused` | 1 | do_first | none |  | Resume the workflow, or ask a project admin to, then start it again. |
 | `workflow_port_type_mismatch` | 1 | fix_and_retry | none |  | Bind the named input to an output of a type it accepts. |
 | `workflow_recipient_not_reader` | 1 | fix_and_retry | none |  | Remove the named members from the recipients, or ask a project admin to give them access, then save. |
 | `workflow_revision_conflict` | 1 | do_first | none |  | Read the workflow again, reapply your change to its newest version, then save. |
 | `workflow_run_as_not_a_person` | 1 | ask_human | none |  | Ask a member of the project to do this signed in as themselves. |
+| `workflow_run_cap_reached` | 6 | retry | none | 1 | The workflow ran as often as it may today; start it again after resets_at. |
 | `workflow_too_many_nodes` | 1 | fix_and_retry | none |  | Split the workflow or remove nodes until it is within the limit. |
 | `workflow_verdict_unrouted` | 1 | fix_and_retry | none |  | Add a route for the named verdict value to the condition. |
+| `workflow_wait_closed` | 1 | do_first | none |  | Read the run again: its question was already answered, asked again or ended. |
+| `workflows_unavailable` | 6 | retry | unknown | 3 | Retry in a moment with the same request id, which starts nothing twice. |
 | `workspace_unavailable` | 6 | retry | none | 3 | Retry after the Retry-After interval. |
 | `wrong_credentials` | 1 | fix_and_retry | none |  | Check the username and password, then sign in again. |
 
