@@ -174,7 +174,7 @@ def test_a_server_that_names_no_workflow_is_a_response_error_not_a_guess(server)
     server.on("GET", STATUS, _status("waiting_answer", waits_on_member=True, workflow_id=None))
 
     with pytest.raises(DataburstResponseInvalid, match="workflow_id"):
-        _follow(server, lambda questions: [])
+        _follow(server, lambda _questions: [])
 
 
 class Terminal(io.StringIO):

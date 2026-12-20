@@ -122,7 +122,8 @@ def _answer(fetch: Fetch, status: dict[str, Any], asker: Asker) -> None:
         fetch(WORKFLOW_RUN_SKIP, build_request(WORKFLOW_RUN_SKIP, CallValues(path=path, body=key, has_body=True), None))
         return
     body = {**key, "answers": answers}
-    fetch(WORKFLOW_RUN_ANSWER, build_request(WORKFLOW_RUN_ANSWER, CallValues(path=path, body=body, has_body=True), None))
+    request = build_request(WORKFLOW_RUN_ANSWER, CallValues(path=path, body=body, has_body=True), None)
+    fetch(WORKFLOW_RUN_ANSWER, request)
 
 
 def follow(
