@@ -32,6 +32,11 @@ def _status(phase: str, *, waits_on_member: bool = False, **extra: object):
     )
 
 
+@pytest.fixture(autouse=True)
+def _api_1_1(server) -> None:
+    server.client_config["api_version"] = "1.1"
+
+
 def _started(server) -> None:
     server.on("POST", START, answer(202, {"start_id": "s-1", "phase": "pending", "run_id": None}))
 

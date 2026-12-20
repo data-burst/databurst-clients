@@ -296,7 +296,7 @@ them. Edit its draft as a YAML file, then publish it as a version; metrics read 
    exit 5 for `failed`, `cancelled`, `skipped` or `ended_by_admin`) or waits on the user (reason
    `waits_on_you`). Waiting on a question, `next` is `databurst workflow-run wait <workflow_id> <run_id>`:
    show the user each question with its evidence and choices, never pick for them, then send their
-   reply with `databurst workflow-run answer` or `skip`, and run the study again with its `--request-id`
+   reply with the `workflow-run answer` or `workflow-run skip` command, and run the study again with its `--request-id`
    to follow on. An approval is given in their web chat.
 
 ## Dashboards
