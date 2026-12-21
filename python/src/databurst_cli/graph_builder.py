@@ -58,6 +58,7 @@ from databurst_cli.models.shared import (
     GraphMatchRule,
     GraphMetricBinding,
     GraphMetricNode,
+    GraphMetricPart,
     GraphPreviewOut,
     GraphRelationshipBinding,
     GraphRelationshipNode,
@@ -488,8 +489,20 @@ class GraphBuilder:
         filters: list[MeasureFilter] | None = None,
         format: MetricFormat | str | None = None,
         over_time: GraphOverTime | str | None = None,
+        parts: list[GraphMetricPart] | None = None,
+        currency: str | None = None,
     ) -> GraphMetricNode:
-        binding = _given(of=_ref(of), type=type, sql=sql, filters=filters, format=format, over_time=over_time)
+        """A metric of one entity or event (``of``), or of several events (``parts``, a sum's in one ``currency``)."""
+        binding = _given(
+            of=_ref(of),
+            type=type,
+            sql=sql,
+            filters=filters,
+            format=format,
+            over_time=over_time,
+            parts=parts,
+            currency=currency,
+        )
         return self._node(GraphMetricNode, GraphMetricBinding, binding, id, name, description, words, gaps)
 
     def calendar(

@@ -52,6 +52,8 @@ def parse_where(text: str) -> dict[str, Any]:
 
 DESCRIBE_HELP = """Describe one metric: its dimensions, time grains, filter operators, data hubs and state.
 
+A metric of the business graph also carries its meaning: its words, and what it excludes and requires.
+
 \b
 Example:
   databurst metrics describe net_sales"""
@@ -69,6 +71,10 @@ def describe(ctx: click.Context, metric: str, project: str | None, **values: Any
 
     call = CallValues(path={"metric": metric}, project_flag=project)
     console, result = call_once(ctx, values, METRICS_DESCRIBE, call)
+    if result.parsed.meaning_unavailable:
+        console.inform(
+            "meaning_unavailable", {}, f"its meaning could not be read; try `databurst graph lookup {metric}`"
+        )
     emit(console, result_envelope(result), ())
 
 
@@ -77,8 +83,9 @@ QUERY_HELP = """Query one metric, grouped by dimensions and a time grain.
 \b
 A table or CSV prints the rows under their columns; JSON prints the whole
 answer (columns, rows, row_count, truncated, answer_path, model_version,
-data_hub, explain). --explain adds the metric's definition, the SQL it
-compiled to and its lineage; --dry-run answers that without running it.
+data_hub, time_zone, explain). Days and months are counted in time_zone.
+--explain adds the metric's definition, the SQL it compiled to and its
+lineage; --dry-run answers that without running it.
 \b
 --where member=value filters on a dimension; it also takes !=, >, >=, <
 and <=, and repeats (each must hold). --order member[:desc] sorts, and
@@ -102,7 +109,9 @@ Examples:
     default=None,
     help="group by the metric's time at this grain",
 )
-@click.option("--last", default=None, metavar="ND", help="the N UTC days that end today, such as 30d")
+@click.option(
+    "--last", default=None, metavar="ND", help="the N days that end today, in the metric's time zone, such as 30d"
+)
 @click.option("--from", "start", default=None, metavar="YYYY-MM-DD", help="first day (with --to)")
 @click.option("--to", "end", default=None, metavar="YYYY-MM-DD", help="last day, inclusive (with --from)")
 @click.option("--where", "where", multiple=True, metavar="FILTER", help="member=value (or != > >= < <=); repeat")
@@ -163,6 +172,8 @@ def query(
             only_on_terminal=console.output == "json",
         )
     emit_grid(console, result_envelope(result), [c.name for c in answer.columns], [list(row) for row in answer.rows])
+    if console.output == "table":
+        console.stdout.write(f"time zone: {answer.time_zone}\n")
     if answer.explain is None or console.output == "json":
         return
     if console.output == "table":

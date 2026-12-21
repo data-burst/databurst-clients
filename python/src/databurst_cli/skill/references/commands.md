@@ -10682,7 +10682,7 @@ Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 | `GET /api/semantic/projects/{project_id}/graph/draft` | `databurst graph pull` |
 | `PUT /api/semantic/projects/{project_id}/graph/draft` | `databurst graph push` |
 | `POST /api/semantic/projects/{project_id}/graph/draft/validate` | `databurst graph validate` |
-| `GET /api/semantic/projects/{project_id}/graph/lookup` | `databurst graph lookup` (not in this CLI version) |
+| `GET /api/semantic/projects/{project_id}/graph/lookup` | `databurst graph lookup` |
 | `POST /api/semantic/projects/{project_id}/graph/study` | `databurst graph study` |
 | `POST /api/semantic/projects/{project_id}/metrics/query` | `databurst metrics query` |
 | `GET /api/semantic/projects/{project_id}/metrics/{metric}` | `databurst metrics describe` |
@@ -10695,6 +10695,7 @@ Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 
 | Command | What it does |
 |---|---|
+| `databurst graph lookup` | Look up what a business word means |
 | `databurst graph pull` | Write the draft business graph to a YAML file |
 | `databurst graph push` | Store a graph file as the draft |
 | `databurst graph study` | Start the business graph study and follow it |

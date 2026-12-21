@@ -386,6 +386,7 @@ VERSION = {
     "change_kind": "additive",
     "data_hub": "hub-1",
     "deadline_at": "2026-11-30T12:00:00Z",
+    "started_by_you": True,
     "ended_at": None,
     "failed_items": [],
     "failure_code": None,

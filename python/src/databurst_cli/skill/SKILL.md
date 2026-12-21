@@ -266,6 +266,16 @@ A project's business graph says what its data means: entities (a person, an orde
 tables and matched across sources, and the attributes, relationships, segments, events and metrics on
 them. Edit its draft as a YAML file, then publish it as a version; metrics read only the live version.
 
+**Look a business word up first.** When the user asks for a figure in their own words (revenue, buyers,
+turnover), run `databurst graph lookup "<word>" --output json` before you list metrics. Each of its `matches`
+says what the word means here (`description`), what it leaves out or needs (`statements`) and which `metrics`
+answer it: query that metric as in "Answer with a metric". With no match, `vocabulary` lists the graph's items:
+pick the one that means what the user meant and look up its `id`. When nothing fits, `hubs` shows no
+`live_version`, or the plan has no graph (`feature_not_in_plan`), go on with `databurst metrics list`.
+`time_zone` on a metric's answer is the zone its days and months are counted in.
+
+To change the graph:
+
 1. **Pull** the draft: `databurst graph pull --file graph.yaml --output json`. The file holds
    `schema_version`, `revision` and the `nodes` and `edges`, each with its `id`. Keep every id: a push
    matches items by id. `pull` keeps an existing file; pass `--replace` only when the user agrees to
