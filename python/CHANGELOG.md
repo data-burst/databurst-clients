@@ -20,6 +20,20 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.10.0 (2026-12-21)
+
+### Bug Fixes
+
+- **cli**: The graph keeps study_run_id server-side; fixtures answer the contract's new fields
+  ([`a1acd91`](https://github.com/data-burst/databurst-clients/commit/a1acd916e99c8266c9ff5daac914b6e4fa903a24))
+
+### Features
+
+- **cli**: Graph study-list, study-cancel, unstudied and the study's run commands, from the contract
+  of databay 8d3a0191285e
+  ([`0b0659d`](https://github.com/data-burst/databurst-clients/commit/0b0659d57eef6b4499a739c2eee2fb56a2926b1c))
+
+
 ## v0.9.0 (2026-12-20)
 
 ### Bug Fixes
