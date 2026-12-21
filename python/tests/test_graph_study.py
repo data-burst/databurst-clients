@@ -28,7 +28,19 @@ QUESTION = {
 
 def _status(phase: str, *, waits_on_member: bool = False, **extra: object):
     return answer(
-        200, {"phase": phase, "run_id": "r-1", "waits_on_member": waits_on_member, "workflow_id": "w-1", **extra}
+        200,
+        {
+            "joined_tables": [],
+            "left_for_background": False,
+            "phase": phase,
+            "progress": None,
+            "run_id": "r-1",
+            "slot_holders": [],
+            "started_at": None,
+            "waits_on_member": waits_on_member,
+            "workflow_id": "w-1",
+            **extra,
+        },
     )
 
 
@@ -55,7 +67,11 @@ def _open_wait(server) -> None:
         "answered_at": None,
         "asked_at": "2026-12-19T09:00:00Z",
     }
-    server.on("GET", WAIT, answer(200, {"run_id": "r-1", "waits": [wait], "ended_by": None, "end_reason": None}))
+    server.on(
+        "GET",
+        WAIT,
+        answer(200, {"run_id": "r-1", "waits": [wait], "ended_by": None, "end_reason": None, "system_workflow": True}),
+    )
 
 
 class Clock:
@@ -177,7 +193,11 @@ def test_skipping_every_question_skips_the_wait(server):
 
 def test_a_question_someone_settled_first_is_not_asked(server):
     server.on("GET", STATUS, _status("waiting_answer", waits_on_member=True), _status("done"))
-    server.on("GET", WAIT, answer(200, {"run_id": "r-1", "waits": [], "ended_by": None, "end_reason": None}))
+    server.on(
+        "GET",
+        WAIT,
+        answer(200, {"run_id": "r-1", "waits": [], "ended_by": None, "end_reason": None, "system_workflow": True}),
+    )
 
     def never(_questions):
         raise AssertionError
