@@ -84,6 +84,7 @@ class SchemaChangeEventResponse(ResponseModel):
     src_column_name: str
     src_column_type: str | None = None
     status: str
+    table_name: str | None = None
     uuid: str
 
 

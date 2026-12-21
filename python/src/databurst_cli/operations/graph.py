@@ -649,6 +649,236 @@ GRAPH_STUDY = Operation(
     ),
 )
 
+GRAPH_STUDY_CANCEL = Operation(
+    operation_id='graph_study_cancel',
+    noun='graph',
+    verb='study-cancel',
+    method='post',
+    path='/api/semantic/projects/{project_id}/graph/study/{start_id}/cancel',
+    summary='Cancel your study',
+    description="Cancel your own start of the project's study; its open questions close.\n\nCancelled before its save, the run saves nothing it drafted; a change already being applied may still land.\nA start that already ended answers `cancelled` false.",
+    project='path:project_id',
+    destructive=True,
+    idempotent=False,
+    since='1.1',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='start_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Start Id',
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:GraphStudyCancelOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph study-cancel <project_id> <start_id>',
+    ),
+)
+
+GRAPH_STUDY_LIST = Operation(
+    operation_id='graph_study_list',
+    noun='graph',
+    verb='study-list',
+    method='get',
+    path='/api/semantic/projects/{project_id}/graph/study',
+    summary='List Studies',
+    description="List your starts of the project's study that have not ended, oldest first.",
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.1',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:GraphStudyStartsOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph study-list <project_id>',
+    ),
+)
+
+GRAPH_STUDY_PAUSE = Operation(
+    operation_id='graph_study_pause',
+    noun='graph',
+    verb='study-pause',
+    method='post',
+    path='/api/semantic/projects/{project_id}/graph/study/pause',
+    summary='Post Study Pause',
+    description="Pause the project's business graph study, as an org admin.\n\nNo study starts in the project, by a member or in the background, until an org admin resumes it; a study running\nnow is stopped.",
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.1',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:GraphStudySwitchOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph study-pause',
+    ),
+)
+
+GRAPH_STUDY_RESUME = Operation(
+    operation_id='graph_study_resume',
+    noun='graph',
+    verb='study-resume',
+    method='post',
+    path='/api/semantic/projects/{project_id}/graph/study/resume',
+    summary='Post Study Resume',
+    description="Resume the project's business graph study after an org admin paused it.",
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.1',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:GraphStudySwitchOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph study-resume',
+    ),
+)
+
+GRAPH_STUDY_RUN_AGAIN = Operation(
+    operation_id='graph_study_run_again',
+    noun='graph',
+    verb='study-run-again',
+    method='post',
+    path='/api/semantic/projects/{project_id}/graph/study-runs/{run_id}/again',
+    summary='Post Study Run Again',
+    description="Make the run's tables that are still parked or given up unstudied again, as a project publisher.\n\nThe next study, yours or the background one, studies them. Any other table, and a table of the run that is not\nparked or given up now, is left alone.",
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.1',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='run_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Run Id',
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:StudyRunAgainOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph study-run-again <project_id> <run_id>',
+    ),
+)
+
+GRAPH_STUDY_RUNS = Operation(
+    operation_id='graph_study_runs',
+    noun='graph',
+    verb='study-runs',
+    method='get',
+    path='/api/semantic/projects/{project_id}/graph/study-runs',
+    summary='Get Study Runs',
+    description="List the project's business graph study runs, newest first: who started each, the tables it read, how it ended.\n\nA run is listed only when you read every table it read in full.",
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.1',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='limit',
+            location='query',
+            kind='integer',
+            required=False,
+            description='Limit',
+        ),
+        Param(
+            name='before_at',
+            location='query',
+            kind='string',
+            required=False,
+            description='Before At',
+            nullable=True,
+        ),
+        Param(
+            name='before_id',
+            location='query',
+            kind='string',
+            required=False,
+            description='Before Id',
+            nullable=True,
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:StudyHistoryOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph study-runs',
+        'databurst graph study-runs --limit 50',
+    ),
+)
+
 GRAPH_STUDY_STATUS = Operation(
     operation_id='graph_study_status',
     noun='graph',
@@ -656,7 +886,7 @@ GRAPH_STUDY_STATUS = Operation(
     method='get',
     path='/api/semantic/projects/{project_id}/graph/study/{start_id}',
     summary='Get Study',
-    description="Show where your start of the project's study stands, and whether it waits on you.",
+    description="Show where your start of the project's study stands, and whether it waits on you.\n\nWhile it waits for the organization's study place, it says whose study holds it; it names the tables that\njoined the run while it worked.",
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -685,6 +915,38 @@ GRAPH_STUDY_STATUS = Operation(
     ),
     examples=(
         'databurst graph study-status <project_id> <start_id>',
+    ),
+)
+
+GRAPH_STUDY_SWITCH = Operation(
+    operation_id='graph_study_switch',
+    noun='graph',
+    verb='study-switch',
+    method='get',
+    path='/api/semantic/projects/{project_id}/graph/study-switch',
+    summary='Get Study Switch State',
+    description="Whether an org admin paused the project's business graph study, as an org admin.",
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.1',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:GraphStudySwitchOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph study-switch',
     ),
 )
 
@@ -768,6 +1030,38 @@ GRAPH_SUGGEST = Operation(
     ),
     examples=(
         "databurst graph suggest --revision 3 --text 'Stripe metadata.user_id is our user id'",
+    ),
+)
+
+GRAPH_UNSTUDIED = Operation(
+    operation_id='graph_unstudied',
+    noun='graph',
+    verb='unstudied',
+    method='get',
+    path='/api/semantic/projects/{project_id}/graph/unstudied-tables',
+    summary='Unstudied Tables',
+    description="Count the project's tables no study has studied yet, of those you read whole.",
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.1',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:UnstudiedCountOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph unstudied <project_id>',
     ),
 )
 
@@ -896,8 +1190,16 @@ OPERATIONS = (
     GRAPH_REVERT,
     GRAPH_STATUS,
     GRAPH_STUDY,
+    GRAPH_STUDY_CANCEL,
+    GRAPH_STUDY_LIST,
+    GRAPH_STUDY_PAUSE,
+    GRAPH_STUDY_RESUME,
+    GRAPH_STUDY_RUN_AGAIN,
+    GRAPH_STUDY_RUNS,
     GRAPH_STUDY_STATUS,
+    GRAPH_STUDY_SWITCH,
     GRAPH_SUGGEST,
+    GRAPH_UNSTUDIED,
     GRAPH_VALIDATE,
     GRAPH_VERSIONS,
 )

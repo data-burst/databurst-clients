@@ -21,12 +21,23 @@ class GraphPieceLeftOutReason(OpenStrEnum):
     PERSON_FULL = 'person_full'
 
 
+class StudyHold(OpenStrEnum):
+    PRINCIPAL_ROLE_MISSING = 'principal_role_missing'
+
+
+class StudyStep(OpenStrEnum):
+    LISTING_TABLES = 'listing_tables'
+    STUDYING_TABLES = 'studying_tables'
+    SAVING_RESULTS = 'saving_results'
+
+
 class SystemRunPhase(OpenStrEnum):
     PENDING = 'pending'
     QUEUED_SLOT = 'queued_slot'
     SKIPPED = 'skipped'
     RUNNING = 'running'
     QUEUED_CAPACITY = 'queued_capacity'
+    QUEUED_SPEND = 'queued_spend'
     WAITING = 'waiting'
     WAITING_ANSWER = 'waiting_answer'
     DONE = 'done'
@@ -40,6 +51,31 @@ class GraphPreviewMarkOf(OpenStrEnum):
     CANDIDATES = 'candidates'
     VERSION = 'version'
     LIVE = 'live'
+
+
+class StudyHistoryTableResult(OpenStrEnum):
+    HELD = 'held'
+    STUDIED = 'studied'
+    RELEASED = 'released'
+    PARKED = 'parked'
+    GAVE_UP = 'gave_up'
+
+
+class StudyHistoryRunOutcome(OpenStrEnum):
+    DONE = 'done'
+    FAILED = 'failed'
+    CANCELLED = 'cancelled'
+
+
+class StudyHistoryRunStartedBy(OpenStrEnum):
+    MEMBER = 'member'
+    BACKGROUND = 'background'
+
+
+class StudyHistoryOutLiveState(OpenStrEnum):
+    READ = 'read'
+    UNAVAILABLE = 'unavailable'
+    NOT_ASKED = 'not_asked'
 
 
 class GraphLeftOutValueInput(RequestModel):
@@ -83,6 +119,7 @@ class GraphEntityNodeInput(RequestModel):
     private_to: str | None = None
     proposed_by: str | None = None
     state: GraphNodeState | None = None
+    study_run_id: str | None = None
     words: list[str] | None = None
 
 
@@ -180,6 +217,7 @@ class GraphPreviewMark(ResponseModel):
 class GraphDraftRead(ResponseModel):
     data_hub: str
     edges: list[GraphStatement]
+    graph_id: str | None
     hidden_parts: bool
     left_out: list[GraphPieceLeftOut]
     member_names: dict[str, str | None] | None
@@ -283,9 +321,48 @@ class GraphRevertRequest(RequestModel):
     version: int
 
 
-class GraphStudyRunOut(ResponseModel):
+class GraphStudyCancelOut(ResponseModel):
+    cancelled: bool
+    phase: SystemRunPhase
+
+
+class GraphStudyLiveStart(ResponseModel):
+    created_at: datetime
     phase: SystemRunPhase
     run_id: str | None
+    start_id: str
+
+
+class StudyProgress(ResponseModel):
+    step: StudyStep
+    step_count: int
+    step_number: int
+    working_seconds: int
+
+
+class StudySlotHolder(ResponseModel):
+    background: bool
+    can_end: bool
+    first_name: str | None
+    in_project: bool
+    run_id: str | None
+    since: datetime | None
+    workflow_id: str | None
+
+
+class StudyTable(ResponseModel):
+    data_hub: str
+    table: str
+
+
+class GraphStudyRunOut(ResponseModel):
+    joined_tables: list[StudyTable]
+    left_for_background: bool
+    phase: SystemRunPhase
+    progress: StudyProgress | None
+    run_id: str | None
+    slot_holders: list[StudySlotHolder]
+    started_at: datetime | None
     waits_on_member: bool
     workflow_id: str
 
@@ -299,6 +376,16 @@ class GraphStudyStartOut(ResponseModel):
     run_id: str | None
     start_id: str
     workflow_id: str
+
+
+class GraphStudyStartsOut(ResponseModel):
+    starts: list[GraphStudyLiveStart]
+    workflow_id: str
+
+
+class GraphStudySwitchOut(ResponseModel):
+    held: StudyHold | None
+    paused: bool
 
 
 class GraphSuggestionRequest(RequestModel):
@@ -324,6 +411,44 @@ class GraphVersionsOut(ResponseModel):
 class LivePreview(RequestModel):
     of: Literal['live']
     version: int
+
+
+class StudyHistoryNext(ResponseModel):
+    before_at: datetime
+    before_id: str
+
+
+class StudyHistoryTable(ResponseModel):
+    data_hub: str
+    failure_code: str | None
+    result: StudyHistoryTableResult
+    table: str
+
+
+class StudyHistoryRun(ResponseModel):
+    ended_at: datetime | None
+    member: str | None
+    outcome: StudyHistoryRunOutcome | None
+    run_id: str
+    started_at: datetime
+    started_by: StudyHistoryRunStartedBy
+    tables: list[StudyHistoryTable]
+    waits_on_question: bool
+    workflow_id: str | None
+
+
+class StudyHistoryOut(ResponseModel):
+    live_state: StudyHistoryOutLiveState
+    next: StudyHistoryNext | None
+    runs: list[StudyHistoryRun]
+
+
+class StudyRunAgainOut(ResponseModel):
+    cleared: int
+
+
+class UnstudiedCountOut(ResponseModel):
+    unstudied_tables: int
 
 
 class VersionPreview(RequestModel):

@@ -20,10 +20,21 @@ from databurst_cli.models.graph import GraphDocument
 from databurst_cli.models.shared import GraphStatement
 
 #: The fields the server keeps on every node and statement. A write's values for them are ignored or stored as
-#: plain text the server set (``author``, ``proposed_by``, ``private_to``, ``learning_id``, ``check_ids``), so a
-#: value or key this client does not know there is written back as it was read, or ignored: only types are checked.
+#: plain text the server set (``author``, ``proposed_by``, ``private_to``, ``learning_id``, ``check_ids``,
+#: ``study_run_id``), so a value or key this client does not know there is written back as it was read, or ignored:
+#: only types are checked.
 SERVER_KEPT = frozenset(
-    {"author", "check_ids", "evidence_tables", "learning_id", "origin", "private_to", "proposed_by", "state"}
+    {
+        "author",
+        "check_ids",
+        "evidence_tables",
+        "learning_id",
+        "origin",
+        "private_to",
+        "proposed_by",
+        "state",
+        "study_run_id",
+    }
 )
 
 _ITEM_MODELS = frozenset(

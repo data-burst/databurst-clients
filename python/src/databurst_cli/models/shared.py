@@ -404,6 +404,7 @@ class ErrorCode(OpenStrEnum):
     NO_SUBSCRIPTION = 'no_subscription'
     UNKNOWN_ORG = 'unknown_org'
     UNKNOWN_METER = 'unknown_meter'
+    NO_METER_OVERRIDE = 'no_meter_override'
     INVALID_LIMIT = 'invalid_limit'
     EXTERNAL_PLAN = 'external_plan'
     PAYG_NOT_ALLOWED = 'payg_not_allowed'
@@ -860,6 +861,7 @@ class ErrorCode(OpenStrEnum):
     WORKFLOW_NO_TERMINAL_NODE = 'workflow_no_terminal_node'
     WORKFLOW_VERDICT_UNROUTED = 'workflow_verdict_unrouted'
     WORKFLOW_DEFAULT_BRANCH_MISSING = 'workflow_default_branch_missing'
+    WORKFLOW_EVENT_TYPE_UNREAD = 'workflow_event_type_unread'
     WORKFLOW_RUN_AS_NOT_A_PERSON = 'workflow_run_as_not_a_person'
     WORKFLOW_NODE_FEATURE_OFF = 'workflow_node_feature_off'
     WORKFLOW_NODE_SYSTEM_ONLY = 'workflow_node_system_only'
@@ -872,6 +874,9 @@ class ErrorCode(OpenStrEnum):
     AGENT_NODE_SPEND_GATE = 'agent_node_spend_gate'
     AGENT_NODE_IN_PROGRESS = 'agent_node_in_progress'
     AGENT_NODE_ANSWERS_INVALID = 'agent_node_answers_invalid'
+    AGENT_MODEL_RATE_LIMITED = 'agent_model_rate_limited'
+    AGENT_NODE_INTERRUPTED = 'agent_node_interrupted'
+    AGENT_NODE_TURN_ENDING = 'agent_node_turn_ending'
     MCP_ORG_NOT_READY = 'mcp_org_not_ready'
     MCP_WRITE_OUTCOME_UNKNOWN = 'mcp_write_outcome_unknown'
     MCP_UPSTREAM_UNAVAILABLE = 'mcp_upstream_unavailable'
@@ -2119,6 +2124,7 @@ class GraphAttributeNode(ResponseModel):
     private_to: str | None = None
     proposed_by: str | None = None
     state: GraphNodeState | None = None
+    study_run_id: str | None = None
     words: list[str] | None = None
 
 
@@ -2150,6 +2156,7 @@ class GraphCalendarNode(ResponseModel):
     private_to: str | None = None
     proposed_by: str | None = None
     state: GraphNodeState | None = None
+    study_run_id: str | None = None
     words: list[str] | None = None
 
 
@@ -2168,6 +2175,7 @@ class GraphConceptNode(ResponseModel):
     private_to: str | None = None
     proposed_by: str | None = None
     state: GraphNodeState | None = None
+    study_run_id: str | None = None
     words: list[str] | None = None
 
 
@@ -2268,6 +2276,7 @@ class GraphEntityNodeOutput(ResponseModel):
     private_to: str | None = None
     proposed_by: str | None = None
     state: GraphNodeState | None = None
+    study_run_id: str | None = None
     words: list[str] | None = None
 
 
@@ -2308,6 +2317,7 @@ class GraphEventNode(ResponseModel):
     private_to: str | None = None
     proposed_by: str | None = None
     state: GraphNodeState | None = None
+    study_run_id: str | None = None
     words: list[str] | None = None
 
 
@@ -2344,6 +2354,7 @@ class GraphMetricNode(ResponseModel):
     private_to: str | None = None
     proposed_by: str | None = None
     state: GraphNodeState | None = None
+    study_run_id: str | None = None
     words: list[str] | None = None
 
 
@@ -2434,6 +2445,7 @@ class GraphRelationshipNode(ResponseModel):
     private_to: str | None = None
     proposed_by: str | None = None
     state: GraphNodeState | None = None
+    study_run_id: str | None = None
     words: list[str] | None = None
 
 
@@ -2459,6 +2471,7 @@ class GraphSegmentNode(ResponseModel):
     private_to: str | None = None
     proposed_by: str | None = None
     state: GraphNodeState | None = None
+    study_run_id: str | None = None
     words: list[str] | None = None
 
 
@@ -2474,6 +2487,7 @@ class GraphStatement(ResponseModel):
     private_to: str | None = None
     proposed_by: str | None = None
     relation: str
+    study_run_id: str | None = None
     subject: str
     valid_from: date | None = None
     valid_to: date | None = None

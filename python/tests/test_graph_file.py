@@ -166,6 +166,7 @@ def _read(document: dict | None = None) -> dict:
     return {
         **copy.deepcopy(document or DOCUMENT),
         "data_hub": "hub-1",
+        "graph_id": "graph-1",
         "hidden_parts": False,
         "left_out": [],
         "member_names": {"sub-publisher": "A publisher"},
