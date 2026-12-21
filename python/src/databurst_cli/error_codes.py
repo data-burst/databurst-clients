@@ -19,9 +19,12 @@ REGISTRY: dict[str, ErrorInfo] = {
     'activation_unavailable': ErrorInfo('Retry the activation; contact support if it keeps failing.', 'retry', 'unknown', 3),
     'active_org_not_stored': ErrorInfo('Contact support; your organization choice could not be saved.', 'ask_human', 'none', None),
     'actor_required': ErrorInfo('Name an acting user who belongs to an organization.', 'fix_and_retry', 'none', None),
+    'agent_model_rate_limited': ErrorInfo('The AI model is busy; run the workflow again in a few minutes.', 'retry', 'unknown', 5),
     'agent_node_answers_invalid': ErrorInfo('Send one answer for each question the agent step asked, in the order it asked them.', 'fix_and_retry', 'none', None),
     'agent_node_in_progress': ErrorInfo('Wait for the running agent step to finish.', 'do_first', 'none', None),
+    'agent_node_interrupted': ErrorInfo('The AI step was restarting; the workflow runs it again by itself.', 'retry', 'unknown', 3),
     'agent_node_spend_gate': ErrorInfo('Run the workflow again in the next billing cycle, or ask an admin to raise the agent allowance.', 'ask_human', 'none', None),
+    'agent_node_turn_ending': ErrorInfo('The AI step was restarting; the workflow runs it again by itself.', 'retry', 'none', 3),
     'agent_unavailable': ErrorInfo('The server did not answer the agent; try again in a moment.', 'retry', 'none', 3),
     'ai_busy_today': ErrorInfo('Try again after resets_at, or write the query in the SQL editor.', 'do_first', 'none', None),
     'ai_daily_limit': ErrorInfo('Wait until resets_at, or contact us for more questions.', 'do_first', 'none', None),
@@ -367,6 +370,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'new_columns_unsupported': ErrorInfo('Use add for new columns; asking first is not available for this pipe or organization.', 'fix_and_retry', 'none', None),
     'no_data_hub_access': ErrorInfo("Ask a project admin for access to the dashboard's data hub.", 'ask_human', 'none', None),
     'no_draft': ErrorInfo('Create a draft of the plan first.', 'do_first', 'none', None),
+    'no_meter_override': ErrorInfo('The organization already follows its plan for that meter; nothing to clear.', 'fix_and_retry', 'none', None),
     'no_published_version': ErrorInfo("Publish the plan's draft first.", 'do_first', 'none', None),
     'no_reachable_account': ErrorInfo('Check that the token reaches at least one account.', 'fix_and_retry', 'none', None),
     'no_subscription': ErrorInfo('Ask an operator to assign the organization a plan with the command fix names.', 'ask_human', 'none', None),
@@ -721,6 +725,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'webhook_signature_invalid': ErrorInfo('Sign the webhook with the secret shown when the repository was connected.', 'fix_and_retry', 'none', None),
     'webhook_url_undeliverable': ErrorInfo('Use a URL this webhook type can deliver to.', 'fix_and_retry', 'none', None),
     'workflow_default_branch_missing': ErrorInfo('Give the named condition a default branch.', 'fix_and_retry', 'none', None),
+    'workflow_event_type_unread': ErrorInfo('Pick an event type that workflows can start on.', 'fix_and_retry', 'none', None),
     'workflow_graph_cycle': ErrorInfo("Change the named node's inputs or routes so no node leads back to itself.", 'fix_and_retry', 'none', None),
     'workflow_group_change_live_runs': ErrorInfo("Wait for the workflow's running runs to end, then send the definition again.", 'retry', 'none', 3),
     'workflow_input_unbound': ErrorInfo('Bind the named input to an output of an earlier node or of the trigger.', 'fix_and_retry', 'none', None),
@@ -795,6 +800,10 @@ class ActorRequiredError(DataburstApiError):
     code = 'actor_required'
 
 
+class AgentModelRateLimitedError(DataburstApiError):
+    code = 'agent_model_rate_limited'
+
+
 class AgentNodeAnswersInvalidError(DataburstApiError):
     code = 'agent_node_answers_invalid'
 
@@ -803,8 +812,16 @@ class AgentNodeInProgressError(DataburstApiError):
     code = 'agent_node_in_progress'
 
 
+class AgentNodeInterruptedError(DataburstApiError):
+    code = 'agent_node_interrupted'
+
+
 class AgentNodeSpendGateError(DataburstApiError):
     code = 'agent_node_spend_gate'
+
+
+class AgentNodeTurnEndingError(DataburstApiError):
+    code = 'agent_node_turn_ending'
 
 
 class AgentUnavailableError(DataburstApiError):
@@ -2185,6 +2202,10 @@ class NoDataHubAccessError(DataburstApiError):
 
 class NoDraftError(DataburstApiError):
     code = 'no_draft'
+
+
+class NoMeterOverrideError(DataburstApiError):
+    code = 'no_meter_override'
 
 
 class NoPublishedVersionError(DataburstApiError):
@@ -3603,6 +3624,10 @@ class WorkflowDefaultBranchMissingError(DataburstApiError):
     code = 'workflow_default_branch_missing'
 
 
+class WorkflowEventTypeUnreadError(DataburstApiError):
+    code = 'workflow_event_type_unread'
+
+
 class WorkflowGraphCycleError(DataburstApiError):
     code = 'workflow_graph_cycle'
 
@@ -3693,9 +3718,12 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'activation_unavailable': ActivationUnavailableError,
     'active_org_not_stored': ActiveOrgNotStoredError,
     'actor_required': ActorRequiredError,
+    'agent_model_rate_limited': AgentModelRateLimitedError,
     'agent_node_answers_invalid': AgentNodeAnswersInvalidError,
     'agent_node_in_progress': AgentNodeInProgressError,
+    'agent_node_interrupted': AgentNodeInterruptedError,
     'agent_node_spend_gate': AgentNodeSpendGateError,
+    'agent_node_turn_ending': AgentNodeTurnEndingError,
     'agent_unavailable': AgentUnavailableError,
     'ai_busy_today': AiBusyTodayError,
     'ai_daily_limit': AiDailyLimitError,
@@ -4041,6 +4069,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'new_columns_unsupported': NewColumnsUnsupportedError,
     'no_data_hub_access': NoDataHubAccessError,
     'no_draft': NoDraftError,
+    'no_meter_override': NoMeterOverrideError,
     'no_published_version': NoPublishedVersionError,
     'no_reachable_account': NoReachableAccountError,
     'no_subscription': NoSubscriptionError,
@@ -4395,6 +4424,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'webhook_signature_invalid': WebhookSignatureInvalidError,
     'webhook_url_undeliverable': WebhookUrlUndeliverableError,
     'workflow_default_branch_missing': WorkflowDefaultBranchMissingError,
+    'workflow_event_type_unread': WorkflowEventTypeUnreadError,
     'workflow_graph_cycle': WorkflowGraphCycleError,
     'workflow_group_change_live_runs': WorkflowGroupChangeLiveRunsError,
     'workflow_input_unbound': WorkflowInputUnboundError,

@@ -794,6 +794,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "agent_model_rate_limited": {
+   "hint": "The AI model is busy; run the workflow again in a few minutes.",
+   "action": "retry",
+   "side_effects": "unknown",
+   "max_retries": 5
+  },
   "agent_node_answers_invalid": {
    "hint": "Send one answer for each question the agent step asked, in the order it asked them.",
    "action": "fix_and_retry",
@@ -806,11 +812,23 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "agent_node_interrupted": {
+   "hint": "The AI step was restarting; the workflow runs it again by itself.",
+   "action": "retry",
+   "side_effects": "unknown",
+   "max_retries": 3
+  },
   "agent_node_spend_gate": {
    "hint": "Run the workflow again in the next billing cycle, or ask an admin to raise the agent allowance.",
    "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
+  },
+  "agent_node_turn_ending": {
+   "hint": "The AI step was restarting; the workflow runs it again by itself.",
+   "action": "retry",
+   "side_effects": "none",
+   "max_retries": 3
   },
   "agent_unavailable": {
    "hint": "The server did not answer the agent; try again in a moment.",
@@ -2879,6 +2897,12 @@
   "no_draft": {
    "hint": "Create a draft of the plan first.",
    "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "no_meter_override": {
+   "hint": "The organization already follows its plan for that meter; nothing to clear.",
+   "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
   },
@@ -5002,6 +5026,12 @@
   },
   "workflow_default_branch_missing": {
    "hint": "Give the named condition a default branch.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "workflow_event_type_unread": {
+   "hint": "Pick an event type that workflows can start on.",
    "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null

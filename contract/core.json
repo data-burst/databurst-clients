@@ -9819,6 +9819,7 @@
      "no_subscription",
      "unknown_org",
      "unknown_meter",
+     "no_meter_override",
      "invalid_limit",
      "external_plan",
      "payg_not_allowed",
@@ -10275,6 +10276,7 @@
      "workflow_no_terminal_node",
      "workflow_verdict_unrouted",
      "workflow_default_branch_missing",
+     "workflow_event_type_unread",
      "workflow_run_as_not_a_person",
      "workflow_node_feature_off",
      "workflow_node_system_only",
@@ -10287,6 +10289,9 @@
      "agent_node_spend_gate",
      "agent_node_in_progress",
      "agent_node_answers_invalid",
+     "agent_model_rate_limited",
+     "agent_node_interrupted",
+     "agent_node_turn_ending",
      "mcp_org_not_ready",
      "mcp_write_outcome_unknown",
      "mcp_upstream_unavailable",
@@ -11592,6 +11597,18 @@
       ],
       "description": "concept, described or bound. Kept by the server; a written value is ignored."
      },
+     "study_run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "title": "Study Run Id"
+     },
      "words": {
       "items": {
        "maxLength": 64,
@@ -11874,6 +11891,18 @@
       ],
       "description": "concept, described or bound. Kept by the server; a written value is ignored."
      },
+     "study_run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "title": "Study Run Id"
+     },
      "words": {
       "items": {
        "maxLength": 64,
@@ -12045,6 +12074,18 @@
        }
       ],
       "description": "concept, described or bound. Kept by the server; a written value is ignored."
+     },
+     "study_run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "title": "Study Run Id"
      },
      "words": {
       "items": {
@@ -12495,6 +12536,18 @@
       "title": "Edges",
       "type": "array"
      },
+     "graph_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The stored graph's id; null when the project's data hub has none. A data hub bound to the project again gets a new graph, whose revisions start over.",
+      "title": "Graph Id"
+     },
      "hidden_parts": {
       "description": "True when items your tables do not reach are left out; none is named.",
       "title": "Hidden Parts",
@@ -12647,6 +12700,7 @@
      "updated_at",
      "left_out",
      "member_names",
+     "graph_id",
      "preview"
     ],
     "title": "GraphDraftRead",
@@ -12959,6 +13013,18 @@
       ],
       "description": "concept, described or bound. Kept by the server; a written value is ignored."
      },
+     "study_run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "title": "Study Run Id"
+     },
      "words": {
       "items": {
        "maxLength": 64,
@@ -13114,6 +13180,18 @@
        }
       ],
       "description": "concept, described or bound. Kept by the server; a written value is ignored."
+     },
+     "study_run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "title": "Study Run Id"
      },
      "words": {
       "items": {
@@ -13452,6 +13530,18 @@
        }
       ],
       "description": "concept, described or bound. Kept by the server; a written value is ignored."
+     },
+     "study_run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "title": "Study Run Id"
      },
      "words": {
       "items": {
@@ -14376,6 +14466,18 @@
        }
       ],
       "description": "concept, described or bound. Kept by the server; a written value is ignored."
+     },
+     "study_run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "title": "Study Run Id"
      },
      "words": {
       "items": {
@@ -15633,6 +15735,18 @@
       ],
       "description": "concept, described or bound. Kept by the server; a written value is ignored."
      },
+     "study_run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "title": "Study Run Id"
+     },
      "words": {
       "items": {
        "maxLength": 64,
@@ -16209,6 +16323,18 @@
       ],
       "description": "concept, described or bound. Kept by the server; a written value is ignored."
      },
+     "study_run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "title": "Study Run Id"
+     },
      "words": {
       "items": {
        "maxLength": 64,
@@ -16596,6 +16722,18 @@
       "title": "Relation",
       "type": "string"
      },
+     "study_run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "title": "Study Run Id"
+     },
      "subject": {
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Subject",
@@ -16635,8 +16773,30 @@
     "title": "GraphStatement",
     "type": "object"
    },
-   "GraphStudyRunOut": {
+   "GraphStudyCancelOut": {
     "properties": {
+     "cancelled": {
+      "title": "Cancelled",
+      "type": "boolean"
+     },
+     "phase": {
+      "$ref": "#/components/schemas/SystemRunPhase"
+     }
+    },
+    "required": [
+     "cancelled",
+     "phase"
+    ],
+    "title": "GraphStudyCancelOut",
+    "type": "object"
+   },
+   "GraphStudyLiveStart": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
      "phase": {
       "$ref": "#/components/schemas/SystemRunPhase"
      },
@@ -16651,6 +16811,76 @@
       ],
       "title": "Run Id"
      },
+     "start_id": {
+      "title": "Start Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "start_id",
+     "phase",
+     "run_id",
+     "created_at"
+    ],
+    "title": "GraphStudyLiveStart",
+    "type": "object"
+   },
+   "GraphStudyRunOut": {
+    "properties": {
+     "joined_tables": {
+      "items": {
+       "$ref": "#/components/schemas/StudyTable"
+      },
+      "title": "Joined Tables",
+      "type": "array"
+     },
+     "left_for_background": {
+      "title": "Left For Background",
+      "type": "boolean"
+     },
+     "phase": {
+      "$ref": "#/components/schemas/SystemRunPhase"
+     },
+     "progress": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/StudyProgress"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Run Id"
+     },
+     "slot_holders": {
+      "items": {
+       "$ref": "#/components/schemas/StudySlotHolder"
+      },
+      "title": "Slot Holders",
+      "type": "array"
+     },
+     "started_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Started At"
+     },
      "waits_on_member": {
       "title": "Waits On Member",
       "type": "boolean"
@@ -16664,7 +16894,12 @@
      "phase",
      "run_id",
      "workflow_id",
-     "waits_on_member"
+     "waits_on_member",
+     "started_at",
+     "slot_holders",
+     "joined_tables",
+     "left_for_background",
+     "progress"
     ],
     "title": "GraphStudyRunOut",
     "type": "object"
@@ -16724,6 +16959,51 @@
      "workflow_id"
     ],
     "title": "GraphStudyStartOut",
+    "type": "object"
+   },
+   "GraphStudyStartsOut": {
+    "properties": {
+     "starts": {
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyLiveStart"
+      },
+      "title": "Starts",
+      "type": "array"
+     },
+     "workflow_id": {
+      "title": "Workflow Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "workflow_id",
+     "starts"
+    ],
+    "title": "GraphStudyStartsOut",
+    "type": "object"
+   },
+   "GraphStudySwitchOut": {
+    "properties": {
+     "held": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/StudyHold"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "paused": {
+      "title": "Paused",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "paused",
+     "held"
+    ],
+    "title": "GraphStudySwitchOut",
     "type": "object"
    },
    "GraphSuggestionApply": {
@@ -32011,6 +32291,18 @@
       "title": "Status",
       "type": "string"
      },
+     "table_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The data hub table the column is on when it is not the pipe's own (a nested table); else null",
+      "title": "Table Name"
+     },
      "uuid": {
       "description": "Unique identifier for the schema change event",
       "title": "UUID",
@@ -34023,6 +34315,351 @@
     "title": "StuckDeleteOut",
     "type": "object"
    },
+   "StudyHistoryNext": {
+    "description": "Send both as query parameters for the next page.",
+    "properties": {
+     "before_at": {
+      "format": "date-time",
+      "title": "Before At",
+      "type": "string"
+     },
+     "before_id": {
+      "title": "Before Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "before_at",
+     "before_id"
+    ],
+    "title": "StudyHistoryNext",
+    "type": "object"
+   },
+   "StudyHistoryOut": {
+    "properties": {
+     "live_state": {
+      "description": "What the study engine said of the page's running runs: read (asked for an org admin, and it answered), unavailable (it did not answer; no run carries workflow_id), or not_asked (not an org admin, or no run is running).",
+      "enum": [
+       "read",
+       "unavailable",
+       "not_asked"
+      ],
+      "title": "Live State",
+      "type": "string"
+     },
+     "next": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/StudyHistoryNext"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "runs": {
+      "items": {
+       "$ref": "#/components/schemas/StudyHistoryRun"
+      },
+      "title": "Runs",
+      "type": "array"
+     }
+    },
+    "required": [
+     "runs",
+     "next",
+     "live_state"
+    ],
+    "title": "StudyHistoryOut",
+    "type": "object"
+   },
+   "StudyHistoryRun": {
+    "properties": {
+     "ended_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ended At"
+     },
+     "member": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Member"
+     },
+     "outcome": {
+      "anyOf": [
+       {
+        "enum": [
+         "done",
+         "failed",
+         "cancelled"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Outcome"
+     },
+     "run_id": {
+      "title": "Run Id",
+      "type": "string"
+     },
+     "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+     },
+     "started_by": {
+      "enum": [
+       "member",
+       "background"
+      ],
+      "title": "Started By",
+      "type": "string"
+     },
+     "tables": {
+      "items": {
+       "$ref": "#/components/schemas/StudyHistoryTable"
+      },
+      "title": "Tables",
+      "type": "array"
+     },
+     "waits_on_question": {
+      "description": "For an org admin, whether the engine's running run waits on its question. False otherwise.",
+      "title": "Waits On Question",
+      "type": "boolean"
+     },
+     "workflow_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "For an org admin, while the study engine runs it: its workflow, which ends it. Null otherwise.",
+      "title": "Workflow Id"
+     }
+    },
+    "required": [
+     "run_id",
+     "started_by",
+     "member",
+     "started_at",
+     "outcome",
+     "ended_at",
+     "workflow_id",
+     "waits_on_question",
+     "tables"
+    ],
+    "title": "StudyHistoryRun",
+    "type": "object"
+   },
+   "StudyHistoryTable": {
+    "properties": {
+     "data_hub": {
+      "title": "Data Hub",
+      "type": "string"
+     },
+     "failure_code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Failure Code"
+     },
+     "result": {
+      "enum": [
+       "held",
+       "studied",
+       "released",
+       "parked",
+       "gave_up"
+      ],
+      "title": "Result",
+      "type": "string"
+     },
+     "table": {
+      "title": "Table",
+      "type": "string"
+     }
+    },
+    "required": [
+     "data_hub",
+     "table",
+     "result",
+     "failure_code"
+    ],
+    "title": "StudyHistoryTable",
+    "type": "object"
+   },
+   "StudyHold": {
+    "description": "Why provisioning keeps a project's wanted study paused at the engine until a later sync clears it.",
+    "enum": [
+     "principal_role_missing"
+    ],
+    "title": "StudyHold",
+    "type": "string"
+   },
+   "StudyProgress": {
+    "properties": {
+     "step": {
+      "$ref": "#/components/schemas/StudyStep"
+     },
+     "step_count": {
+      "title": "Step Count",
+      "type": "integer"
+     },
+     "step_number": {
+      "title": "Step Number",
+      "type": "integer"
+     },
+     "working_seconds": {
+      "title": "Working Seconds",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "step",
+     "step_number",
+     "step_count",
+     "working_seconds"
+    ],
+    "title": "StudyProgress",
+    "type": "object"
+   },
+   "StudyRunAgainOut": {
+    "properties": {
+     "cleared": {
+      "title": "Cleared",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "cleared"
+    ],
+    "title": "StudyRunAgainOut",
+    "type": "object"
+   },
+   "StudySlotHolder": {
+    "description": "A study holding the organization's place a queued start waits for.",
+    "properties": {
+     "background": {
+      "title": "Background",
+      "type": "boolean"
+     },
+     "can_end": {
+      "title": "Can End",
+      "type": "boolean"
+     },
+     "first_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "First Name"
+     },
+     "in_project": {
+      "title": "In Project",
+      "type": "boolean"
+     },
+     "run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Run Id"
+     },
+     "since": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Since"
+     },
+     "workflow_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workflow Id"
+     }
+    },
+    "required": [
+     "in_project",
+     "background",
+     "first_name",
+     "since",
+     "can_end",
+     "workflow_id",
+     "run_id"
+    ],
+    "title": "StudySlotHolder",
+    "type": "object"
+   },
+   "StudyStep": {
+    "enum": [
+     "listing_tables",
+     "studying_tables",
+     "saving_results"
+    ],
+    "title": "StudyStep",
+    "type": "string"
+   },
+   "StudyTable": {
+    "properties": {
+     "data_hub": {
+      "title": "Data Hub",
+      "type": "string"
+     },
+     "table": {
+      "title": "Table",
+      "type": "string"
+     }
+    },
+    "required": [
+     "data_hub",
+     "table"
+    ],
+    "title": "StudyTable",
+    "type": "object"
+   },
    "SwitchActiveOrgRequest": {
     "properties": {
      "organization": {
@@ -34119,6 +34756,7 @@
      "skipped",
      "running",
      "queued_capacity",
+     "queued_spend",
      "waiting",
      "waiting_answer",
      "done",
@@ -34908,6 +35546,19 @@
      "warnings"
     ],
     "title": "UnshareResult",
+    "type": "object"
+   },
+   "UnstudiedCountOut": {
+    "properties": {
+     "unstudied_tables": {
+      "title": "Unstudied Tables",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "unstudied_tables"
+    ],
+    "title": "UnstudiedCountOut",
     "type": "object"
    },
    "Usage": {
@@ -36050,6 +36701,10 @@
       "title": "Run Id",
       "type": "string"
      },
+     "system_workflow": {
+      "title": "System Workflow",
+      "type": "boolean"
+     },
      "waits": {
       "items": {
        "$ref": "#/components/schemas/WaitOut"
@@ -36060,6 +36715,7 @@
     },
     "required": [
      "run_id",
+     "system_workflow",
      "waits",
      "ended_by",
      "end_reason"
@@ -60135,6 +60791,88 @@
    }
   },
   "/api/semantic/projects/{project_id}/graph/study": {
+   "get": {
+    "description": "List your starts of the project's study that have not ended, oldest first.",
+    "operationId": "graph_study_list",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphStudyStartsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "description": "token_invalid and the other token codes: the engine did not accept your sign-in"
+     },
+     "403": {
+      "description": "project_forbidden: you cannot read the project"
+     },
+     "404": {
+      "description": "resource_not_visible: the engine finds no study of the project you may start or read"
+     },
+     "409": {
+      "description": "graph_study_not_provisioned: the project's study is not set up; or workflow_paused: the study is paused"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "503": {
+      "description": "workflows_unavailable: the study could not be reached; retry with the same request id"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Studies",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph study-list <project_id>"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "study-list"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   },
    "post": {
     "description": "Start studying the project's tables for its business graph, as you.\n\nThe study proposes items in the draft for your approval. Read where it stands with its `start_id`.",
     "operationId": "graph_study",
@@ -60229,9 +60967,452 @@
     ]
    }
   },
+  "/api/semantic/projects/{project_id}/graph/study-runs": {
+   "get": {
+    "description": "List the project's business graph study runs, newest first: who started each, the tables it read, how it ended.\n\nA run is listed only when you read every table it read in full.",
+    "operationId": "graph_study_runs",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 50,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "before_at",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date-time",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Before At"
+      }
+     },
+     {
+      "in": "query",
+      "name": "before_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 255,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Before Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StudyHistoryOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "project_forbidden: you cannot read the project"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "503": {
+      "description": "access_check_unavailable: your table access could not be checked; retry"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Study Runs",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph study-runs",
+      "databurst graph study-runs --limit 50"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "study-runs"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/study-runs/{run_id}/again": {
+   "post": {
+    "description": "Make the run's tables that are still parked or given up unstudied again, as a project publisher.\n\nThe next study, yours or the background one, studies them. Any other table, and a table of the run that is not\nparked or given up now, is left alone.",
+    "operationId": "graph_study_run_again",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "maxLength": 255,
+       "minLength": 1,
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StudyRunAgainOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "project_forbidden: only the project's publishers clear a run's tables"
+     },
+     "404": {
+      "description": "resource_not_visible: no such run, or you do not read every table it read whole"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "503": {
+      "description": "access_check_unavailable: your table access could not be checked; retry"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Post Study Run Again",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "denied",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph study-run-again <project_id> <run_id>"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "study-run-again"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/study-switch": {
+   "get": {
+    "description": "Whether an org admin paused the project's business graph study, as an org admin.",
+    "operationId": "graph_study_switch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphStudySwitchOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "permission_denied: only an org admin reads the study's off switch; project_forbidden"
+     },
+     "409": {
+      "description": "graph_study_not_provisioned: the project's study is not set up yet"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Study Switch State",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "denied",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph study-switch"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "study-switch"
+    },
+    "x-databay-roles": [
+     [
+      "org_admin"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/study/pause": {
+   "post": {
+    "description": "Pause the project's business graph study, as an org admin.\n\nNo study starts in the project, by a member or in the background, until an org admin resumes it; a study running\nnow is stopped.",
+    "operationId": "graph_study_pause",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphStudySwitchOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "permission_denied: only an org admin pauses or resumes the study; project_forbidden"
+     },
+     "409": {
+      "description": "graph_study_not_provisioned: the project's study is not set up yet"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "503": {
+      "description": "workflows_unavailable: the pause is recorded but the study could not be told yet; the next sync applies it, or send it again"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Post Study Pause",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "denied",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph study-pause"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "study-pause"
+    },
+    "x-databay-roles": [
+     [
+      "org_admin"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/study/resume": {
+   "post": {
+    "description": "Resume the project's business graph study after an org admin paused it.",
+    "operationId": "graph_study_resume",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphStudySwitchOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "permission_denied: only an org admin pauses or resumes the study; project_forbidden"
+     },
+     "409": {
+      "description": "graph_study_not_provisioned: the project's study is not set up yet"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "503": {
+      "description": "workflows_unavailable: the pause is recorded but the study could not be told yet; the next sync applies it, or send it again"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Post Study Resume",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "denied",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph study-resume"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "study-resume"
+    },
+    "x-databay-roles": [
+     [
+      "org_admin"
+     ]
+    ]
+   }
+  },
   "/api/semantic/projects/{project_id}/graph/study/{start_id}": {
    "get": {
-    "description": "Show where your start of the project's study stands, and whether it waits on you.",
+    "description": "Show where your start of the project's study stands, and whether it waits on you.\n\nWhile it waits for the organization's study place, it says whose study holds it; it names the tables that\njoined the run while it worked.",
     "operationId": "graph_study_status",
     "parameters": [
      {
@@ -60316,6 +61497,182 @@
      "noun": "graph",
      "project": "path:project_id",
      "verb": "study-status"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/study/{start_id}/cancel": {
+   "post": {
+    "description": "Cancel your own start of the project's study; its open questions close.\n\nCancelled before its save, the run saves nothing it drafted; a change already being applied may still land.\nA start that already ended answers `cancelled` false.",
+    "operationId": "graph_study_cancel",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "start_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Start Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphStudyCancelOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "description": "token_invalid and the other token codes: the engine did not accept your sign-in"
+     },
+     "403": {
+      "description": "project_forbidden: you cannot read the project"
+     },
+     "404": {
+      "description": "resource_not_visible: the engine finds no study of the project you may start or read"
+     },
+     "409": {
+      "description": "graph_study_not_provisioned: the project's study is not set up; or workflow_paused: the study is paused"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "503": {
+      "description": "workflows_unavailable: the study could not be reached; retry with the same request id"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cancel your study",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "shared",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": true,
+     "examples": [
+      "databurst graph study-cancel <project_id> <start_id>"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "study-cancel"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/unstudied-tables": {
+   "get": {
+    "description": "Count the project's tables no study has studied yet, of those you read whole.",
+    "operationId": "graph_unstudied",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UnstudiedCountOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "project_forbidden: you cannot read the project"
+     },
+     "404": {
+      "description": "resource_not_visible: the project does not see a data hub"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "502": {
+      "description": "landed_tables_unreadable: a data hub's tables cannot be read until it is fixed"
+     },
+     "503": {
+      "description": "access_check_unavailable or catalogue_unavailable: the tables or your access to them could not be checked; retry"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Unstudied Tables",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph unstudied <project_id>"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "unstudied"
     },
     "x-databay-roles": [
      [

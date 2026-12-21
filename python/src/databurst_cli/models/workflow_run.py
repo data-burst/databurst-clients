@@ -76,4 +76,5 @@ class WaitList(ResponseModel):
     end_reason: str | None
     ended_by: str | None
     run_id: str
+    system_workflow: bool
     waits: list[WaitOut]

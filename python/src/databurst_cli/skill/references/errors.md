@@ -90,9 +90,12 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `activation_unavailable` | 6 | retry | unknown | 3 | Retry the activation; contact support if it keeps failing. |
 | `active_org_not_stored` | 1 | ask_human | none |  | Contact support; your organization choice could not be saved. |
 | `actor_required` | 1 | fix_and_retry | none |  | Name an acting user who belongs to an organization. |
+| `agent_model_rate_limited` | 6 | retry | unknown | 5 | The AI model is busy; run the workflow again in a few minutes. |
 | `agent_node_answers_invalid` | 1 | fix_and_retry | none |  | Send one answer for each question the agent step asked, in the order it asked them. |
 | `agent_node_in_progress` | 1 | do_first | none |  | Wait for the running agent step to finish. |
+| `agent_node_interrupted` | 6 | retry | unknown | 3 | The AI step was restarting; the workflow runs it again by itself. |
 | `agent_node_spend_gate` | 1 | ask_human | none |  | Run the workflow again in the next billing cycle, or ask an admin to raise the agent allowance. |
+| `agent_node_turn_ending` | 6 | retry | none | 3 | The AI step was restarting; the workflow runs it again by itself. |
 | `agent_unavailable` | 6 | retry | none | 3 | The server did not answer the agent; try again in a moment. |
 | `ai_busy_today` | 1 | do_first | none |  | Try again after resets_at, or write the query in the SQL editor. |
 | `ai_daily_limit` | 1 | do_first | none |  | Wait until resets_at, or contact us for more questions. |
@@ -438,6 +441,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `new_columns_unsupported` | 1 | fix_and_retry | none |  | Use add for new columns; asking first is not available for this pipe or organization. |
 | `no_data_hub_access` | 1 | ask_human | none |  | Ask a project admin for access to the dashboard's data hub. |
 | `no_draft` | 1 | do_first | none |  | Create a draft of the plan first. |
+| `no_meter_override` | 1 | fix_and_retry | none |  | The organization already follows its plan for that meter; nothing to clear. |
 | `no_published_version` | 1 | do_first | none |  | Publish the plan's draft first. |
 | `no_reachable_account` | 1 | fix_and_retry | none |  | Check that the token reaches at least one account. |
 | `no_subscription` | 1 | ask_human | none |  | Ask an operator to assign the organization a plan with the command fix names. |
@@ -792,6 +796,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `webhook_signature_invalid` | 1 | fix_and_retry | none |  | Sign the webhook with the secret shown when the repository was connected. |
 | `webhook_url_undeliverable` | 1 | fix_and_retry | none |  | Use a URL this webhook type can deliver to. |
 | `workflow_default_branch_missing` | 1 | fix_and_retry | none |  | Give the named condition a default branch. |
+| `workflow_event_type_unread` | 1 | fix_and_retry | none |  | Pick an event type that workflows can start on. |
 | `workflow_graph_cycle` | 1 | fix_and_retry | none |  | Change the named node's inputs or routes so no node leads back to itself. |
 | `workflow_group_change_live_runs` | 6 | retry | none | 3 | Wait for the workflow's running runs to end, then send the definition again. |
 | `workflow_input_unbound` | 1 | fix_and_retry | none |  | Bind the named input to an output of an earlier node or of the trigger. |
