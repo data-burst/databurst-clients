@@ -219,23 +219,25 @@ def test_describe_names_the_metric_in_the_path(cli, server):
     assert not run.events("meaning_unavailable")
 
 
-def test_describe_says_when_the_meaning_could_not_be_read_and_still_answers(cli, server):
-    server.on("GET", f"{BASE}/net_sales", answer(200, {**DESCRIBED, "meaning_unavailable": True}))
+@pytest.mark.parametrize(("source", "said"), [("graph", True), ("builtin", False)])
+def test_describe_says_when_a_graph_metrics_meaning_could_not_be_read_and_still_answers(cli, server, source, said):
+    server.on("GET", f"{BASE}/net_sales", answer(200, {**DESCRIBED, "source": source, "meaning_unavailable": True}))
 
     run = cli("metrics", "describe", "net_sales")
 
     assert run.code == 0, run.stderr
     assert run.json()["result"]["meaning_unavailable"] is True
-    assert run.events("meaning_unavailable")
+    assert bool(run.events("meaning_unavailable")) is said
 
 
-def test_a_query_table_names_the_time_zone_its_days_are_counted_in(cli, server):
+@pytest.mark.parametrize(("output", "said"), [("table", True), ("csv", False)])
+def test_a_query_table_names_its_time_zone_and_csv_holds_only_the_rows(cli, server, output, said):
     server.on("POST", f"{BASE}/query", answer(200, ROWS))
 
-    run = cli("metrics", "query", "net_sales", "--output", "table")
+    run = cli("metrics", "query", "net_sales", "--output", output)
 
     assert run.code == 0, run.stderr
-    assert "time zone: Europe/Istanbul" in run.stdout
+    assert ("time zone: Europe/Istanbul" in run.stdout) is said
 
 
 def test_a_metric_not_found_carries_did_you_mean(cli, server):

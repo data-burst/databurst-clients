@@ -79,8 +79,9 @@ Each kind's binding is in the server's business graph reference. The file reads 
 text column does. A graph file uses no anchors, aliases or merge keys (`&`, `*`, `<<`); the CLI refuses them.
 
 Two bindings read more than one table. An event with no time of its own reads it from a participant's
-attribute (`from_role`), and a metric can add up several events (`parts`), all in one `currency`, which must be
-the organization's reporting currency:
+attribute (`from_role`), and a `sum` or a `count` can cover several events (`parts`). A `sum` over parts also
+states the one `currency` its values are in, which must be the organization's reporting currency; a `count`
+states none:
 
 ```yaml
 - id: line_sold

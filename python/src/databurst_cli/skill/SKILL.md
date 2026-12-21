@@ -159,6 +159,26 @@ Run the steps in this order. Each step's check must pass before the next.
    which may not be the pipe's. `sql` runs one read-only statement; it can also read
    `--file <path>`.
 
+## Look up a business word
+
+When the user asks for a figure in their own words (revenue, buyers, turnover), look the word up in the
+project's business graph before you list metrics or write SQL:
+
+```
+databurst graph lookup "<word>" --output json
+```
+
+- Each of `matches` says what the word means here (`description`) and which `metrics` answer it: query that
+  metric as in "Answer with a metric".
+- Its `statements` relate it to other items: what `excludes` it, what it `requires`, and more. `direction` `out`
+  reads "<item> <relation> <other_name>"; `in` reads "<other_name> <relation> <item>".
+- With no match, `vocabulary` lists the graph's items: pick the one that means what the user meant and look up
+  its `id`.
+- When nothing fits, no entry of `hubs` has a `live_version`, or the plan has no graph (`feature_not_in_plan`),
+  go on with "Answer with a metric".
+
+A metric's answer names its `time_zone`: its days and months are counted there.
+
 ## Answer with a metric
 
 For a business number (net sales, orders, sessions, ad spend), query a metric before writing
@@ -265,16 +285,6 @@ means there is one already (pass `--replace-draft` only when the user agrees to 
 A project's business graph says what its data means: entities (a person, an order) mapped to landed
 tables and matched across sources, and the attributes, relationships, segments, events and metrics on
 them. Edit its draft as a YAML file, then publish it as a version; metrics read only the live version.
-
-**Look a business word up first.** When the user asks for a figure in their own words (revenue, buyers,
-turnover), run `databurst graph lookup "<word>" --output json` before you list metrics. Each of its `matches`
-says what the word means here (`description`), what it leaves out or needs (`statements`) and which `metrics`
-answer it: query that metric as in "Answer with a metric". With no match, `vocabulary` lists the graph's items:
-pick the one that means what the user meant and look up its `id`. When nothing fits, `hubs` shows no
-`live_version`, or the plan has no graph (`feature_not_in_plan`), go on with `databurst metrics list`.
-`time_zone` on a metric's answer is the zone its days and months are counted in.
-
-To change the graph:
 
 1. **Pull** the draft: `databurst graph pull --file graph.yaml --output json`. The file holds
    `schema_version`, `revision` and the `nodes` and `edges`, each with its `id`. Keep every id: a push

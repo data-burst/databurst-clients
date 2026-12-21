@@ -71,7 +71,7 @@ def describe(ctx: click.Context, metric: str, project: str | None, **values: Any
 
     call = CallValues(path={"metric": metric}, project_flag=project)
     console, result = call_once(ctx, values, METRICS_DESCRIBE, call)
-    if result.parsed.meaning_unavailable:
+    if result.parsed.meaning_unavailable and result.parsed.source == "graph":
         console.inform(
             "meaning_unavailable", {}, f"its meaning could not be read; try `databurst graph lookup {metric}`"
         )

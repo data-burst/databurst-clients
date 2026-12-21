@@ -29,7 +29,13 @@ REVENUE = {
     "metrics_withheld": False,
     "data_hub": "hub-1",
 }
-ENTRY = {"id": "net_revenue", "kind": "metric", "name": "revenue", "words": ["turnover"], "data_hub": "hub-1"}
+ENTRY = {
+    "id": "net_revenue",
+    "kind": "metric",
+    "name": "revenue",
+    "words": ["müşteri", "turnover"],
+    "data_hub": "hub-1",
+}
 
 
 @pytest.fixture(autouse=True)
@@ -69,7 +75,7 @@ def test_a_term_that_names_nothing_lists_the_vocabulary_and_exits_0(cli, server)
     run = cli("graph", "lookup", "earnings", "--output", "csv")
 
     assert run.code == 0, run.stderr
-    assert "net_revenue" in run.stdout
+    assert "müşteri, turnover" in run.stdout
     [event] = run.events("no_match")
     assert event["term"] == "earnings"
 
@@ -105,3 +111,17 @@ def test_a_term_the_server_would_refuse_is_a_usage_error_before_any_request(cli,
 
     assert run.code == 2
     assert not server.calls("GET", LOOKUP)
+
+
+def test_a_table_prints_the_definition_whole_and_says_what_was_left_out(cli, server):
+    long = "Product lines of real orders. " * 8
+    match = {**REVENUE, "description": long, "statements_truncated": True, "metrics_withheld": True}
+    server.on("GET", LOOKUP, answer(200, _answer(matches=[match])))
+
+    run = cli("graph", "lookup", "revenue", "--output", "table")
+
+    assert run.code == 0, run.stderr
+    assert long in run.stdout
+    assert "gift card excludes revenue" in run.stdout
+    assert run.events("statements_truncated")
+    assert run.events("metrics_withheld")
