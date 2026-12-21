@@ -20,6 +20,26 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.11.0 (2026-12-21)
+
+### Bug Fixes
+
+- **cli**: Graph lookup prints definitions whole and says what it left out; the skill looks a word
+  up first
+  ([`ee90404`](https://github.com/data-burst/databurst-clients/commit/ee90404171ffb2c560ce7625e118a8a4a19cc759))
+
+### Chores
+
+- **contract**: Sync the contract from databay f5ac08f9c75f
+  ([`2dce8a6`](https://github.com/data-burst/databurst-clients/commit/2dce8a677190e8c920390f641f6d19a7c9ee07bc))
+
+### Features
+
+- **cli**: Graph lookup takes the word as its argument; the graph builder writes metrics over
+  several events
+  ([`b97d69a`](https://github.com/data-burst/databurst-clients/commit/b97d69a9e32e15bfb8d65e9bfbecd32d7663ef4a))
+
+
 ## v0.10.0 (2026-12-21)
 
 ### Bug Fixes
