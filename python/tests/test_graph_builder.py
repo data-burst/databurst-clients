@@ -30,9 +30,12 @@ from databurst_cli.models.graph import (
     GraphRowScopeInput,
 )
 from databurst_cli.models.shared import (
+    GraphFromRole,
     GraphGap,
     GraphMatchRule,
+    GraphMetricPart,
     GraphOnePer,
+    GraphParticipant,
     GraphSourceLimit,
     GraphStatement,
     GraphTable,
@@ -350,6 +353,37 @@ class TestTheOperatorsAgreeWithTheGeneratedClasses:
         sent = document.model_dump(mode="json", by_alias=True, exclude_unset=True)
         assert sent == CANONICAL
 
+    def test_a_metric_over_several_events_and_an_event_timed_by_a_participant_are_written_as_the_grammar_has_them(self):
+        g = GraphBuilder(None, revision=0)
+        g.event(
+            "line_sold",
+            name="line sold",
+            table=GraphTable(kind="landed", name="line_items"),
+            key=["id"],
+            at=GraphValue(from_role=GraphFromRole(role="sold_in", attribute="placed_at")),
+            participants=[
+                GraphParticipant(role="sold_in", value=GraphValue(column="order_id"), refers_to="map_orders")
+            ],
+        )
+        g.metric(
+            "net_revenue",
+            name="revenue",
+            type="sum",
+            over_time="flow",
+            parts=[GraphMetricPart(of="line_sold", sql="amount"), GraphMetricPart(of="refund_issued", sql="-amount")],
+            currency="USD",
+        )
+
+        event, metric = g.document().model_dump(mode="json", by_alias=True, exclude_unset=True)["nodes"]
+
+        assert event["binding"]["at"] == {"from_role": {"role": "sold_in", "attribute": "placed_at"}}
+        assert metric["binding"] == {
+            "type": "sum",
+            "over_time": "flow",
+            "parts": [{"of": "line_sold", "sql": "amount"}, {"of": "refund_issued", "sql": "-amount"}],
+            "currency": "USD",
+        }
+
 
 _READ_NODES = TypeAdapter(GraphDraftRead.model_fields["nodes"].annotation)
 _READ_EDGES = TypeAdapter(GraphDraftRead.model_fields["edges"].annotation)
@@ -543,6 +577,7 @@ def _preview(status: str, figures: dict | None = None) -> dict:
     return {
         "cause": None,
         "deadline_at": "2026-12-11T10:15:00Z",
+        "started_by_you": True,
         "failure_code": None,
         "figures": figures,
         "finished_at": None if status == "running" else "2026-12-11T10:05:00Z",

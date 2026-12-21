@@ -11,7 +11,7 @@ from databurst_cli.operations import metrics as _ops
 from databurst_cli.resource import Resource, UNSET, Unset
 
 if TYPE_CHECKING:
-    from databurst_cli.models.metrics import MetricListOut, MetricOut, MetricQueryOut
+    from databurst_cli.models.metrics import MetricDescribeOut, MetricListOut, MetricQueryOut
 
 
 class MetricsResource(Resource):
@@ -22,7 +22,7 @@ class MetricsResource(Resource):
         metric: str,
         project_id: str | Unset = UNSET,
         project: str | None = None,
-    ) -> MetricOut:
+    ) -> MetricDescribeOut:
         """Get Metric. ``databurst metrics describe``."""
         return self._call(_ops.METRICS_DESCRIBE, {'project_id': project_id, 'metric': metric}, project=project)
 

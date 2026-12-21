@@ -87,11 +87,13 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `account_choice_required` | 1 | fix_and_retry | none |  | Name one of the accounts detail lists. |
 | `account_lookup_failed` | 1 | fix_and_retry | none |  | Check the credentials, then try again. |
 | `account_not_in_grant` | 1 | fix_and_retry | none |  | Pick an account the credentials reach. |
+| `action_refused` | 1 | ask_human | none |  | A step of the workflow was refused and will not succeed as it is; ask the workflow's owner to check it. |
 | `activation_unavailable` | 6 | retry | unknown | 3 | Retry the activation; contact support if it keeps failing. |
 | `active_org_not_stored` | 1 | ask_human | none |  | Contact support; your organization choice could not be saved. |
 | `actor_required` | 1 | fix_and_retry | none |  | Name an acting user who belongs to an organization. |
 | `agent_model_rate_limited` | 6 | retry | unknown | 5 | The AI model is busy; run the workflow again in a few minutes. |
 | `agent_node_answers_invalid` | 1 | fix_and_retry | none |  | Send one answer for each question the agent step asked, in the order it asked them. |
+| `agent_node_deadline` | 1 | fix_and_retry | unknown |  | The AI step ran out of time; run it again, give it a smaller task, or raise the step's deadline. |
 | `agent_node_in_progress` | 1 | do_first | none |  | Wait for the running agent step to finish. |
 | `agent_node_interrupted` | 6 | retry | unknown | 3 | The AI step was restarting; the workflow runs it again by itself. |
 | `agent_node_spend_gate` | 1 | ask_human | none |  | Run the workflow again in the next billing cycle, or ask an admin to raise the agent allowance. |
@@ -320,9 +322,12 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_rebuild_drops_items` | 1 | fix_and_retry | none |  | Bring back what each listed item reads, or publish a draft that changes them, then build again. |
 | `graph_rebuild_nothing_to_build` | 1 | fix_and_retry | none |  | Fix what the items not built need, such as a source's sync or a setting, then build again. |
 | `graph_stock_metric_over_time` | 1 | fix_and_retry | none |  | Query this metric without a time dimension. |
+| `graph_study_document_unfit` | 1 | ask_human | none |  | A member can run the study again; its proposal was not kept. |
 | `graph_study_needs_agent` | 1 | ask_human | none |  | Ask an organization admin to add the agent to the plan. |
+| `graph_study_no_data_hub` | 1 | do_first | none |  | Add a data hub to this project, or connect a source to one, before starting a study. |
 | `graph_study_not_provisioned` | 6 | retry | none | 3 | The study is still being set up for this project; try again later. |
 | `graph_study_not_ready` | 1 | ask_human | none |  | The study is not available on this server yet. |
+| `graph_study_nothing_studied` | 1 | ask_human | partial |  | A member can run the study again; it read none of its tables. |
 | `graph_study_run_stale` | 1 | ask_human | none |  | Stop this attempt; a newer attempt of the same study run carries on. |
 | `graph_study_save_not_built` | 1 | ask_human | none |  | Run the study as a member, who saves its proposals with their approval. |
 | `graph_study_workflow_unknown` | 1 | ask_human | none |  | Start the study from the project's own study, not from another workflow. |
@@ -333,6 +338,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_version_models_changed` | 1 | fix_and_retry | none |  | Send the models first sent for this version, and give a changed model a new name. |
 | `graph_version_not_revertable` | 1 | fix_and_retry | none |  | List the versions and revert to one that was live before the live one. |
 | `graph_version_state_invalid` | 1 | fix_and_retry | none |  | Read the state and the live version, then send the step that fits them. |
+| `graph_version_zone_missing` | 1 | ask_human | none |  | Ask a publisher of the business graph to publish it again. |
 | `home_board_not_deletable` | 1 | do_first | none |  | Set another dashboard as the project's Overview, then delete this one. |
 | `home_conflict` | 1 | fix_and_retry | none |  | Share the resource into the project instead; it already has a home project. |
 | `host_not_allowed` | 1 | fix_and_retry | none |  | Use your database's own address, a public hostname or a private address in your network. |
@@ -729,6 +735,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `stored_secret_unreadable` | 1 | ask_human | none |  | Ask the operator to restore the server's secret key, or send the change again as a new version. |
 | `stream_not_found` | 1 | fix_and_retry | none |  | Pick a stream the source has. |
 | `study_read_unscreened` | 1 | fix_and_retry | none |  | Read the table with a query, a card or a metric instead. |
+| `study_write_not_save` | 1 | fix_and_retry | none |  | Save the study's changes with builder.save() on its GraphBuilder; it makes no other change. |
 | `subscription_changed` | 6 | retry | none | 3 | Retry; the subscription changed while this ran. |
 | `support_delivery_failed` | 6 | retry | none | 2 | Retry; the message was not sent. |
 | `surface_disabled` | 1 | ask_human | none |  | Contact support, or whoever runs your server, to turn project scoping on for this surface. |
@@ -760,6 +767,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `trial_not_running` | 1 | ask_human | none |  | This organization has no trial running, so there is nothing to extend. |
 | `turn_in_progress` | 1 | do_first | none |  | Wait for the running turn to finish, then send the message again. |
 | `turn_not_retryable` | 1 | fix_and_retry | none |  | Send the message again as a new message. |
+| `uncoded_failure` | 1 | ask_human | unknown |  | Ask an admin to look at the run's logs. |
 | `unknown_data_hub` | 1 | fix_and_retry | none |  | Name only data hubs you have in the SQL. |
 | `unknown_data_hub_schema` | 1 | fix_and_retry | none |  | Name one of your data hubs in the schema path. |
 | `unknown_dataset` | 1 | fix_and_retry | none |  | Pick a dataset from the dataset list. |

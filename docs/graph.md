@@ -10,6 +10,19 @@ This walkthrough pulls the draft into a file, edits it, checks it, stores it, pu
 Every command acts in the profile's active project (`databurst project use <project_id>`), or in the one
 `--project` names. Add `--data-hub <id>` to each command when the project has more than one data hub.
 
+## Look a word up
+
+```bash
+databurst graph lookup revenue
+databurst graph lookup "net sales"
+databurst graph lookup                 # the graph's vocabulary
+```
+
+`lookup` reads the live version. It answers each item whose id, name or words equal the term: its definition,
+what it excludes and requires, and the metrics that answer it. A term is matched whole. When nothing is named
+so, it lists the graph's vocabulary instead and exits 0: pick the item you mean and look up its id. Without
+`--data-hub` it reads every data hub of the project.
+
 ## 1. Pull the draft into a file
 
 ```bash
@@ -64,6 +77,35 @@ Each kind's binding is in the server's business graph reference. The file reads 
 `true`, `false`, `null` and numbers such as `12` or `2.5` are values, and everything else is text, `yes`,
 `0042`, `10:30` and `2026-01-01` included. Quote `"false"` or `"12"` when you mean the text, as a filter on a
 text column does. A graph file uses no anchors, aliases or merge keys (`&`, `*`, `<<`); the CLI refuses them.
+
+Two bindings read more than one table. An event with no time of its own reads it from a participant's
+attribute (`from_role`), and a `sum` or a `count` can cover several events (`parts`). A `sum` over parts also
+states the one `currency` its values are in, which must be the organization's reporting currency; a `count`
+states none:
+
+```yaml
+- id: line_sold
+  kind: event
+  name: line sold
+  binding:
+    table: {kind: landed, name: line_items}
+    key: [id]
+    at: {from_role: {role: sold_in, attribute: placed_at}}
+    participants:
+    - {role: sold_in, value: {column: order_id}, refers_to: map_orders}
+    values:
+    - {id: amount, value: {column: line_total}}
+- id: net_revenue
+  kind: metric
+  name: revenue
+  binding:
+    type: sum
+    over_time: flow
+    currency: USD
+    parts:
+    - {of: line_sold, sql: amount}
+    - {of: refund_issued, sql: -refund_amount}
+```
 
 ## 3. Validate it
 

@@ -30,6 +30,7 @@ def _status(phase: str, *, waits_on_member: bool = False, **extra: object):
     return answer(
         200,
         {
+            "ended": None,
             "joined_tables": [],
             "left_for_background": False,
             "phase": phase,

@@ -266,6 +266,7 @@ OPERATIONS = {
     'google_ads_source_list': ('google_ads_source', 'GOOGLE_ADS_SOURCE_LIST'),
     'google_analytics_source_list': ('google_analytics_source', 'GOOGLE_ANALYTICS_SOURCE_LIST'),
     'graph_discard': ('graph', 'GRAPH_DISCARD'),
+    'graph_lookup': ('graph', 'GRAPH_LOOKUP'),
     'graph_pieces': ('graph', 'GRAPH_PIECES'),
     'graph_preview': ('graph', 'GRAPH_PREVIEW'),
     'graph_preview_get': ('graph_preview', 'GRAPH_PREVIEW_GET'),

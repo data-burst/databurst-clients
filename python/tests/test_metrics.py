@@ -27,13 +27,22 @@ NET_SALES = {
     "source": "builtin",
     "customer_model_version": None,
     "data_hubs": ["wh-1"],
+    "meaning": None,
     "dimensions": [],
     "time_dimension": "day",
     "grains": ["day", "week", "month", "quarter", "year"],
     "grain_dimensions": None,
     "filter_ops": ["equals", "notEquals", "gt", "gte", "lt", "lte", "set", "notSet"],
 }
-LISTED = {"model_version": 3, "policy_revision": "r-1", "state": "ready", "reason": None, "metrics": [NET_SALES]}
+DESCRIBED = {**NET_SALES, "meaning_unavailable": False}
+LISTED = {
+    "model_version": 3,
+    "policy_revision": "r-1",
+    "state": "ready",
+    "reason": None,
+    "meaning_unavailable": False,
+    "metrics": [NET_SALES],
+}
 ROWS = {
     "columns": [{"name": "day", "type": "time"}, {"name": "net_sales", "type": "number"}],
     "rows": [["2026-11-08", 120.5], ["2026-11-09", 98.0]],
@@ -45,6 +54,8 @@ ROWS = {
     "data_hub": "wh-1",
     "dry_run": False,
     "explain": None,
+    "time_zone": "Europe/Istanbul",
+    "time_zone_source": "calendar",
 }
 EXPLAIN = {
     "definition": {
@@ -114,7 +125,7 @@ def test_the_skills_worked_example_runs_against_the_api(cli, server):
     block = re.search(r"### Worked example\n.*?```\n(.*?)```", text, re.DOTALL)
     assert block is not None
     server.on("GET", BASE, answer(200, LISTED))
-    server.on("GET", f"{BASE}/net_sales", answer(200, NET_SALES))
+    server.on("GET", f"{BASE}/net_sales", answer(200, DESCRIBED))
     server.on("POST", f"{BASE}/query", answer(200, ROWS), answer(200, {**ROWS, "explain": EXPLAIN}))
 
     runs = [cli(*shlex.split(line)[1:]) for line in block.group(1).splitlines()]
@@ -199,12 +210,34 @@ def test_query_says_when_the_rows_were_truncated(cli, server):
 
 
 def test_describe_names_the_metric_in_the_path(cli, server):
-    server.on("GET", f"{BASE}/net_sales", answer(200, NET_SALES))
+    server.on("GET", f"{BASE}/net_sales", answer(200, DESCRIBED))
 
     run = cli("metrics", "describe", "net_sales")
 
     assert run.code == 0, run.stderr
-    assert run.json() == {"result": NET_SALES, "project": PROJECT}
+    assert run.json() == {"result": DESCRIBED, "project": PROJECT}
+    assert not run.events("meaning_unavailable")
+
+
+@pytest.mark.parametrize(("source", "said"), [("graph", True), ("builtin", False)])
+def test_describe_says_when_a_graph_metrics_meaning_could_not_be_read_and_still_answers(cli, server, source, said):
+    server.on("GET", f"{BASE}/net_sales", answer(200, {**DESCRIBED, "source": source, "meaning_unavailable": True}))
+
+    run = cli("metrics", "describe", "net_sales")
+
+    assert run.code == 0, run.stderr
+    assert run.json()["result"]["meaning_unavailable"] is True
+    assert bool(run.events("meaning_unavailable")) is said
+
+
+@pytest.mark.parametrize(("output", "said"), [("table", True), ("csv", False)])
+def test_a_query_table_names_its_time_zone_and_csv_holds_only_the_rows(cli, server, output, said):
+    server.on("POST", f"{BASE}/query", answer(200, ROWS))
+
+    run = cli("metrics", "query", "net_sales", "--output", output)
+
+    assert run.code == 0, run.stderr
+    assert ("time zone: Europe/Istanbul" in run.stdout) is said
 
 
 def test_a_metric_not_found_carries_did_you_mean(cli, server):

@@ -65,6 +65,54 @@ GRAPH_DISCARD = Operation(
     ),
 )
 
+GRAPH_LOOKUP = Operation(
+    operation_id='graph_lookup',
+    noun='graph',
+    verb='lookup',
+    method='get',
+    path='/api/semantic/projects/{project_id}/graph/lookup',
+    summary='Get Lookup',
+    description="Look up what a business word means: the items named so, their statements and the metrics that answer them.\n\nWith no term, or when nothing is named so, the graph's vocabulary is answered: pick the item meant and look it up.",
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.1',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='term',
+            location='query',
+            kind='string',
+            required=False,
+            description="A word or phrase, matched whole; without it, the graph's vocabulary is answered.",
+            nullable=True,
+        ),
+        Param(
+            name='data_hub',
+            location='query',
+            kind='string',
+            required=False,
+            description="The data hub's id; without it, every data hub is read.",
+            nullable=True,
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:GraphLookupOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph lookup revenue',
+    ),
+)
+
 GRAPH_PIECES = Operation(
     operation_id='graph_pieces',
     noun='graph',
@@ -1182,6 +1230,7 @@ GRAPH_VERSIONS = Operation(
 
 OPERATIONS = (
     GRAPH_DISCARD,
+    GRAPH_LOOKUP,
     GRAPH_PIECES,
     GRAPH_PREVIEW,
     GRAPH_PUBLISH,

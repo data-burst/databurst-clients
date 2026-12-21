@@ -11,7 +11,7 @@ from databurst_cli.operations import graph as _ops
 from databurst_cli.resource import Resource, UNSET, Unset, Waited
 
 if TYPE_CHECKING:
-    from databurst_cli.models.graph import CandidatesPreview, DraftPreview, GraphDraftOut, GraphDraftRead, GraphLiveOut, GraphPiecesOut, GraphStudyCancelOut, GraphStudyRunOut, GraphStudyStartOut, GraphStudyStartsOut, GraphStudySwitchOut, GraphValidationOut, GraphVersionsOut, LivePreview, StudyHistoryOut, StudyRunAgainOut, UnstudiedCountOut, VersionPreview
+    from databurst_cli.models.graph import CandidatesPreview, DraftPreview, GraphDraftOut, GraphDraftRead, GraphLiveOut, GraphLookupOut, GraphPiecesOut, GraphStudyCancelOut, GraphStudyRunOut, GraphStudyStartOut, GraphStudyStartsOut, GraphStudySwitchOut, GraphValidationOut, GraphVersionsOut, LivePreview, StudyHistoryOut, StudyRunAgainOut, UnstudiedCountOut, VersionPreview
     from databurst_cli.models.shared import GraphPreviewOut, GraphSuggestionOut, GraphVersionOut
 
 
@@ -28,6 +28,17 @@ class GraphResource(Resource):
     ) -> GraphDraftOut:
         """Discard the business graph draft. ``databurst graph discard``."""
         return self._call(_ops.GRAPH_DISCARD, {'project_id': project_id, 'revision': revision, 'data_hub': data_hub, 'reason': reason}, project=project)
+
+    def lookup(
+        self,
+        *,
+        project_id: str | Unset = UNSET,
+        term: str | Unset = UNSET,
+        data_hub: str | Unset = UNSET,
+        project: str | None = None,
+    ) -> GraphLookupOut:
+        """Get Lookup. ``databurst graph lookup``."""
+        return self._call(_ops.GRAPH_LOOKUP, {'project_id': project_id, 'term': term, 'data_hub': data_hub}, project=project)
 
     def pieces(
         self,

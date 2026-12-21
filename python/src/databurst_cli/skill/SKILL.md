@@ -159,6 +159,26 @@ Run the steps in this order. Each step's check must pass before the next.
    which may not be the pipe's. `sql` runs one read-only statement; it can also read
    `--file <path>`.
 
+## Look up a business word
+
+When the user asks for a figure in their own words (revenue, buyers, turnover), look the word up in the
+project's business graph before you list metrics or write SQL:
+
+```
+databurst graph lookup "<word>" --output json
+```
+
+- Each of `matches` says what the word means here (`description`) and which `metrics` answer it: query that
+  metric as in "Answer with a metric".
+- Its `statements` relate it to other items: what `excludes` it, what it `requires`, and more. `direction` `out`
+  reads "<item> <relation> <other_name>"; `in` reads "<other_name> <relation> <item>".
+- With no match, `vocabulary` lists the graph's items: pick the one that means what the user meant and look up
+  its `id`.
+- When nothing fits, no entry of `hubs` has a `live_version`, or the plan has no graph (`feature_not_in_plan`),
+  go on with "Answer with a metric".
+
+A metric's answer names its `time_zone`: its days and months are counted there.
+
 ## Answer with a metric
 
 For a business number (net sales, orders, sessions, ad spend), query a metric before writing

@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
-from databurst_cli.models.shared import ChangeKind, GraphAttributeNode, GraphCalendarNode, GraphConceptNode, GraphEntityFigures, GraphEntityNodeOutput, GraphEventNode, GraphGap, GraphMatchRule, GraphMatchShare, GraphMetricNode, GraphNodeState, GraphOnePer, GraphOrigin, GraphPreviewStatus, GraphRefresh, GraphRelationshipNode, GraphSegmentNode, GraphSourceLimit, GraphStableNames, GraphStatement, GraphSuggestionOut, GraphTable, GraphUnnest, GraphVersionOut, MeasureFilter, NotBuiltSubject
+from databurst_cli.models.shared import ChangeKind, GraphAttributeNode, GraphCalendarNode, GraphConceptNode, GraphEntityFigures, GraphEntityNodeOutput, GraphEventNode, GraphGap, GraphLookupStatement, GraphMatchRule, GraphMatchShare, GraphMetricNode, GraphNodeState, GraphOnePer, GraphOrigin, GraphPreviewStatus, GraphRefresh, GraphRelationshipNode, GraphSegmentNode, GraphSourceLimit, GraphStableNames, GraphStatement, GraphSuggestionOut, GraphTable, GraphUnnest, GraphVersionOut, MeasureFilter, NotBuiltSubject
 
 
 class GraphPieceLeftOutReason(OpenStrEnum):
@@ -23,6 +23,14 @@ class GraphPieceLeftOutReason(OpenStrEnum):
 
 class StudyHold(OpenStrEnum):
     PRINCIPAL_ROLE_MISSING = 'principal_role_missing'
+
+
+class StudyRunRecorded(OpenStrEnum):
+    RECORDING = 'recording'
+    UNRECORDED = 'unrecorded'
+    SAVED = 'saved'
+    NOT_SAVED = 'not_saved'
+    NOTHING = 'nothing'
 
 
 class StudyStep(OpenStrEnum):
@@ -288,6 +296,49 @@ class GraphLiveOut(ResponseModel):
     needs_publish: GraphNeedsPublish | None
 
 
+class GraphLookupHub(ResponseModel):
+    data_hub: str
+    hidden_parts: bool
+    live_version: int | None
+    name: str
+    reporting_zone: str | None
+
+
+class GraphLookupMetric(ResponseModel):
+    dimensions: list[str]
+    name: str
+
+
+class GraphLookupMatch(ResponseModel):
+    data_hub: str
+    description: str | None
+    id: str
+    kind: str
+    metrics: list[GraphLookupMetric]
+    metrics_withheld: bool
+    name: str
+    state: GraphNodeState
+    statements: list[GraphLookupStatement]
+    statements_truncated: bool
+    words: list[str]
+
+
+class GraphVocabularyEntry(ResponseModel):
+    data_hub: str
+    id: str
+    kind: str
+    name: str
+    words: list[str]
+
+
+class GraphLookupOut(ResponseModel):
+    hubs: list[GraphLookupHub]
+    matches: list[GraphLookupMatch]
+    vocabulary: list[GraphVocabularyEntry] | None
+    vocabulary_total: int | None
+    vocabulary_truncated: bool
+
+
 class GraphPiece(ResponseModel):
     edges: list[GraphStatement]
     nodes: list[Annotated[GraphEntityNodeOutput | GraphAttributeNode | GraphRelationshipNode | GraphEventNode | GraphSegmentNode | GraphMetricNode | GraphCalendarNode | GraphConceptNode, Field(discriminator='kind')]]
@@ -340,6 +391,11 @@ class StudyProgress(ResponseModel):
     working_seconds: int
 
 
+class StudyRunEnd(ResponseModel):
+    failure_codes: list[str]
+    recorded: StudyRunRecorded
+
+
 class StudySlotHolder(ResponseModel):
     background: bool
     can_end: bool
@@ -356,6 +412,7 @@ class StudyTable(ResponseModel):
 
 
 class GraphStudyRunOut(ResponseModel):
+    ended: StudyRunEnd | None
     joined_tables: list[StudyTable]
     left_for_background: bool
     phase: SystemRunPhase
