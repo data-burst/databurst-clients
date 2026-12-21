@@ -776,6 +776,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "action_refused": {
+   "hint": "A step of the workflow was refused and will not succeed as it is; ask the workflow's owner to check it.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "activation_unavailable": {
    "hint": "Retry the activation; contact support if it keeps failing.",
    "action": "retry",
@@ -804,6 +810,12 @@
    "hint": "Send one answer for each question the agent step asked, in the order it asked them.",
    "action": "fix_and_retry",
    "side_effects": "none",
+   "max_retries": null
+  },
+  "agent_node_deadline": {
+   "hint": "The AI step ran out of time; run it again, give it a smaller task, or raise the step's deadline.",
+   "action": "fix_and_retry",
+   "side_effects": "unknown",
    "max_retries": null
   },
   "agent_node_in_progress": {
@@ -2174,9 +2186,21 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "graph_study_document_unfit": {
+   "hint": "A member can run the study again; its proposal was not kept.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "graph_study_needs_agent": {
    "hint": "Ask an organization admin to add the agent to the plan.",
    "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_study_no_data_hub": {
+   "hint": "Add a data hub to this project, or connect a source to one, before starting a study.",
+   "action": "do_first",
    "side_effects": "none",
    "max_retries": null
   },
@@ -2190,6 +2214,12 @@
    "hint": "The study is not available on this server yet.",
    "action": "ask_human",
    "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_study_nothing_studied": {
+   "hint": "A member can run the study again; it read none of its tables.",
+   "action": "ask_human",
+   "side_effects": "partial",
    "max_retries": null
   },
   "graph_study_run_stale": {
@@ -2249,6 +2279,12 @@
   "graph_version_state_invalid": {
    "hint": "Read the state and the live version, then send the step that fits them.",
    "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_version_zone_missing": {
+   "hint": "Ask a publisher of the business graph to publish it again.",
+   "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
   },
@@ -4628,6 +4664,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "study_write_not_save": {
+   "hint": "Save the study's changes with builder.save() on its GraphBuilder; it makes no other change.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "subscription_changed": {
    "hint": "Retry; the subscription changed while this ran.",
    "action": "retry",
@@ -4812,6 +4854,12 @@
    "hint": "Send the message again as a new message.",
    "action": "fix_and_retry",
    "side_effects": "none",
+   "max_retries": null
+  },
+  "uncoded_failure": {
+   "hint": "Ask an admin to look at the run's logs.",
+   "action": "ask_human",
+   "side_effects": "unknown",
    "max_retries": null
   },
   "unknown_data_hub": {

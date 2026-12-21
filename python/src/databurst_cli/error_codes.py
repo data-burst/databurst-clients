@@ -16,11 +16,13 @@ REGISTRY: dict[str, ErrorInfo] = {
     'account_choice_required': ErrorInfo('Name one of the accounts detail lists.', 'fix_and_retry', 'none', None),
     'account_lookup_failed': ErrorInfo('Check the credentials, then try again.', 'fix_and_retry', 'none', None),
     'account_not_in_grant': ErrorInfo('Pick an account the credentials reach.', 'fix_and_retry', 'none', None),
+    'action_refused': ErrorInfo("A step of the workflow was refused and will not succeed as it is; ask the workflow's owner to check it.", 'ask_human', 'none', None),
     'activation_unavailable': ErrorInfo('Retry the activation; contact support if it keeps failing.', 'retry', 'unknown', 3),
     'active_org_not_stored': ErrorInfo('Contact support; your organization choice could not be saved.', 'ask_human', 'none', None),
     'actor_required': ErrorInfo('Name an acting user who belongs to an organization.', 'fix_and_retry', 'none', None),
     'agent_model_rate_limited': ErrorInfo('The AI model is busy; run the workflow again in a few minutes.', 'retry', 'unknown', 5),
     'agent_node_answers_invalid': ErrorInfo('Send one answer for each question the agent step asked, in the order it asked them.', 'fix_and_retry', 'none', None),
+    'agent_node_deadline': ErrorInfo("The AI step ran out of time; run it again, give it a smaller task, or raise the step's deadline.", 'fix_and_retry', 'unknown', None),
     'agent_node_in_progress': ErrorInfo('Wait for the running agent step to finish.', 'do_first', 'none', None),
     'agent_node_interrupted': ErrorInfo('The AI step was restarting; the workflow runs it again by itself.', 'retry', 'unknown', 3),
     'agent_node_spend_gate': ErrorInfo('Run the workflow again in the next billing cycle, or ask an admin to raise the agent allowance.', 'ask_human', 'none', None),
@@ -249,9 +251,12 @@ REGISTRY: dict[str, ErrorInfo] = {
     'graph_rebuild_drops_items': ErrorInfo('Bring back what each listed item reads, or publish a draft that changes them, then build again.', 'fix_and_retry', 'none', None),
     'graph_rebuild_nothing_to_build': ErrorInfo("Fix what the items not built need, such as a source's sync or a setting, then build again.", 'fix_and_retry', 'none', None),
     'graph_stock_metric_over_time': ErrorInfo('Query this metric without a time dimension.', 'fix_and_retry', 'none', None),
+    'graph_study_document_unfit': ErrorInfo('A member can run the study again; its proposal was not kept.', 'ask_human', 'none', None),
     'graph_study_needs_agent': ErrorInfo('Ask an organization admin to add the agent to the plan.', 'ask_human', 'none', None),
+    'graph_study_no_data_hub': ErrorInfo('Add a data hub to this project, or connect a source to one, before starting a study.', 'do_first', 'none', None),
     'graph_study_not_provisioned': ErrorInfo('The study is still being set up for this project; try again later.', 'retry', 'none', 3),
     'graph_study_not_ready': ErrorInfo('The study is not available on this server yet.', 'ask_human', 'none', None),
+    'graph_study_nothing_studied': ErrorInfo('A member can run the study again; it read none of its tables.', 'ask_human', 'partial', None),
     'graph_study_run_stale': ErrorInfo('Stop this attempt; a newer attempt of the same study run carries on.', 'ask_human', 'none', None),
     'graph_study_save_not_built': ErrorInfo('Run the study as a member, who saves its proposals with their approval.', 'ask_human', 'none', None),
     'graph_study_workflow_unknown': ErrorInfo("Start the study from the project's own study, not from another workflow.", 'ask_human', 'none', None),
@@ -262,6 +267,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'graph_version_models_changed': ErrorInfo('Send the models first sent for this version, and give a changed model a new name.', 'fix_and_retry', 'none', None),
     'graph_version_not_revertable': ErrorInfo('List the versions and revert to one that was live before the live one.', 'fix_and_retry', 'none', None),
     'graph_version_state_invalid': ErrorInfo('Read the state and the live version, then send the step that fits them.', 'fix_and_retry', 'none', None),
+    'graph_version_zone_missing': ErrorInfo('Ask a publisher of the business graph to publish it again.', 'ask_human', 'none', None),
     'home_board_not_deletable': ErrorInfo("Set another dashboard as the project's Overview, then delete this one.", 'do_first', 'none', None),
     'home_conflict': ErrorInfo('Share the resource into the project instead; it already has a home project.', 'fix_and_retry', 'none', None),
     'host_not_allowed': ErrorInfo("Use your database's own address, a public hostname or a private address in your network.", 'fix_and_retry', 'none', None),
@@ -658,6 +664,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'stored_secret_unreadable': ErrorInfo("Ask the operator to restore the server's secret key, or send the change again as a new version.", 'ask_human', 'none', None),
     'stream_not_found': ErrorInfo('Pick a stream the source has.', 'fix_and_retry', 'none', None),
     'study_read_unscreened': ErrorInfo('Read the table with a query, a card or a metric instead.', 'fix_and_retry', 'none', None),
+    'study_write_not_save': ErrorInfo("Save the study's changes with builder.save() on its GraphBuilder; it makes no other change.", 'fix_and_retry', 'none', None),
     'subscription_changed': ErrorInfo('Retry; the subscription changed while this ran.', 'retry', 'none', 3),
     'support_delivery_failed': ErrorInfo('Retry; the message was not sent.', 'retry', 'none', 2),
     'surface_disabled': ErrorInfo('Contact support, or whoever runs your server, to turn project scoping on for this surface.', 'ask_human', 'none', None),
@@ -689,6 +696,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'trial_not_running': ErrorInfo('This organization has no trial running, so there is nothing to extend.', 'ask_human', 'none', None),
     'turn_in_progress': ErrorInfo('Wait for the running turn to finish, then send the message again.', 'do_first', 'none', None),
     'turn_not_retryable': ErrorInfo('Send the message again as a new message.', 'fix_and_retry', 'none', None),
+    'uncoded_failure': ErrorInfo("Ask an admin to look at the run's logs.", 'ask_human', 'unknown', None),
     'unknown_data_hub': ErrorInfo('Name only data hubs you have in the SQL.', 'fix_and_retry', 'none', None),
     'unknown_data_hub_schema': ErrorInfo('Name one of your data hubs in the schema path.', 'fix_and_retry', 'none', None),
     'unknown_dataset': ErrorInfo('Pick a dataset from the dataset list.', 'fix_and_retry', 'none', None),
@@ -788,6 +796,10 @@ class AccountNotInGrantError(DataburstApiError):
     code = 'account_not_in_grant'
 
 
+class ActionRefusedError(DataburstApiError):
+    code = 'action_refused'
+
+
 class ActivationUnavailableError(DataburstApiError):
     code = 'activation_unavailable'
 
@@ -806,6 +818,10 @@ class AgentModelRateLimitedError(DataburstApiError):
 
 class AgentNodeAnswersInvalidError(DataburstApiError):
     code = 'agent_node_answers_invalid'
+
+
+class AgentNodeDeadlineError(DataburstApiError):
+    code = 'agent_node_deadline'
 
 
 class AgentNodeInProgressError(DataburstApiError):
@@ -1720,8 +1736,16 @@ class GraphStockMetricOverTimeError(DataburstApiError):
     code = 'graph_stock_metric_over_time'
 
 
+class GraphStudyDocumentUnfitError(DataburstApiError):
+    code = 'graph_study_document_unfit'
+
+
 class GraphStudyNeedsAgentError(DataburstApiError):
     code = 'graph_study_needs_agent'
+
+
+class GraphStudyNoDataHubError(DataburstApiError):
+    code = 'graph_study_no_data_hub'
 
 
 class GraphStudyNotProvisionedError(DataburstApiError):
@@ -1730,6 +1754,10 @@ class GraphStudyNotProvisionedError(DataburstApiError):
 
 class GraphStudyNotReadyError(DataburstApiError):
     code = 'graph_study_not_ready'
+
+
+class GraphStudyNothingStudiedError(DataburstApiError):
+    code = 'graph_study_nothing_studied'
 
 
 class GraphStudyRunStaleError(DataburstApiError):
@@ -1770,6 +1798,10 @@ class GraphVersionNotRevertableError(DataburstApiError):
 
 class GraphVersionStateInvalidError(DataburstApiError):
     code = 'graph_version_state_invalid'
+
+
+class GraphVersionZoneMissingError(DataburstApiError):
+    code = 'graph_version_zone_missing'
 
 
 class HomeBoardNotDeletableError(DataburstApiError):
@@ -3356,6 +3388,10 @@ class StudyReadUnscreenedError(DataburstApiError):
     code = 'study_read_unscreened'
 
 
+class StudyWriteNotSaveError(DataburstApiError):
+    code = 'study_write_not_save'
+
+
 class SubscriptionChangedError(DataburstApiError):
     code = 'subscription_changed'
 
@@ -3478,6 +3514,10 @@ class TurnInProgressError(DataburstApiError):
 
 class TurnNotRetryableError(DataburstApiError):
     code = 'turn_not_retryable'
+
+
+class UncodedFailureError(DataburstApiError):
+    code = 'uncoded_failure'
 
 
 class UnknownDataHubError(DataburstApiError):
@@ -3715,11 +3755,13 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'account_choice_required': AccountChoiceRequiredError,
     'account_lookup_failed': AccountLookupFailedError,
     'account_not_in_grant': AccountNotInGrantError,
+    'action_refused': ActionRefusedError,
     'activation_unavailable': ActivationUnavailableError,
     'active_org_not_stored': ActiveOrgNotStoredError,
     'actor_required': ActorRequiredError,
     'agent_model_rate_limited': AgentModelRateLimitedError,
     'agent_node_answers_invalid': AgentNodeAnswersInvalidError,
+    'agent_node_deadline': AgentNodeDeadlineError,
     'agent_node_in_progress': AgentNodeInProgressError,
     'agent_node_interrupted': AgentNodeInterruptedError,
     'agent_node_spend_gate': AgentNodeSpendGateError,
@@ -3948,9 +3990,12 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'graph_rebuild_drops_items': GraphRebuildDropsItemsError,
     'graph_rebuild_nothing_to_build': GraphRebuildNothingToBuildError,
     'graph_stock_metric_over_time': GraphStockMetricOverTimeError,
+    'graph_study_document_unfit': GraphStudyDocumentUnfitError,
     'graph_study_needs_agent': GraphStudyNeedsAgentError,
+    'graph_study_no_data_hub': GraphStudyNoDataHubError,
     'graph_study_not_provisioned': GraphStudyNotProvisionedError,
     'graph_study_not_ready': GraphStudyNotReadyError,
+    'graph_study_nothing_studied': GraphStudyNothingStudiedError,
     'graph_study_run_stale': GraphStudyRunStaleError,
     'graph_study_save_not_built': GraphStudySaveNotBuiltError,
     'graph_study_workflow_unknown': GraphStudyWorkflowUnknownError,
@@ -3961,6 +4006,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'graph_version_models_changed': GraphVersionModelsChangedError,
     'graph_version_not_revertable': GraphVersionNotRevertableError,
     'graph_version_state_invalid': GraphVersionStateInvalidError,
+    'graph_version_zone_missing': GraphVersionZoneMissingError,
     'home_board_not_deletable': HomeBoardNotDeletableError,
     'home_conflict': HomeConflictError,
     'host_not_allowed': HostNotAllowedError,
@@ -4357,6 +4403,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'stored_secret_unreadable': StoredSecretUnreadableError,
     'stream_not_found': StreamNotFoundError,
     'study_read_unscreened': StudyReadUnscreenedError,
+    'study_write_not_save': StudyWriteNotSaveError,
     'subscription_changed': SubscriptionChangedError,
     'support_delivery_failed': SupportDeliveryFailedError,
     'surface_disabled': SurfaceDisabledError,
@@ -4388,6 +4435,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'trial_not_running': TrialNotRunningError,
     'turn_in_progress': TurnInProgressError,
     'turn_not_retryable': TurnNotRetryableError,
+    'uncoded_failure': UncodedFailureError,
     'unknown_data_hub': UnknownDataHubError,
     'unknown_data_hub_schema': UnknownDataHubSchemaError,
     'unknown_dataset': UnknownDatasetError,

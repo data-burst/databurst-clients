@@ -11,6 +11,7 @@ from typing import Literal
 from pydantic import Field
 
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
+from databurst_cli.models.shared import GraphLookupStatement
 
 
 class FilterOp(OpenStrEnum):
@@ -46,6 +47,12 @@ class MetricState(OpenStrEnum):
     READY = 'ready'
     COMPILING = 'compiling'
     UNAVAILABLE = 'unavailable'
+
+
+class TimeZoneSource(OpenStrEnum):
+    CALENDAR = 'calendar'
+    UTC_NO_CALENDAR = 'utc_no_calendar'
+    UTC_BUILTIN = 'utc_builtin'
 
 
 class MetricOrderDirection(OpenStrEnum):
@@ -89,6 +96,32 @@ class Explain(ResponseModel):
     sql: CompiledSql
 
 
+class MetricMeaning(ResponseModel):
+    data_hub: str
+    statements: list[GraphLookupStatement]
+    words: list[str]
+
+
+class MetricDescribeOut(ResponseModel):
+    cube: str
+    customer_model_version: int | None
+    data_hubs: list[str]
+    description: str
+    dimensions: list[str]
+    filter_ops: list[FilterOp]
+    grain_dimensions: list[str] | None
+    grains: list[Grain]
+    meaning: MetricMeaning | None
+    meaning_unavailable: bool
+    name: str
+    reason: str | None
+    source: MetricSource
+    state: MetricState
+    time_dimension: str | None
+    title: str | None
+    type: str
+
+
 class MetricFilter(RequestModel):
     member: str
     op: FilterOp
@@ -104,6 +137,7 @@ class MetricOut(ResponseModel):
     filter_ops: list[FilterOp]
     grain_dimensions: list[str] | None
     grains: list[Grain]
+    meaning: MetricMeaning | None
     name: str
     reason: str | None
     source: MetricSource
@@ -114,6 +148,7 @@ class MetricOut(ResponseModel):
 
 
 class MetricListOut(ResponseModel):
+    meaning_unavailable: bool
     metrics: list[MetricOut]
     model_version_: int | None = Field(alias='model_version')
     policy_revision: str
@@ -157,4 +192,6 @@ class MetricQueryOut(ResponseModel):
     policy_revision: str
     row_count: int
     rows: list[list[str | float | None]]
+    time_zone: str
+    time_zone_source: TimeZoneSource
     truncated: bool

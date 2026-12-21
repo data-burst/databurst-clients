@@ -10201,6 +10201,7 @@
      "connect_link_wrong_target",
      "operation_not_in_chat",
      "study_read_unscreened",
+     "study_write_not_save",
      "sdk_version_unsupported",
      "agent_unavailable",
      "cell_timeout",
@@ -10209,6 +10210,7 @@
      "cell_card_limit",
      "sandbox_lost",
      "sandbox_unavailable",
+     "uncoded_failure",
      "approval_stale",
      "proposed_workflow_unreadable",
      "plan_cancelled",
@@ -10255,6 +10257,7 @@
      "graph_rebuild_drops_items",
      "graph_rebuild_nothing_to_build",
      "graph_stock_metric_over_time",
+     "graph_version_zone_missing",
      "model_managed_by_graph",
      "graph_version_state_invalid",
      "graph_version_models_changed",
@@ -10267,6 +10270,9 @@
      "graph_study_not_provisioned",
      "graph_study_needs_agent",
      "graph_study_not_ready",
+     "graph_study_no_data_hub",
+     "graph_study_document_unfit",
+     "graph_study_nothing_studied",
      "stored_secret_unreadable",
      "workflow_node_invalid",
      "workflow_too_many_nodes",
@@ -10290,7 +10296,9 @@
      "agent_node_in_progress",
      "agent_node_answers_invalid",
      "agent_model_rate_limited",
+     "action_refused",
      "agent_node_interrupted",
+     "agent_node_deadline",
      "agent_node_turn_ending",
      "mcp_org_not_ready",
      "mcp_write_outcome_unknown",
@@ -11606,7 +11614,7 @@
         "type": "null"
        }
       ],
-      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it; cleared when a member's own proposal changes the item. Kept by the server; a written value is ignored.",
       "title": "Study Run Id"
      },
      "words": {
@@ -11900,7 +11908,7 @@
         "type": "null"
        }
       ],
-      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it; cleared when a member's own proposal changes the item. Kept by the server; a written value is ignored.",
       "title": "Study Run Id"
      },
      "words": {
@@ -12084,7 +12092,7 @@
         "type": "null"
        }
       ],
-      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it; cleared when a member's own proposal changes the item. Kept by the server; a written value is ignored.",
       "title": "Study Run Id"
      },
      "words": {
@@ -13022,7 +13030,7 @@
         "type": "null"
        }
       ],
-      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it; cleared when a member's own proposal changes the item. Kept by the server; a written value is ignored.",
       "title": "Study Run Id"
      },
      "words": {
@@ -13190,7 +13198,7 @@
         "type": "null"
        }
       ],
-      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it; cleared when a member's own proposal changes the item. Kept by the server; a written value is ignored.",
       "title": "Study Run Id"
      },
      "words": {
@@ -13540,7 +13548,7 @@
         "type": "null"
        }
       ],
-      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it; cleared when a member's own proposal changes the item. Kept by the server; a written value is ignored.",
       "title": "Study Run Id"
      },
      "words": {
@@ -13579,6 +13587,27 @@
      "value"
     ],
     "title": "GraphEventValue",
+    "type": "object"
+   },
+   "GraphFromRole": {
+    "additionalProperties": false,
+    "properties": {
+     "attribute": {
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "title": "Attribute",
+      "type": "string"
+     },
+     "role": {
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "title": "Role",
+      "type": "string"
+     }
+    },
+    "required": [
+     "role",
+     "attribute"
+    ],
+    "title": "GraphFromRole",
     "type": "object"
    },
    "GraphGap": {
@@ -14147,6 +14176,266 @@
     "title": "GraphLookup",
     "type": "object"
    },
+   "GraphLookupHub": {
+    "properties": {
+     "data_hub": {
+      "title": "Data Hub",
+      "type": "string"
+     },
+     "hidden_parts": {
+      "description": "True when some items of its live version are not yours to read.",
+      "title": "Hidden Parts",
+      "type": "boolean"
+     },
+     "live_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null when the data hub's graph has no live version.",
+      "title": "Live Version"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "reporting_zone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The time zone of the graph's calendar; null with none.",
+      "title": "Reporting Zone"
+     }
+    },
+    "required": [
+     "data_hub",
+     "name",
+     "live_version",
+     "reporting_zone",
+     "hidden_parts"
+    ],
+    "title": "GraphLookupHub",
+    "type": "object"
+   },
+   "GraphLookupMatch": {
+    "properties": {
+     "data_hub": {
+      "title": "Data Hub",
+      "type": "string"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "metrics": {
+      "description": "At most five, by name: a metric node's own metric; an entity's or event's metrics.",
+      "items": {
+       "$ref": "#/components/schemas/GraphLookupMetric"
+      },
+      "title": "Metrics",
+      "type": "array"
+     },
+     "metrics_withheld": {
+      "description": "True when some of its metrics are not in your metrics list.",
+      "title": "Metrics Withheld",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "state": {
+      "$ref": "#/components/schemas/GraphNodeState"
+     },
+     "statements": {
+      "items": {
+       "$ref": "#/components/schemas/GraphLookupStatement"
+      },
+      "title": "Statements",
+      "type": "array"
+     },
+     "statements_truncated": {
+      "description": "True when more statements hold than the ten answered.",
+      "title": "Statements Truncated",
+      "type": "boolean"
+     },
+     "words": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Words",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "name",
+     "description",
+     "words",
+     "state",
+     "statements",
+     "statements_truncated",
+     "metrics",
+     "metrics_withheld",
+     "data_hub"
+    ],
+    "title": "GraphLookupMatch",
+    "type": "object"
+   },
+   "GraphLookupMetric": {
+    "properties": {
+     "dimensions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Dimensions",
+      "type": "array"
+     },
+     "name": {
+      "description": "The metric to query (query_metric, databurst metrics query).",
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "dimensions"
+    ],
+    "title": "GraphLookupMetric",
+    "type": "object"
+   },
+   "GraphLookupOut": {
+    "properties": {
+     "hubs": {
+      "description": "Every data hub read.",
+      "items": {
+       "$ref": "#/components/schemas/GraphLookupHub"
+      },
+      "title": "Hubs",
+      "type": "array"
+     },
+     "matches": {
+      "description": "At most five, by kind, id, data hub name, data hub id.",
+      "items": {
+       "$ref": "#/components/schemas/GraphLookupMatch"
+      },
+      "title": "Matches",
+      "type": "array"
+     },
+     "vocabulary": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/GraphVocabularyEntry"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Every metric, entity, event, segment and concept you may read, by kind then id, when no term is given or none matches; null when one matches.",
+      "title": "Vocabulary"
+     },
+     "vocabulary_total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "How many items the vocabulary holds; null with no vocabulary.",
+      "title": "Vocabulary Total"
+     },
+     "vocabulary_truncated": {
+      "description": "True when more items hold than the 300 answered.",
+      "title": "Vocabulary Truncated",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "matches",
+     "vocabulary",
+     "vocabulary_truncated",
+     "vocabulary_total",
+     "hubs"
+    ],
+    "title": "GraphLookupOut",
+    "type": "object"
+   },
+   "GraphLookupStatement": {
+    "properties": {
+     "direction": {
+      "description": "out: the match is the statement's subject (match relation other); in: it is its object.",
+      "enum": [
+       "out",
+       "in"
+      ],
+      "title": "Direction",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null when it has none, or when you reach its two items by different ways (tables, a metric's grant).",
+      "title": "Note"
+     },
+     "other_id": {
+      "title": "Other Id",
+      "type": "string"
+     },
+     "other_name": {
+      "title": "Other Name",
+      "type": "string"
+     },
+     "relation": {
+      "title": "Relation",
+      "type": "string"
+     }
+    },
+    "required": [
+     "relation",
+     "direction",
+     "other_id",
+     "other_name",
+     "note"
+    ],
+    "title": "GraphLookupStatement",
+    "type": "object"
+   },
    "GraphMatchRule": {
     "additionalProperties": false,
     "properties": {
@@ -14272,6 +14561,19 @@
    "GraphMetricBinding": {
     "additionalProperties": false,
     "properties": {
+     "currency": {
+      "anyOf": [
+       {
+        "pattern": "^[A-Z]{3}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The ISO code a sum over parts is in; its values are never converted.",
+      "title": "Currency"
+     },
      "filters": {
       "default": [],
       "items": {
@@ -14292,9 +14594,16 @@
       ]
      },
      "of": {
-      "pattern": "^[a-z][a-z0-9_]{0,63}$",
-      "title": "Of",
-      "type": "string"
+      "anyOf": [
+       {
+        "pattern": "^[a-z][a-z0-9_]{0,63}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Of"
      },
      "over_time": {
       "anyOf": [
@@ -14306,6 +14615,23 @@
        }
       ],
       "description": "flow: its values add up across periods; stock: they do not, so time cannot group it."
+     },
+     "parts": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/GraphMetricPart"
+        },
+        "maxItems": 5,
+        "minItems": 2,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Two to five events, each with its own sql and filters, aggregated as one metric instead of of.",
+      "title": "Parts"
      },
      "sql": {
       "anyOf": [
@@ -14324,7 +14650,6 @@
      }
     },
     "required": [
-     "of",
      "type"
     ],
     "title": "GraphMetricBinding",
@@ -14476,7 +14801,7 @@
         "type": "null"
        }
       ],
-      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it; cleared when a member's own proposal changes the item. Kept by the server; a written value is ignored.",
       "title": "Study Run Id"
      },
      "words": {
@@ -14496,6 +14821,43 @@
      "kind"
     ],
     "title": "GraphMetricNode",
+    "type": "object"
+   },
+   "GraphMetricPart": {
+    "additionalProperties": false,
+    "description": "One event of a metric over parts: ``sql`` over its roles and values, on the rows ``filters`` keep.",
+    "properties": {
+     "filters": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/MeasureFilter"
+      },
+      "maxItems": 5,
+      "title": "Filters",
+      "type": "array"
+     },
+     "of": {
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "title": "Of",
+      "type": "string"
+     },
+     "sql": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sql"
+     }
+    },
+    "required": [
+     "of"
+    ],
+    "title": "GraphMetricPart",
     "type": "object"
    },
    "GraphMoney": {
@@ -15380,6 +15742,11 @@
       "title": "Started At",
       "type": "string"
      },
+     "started_by_you": {
+      "description": "True when you started this preview.",
+      "title": "Started By You",
+      "type": "boolean"
+     },
      "status": {
       "$ref": "#/components/schemas/GraphPreviewStatus"
      },
@@ -15407,6 +15774,7 @@
      "failure_code",
      "cause",
      "hidden_parts",
+     "started_by_you",
      "figures"
     ],
     "title": "GraphPreviewOut",
@@ -15744,7 +16112,7 @@
         "type": "null"
        }
       ],
-      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it; cleared when a member's own proposal changes the item. Kept by the server; a written value is ignored.",
       "title": "Study Run Id"
      },
      "words": {
@@ -16332,7 +16700,7 @@
         "type": "null"
        }
       ],
-      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it; cleared when a member's own proposal changes the item. Kept by the server; a written value is ignored.",
       "title": "Study Run Id"
      },
      "words": {
@@ -16731,7 +17099,7 @@
         "type": "null"
        }
       ],
-      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it. Kept by the server; a written value is ignored.",
+      "description": "The graph study run whose save proposed the item; kept through later edits until another study run's save writes it; cleared when a member's own proposal changes the item. Kept by the server; a written value is ignored.",
       "title": "Study Run Id"
      },
      "subject": {
@@ -16827,6 +17195,16 @@
    },
    "GraphStudyRunOut": {
     "properties": {
+     "ended": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/StudyRunEnd"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "joined_tables": {
       "items": {
        "$ref": "#/components/schemas/StudyTable"
@@ -16899,7 +17277,8 @@
      "slot_holders",
      "joined_tables",
      "left_for_background",
-     "progress"
+     "progress",
+     "ended"
     ],
     "title": "GraphStudyRunOut",
     "type": "object"
@@ -17509,6 +17888,16 @@
       ],
       "title": "First Of"
      },
+     "from_role": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphFromRole"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "history": {
       "anyOf": [
        {
@@ -18082,6 +18471,43 @@
      "preview"
     ],
     "title": "GraphVersionsOut",
+    "type": "object"
+   },
+   "GraphVocabularyEntry": {
+    "properties": {
+     "data_hub": {
+      "title": "Data Hub",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "words": {
+      "description": "At most five of its words.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Words",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "kind",
+     "words",
+     "data_hub"
+    ],
+    "title": "GraphVocabularyEntry",
     "type": "object"
    },
    "GraphWeekday": {
@@ -20694,6 +21120,155 @@
     "title": "MetricDefinition",
     "type": "object"
    },
+   "MetricDescribeOut": {
+    "properties": {
+     "cube": {
+      "title": "Cube",
+      "type": "string"
+     },
+     "customer_model_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Customer Model Version"
+     },
+     "data_hubs": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Data Hubs",
+      "type": "array"
+     },
+     "description": {
+      "title": "Description",
+      "type": "string"
+     },
+     "dimensions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Dimensions",
+      "type": "array"
+     },
+     "filter_ops": {
+      "items": {
+       "$ref": "#/components/schemas/FilterOp"
+      },
+      "title": "Filter Ops",
+      "type": "array"
+     },
+     "grain_dimensions": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Grain Dimensions"
+     },
+     "grains": {
+      "items": {
+       "$ref": "#/components/schemas/Grain"
+      },
+      "title": "Grains",
+      "type": "array"
+     },
+     "meaning": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MetricMeaning"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "A graph metric's words and what it excludes and requires. Null for a built-in or customer metric; for a graph metric whose node you cannot read or that is not in its data hub's live graph version; for every metric when the organization lacks the business graph; and for every graph metric when meaning_unavailable."
+     },
+     "meaning_unavailable": {
+      "description": "True when the graph metrics' meaning could not be read (the business graph failed or took too long): they answer meaning null. Retry once, or look the metric's name up in the graph.",
+      "title": "Meaning Unavailable",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "source": {
+      "$ref": "#/components/schemas/MetricSource"
+     },
+     "state": {
+      "$ref": "#/components/schemas/MetricState"
+     },
+     "time_dimension": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Time Dimension"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "title",
+     "description",
+     "cube",
+     "type",
+     "state",
+     "reason",
+     "data_hubs",
+     "dimensions",
+     "time_dimension",
+     "grains",
+     "grain_dimensions",
+     "filter_ops",
+     "source",
+     "customer_model_version",
+     "meaning",
+     "meaning_unavailable"
+    ],
+    "title": "MetricDescribeOut",
+    "type": "object"
+   },
    "MetricEditOut": {
     "description": "The stored draft after a form write.",
     "properties": {
@@ -20956,6 +21531,11 @@
    "MetricListOut": {
     "description": "The metrics the caller can query; ``state`` and ``reason`` say why the list is empty when it is.",
     "properties": {
+     "meaning_unavailable": {
+      "description": "True when the graph metrics' meaning could not be read (the business graph failed or took too long): they answer meaning null. Retry once, or look the metric's name up in the graph.",
+      "title": "Meaning Unavailable",
+      "type": "boolean"
+     },
      "metrics": {
       "items": {
        "$ref": "#/components/schemas/MetricOut"
@@ -20998,9 +21578,43 @@
      "policy_revision",
      "state",
      "reason",
-     "metrics"
+     "metrics",
+     "meaning_unavailable"
     ],
     "title": "MetricListOut",
+    "type": "object"
+   },
+   "MetricMeaning": {
+    "description": "What a graph metric means in its business graph, as you may read it.",
+    "properties": {
+     "data_hub": {
+      "description": "The data hub whose graph it is read from.",
+      "title": "Data Hub",
+      "type": "string"
+     },
+     "statements": {
+      "description": "Its excludes and requires statements whose other item you may read.",
+      "items": {
+       "$ref": "#/components/schemas/GraphLookupStatement"
+      },
+      "title": "Statements",
+      "type": "array"
+     },
+     "words": {
+      "description": "The other words the business uses for it.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Words",
+      "type": "array"
+     }
+    },
+    "required": [
+     "data_hub",
+     "words",
+     "statements"
+    ],
+    "title": "MetricMeaning",
     "type": "object"
    },
    "MetricOrder": {
@@ -21091,6 +21705,17 @@
       "title": "Grains",
       "type": "array"
      },
+     "meaning": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MetricMeaning"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "A graph metric's words and what it excludes and requires. Null for a built-in or customer metric; for a graph metric whose node you cannot read or that is not in its data hub's live graph version; for every metric when the organization lacks the business graph; and for every graph metric when meaning_unavailable."
+     },
      "name": {
       "title": "Name",
       "type": "string"
@@ -21154,7 +21779,8 @@
      "grain_dimensions",
      "filter_ops",
      "source",
-     "customer_model_version"
+     "customer_model_version",
+     "meaning"
     ],
     "title": "MetricOut",
     "type": "object"
@@ -21340,6 +21966,15 @@
       "title": "Rows",
       "type": "array"
      },
+     "time_zone": {
+      "description": "The IANA time zone the query's days, weeks, months and years are counted in.",
+      "title": "Time Zone",
+      "type": "string"
+     },
+     "time_zone_source": {
+      "$ref": "#/components/schemas/TimeZoneSource",
+      "description": "Why the query counts in ``time_zone``."
+     },
      "truncated": {
       "title": "Truncated",
       "type": "boolean"
@@ -21354,7 +21989,9 @@
      "policy_revision",
      "data_hub",
      "dry_run",
-     "explain"
+     "explain",
+     "time_zone",
+     "time_zone_source"
     ],
     "title": "MetricQueryOut",
     "type": "object"
@@ -23022,6 +23659,14 @@
      "cube_without_dimension",
      "metric_cycle",
      "time_zone_missing",
+     "from_role_cycle",
+     "from_role_no_value",
+     "from_role_money",
+     "parts_stock_unsupported",
+     "metric_parts_not_additive",
+     "number_reads_parts",
+     "parts_currency_missing",
+     "parts_currency_not_reporting",
      "time_zone_conflict",
      "calendar_missing",
      "reporting_currency_required",
@@ -34560,6 +35205,38 @@
     "title": "StudyRunAgainOut",
     "type": "object"
    },
+   "StudyRunEnd": {
+    "properties": {
+     "failure_codes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Failure Codes",
+      "type": "array"
+     },
+     "recorded": {
+      "$ref": "#/components/schemas/StudyRunRecorded"
+     }
+    },
+    "required": [
+     "recorded",
+     "failure_codes"
+    ],
+    "title": "StudyRunEnd",
+    "type": "object"
+   },
+   "StudyRunRecorded": {
+    "description": "What an ended run left, as its tables were recorded.",
+    "enum": [
+     "recording",
+     "unrecorded",
+     "saved",
+     "not_saved",
+     "nothing"
+    ],
+    "title": "StudyRunRecorded",
+    "type": "string"
+   },
    "StudySlotHolder": {
     "description": "A study holding the organization's place a queued start waits for.",
     "properties": {
@@ -35255,7 +35932,7 @@
    },
    "TimeRange": {
     "additionalProperties": false,
-    "description": "The metric's time dimension: a ``grain`` to group by, and a range: ``from``/``to`` (inclusive) or ``last``.\n\n``last`` is ``<n>d``: the ``n`` UTC days that end today.",
+    "description": "The metric's time dimension: a ``grain`` to group by, and a range: ``from``/``to`` (inclusive) or ``last``.\n\nIts dates are days in the metric's time zone (``time_zone``): ``last`` is ``<n>d``, the ``n`` days that end\ntoday there.",
     "properties": {
      "from": {
       "anyOf": [
@@ -35306,6 +35983,16 @@
     },
     "title": "TimeRange",
     "type": "object"
+   },
+   "TimeZoneSource": {
+    "description": "Why a metric counts its days in its time zone.",
+    "enum": [
+     "calendar",
+     "utc_no_calendar",
+     "utc_builtin"
+    ],
+    "title": "TimeZoneSource",
+    "type": "string"
    },
    "ToolPage": {
     "description": "A project's tool pages: each value is the menu key (``MenuKey``) of the same page.",
@@ -60266,6 +60953,112 @@
     ]
    }
   },
+  "/api/semantic/projects/{project_id}/graph/lookup": {
+   "get": {
+    "description": "Look up what a business word means: the items named so, their statements and the metrics that answer them.\n\nWith no term, or when nothing is named so, the graph's vocabulary is answered: pick the item meant and look it up.",
+    "operationId": "graph_lookup",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "A word or phrase, matched whole; without it, the graph's vocabulary is answered.",
+      "in": "query",
+      "name": "term",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "A word or phrase, matched whole; without it, the graph's vocabulary is answered.",
+       "title": "Term"
+      }
+     },
+     {
+      "description": "The data hub's id; without it, every data hub is read.",
+      "in": "query",
+      "name": "data_hub",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "The data hub's id; without it, every data hub is read.",
+       "title": "Data Hub"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphLookupOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "404": {
+      "description": "resource_not_visible: the data hub is not the project's, or the project has none"
+     },
+     "422": {
+      "description": "request_invalid: the term holds a control character, or is not 1 to 100 characters once trimmed"
+     },
+     "503": {
+      "description": "semantic_unavailable (data_hub, cause, hubs): one data hub's graph could not be read; retry, or name another data hub; or the refusals of the metrics list (access_check_unavailable) and of a model not ready (model_version_unavailable, policy_apply_failed)"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Lookup",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "curated:graph lookup",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph lookup revenue"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "lookup"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
   "/api/semantic/projects/{project_id}/graph/preview": {
    "post": {
     "description": "Start counting what publishing the draft (or candidate items on it, or a past version) would do.\n\nIt publishes nothing. A past version is counted against the live one before a revert, and the live version\n(`of: live`) over the tables as they are now before Build again.",
@@ -60825,10 +61618,10 @@
       "description": "project_forbidden: you cannot read the project"
      },
      "404": {
-      "description": "resource_not_visible: the engine finds no study of the project you may start or read"
+      "description": "resource_not_visible: the engine finds no study of the project you may start or read, or the project is gone"
      },
      "409": {
-      "description": "graph_study_not_provisioned: the project's study is not set up; or workflow_paused: the study is paused"
+      "description": "graph_study_not_provisioned: the project's study is not set up; graph_study_no_data_hub: the project sees no data hub, so there is nothing to study; or workflow_paused: the study is paused"
      },
      "422": {
       "content": {
@@ -60841,7 +61634,7 @@
       "description": "Validation Error"
      },
      "503": {
-      "description": "workflows_unavailable: the study could not be reached; retry with the same request id"
+      "description": "workflows_unavailable: the study could not be reached; retry with the same request id; or access_check_unavailable: the project's data hubs could not be read; retry"
      }
     },
     "security": [
@@ -60917,10 +61710,10 @@
       "description": "project_forbidden: you cannot read the project"
      },
      "404": {
-      "description": "resource_not_visible: the engine finds no study of the project you may start or read"
+      "description": "resource_not_visible: the engine finds no study of the project you may start or read, or the project is gone"
      },
      "409": {
-      "description": "graph_study_not_provisioned: the project's study is not set up; or workflow_paused: the study is paused"
+      "description": "graph_study_not_provisioned: the project's study is not set up; graph_study_no_data_hub: the project sees no data hub, so there is nothing to study; or workflow_paused: the study is paused"
      },
      "422": {
       "content": {
@@ -60933,7 +61726,7 @@
       "description": "Validation Error"
      },
      "503": {
-      "description": "workflows_unavailable: the study could not be reached; retry with the same request id"
+      "description": "workflows_unavailable: the study could not be reached; retry with the same request id; or access_check_unavailable: the project's data hubs could not be read; retry"
      }
     },
     "security": [
@@ -61456,10 +62249,10 @@
       "description": "project_forbidden: you cannot read the project"
      },
      "404": {
-      "description": "resource_not_visible: the engine finds no study of the project you may start or read"
+      "description": "resource_not_visible: the engine finds no study of the project you may start or read, or the project is gone"
      },
      "409": {
-      "description": "graph_study_not_provisioned: the project's study is not set up; or workflow_paused: the study is paused"
+      "description": "graph_study_not_provisioned: the project's study is not set up; graph_study_no_data_hub: the project sees no data hub, so there is nothing to study; or workflow_paused: the study is paused"
      },
      "422": {
       "content": {
@@ -61472,7 +62265,7 @@
       "description": "Validation Error"
      },
      "503": {
-      "description": "workflows_unavailable: the study could not be reached; retry with the same request id"
+      "description": "workflows_unavailable: the study could not be reached; retry with the same request id; or access_check_unavailable: the project's data hubs could not be read; retry"
      }
     },
     "security": [
@@ -61551,10 +62344,10 @@
       "description": "project_forbidden: you cannot read the project"
      },
      "404": {
-      "description": "resource_not_visible: the engine finds no study of the project you may start or read"
+      "description": "resource_not_visible: the engine finds no study of the project you may start or read, or the project is gone"
      },
      "409": {
-      "description": "graph_study_not_provisioned: the project's study is not set up; or workflow_paused: the study is paused"
+      "description": "graph_study_not_provisioned: the project's study is not set up; graph_study_no_data_hub: the project sees no data hub, so there is nothing to study; or workflow_paused: the study is paused"
      },
      "422": {
       "content": {
@@ -61567,7 +62360,7 @@
       "description": "Validation Error"
      },
      "503": {
-      "description": "workflows_unavailable: the study could not be reached; retry with the same request id"
+      "description": "workflows_unavailable: the study could not be reached; retry with the same request id; or access_check_unavailable: the project's data hubs could not be read; retry"
      }
     },
     "security": [
@@ -62136,7 +62929,7 @@
   },
   "/api/semantic/projects/{project_id}/metrics": {
    "get": {
-    "description": "List the metrics you can query, each with its dimensions, grains, data hubs and state.",
+    "description": "List the metrics you can query: dimensions, grains, data hubs, state, and a graph metric's meaning.",
     "operationId": "metrics_list",
     "parameters": [
      {
@@ -62312,7 +63105,7 @@
   },
   "/api/semantic/projects/{project_id}/metrics/{metric}": {
    "get": {
-    "description": "Describe one metric you can query.",
+    "description": "Describe one metric you can query; a graph metric with its meaning.",
     "operationId": "metrics_describe",
     "parameters": [
      {
@@ -62343,7 +63136,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/MetricOut"
+         "$ref": "#/components/schemas/MetricDescribeOut"
         }
        }
       },

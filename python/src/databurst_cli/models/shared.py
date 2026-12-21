@@ -786,6 +786,7 @@ class ErrorCode(OpenStrEnum):
     CONNECT_LINK_WRONG_TARGET = 'connect_link_wrong_target'
     OPERATION_NOT_IN_CHAT = 'operation_not_in_chat'
     STUDY_READ_UNSCREENED = 'study_read_unscreened'
+    STUDY_WRITE_NOT_SAVE = 'study_write_not_save'
     SDK_VERSION_UNSUPPORTED = 'sdk_version_unsupported'
     AGENT_UNAVAILABLE = 'agent_unavailable'
     CELL_TIMEOUT = 'cell_timeout'
@@ -794,6 +795,7 @@ class ErrorCode(OpenStrEnum):
     CELL_CARD_LIMIT = 'cell_card_limit'
     SANDBOX_LOST = 'sandbox_lost'
     SANDBOX_UNAVAILABLE = 'sandbox_unavailable'
+    UNCODED_FAILURE = 'uncoded_failure'
     APPROVAL_STALE = 'approval_stale'
     PROPOSED_WORKFLOW_UNREADABLE = 'proposed_workflow_unreadable'
     PLAN_CANCELLED = 'plan_cancelled'
@@ -840,6 +842,7 @@ class ErrorCode(OpenStrEnum):
     GRAPH_REBUILD_DROPS_ITEMS = 'graph_rebuild_drops_items'
     GRAPH_REBUILD_NOTHING_TO_BUILD = 'graph_rebuild_nothing_to_build'
     GRAPH_STOCK_METRIC_OVER_TIME = 'graph_stock_metric_over_time'
+    GRAPH_VERSION_ZONE_MISSING = 'graph_version_zone_missing'
     MODEL_MANAGED_BY_GRAPH = 'model_managed_by_graph'
     GRAPH_VERSION_STATE_INVALID = 'graph_version_state_invalid'
     GRAPH_VERSION_MODELS_CHANGED = 'graph_version_models_changed'
@@ -852,6 +855,9 @@ class ErrorCode(OpenStrEnum):
     GRAPH_STUDY_NOT_PROVISIONED = 'graph_study_not_provisioned'
     GRAPH_STUDY_NEEDS_AGENT = 'graph_study_needs_agent'
     GRAPH_STUDY_NOT_READY = 'graph_study_not_ready'
+    GRAPH_STUDY_NO_DATA_HUB = 'graph_study_no_data_hub'
+    GRAPH_STUDY_DOCUMENT_UNFIT = 'graph_study_document_unfit'
+    GRAPH_STUDY_NOTHING_STUDIED = 'graph_study_nothing_studied'
     STORED_SECRET_UNREADABLE = 'stored_secret_unreadable'
     WORKFLOW_NODE_INVALID = 'workflow_node_invalid'
     WORKFLOW_TOO_MANY_NODES = 'workflow_too_many_nodes'
@@ -875,7 +881,9 @@ class ErrorCode(OpenStrEnum):
     AGENT_NODE_IN_PROGRESS = 'agent_node_in_progress'
     AGENT_NODE_ANSWERS_INVALID = 'agent_node_answers_invalid'
     AGENT_MODEL_RATE_LIMITED = 'agent_model_rate_limited'
+    ACTION_REFUSED = 'action_refused'
     AGENT_NODE_INTERRUPTED = 'agent_node_interrupted'
+    AGENT_NODE_DEADLINE = 'agent_node_deadline'
     AGENT_NODE_TURN_ENDING = 'agent_node_turn_ending'
     MCP_ORG_NOT_READY = 'mcp_org_not_ready'
     MCP_WRITE_OUTCOME_UNKNOWN = 'mcp_write_outcome_unknown'
@@ -1134,6 +1142,14 @@ class NotBuiltReason(OpenStrEnum):
     CUBE_WITHOUT_DIMENSION = 'cube_without_dimension'
     METRIC_CYCLE = 'metric_cycle'
     TIME_ZONE_MISSING = 'time_zone_missing'
+    FROM_ROLE_CYCLE = 'from_role_cycle'
+    FROM_ROLE_NO_VALUE = 'from_role_no_value'
+    FROM_ROLE_MONEY = 'from_role_money'
+    PARTS_STOCK_UNSUPPORTED = 'parts_stock_unsupported'
+    METRIC_PARTS_NOT_ADDITIVE = 'metric_parts_not_additive'
+    NUMBER_READS_PARTS = 'number_reads_parts'
+    PARTS_CURRENCY_MISSING = 'parts_currency_missing'
+    PARTS_CURRENCY_NOT_REPORTING = 'parts_currency_not_reporting'
     TIME_ZONE_CONFLICT = 'time_zone_conflict'
     CALENDAR_MISSING = 'calendar_missing'
     REPORTING_CURRENCY_REQUIRED = 'reporting_currency_required'
@@ -1464,6 +1480,11 @@ class NumberVariableFormat(OpenStrEnum):
     PLAIN = 'plain'
     CURRENCY = 'currency'
     PERCENT = 'percent'
+
+
+class GraphLookupStatementDirection(OpenStrEnum):
+    OUT = 'out'
+    IN = 'in'
 
 
 class GraphNameTakenTakenBy(OpenStrEnum):
@@ -2038,6 +2059,11 @@ class GraphBridge(ResponseModel):
     where: list[MeasureFilter] | None = None
 
 
+class GraphFromRole(ResponseModel):
+    attribute: str
+    role: str
+
+
 class GraphHistory(ResponseModel):
     at: str
     key_column: str
@@ -2085,6 +2111,7 @@ class GraphValue(ResponseModel):
     cast: GraphCast | None = None
     column: str | None = None
     first_of: list[GraphSource] | None = None
+    from_role: GraphFromRole | None = None
     history: GraphHistory | None = None
     lookup: GraphLookup | None = None
     money: GraphMoney | None = None
@@ -2321,6 +2348,14 @@ class GraphEventNode(ResponseModel):
     words: list[str] | None = None
 
 
+class GraphLookupStatement(ResponseModel):
+    direction: GraphLookupStatementDirection
+    note: str | None
+    other_id: str
+    other_name: str
+    relation: str
+
+
 class GraphMatchShare(ResponseModel):
     entities: int
     entity: str
@@ -2330,11 +2365,19 @@ class GraphMatchShare(ResponseModel):
     share: float
 
 
+class GraphMetricPart(ResponseModel):
+    filters: list[MeasureFilter] = []
+    of: str
+    sql: str | None = None
+
+
 class GraphMetricBinding(ResponseModel):
+    currency: str | None = None
     filters: list[MeasureFilter] = []
     format: MetricFormat | None = None
-    of: str
+    of: str | None = None
     over_time: GraphOverTime | None = None
+    parts: list[GraphMetricPart] | None = None
     sql: str | None = None
     type: MeasureType
 
@@ -2418,6 +2461,7 @@ class GraphPreviewOut(ResponseModel):
     preview_id: str
     revision: int | None
     started_at: datetime
+    started_by_you: bool
     status: GraphPreviewStatus
     version: int | None
 
