@@ -15608,7 +15608,7 @@
      },
      "unreached_cubes": {
       "default": [],
-      "description": "The cubes no access role a member can hold would reach, new ones included: published, the version is built and waits, and is not live until a role reads what each names. A warning, shown only to whoever may publish.",
+      "description": "The cubes no access role a member can hold would reach, new ones included: published, the version is built and waits for a role to read what each names, unless no role reaches the live version's cube of that name either. A warning, shown only to whoever may publish.",
       "items": {
        "$ref": "#/components/schemas/GraphUnservedCube"
       },
@@ -18348,7 +18348,7 @@
       "type": "array"
      },
      "unserved_cubes": {
-      "description": "Built but not live: the entities whose cube the metric model cannot serve yet (no role reads its table, or its table is not listed); it goes live once they are served.",
+      "description": "The entities whose cube the metric model serves to nobody (no role reads its table, or its table is not listed). A built version waits for them, but not for a cube nobody reaches in the live version.",
       "items": {
        "type": "string"
       },
@@ -18554,7 +18554,7 @@
       "type": "array"
      },
      "unserved_cubes": {
-      "description": "Built but not live: the entities whose cube the metric model cannot serve yet (no role reads its table, or its table is not listed); it goes live once they are served.",
+      "description": "The entities whose cube the metric model serves to nobody (no role reads its table, or its table is not listed). A built version waits for them, but not for a cube nobody reaches in the live version.",
       "items": {
        "type": "string"
       },
@@ -36668,6 +36668,7 @@
    "UnservedReason": {
     "enum": [
      "table_not_built",
+     "rules_pending",
      "no_role_reads",
      "cube_refused"
     ],

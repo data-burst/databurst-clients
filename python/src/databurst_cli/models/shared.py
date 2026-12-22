@@ -1383,6 +1383,7 @@ class TablesReadCertainty(OpenStrEnum):
 
 class UnservedReason(OpenStrEnum):
     TABLE_NOT_BUILT = 'table_not_built'
+    RULES_PENDING = 'rules_pending'
     NO_ROLE_READS = 'no_role_reads'
     CUBE_REFUSED = 'cube_refused'
 
