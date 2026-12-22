@@ -4,6 +4,9 @@
 While the study asks you something and both stdin and stderr are a terminal, the command shows each question with
 its evidence and choices and sends your answers, or your skip, through the run's wait routes, then follows on.
 Otherwise it ends there, and ``next`` names the command that reads the question.
+
+An ended study is followed until the server recorded what it left (``ended.recorded``): a study can end ``done``
+with its save refused, and a failed one names its codes only then.
 """
 
 from __future__ import annotations
@@ -25,6 +28,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from databurst_cli.cli.console import Console
+    from databurst_cli.errors import DataburstWaitError
     from databurst_cli.invoke import Session
     from databurst_cli.transport import Request
     from databurst_cli.waits import Fetch, Reading, WaitOutcome
@@ -40,12 +44,35 @@ STUDY_WAIT = Wait(
     status_operation="graph_study_status",
     bind=(("project_id", "path:project_id"), ("start_id", "/start_id")),
     field="/phase",
-    pending=("pending", "queued_slot", "running", "queued_capacity", "waiting", "waiting_answer"),
+    pending=("pending", "queued_slot", "running", "queued_capacity", "queued_spend", "waiting", "waiting_answer"),
     success=("done",),
     failure=("skipped", "failed", "cancelled", "ended_by_admin"),
 )
 #: A wait on you that this command does not answer: the reason the follow ends with.
 WAITS_ON_YOU = "waits_on_you"
+#: Said once each time the study starts waiting for the agent budget, which can last until the billing cycle ends.
+BUDGET_WAIT = (
+    "the organization has used half of its agent budget for this billing cycle; the study starts by itself when the "
+    "budget renews, or after an admin raises it"
+)
+#: The phases of a study that stopped before it was done, whose run may have saved something or failed for a reason.
+STOPPED = frozenset({"failed", "cancelled", "ended_by_admin"})
+#: How long a stopped study is read again for what it left, which the server records after the phase.
+STOPPED_END_WAIT_S = 60.0
+#: A study's failure codes that have no ``graph_study_<code>`` entry in the server's error registry.
+_FAILURE_HINTS = {
+    "save_refused": "The save of its proposals was refused. Start the study again to propose them anew.",
+    "preview_failed": "The preview of what it drafted failed. Start the study again.",
+    "preview_unavailable": "Its preview could not run. Start the study again later.",
+    "deadline_reached": "The study ran out of time. Start it again.",
+    "table_unreadable": "A table could not be read. Check that you can query the tables, then start it again.",
+    "warehouse_unavailable": "The data hub did not answer. Start the study again later.",
+    "model_unavailable": "The AI model did not answer. Start the study again later.",
+    "executor_unavailable": "The study could not run its checks. Start it again later.",
+    "draft_changed": "The graph's draft changed while the study worked. Start it again.",
+    "cancelled": "The study was stopped before it finished.",
+    "unanswered": "Its question was not answered. Start the study again and answer it.",
+}
 _SKIP = {"kind": "skip", "choice": None, "text": None}
 #: The longest free answer the server takes (``AgentNodeAnswer.text``'s ``maxLength``).
 MAX_ANSWER_CHARS = 2000
@@ -62,9 +89,12 @@ words that are only a number, as =42), or s to skip it.
 Without a terminal, or when it waits on your approval in the web chat, the
 command ends with outcome success, reason waits_on_you, and `next`.
 \b
-A study that fails, is cancelled or ended exits 5. Running out of time
-exits 4, and `next` follows the same study again: its request id answers
-the first start and starts nothing new.
+Exit 0 with wait.state done: its proposals are in the draft, or it had
+nothing to propose. Exit 5: it failed, was cancelled or ended, its
+proposals were not approved or not saved, or they may be saved in part;
+the error says which, and names its failure codes. Running out
+of time exits 4, and `next` follows the same study again: its request id
+answers the first start and starts nothing new.
 
 \b
 Examples:
@@ -174,6 +204,75 @@ def _answer(
     _send_reply(session, request, events, sleep)
 
 
+def _failure_hint(code: str) -> str:
+    from databurst_cli.error_codes import REGISTRY  # noqa: PLC0415 — loaded only on a failure
+
+    if (info := REGISTRY.get(f"graph_study_{code}")) is not None:
+        return info.hint
+    return _FAILURE_HINTS.get(code, "This CLI does not know this code. Upgrade it, or ask whoever runs the server.")
+
+
+def _not_a_success(status: dict[str, Any], said: str, hint: str | None = None) -> DataburstWaitError:
+    """The failure of an ended study: ``said``, and each recorded failure code with its hint, then ``hint``."""
+    from databurst_cli.errors import DataburstWaitError  # noqa: PLC0415
+
+    ended = status.get("ended") or {"recorded": None, "failure_codes": []}
+    failures = [{"code": code, "hint": _failure_hint(code)} for code in ended["failure_codes"]]
+    codes = ", ".join(ended["failure_codes"]) or None
+    hints = [failure["hint"] if len(failures) == 1 else f"{failure['code']}: {failure['hint']}" for failure in failures]
+    return DataburstWaitError(
+        f"{COMMAND}: {said}" + (f": {codes}" if codes else ""),
+        hint=" ".join([*hints, hint] if hint else hints) or None,
+        details={"state": status["phase"], "error": codes, "recorded": ended["recorded"], "failures": failures},
+    )
+
+
+#: What a study may have saved before it stopped, or saved in part: only the draft says.
+_CHECK_THE_DRAFT = "Check the draft for what it saved, then start the study again if something is missing."
+#: A ``done`` study that is no success, by ``ended.recorded``: what is said, and the hint without failure codes.
+_DONE_NOT_SAVED = {
+    "not_saved": ("the study ended without saving its proposals", None),
+    "not_approved": (
+        "the study ended and its proposals were not approved, so nothing was saved",
+        "They were declined or dismissed, or nobody answered in time. Start the study again to see new proposals.",
+    ),
+    "unrecorded": (
+        "the study ended, but its proposals may be saved in part, or what it saved could not be confirmed",
+        _CHECK_THE_DRAFT,
+    ),
+}
+
+
+def _read_end(reading: Reading) -> Reading:
+    """Read an ended study's phase with what the server recorded that it left."""
+    from databurst_cli.errors import DataburstWaitError  # noqa: PLC0415
+
+    status = reading.status
+    phase, ended = status["phase"], status.get("ended")
+    recorded = None if ended is None else ended["recorded"]
+    state = f"{phase} (recorded={recorded})"
+    if recorded == "recording" and phase in {"done", *STOPPED}:
+        return replace(reading, outcome="pending", state=state, stop=None)
+    if phase in STUDY_WAIT.failure:
+        hint = _CHECK_THE_DRAFT if recorded in {"saved", "unrecorded"} else None
+        return replace(reading, stop=_not_a_success(status, f"ended {phase}", hint))
+    if reading.stop is not None:
+        # A phase this CLI does not know: its error has the same fields as any other end.
+        reading.stop.details = {**reading.stop.details, "error": None, "recorded": recorded, "failures": []}
+        return reading
+    # A null ``ended`` is a study with no record of its end, such as one an older server ran: its phase is all there is.
+    if phase != "done" or recorded in {None, "saved", "nothing"}:
+        return reading
+    if recorded in _DONE_NOT_SAVED:
+        return replace(reading, outcome="failure", state=state, stop=_not_a_success(status, *_DONE_NOT_SAVED[recorded]))
+    stop = DataburstWaitError(
+        f"{COMMAND}: ended.recorded is {recorded!r}, a value this CLI does not know",
+        code="unexpected_wait_state",
+        details={"state": state, "error": None, "recorded": recorded, "failures": []},
+    )
+    return replace(reading, outcome="failure", state=state, stop=stop)
+
+
 def follow(
     session: Session,
     project_id: str,
@@ -191,21 +290,37 @@ def follow(
 
     The time a person spends answering is left out of ``timeout_s``, and the reply is sent outside the poll's tick,
     so a slow answer is never dropped at the deadline.
+
+    A study that failed, was cancelled or was ended by an admin ends the follow so even when what it left does not
+    come: not within ``STOPPED_END_WAIT_S`` or ``timeout_s``, or because a later read fails.
     """
     from databurst_cli import waits  # noqa: PLC0415
-    from databurst_cli.errors import DataburstResponseInvalid  # noqa: PLC0415
+    from databurst_cli.errors import DataburstError, DataburstResponseInvalid  # noqa: PLC0415
     from databurst_cli.invoke import CallValues, build_request  # noqa: PLC0415
     from databurst_cli.operations.graph import GRAPH_STUDY_STATUS  # noqa: PLC0415
 
     request = build_request(GRAPH_STUDY_STATUS, CallValues(path={"start_id": start_id}), project_id)
+    bound = {"project_id": project_id, "start_id": start_id}
     answering_s = 0.0
+    phase: str | None = None
+    stopped: Reading | None = None
+    started_at = stopped_at = clock()
 
     def follow_clock() -> float:
         return clock() - answering_s
 
     def step(fetch: Fetch) -> Reading:
         status = fetch(GRAPH_STUDY_STATUS, request)
-        reading = waits.read_status(STUDY_WAIT, status, COMMAND)
+        nonlocal phase, stopped, stopped_at
+        if status.get("phase") == "queued_spend" and phase != "queued_spend":
+            events("study_held", {"phase": "queued_spend", "why": BUDGET_WAIT})
+        phase = status.get("phase")
+        reading = _read_end(waits.read_status(STUDY_WAIT, status, COMMAND))
+        if phase in STOPPED and reading.outcome == "pending":
+            if stopped is None:
+                stop = _not_a_success(status, f"ended {phase}, and what it left is not known yet", _CHECK_THE_DRAFT)
+                stopped, stopped_at = replace(reading, outcome="failure", state=phase, stop=stop), clock()
+            return stopped if clock() - stopped_at >= STOPPED_END_WAIT_S else reading
         if reading.outcome != "pending" or not status["waits_on_member"]:
             return reading
         if status.get("workflow_id") is None:
@@ -221,17 +336,25 @@ def follow(
             return reading
         return replace(reading, outcome="success", reason=WAITS_ON_YOU)
 
-    return waits.poll(
-        session,
-        step,
-        command=COMMAND,
-        status_operation=GRAPH_STUDY_STATUS.operation_id,
-        bound={"project_id": project_id, "start_id": start_id},
-        limit=timeout_s if timeout_s is not None else session.transport.settings.wait.default_timeout_s,
-        on_state=on_state,
-        clock=follow_clock,
-        sleep=sleep,
-    )
+    try:
+        return waits.poll(
+            session,
+            step,
+            command=COMMAND,
+            status_operation=GRAPH_STUDY_STATUS.operation_id,
+            bound=bound,
+            limit=timeout_s if timeout_s is not None else session.transport.settings.wait.default_timeout_s,
+            on_state=on_state,
+            clock=follow_clock,
+            sleep=sleep,
+        )
+    except DataburstError as exc:
+        if stopped is None or stopped.stop is None or exc.code == "wait_failed":
+            raise
+        stopped.stop.outcome = waits.WaitOutcome(
+            "failure", stopped.state, stopped.status, clock() - started_at, bound, stopped.status_operation
+        )
+        raise stopped.stop from None
 
 
 def next_step(outcome: WaitOutcome, resume: str, profile_words: list[str]) -> str:

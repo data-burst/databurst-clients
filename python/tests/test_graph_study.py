@@ -10,7 +10,8 @@ from conftest import PROJECT, SERVER, TOKEN, answer
 
 from databurst_cli.cli.console import Console
 from databurst_cli.cli.graph_study import follow, terminal_asker
-from databurst_cli.errors import DataburstResponseInvalid, DataburstUsageError
+from databurst_cli.error_codes import REGISTRY
+from databurst_cli.errors import DataburstResponseInvalid, DataburstUsageError, DataburstWaitError
 from databurst_cli.invoke import Session
 from databurst_cli.tokens import StaticToken
 from databurst_cli.transport import Transport
@@ -87,7 +88,7 @@ class Clock:
         self.now += seconds
 
 
-def _follow(server, asker, *, clock: Clock | None = None, events: list | None = None):
+def _follow(server, asker, *, clock: Clock | None = None, events: list | None = None, timeout_s: float = 60):
     clock = clock or Clock()
     transport = Transport(server=SERVER, tokens=StaticToken(TOKEN), client_kind="sdk", http=server.client())
     return follow(
@@ -95,7 +96,7 @@ def _follow(server, asker, *, clock: Clock | None = None, events: list | None = 
         PROJECT,
         "s-1",
         asker=asker,
-        timeout_s=60,
+        timeout_s=timeout_s,
         events=lambda name, fields: (events if events is not None else []).append((name, fields)),
         clock=clock,
         sleep=clock.sleep,
@@ -164,7 +165,218 @@ def test_a_study_that_does_not_finish_exits_5_with_its_phase(cli, server, phase)
     run = cli("graph", "study")
 
     assert run.code == 5
-    assert run.error()["details"]["state"] == phase
+    assert run.error()["details"] == {"state": phase, "error": None, "recorded": None, "failures": []}
+
+
+def _ended(phase: str, recorded: str, *codes: str):
+    return _status(phase, ended={"recorded": recorded, "failure_codes": list(codes)})
+
+
+def test_a_done_study_that_saved_nothing_exits_5_and_says_why(cli, server):
+    _started(server)
+    server.on("GET", STATUS, _ended("done", "not_saved", "save_refused"))
+
+    run = cli("graph", "study")
+
+    assert run.code == 5
+    error = run.error()
+    assert (error["code"], error["next"]) == ("wait_failed", None)
+    assert error["message"].endswith("ended without saving its proposals: save_refused")
+    assert "declined" not in error["hint"]
+    assert error["details"] == {
+        "state": "done",
+        "error": "save_refused",
+        "recorded": "not_saved",
+        "failures": [{"code": "save_refused", "hint": error["hint"]}],
+    }
+    printed = run.json()
+    assert printed["wait"]["outcome"] == "failure"
+    assert printed["result"]["ended"]["recorded"] == "not_saved"
+
+
+@pytest.mark.parametrize("recorded", ["saved", "nothing"])
+def test_a_study_that_saved_or_had_nothing_to_propose_is_a_success(cli, server, recorded):
+    _started(server)
+    server.on("GET", STATUS, _ended("done", recorded))
+
+    run = cli("graph", "study")
+
+    assert run.code == 0, run.stderr
+    printed = run.json()
+    assert (printed["wait"]["outcome"], printed["wait"]["state"]) == ("success", "done")
+    assert printed["result"]["ended"]["recorded"] == recorded
+
+
+@pytest.mark.parametrize(
+    ("last", "succeeds"), [(("done", "saved"), True), (("done", "not_saved", "preview_failed"), False)]
+)
+def test_a_done_study_is_followed_until_what_it_saved_is_recorded(server, last, succeeds):
+    server.on("GET", STATUS, _ended("done", "recording"), _ended("done", "recording"), _ended(*last))
+
+    if succeeds:
+        assert _follow(server, None).state == "done"
+    else:
+        with pytest.raises(DataburstWaitError, match="preview_failed"):
+            _follow(server, None)
+
+    assert len(server.calls("GET", STATUS)) == 3
+
+
+def test_a_done_study_still_recorded_at_the_timeout_can_be_followed_on(server):
+    server.on("GET", STATUS, _ended("done", "recording"))
+
+    with pytest.raises(DataburstWaitError) as stopped:
+        _follow(server, None)
+
+    assert (stopped.value.code, stopped.value.exit_code) == ("wait_pending", 4)
+    assert stopped.value.details["state"] == "done (recorded=recording)"
+
+
+def test_a_done_study_whose_proposals_were_not_approved_exits_5_and_never_says_it_found_nothing(cli, server):
+    _started(server)
+    server.on("GET", STATUS, _ended("done", "not_approved"))
+
+    run = cli("graph", "study")
+
+    assert run.code == 5
+    error = run.error()
+    assert error["code"] == "wait_failed"
+    assert error["message"].endswith("its proposals were not approved, so nothing was saved")
+    assert "declined or dismissed" in error["hint"]
+    assert error["details"] == {"state": "done", "error": None, "recorded": "not_approved", "failures": []}
+    assert run.json()["wait"]["outcome"] == "failure"
+
+
+def test_a_done_study_saved_in_part_or_not_confirmed_is_no_success_and_points_at_the_draft(cli, server):
+    _started(server)
+    server.on("GET", STATUS, _ended("done", "unrecorded"))
+
+    run = cli("graph", "study")
+
+    assert run.code == 5
+    error = run.error()
+    assert "may be saved in part" in error["message"]
+    assert "Check the draft" in error["hint"]
+    assert error["details"] == {"state": "done", "error": None, "recorded": "unrecorded", "failures": []}
+
+
+@pytest.mark.parametrize("phase", ["failed", "cancelled", "ended_by_admin"])
+@pytest.mark.parametrize("recorded", ["saved", "unrecorded"])
+def test_a_study_stopped_after_its_changes_were_approved_says_to_check_the_draft(cli, server, phase, recorded):
+    _started(server)
+    server.on("GET", STATUS, _ended(phase, recorded))
+
+    run = cli("graph", "study")
+
+    assert run.code == 5
+    error = run.error()
+    assert f"ended {phase}" in error["message"]
+    assert "Check the draft" in error["hint"]
+    assert (error["details"]["state"], error["details"]["failures"]) == (phase, [])
+
+
+def test_a_recorded_end_this_cli_does_not_know_is_not_guessed(cli, server):
+    _started(server)
+    server.on("GET", STATUS, _ended("done", "half_saved"))
+
+    run = cli("graph", "study")
+
+    assert (run.code, run.error()["code"]) == (5, "unexpected_wait_state")
+    assert run.error()["details"]["failures"] == []
+    assert "half_saved" in run.error()["message"]
+
+
+def test_a_phase_this_cli_does_not_know_has_the_same_details_as_any_other_end(cli, server):
+    _started(server)
+    server.on("GET", STATUS, _status("rebooting"))
+
+    run = cli("graph", "study")
+
+    assert (run.code, run.error()["code"]) == (5, "unexpected_wait_state")
+    assert run.error()["details"] == {"state": "rebooting", "error": None, "recorded": None, "failures": []}
+
+
+def test_a_study_waiting_for_the_agent_budget_is_followed_and_says_why_once(server):
+    held = _status("queued_spend")
+    server.on("GET", STATUS, _status("running"), held, held, _status("running"), _status("done"))
+    events: list = []
+
+    outcome = _follow(server, None, events=events)
+
+    assert outcome.state == "done"
+    [(name, fields)] = events
+    assert (name, fields["phase"]) == ("study_held", "queued_spend")
+    assert "budget" in fields["why"]
+
+
+def test_a_failed_study_names_its_codes_with_the_registrys_hint_or_its_own(cli, server):
+    _started(server)
+    server.on("GET", STATUS, _ended("failed", "not_saved", "no_report", "preview_failed", "too_new"))
+
+    run = cli("graph", "study")
+
+    assert run.code == 5
+    error = run.error()
+    assert error["message"].endswith("ended failed: no_report, preview_failed, too_new")
+    failures = {failure["code"]: failure["hint"] for failure in error["details"]["failures"]}
+    assert failures["no_report"] == REGISTRY["graph_study_no_report"].hint
+    assert "preview" in failures["preview_failed"]
+    assert "does not know" in failures["too_new"]
+    assert error["hint"] == " ".join(f"{code}: {hint}" for code, hint in failures.items())
+    assert error["details"]["state"] == "failed"
+
+
+STOPPED = ["failed", "cancelled", "ended_by_admin"]
+
+
+@pytest.mark.parametrize("phase", STOPPED)
+def test_a_stopped_study_is_read_again_until_what_it_left_is_recorded(server, phase):
+    server.on("GET", STATUS, _ended(phase, "recording"), _ended(phase, "not_saved", "deadline_reached"))
+
+    with pytest.raises(DataburstWaitError, match=f"ended {phase}: deadline_reached"):
+        _follow(server, None)
+
+    assert len(server.calls("GET", STATUS)) == 2
+
+
+def test_a_study_cancelled_while_its_save_ran_is_sent_to_the_draft_once_that_is_recorded(server):
+    server.on("GET", STATUS, _ended("cancelled", "recording"), _ended("cancelled", "unrecorded"))
+
+    with pytest.raises(DataburstWaitError) as stopped:
+        _follow(server, None)
+
+    assert "Check the draft" in stopped.value.hint
+    assert stopped.value.details["recorded"] == "unrecorded"
+
+
+@pytest.mark.parametrize("phase", STOPPED)
+@pytest.mark.parametrize("timeout_s", [5, 600])
+def test_a_stopped_study_whose_end_is_never_recorded_says_it_is_not_known_and_to_check_the_draft(
+    server, phase, timeout_s
+):
+    server.on("GET", STATUS, _ended(phase, "recording"))
+    clock = Clock()
+
+    with pytest.raises(DataburstWaitError) as stopped:
+        _follow(server, None, clock=clock, timeout_s=timeout_s)
+
+    error = stopped.value
+    assert (error.code, error.exit_code) == ("wait_failed", 5)
+    assert error.message.endswith(f"ended {phase}, and what it left is not known yet")
+    assert "Check the draft" in error.hint
+    assert error.details == {"state": phase, "error": None, "recorded": "recording", "failures": []}
+    assert (error.outcome.outcome, error.outcome.state) == ("failure", phase)
+    assert clock.now <= 90
+
+
+@pytest.mark.parametrize("phase", STOPPED)
+def test_a_stopped_study_the_server_stops_answering_for_still_ended_so(server, phase):
+    server.on("GET", STATUS, _ended(phase, "recording"), answer(503, {"detail": "busy"}))
+
+    with pytest.raises(DataburstWaitError, match=f"ended {phase}") as stopped:
+        _follow(server, None)
+
+    assert stopped.value.code == "wait_failed"
 
 
 def test_an_answer_typed_in_the_terminal_is_sent_and_the_study_followed_on(server):

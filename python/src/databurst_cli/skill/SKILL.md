@@ -313,10 +313,14 @@ them. Edit its draft as a YAML file, then publish it as a version; metrics read 
    `databurst graph revert --version <version> --preview-id <preview_id> --wait --timeout 540 --output json`.
    The draft is not touched. `databurst graph versions --output json` lists the versions.
 7. **Study**, once the user asks: `databurst graph study --output json` starts the project's study as
-   them; it proposes items in the draft for their review. It follows the study until it ends (`done`;
-   exit 5 for `failed`, `cancelled`, `skipped` or `ended_by_admin`) or waits on the user (reason
-   `waits_on_you`). The envelope's `follow` is the same command with the start's `--request-id`: run it to
-   follow the same study again (after a timeout, an approval or an answer), never a plain `graph study`,
+   them; it proposes items in the draft for their review. It follows the study until it ends or waits on
+   the user (exit 0, `wait.reason` `waits_on_you`). Exit 0 with `wait.state` `done` means its proposals are in
+   the draft, or, with `result.ended.recorded` `nothing`, that it had nothing to propose. Exit 5 means it
+   failed, was cancelled, skipped or ended, or did not save: read the error's `details.recorded`.
+   `not_approved`: they declined or dismissed its proposals, or did not answer in time; do not start another
+   unless they ask. `not_saved`: nothing was saved for its tables; report each of `details.failures`.
+   `unrecorded` or `recording`: it may be saved in part, or what it left is not known; tell them to check the draft. The envelope's `follow` is the same command with the
+   start's `--request-id`: run it to follow the same study again (after a timeout, an approval or an answer), never a plain `graph study`,
    which starts another. Waiting on a question, `next` is `databurst workflow-run wait <workflow_id> <run_id>`:
    show the user each question with its evidence and choices, never pick for them, then send their reply
    with the `workflow-run answer` or `workflow-run skip` command, and run `follow`. An approval is given in

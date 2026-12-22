@@ -30,6 +30,7 @@ class StudyRunRecorded(OpenStrEnum):
     UNRECORDED = 'unrecorded'
     SAVED = 'saved'
     NOT_SAVED = 'not_saved'
+    NOT_APPROVED = 'not_approved'
     NOTHING = 'nothing'
 
 
@@ -364,6 +365,10 @@ class GraphPublishRequest(RequestModel):
     confirmation: GraphConfirmation | None = None
     preview_id: str
     revision: int
+
+
+class GraphPushCheck(ResponseModel):
+    valid: Literal[True] = True
 
 
 class GraphRevertConfirmation(RequestModel):

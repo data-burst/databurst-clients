@@ -11,11 +11,27 @@ from databurst_cli.operations import graph as _ops
 from databurst_cli.resource import Resource, UNSET, Unset, Waited
 
 if TYPE_CHECKING:
-    from databurst_cli.models.graph import CandidatesPreview, DraftPreview, GraphDraftOut, GraphDraftRead, GraphLiveOut, GraphLookupOut, GraphPiecesOut, GraphStudyCancelOut, GraphStudyRunOut, GraphStudyStartOut, GraphStudyStartsOut, GraphStudySwitchOut, GraphValidationOut, GraphVersionsOut, LivePreview, StudyHistoryOut, StudyRunAgainOut, UnstudiedCountOut, VersionPreview
+    from databurst_cli.models.graph import CandidatesPreview, DraftPreview, GraphDraftOut, GraphDraftRead, GraphLiveOut, GraphLookupOut, GraphPiecesOut, GraphPushCheck, GraphStudyCancelOut, GraphStudyRunOut, GraphStudyStartOut, GraphStudyStartsOut, GraphStudySwitchOut, GraphValidationOut, GraphVersionsOut, LivePreview, StudyHistoryOut, StudyRunAgainOut, UnstudiedCountOut, VersionPreview
     from databurst_cli.models.shared import GraphPreviewOut, GraphSuggestionOut, GraphVersionOut
 
 
 class GraphResource(Resource):
+
+    def check_push(
+        self,
+        *,
+        edges: Any,
+        nodes: Any,
+        revision: int,
+        schema_version: int,
+        project_id: str | Unset = UNSET,
+        data_hub: str | Unset = UNSET,
+        force: bool | Unset = UNSET,
+        reasons: Any | Unset = UNSET,
+        project: str | None = None,
+    ) -> GraphPushCheck:
+        """Check an agent's business graph save. ``databurst graph check-push``."""
+        return self._call(_ops.GRAPH_CHECK_PUSH, {'project_id': project_id, 'data_hub': data_hub, 'edges': edges, 'force': force, 'nodes': nodes, 'reasons': reasons, 'revision': revision, 'schema_version': schema_version}, project=project)
 
     def discard(
         self,

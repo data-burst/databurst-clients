@@ -234,6 +234,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'github_unavailable': ErrorInfo('Retry in a moment; GitHub did not answer.', 'retry', 'none', 3),
     'graph_build_failed': ErrorInfo("Read the version's failure, fix the graph, then publish again.", 'fix_and_retry', 'none', None),
     'graph_build_timed_out': ErrorInfo('Publish again; if it keeps timing out, ask support.', 'ask_human', 'none', None),
+    'graph_change_not_checkable': ErrorInfo('Only a person can make this change; an agent leaves the mappings, stable names and refresh as they are.', 'fix_and_retry', 'none', None),
     'graph_check_missing': ErrorInfo('Preview the listed items so each carries a check, then save them again.', 'do_first', 'none', None),
     'graph_confirmation_required': ErrorInfo('Ask the person to confirm the listed changes, then publish again with the confirmation.', 'ask_human', 'none', None),
     'graph_construct_unknown': ErrorInfo('Leave the listed constructs out, or describe those items without a binding.', 'fix_and_retry', 'none', None),
@@ -244,6 +245,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'graph_invalid': ErrorInfo('Fix each listed problem in the graph, then send it again.', 'fix_and_retry', 'none', None),
     'graph_item_in_use': ErrorInfo('Keep the item, or ask a publisher to remove what uses it first.', 'ask_human', 'none', None),
     'graph_learning_tables_unknown': ErrorInfo('Ask a person to make this change to the shared items, or save it as new items of your own.', 'ask_human', 'none', None),
+    'graph_preview_needed': ErrorInfo("Preview the listed items before an agent saves them; a person's own save needs no check.", 'do_first', 'none', None),
     'graph_preview_outdated': ErrorInfo('Preview what you publish as it is now, then publish that preview.', 'do_first', 'none', None),
     'graph_preview_running': ErrorInfo('Wait for the running preview to finish, then start yours.', 'do_first', 'none', None),
     'graph_preview_unavailable': ErrorInfo('Start a new preview of the graph.', 'retry', 'none', 1),
@@ -254,6 +256,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'graph_study_document_unfit': ErrorInfo('A member can run the study again; its proposal was not kept.', 'ask_human', 'none', None),
     'graph_study_needs_agent': ErrorInfo('Ask an organization admin to add the agent to the plan.', 'ask_human', 'none', None),
     'graph_study_no_data_hub': ErrorInfo('Add a data hub to this project, or connect a source to one, before starting a study.', 'do_first', 'none', None),
+    'graph_study_no_report': ErrorInfo('A member can run the study again; it ended without reporting a result, and nothing was saved.', 'ask_human', 'none', None),
     'graph_study_not_provisioned': ErrorInfo('The study is still being set up for this project; try again later.', 'retry', 'none', 3),
     'graph_study_not_ready': ErrorInfo('The study is not available on this server yet.', 'ask_human', 'none', None),
     'graph_study_nothing_studied': ErrorInfo('A member can run the study again; it read none of its tables.', 'ask_human', 'partial', None),
@@ -1670,6 +1673,10 @@ class GraphBuildTimedOutError(DataburstApiError):
     code = 'graph_build_timed_out'
 
 
+class GraphChangeNotCheckableError(DataburstApiError):
+    code = 'graph_change_not_checkable'
+
+
 class GraphCheckMissingError(DataburstApiError):
     code = 'graph_check_missing'
 
@@ -1710,6 +1717,10 @@ class GraphLearningTablesUnknownError(DataburstApiError):
     code = 'graph_learning_tables_unknown'
 
 
+class GraphPreviewNeededError(DataburstApiError):
+    code = 'graph_preview_needed'
+
+
 class GraphPreviewOutdatedError(DataburstApiError):
     code = 'graph_preview_outdated'
 
@@ -1748,6 +1759,10 @@ class GraphStudyNeedsAgentError(DataburstApiError):
 
 class GraphStudyNoDataHubError(DataburstApiError):
     code = 'graph_study_no_data_hub'
+
+
+class GraphStudyNoReportError(DataburstApiError):
+    code = 'graph_study_no_report'
 
 
 class GraphStudyNotProvisionedError(DataburstApiError):
@@ -3983,6 +3998,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'github_unavailable': GithubUnavailableError,
     'graph_build_failed': GraphBuildFailedError,
     'graph_build_timed_out': GraphBuildTimedOutError,
+    'graph_change_not_checkable': GraphChangeNotCheckableError,
     'graph_check_missing': GraphCheckMissingError,
     'graph_confirmation_required': GraphConfirmationRequiredError,
     'graph_construct_unknown': GraphConstructUnknownError,
@@ -3993,6 +4009,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'graph_invalid': GraphInvalidError,
     'graph_item_in_use': GraphItemInUseError,
     'graph_learning_tables_unknown': GraphLearningTablesUnknownError,
+    'graph_preview_needed': GraphPreviewNeededError,
     'graph_preview_outdated': GraphPreviewOutdatedError,
     'graph_preview_running': GraphPreviewRunningError,
     'graph_preview_unavailable': GraphPreviewUnavailableError,
@@ -4003,6 +4020,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'graph_study_document_unfit': GraphStudyDocumentUnfitError,
     'graph_study_needs_agent': GraphStudyNeedsAgentError,
     'graph_study_no_data_hub': GraphStudyNoDataHubError,
+    'graph_study_no_report': GraphStudyNoReportError,
     'graph_study_not_provisioned': GraphStudyNotProvisionedError,
     'graph_study_not_ready': GraphStudyNotReadyError,
     'graph_study_nothing_studied': GraphStudyNothingStudiedError,

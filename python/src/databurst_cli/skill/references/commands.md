@@ -3544,6 +3544,38 @@ Usage: `databurst google-analytics-source list [OPTIONS]`
 
 ## graph
 
+### databurst graph check-push
+
+Check whether an agent may save this document, storing nothing: each bound item it changes needs a preview's check.
+
+A person's own save needs no check.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph check-push <project_id> --file graph.json
+```
+
+Usage: `databurst graph check-push [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--edges JSON` | yes | Edges (JSON) |
+| `--force` / `--no-force` |  | Overwrite the draft whatever revision it is at; never the default. |
+| `--nodes JSON` | yes | Nodes (JSON) |
+| `--reasons JSON` |  | Why an item this write removes was removed, or a member's proposal rejected; optional per item. (JSON) |
+| `--revision INTEGER` | yes | The draft revision the document was read at. |
+| `--schema-version INTEGER` | yes | Schema Version. One of: 1. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ### databurst graph discard
 
 Discard the project's draft business graph and its decided suggestions; its reads answer the starter again.

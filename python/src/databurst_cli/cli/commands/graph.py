@@ -9,6 +9,7 @@ from databurst_cli.operations import graph as _ops
 group = noun_group(
     'graph',
     (
+        _ops.GRAPH_CHECK_PUSH,
         _ops.GRAPH_DISCARD,
         _ops.GRAPH_PIECES,
         _ops.GRAPH_PREVIEW,

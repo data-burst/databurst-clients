@@ -10309,6 +10309,8 @@
      "graph_invalid",
      "graph_construct_unknown",
      "graph_check_missing",
+     "graph_preview_needed",
+     "graph_change_not_checkable",
      "graph_learning_tables_unknown",
      "graph_item_in_use",
      "graph_data_hub_mismatch",
@@ -10343,6 +10345,7 @@
      "graph_study_no_data_hub",
      "graph_study_document_unfit",
      "graph_study_nothing_studied",
+     "graph_study_no_report",
      "stored_secret_unreadable",
      "workflow_node_invalid",
      "workflow_too_many_nodes",
@@ -15668,7 +15671,7 @@
         "type": "null"
        }
       ],
-      "description": "The check this preview recorded for the item's counts.",
+      "description": "The check a save of the item names: of its counts, or for a metric or a calendar, which nothing counts, that this preview built it (`counted` false, `counts` empty). Null when there is none.",
       "title": "Check Id"
      },
      "counted": {
@@ -15962,6 +15965,18 @@
      "preview_id"
     ],
     "title": "GraphPublishRequest",
+    "type": "object"
+   },
+   "GraphPushCheck": {
+    "properties": {
+     "valid": {
+      "const": true,
+      "default": true,
+      "title": "Valid",
+      "type": "boolean"
+     }
+    },
+    "title": "GraphPushCheck",
     "type": "object"
    },
    "GraphRebuildFailing": {
@@ -35696,12 +35711,13 @@
     "type": "object"
    },
    "StudyRunRecorded": {
-    "description": "What an ended run left, as its tables were recorded.",
+    "description": "What an ended run left, as its tables were recorded and as the engine says its proposals ended.",
     "enum": [
      "recording",
      "unrecorded",
      "saved",
      "not_saved",
+     "not_approved",
      "nothing"
     ],
     "title": "StudyRunRecorded",
@@ -61120,6 +61136,110 @@
      "noun": "graph",
      "project": "path:project_id",
      "verb": "push"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/draft/check-push": {
+   "post": {
+    "description": "Check whether an agent may save this document, storing nothing: each bound item it changes needs a preview's check.\n\nA person's own save needs no check.",
+    "operationId": "graph_check_push",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "The data hub's id; required when the project has several.",
+      "in": "query",
+      "name": "data_hub",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "The data hub's id; required when the project has several.",
+       "title": "Data Hub"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GraphDraftPush"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphPushCheck"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "permission_denied (items): a member who cannot publish changed items that are not their own proposals"
+     },
+     "404": {
+      "description": "resource_not_visible: the data hub is not the project's, or the project has none"
+     },
+     "409": {
+      "description": "draft_changed: the draft changed since the named revision (changed_by, changed_at)"
+     },
+     "422": {
+      "description": "graph_preview_needed (items): a preview must check these bound items first; graph_change_not_checkable (items): these entities change in a way no preview checks; or graph_invalid (errors), graph_construct_unknown (constructs, errors), graph_data_hub_mismatch (items), personal_data_refused (fields), ambiguous_data_hub"
+     },
+     "503": {
+      "description": "access_check_unavailable: the project's access could not be checked; retry"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Check an agent's business graph save",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph check-push <project_id> --file graph.json"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "check-push"
     },
     "x-databay-roles": [
      [

@@ -194,7 +194,27 @@ transit is sent again, and one someone else settled first is said and the comman
 approval in the web chat, it ends with reason `waits_on_you` and `next`: the
 `databurst workflow-run wait <workflow_id> <run_id>` that reads the question, or the same study command
 to follow on after you approved. The JSON answer's `follow` always holds that command, with the start's request
-id; a start that fails in transit or is interrupted names it as `next` too. A study that fails, is cancelled or ended exits 5.
+id; a start that fails in transit or is interrupted names it as `next` too.
+
+A study waiting for the organization's agent budget to renew is followed like any other, and a `study_held`
+event on stderr says why it waits. An ended study is followed until the server recorded what it left
+(`result.ended.recorded`):
+
+| Exit | How it ended | `result.ended.recorded` |
+|---|---|---|
+| 0 | `done`: its proposals are in the draft | `saved` |
+| 0 | `done`: it had nothing to propose | `nothing` |
+| 0 | it waits on your answer or approval (`wait.reason` is `waits_on_you`): run `next` | - |
+| 4 | `--timeout` ran out first, also while the end is still being recorded: run `next` | `recording` once it ended |
+| 5 | `done`: its proposals were declined or dismissed, or nobody answered in time; nothing was saved | `not_approved` |
+| 5 | `done`: nothing was saved for its tables; `failures` says why | `not_saved` |
+| 5 | `done`: saved in part, or what it saved could not be confirmed; check the draft | `unrecorded` |
+| 5 | `failed`, `cancelled`, `skipped` or `ended_by_admin`; check the draft when `recorded` is `saved`, `unrecorded` or `recording` | any |
+
+What a `failed`, `cancelled` or `ended_by_admin` study left is recorded after its phase, so the command reads on for up
+to a minute; `recording` then means it is not known yet. A server that does not record the end answers `ended` `null`; `done` is then exit 0. On exit 5 the error's `details`
+hold the phase (`state`), `recorded`, and `failures`: each failure code with its hint, such as `save_refused`, and an
+empty list when there are none.
 
 ## Exit codes
 
@@ -204,7 +224,7 @@ id; a start that fails in transit or is interrupted names it as `next` too. A st
 | 1 | the server refused: read `code` and `hint` (`draft_changed`, `graph_invalid`, …) |
 | 2 | the command line or the file is wrong (`graph_file_invalid` names each path) |
 | 4 | still waiting: run `next` |
-| 5 | the version or preview ended in failure |
+| 5 | the version, preview or study ended in failure |
 | 6 | transient: wait `retry_after_s` when given, then run it again |
 | 8 | the server answered something this CLI does not know: upgrade `databurst-cli` |
 
