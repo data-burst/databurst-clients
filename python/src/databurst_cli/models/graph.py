@@ -407,6 +407,7 @@ class StudySlotHolder(ResponseModel):
     can_end: bool
     first_name: str | None
     in_project: bool
+    project_id: str | None
     run_id: str | None
     since: datetime | None
     workflow_id: str | None

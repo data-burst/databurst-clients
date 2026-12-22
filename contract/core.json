@@ -35733,6 +35733,17 @@
       "title": "In Project",
       "type": "boolean"
      },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Project Id"
+     },
      "run_id": {
       "anyOf": [
        {
@@ -35775,7 +35786,8 @@
      "since",
      "can_end",
      "workflow_id",
-     "run_id"
+     "run_id",
+     "project_id"
     ],
     "title": "StudySlotHolder",
     "type": "object"
