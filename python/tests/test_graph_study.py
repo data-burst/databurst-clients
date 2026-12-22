@@ -62,6 +62,7 @@ def _open_wait(server) -> None:
         "state": "open",
         "addressed": "starter",
         "may_answer": True,
+        "may_skip": True,
         "questions": [QUESTION],
         "answers": None,
         "answered_by": None,

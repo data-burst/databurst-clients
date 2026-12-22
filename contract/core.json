@@ -982,6 +982,26 @@
     "title": "AddMemberRequest",
     "type": "object"
    },
+   "AddStep": {
+    "additionalProperties": false,
+    "description": "Add a step under an id the graph does not use; a step that should read it takes a ``change_step`` too.",
+    "properties": {
+     "op": {
+      "const": "add_step",
+      "title": "Op",
+      "type": "string"
+     },
+     "step": {
+      "$ref": "#/components/schemas/Node"
+     }
+    },
+    "required": [
+     "op",
+     "step"
+    ],
+    "title": "AddStep",
+    "type": "object"
+   },
    "Advice": {
     "additionalProperties": false,
     "description": "A suggested storage and refresh, never applied on its own.",
@@ -5236,6 +5256,55 @@
      "role"
     ],
     "title": "ChangeRoleRequest",
+    "type": "object"
+   },
+   "ChangeStep": {
+    "additionalProperties": false,
+    "description": "Replace a step's settings, its input bindings or both; each one given replaces the old one whole.",
+    "properties": {
+     "config": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Config"
+     },
+     "inputs": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "pattern": "^[a-z][a-z0-9_]{0,62}\\.[a-z][a-z0-9_]{0,62}$",
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inputs"
+     },
+     "op": {
+      "const": "change_step",
+      "title": "Op",
+      "type": "string"
+     },
+     "step_id": {
+      "pattern": "^[a-z][a-z0-9_]{0,62}$",
+      "title": "Step Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "op",
+     "step_id"
+    ],
+    "title": "ChangeStep",
     "type": "object"
    },
    "ChargebeeConnectedConfig": {
@@ -10202,6 +10271,7 @@
      "operation_not_in_chat",
      "study_read_unscreened",
      "study_write_not_save",
+     "run_check_no_writes",
      "sdk_version_unsupported",
      "agent_unavailable",
      "cell_timeout",
@@ -10292,6 +10362,7 @@
      "workflow_run_cap_reached",
      "workflow_group_change_live_runs",
      "workflow_wait_closed",
+     "workflow_run_not_steerable",
      "agent_node_spend_gate",
      "agent_node_in_progress",
      "agent_node_answers_invalid",
@@ -12153,6 +12224,29 @@
     ],
     "title": "GraphCountOp",
     "type": "string"
+   },
+   "GraphCubeRoleLoss": {
+    "description": "A cube the live version serves and the access roles that would no longer reach it.",
+    "properties": {
+     "cube": {
+      "description": "The cube's name: an entity's or event's id, or a metric's over parts.",
+      "title": "Cube",
+      "type": "string"
+     },
+     "role_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Role Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "cube",
+     "role_ids"
+    ],
+    "title": "GraphCubeRoleLoss",
+    "type": "object"
    },
    "GraphDocument": {
     "additionalProperties": false,
@@ -14259,8 +14353,16 @@
       "title": "Metrics",
       "type": "array"
      },
+     "metrics_not_built": {
+      "description": "At most five, by name: its metrics the live version did not build, which cannot be queried.",
+      "items": {
+       "$ref": "#/components/schemas/GraphLookupMetricNotBuilt"
+      },
+      "title": "Metrics Not Built",
+      "type": "array"
+     },
      "metrics_withheld": {
-      "description": "True when some of its metrics are not in your metrics list.",
+      "description": "True when some of its metrics are kept from you: not in your metrics list, or not built and not yours to see.",
       "title": "Metrics Withheld",
       "type": "boolean"
      },
@@ -14301,6 +14403,7 @@
      "statements",
      "statements_truncated",
      "metrics",
+     "metrics_not_built",
      "metrics_withheld",
      "data_hub"
     ],
@@ -14327,6 +14430,25 @@
      "dimensions"
     ],
     "title": "GraphLookupMetric",
+    "type": "object"
+   },
+   "GraphLookupMetricNotBuilt": {
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "reason": {
+      "description": "Why the live version did not build it (the compile's not-built reason).",
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "reason"
+    ],
+    "title": "GraphLookupMetricNotBuilt",
     "type": "object"
    },
    "GraphLookupOut": {
@@ -15470,10 +15592,28 @@
       "title": "Publish Blocked By",
       "type": "array"
      },
+     "role_losses": {
+      "default": [],
+      "description": "The live version's cubes whose tables would hold something an access role that reaches them now may not read whole: published, that role loses the cube and its metrics. A warning, shown only to whoever may publish.",
+      "items": {
+       "$ref": "#/components/schemas/GraphCubeRoleLoss"
+      },
+      "title": "Role Losses",
+      "type": "array"
+     },
      "uncounted_sources": {
       "description": "How many mappings the caller could not count; none is named.",
       "title": "Uncounted Sources",
       "type": "integer"
+     },
+     "unreached_cubes": {
+      "default": [],
+      "description": "The cubes no access role a member can hold would reach, new ones included: published, the version is built and waits, and is not live until a role reads what each names. A warning, shown only to whoever may publish.",
+      "items": {
+       "$ref": "#/components/schemas/GraphUnservedCube"
+      },
+      "title": "Unreached Cubes",
+      "type": "array"
      }
     },
     "required": [
@@ -17806,6 +17946,33 @@
     "title": "GraphUnnest",
     "type": "object"
    },
+   "GraphUnservedCube": {
+    "properties": {
+     "cube": {
+      "description": "The cube's name: an entity's or event's id, or a metric's over parts.",
+      "title": "Cube",
+      "type": "string"
+     },
+     "reason": {
+      "$ref": "#/components/schemas/UnservedReason"
+     },
+     "tables": {
+      "description": "The tables not built, or that no role reads as the cube needs: all of them when each is read by some role and none reads them all. Empty for cube_refused.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Tables",
+      "type": "array"
+     }
+    },
+    "required": [
+     "cube",
+     "reason",
+     "tables"
+    ],
+    "title": "GraphUnservedCube",
+    "type": "object"
+   },
    "GraphValidationOut": {
     "properties": {
      "data_hub": {
@@ -18171,6 +18338,15 @@
      "state": {
       "$ref": "#/components/schemas/GraphVersionState"
      },
+     "unserved": {
+      "default": [],
+      "description": "Why each of unserved_cubes is not served, for whoever may publish; empty for anyone else.",
+      "items": {
+       "$ref": "#/components/schemas/GraphUnservedCube"
+      },
+      "title": "Unserved",
+      "type": "array"
+     },
      "unserved_cubes": {
       "description": "Built but not live: the entities whose cube the metric model cannot serve yet (no role reads its table, or its table is not listed); it goes live once they are served.",
       "items": {
@@ -18367,6 +18543,15 @@
      },
      "state": {
       "$ref": "#/components/schemas/GraphVersionState"
+     },
+     "unserved": {
+      "default": [],
+      "description": "Why each of unserved_cubes is not served, for whoever may publish; empty for anyone else.",
+      "items": {
+       "$ref": "#/components/schemas/GraphUnservedCube"
+      },
+      "title": "Unserved",
+      "type": "array"
      },
      "unserved_cubes": {
       "description": "Built but not live: the entities whose cube the metric model cannot serve yet (no role reads its table, or its table is not listed); it goes live once they are served.",
@@ -19611,9 +19796,10 @@
     "type": "object"
    },
    "MadeBy": {
-    "description": "Who made a workflow version. ``supervisor`` is reserved for a run's supervisor; the database refuses it.",
+    "description": "Who made a workflow version.\n\n``person``: the author saved it. ``agent``: the agent suggested it after a run and the author approved it.\n``engine``: it is a built-in alert's, which no person saves.",
     "enum": [
      "person",
+     "agent",
      "engine"
     ],
     "title": "MadeBy",
@@ -30955,6 +31141,17 @@
     "title": "ProjectVolumes",
     "type": "object"
    },
+   "ProposalState": {
+    "enum": [
+     "proposed",
+     "applied",
+     "rejected",
+     "too_late",
+     "outdated"
+    ],
+    "title": "ProposalState",
+    "type": "string"
+   },
    "Provider": {
     "enum": [
      "rds",
@@ -31567,6 +31764,16 @@
      "batch"
     ],
     "title": "ReadMode",
+    "type": "string"
+   },
+   "ReadOnlyReason": {
+    "description": "Why the workflow's owner may only dismiss a change suggested for it.",
+    "enum": [
+     "not_publisher",
+     "no_project_access",
+     "workflows_off"
+    ],
+    "title": "ReadOnlyReason",
     "type": "string"
    },
    "ReaderDesiredState": {
@@ -32185,6 +32392,27 @@
     "title": "RelativeDateVariable",
     "type": "object"
    },
+   "RemoveStep": {
+    "additionalProperties": false,
+    "properties": {
+     "op": {
+      "const": "remove_step",
+      "title": "Op",
+      "type": "string"
+     },
+     "step_id": {
+      "pattern": "^[a-z][a-z0-9_]{0,62}$",
+      "title": "Step Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "op",
+     "step_id"
+    ],
+    "title": "RemoveStep",
+    "type": "object"
+   },
    "RenameModelRequest": {
     "additionalProperties": false,
     "properties": {
@@ -32353,6 +32581,50 @@
     "title": "RoleMetricsOut",
     "type": "object"
    },
+   "RouteStep": {
+    "additionalProperties": false,
+    "description": "Replace a condition's routes whole: the steps each verdict runs, and the ones any other verdict runs.",
+    "properties": {
+     "branches": {
+      "additionalProperties": {
+       "items": {
+        "pattern": "^[a-z][a-z0-9_]{0,62}$",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "title": "Branches",
+      "type": "object"
+     },
+     "default": {
+      "items": {
+       "pattern": "^[a-z][a-z0-9_]{0,62}$",
+       "type": "string"
+      },
+      "minItems": 1,
+      "title": "Default",
+      "type": "array"
+     },
+     "op": {
+      "const": "route",
+      "title": "Op",
+      "type": "string"
+     },
+     "step_id": {
+      "pattern": "^[a-z][a-z0-9_]{0,62}$",
+      "title": "Step Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "op",
+     "step_id",
+     "branches",
+     "default"
+    ],
+    "title": "RouteStep",
+    "type": "object"
+   },
    "RowCondition": {
     "additionalProperties": false,
     "description": "One ``{column, op, value}`` leaf of a row filter.",
@@ -32467,6 +32739,16 @@
       "title": "Attempts",
       "type": "array"
      },
+     "base_graph": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Graph"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "deliveries": {
       "anyOf": [
        {
@@ -32496,9 +32778,27 @@
      "graph": {
       "$ref": "#/components/schemas/Graph"
      },
+     "graph_rev": {
+      "title": "Graph Rev",
+      "type": "integer"
+     },
      "occurrences": {
       "title": "Occurrences",
       "type": "integer"
+     },
+     "proposals": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/RunProposalOut"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Proposals"
      },
      "results_withheld": {
       "title": "Results Withheld",
@@ -32516,6 +32816,17 @@
      "state": {
       "title": "State",
       "type": "string"
+     },
+     "takes_instructions": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Takes Instructions"
      },
      "trigger": {
       "anyOf": [
@@ -32546,9 +32857,30 @@
       "title": "Version",
       "type": "integer"
      },
+     "withheld_steps": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Withheld Steps",
+      "type": "array"
+     },
      "workflow_id": {
       "title": "Workflow Id",
       "type": "string"
+     },
+     "workflow_proposals": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/WorkflowProposalOut"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workflow Proposals"
      }
     },
     "required": [
@@ -32561,6 +32893,12 @@
      "occurrences",
      "trigger",
      "graph",
+     "graph_rev",
+     "base_graph",
+     "withheld_steps",
+     "proposals",
+     "workflow_proposals",
+     "takes_instructions",
      "results_withheld",
      "attempts",
      "deliveries"
@@ -32654,6 +32992,138 @@
      "occurrences"
     ],
     "title": "RunOut",
+    "type": "object"
+   },
+   "RunProposalOut": {
+    "description": "A suggested change to this run.",
+    "properties": {
+     "answered_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answered At"
+     },
+     "answered_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answered By"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "graph": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Graph"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "item_key": {
+      "title": "Item Key",
+      "type": "string"
+     },
+     "ops": {
+      "anyOf": [
+       {
+        "items": {
+         "discriminator": {
+          "mapping": {
+           "add_step": "#/components/schemas/AddStep",
+           "change_step": "#/components/schemas/ChangeStep",
+           "remove_step": "#/components/schemas/RemoveStep",
+           "route": "#/components/schemas/RouteStep"
+          },
+          "propertyName": "op"
+         },
+         "oneOf": [
+          {
+           "$ref": "#/components/schemas/AddStep"
+          },
+          {
+           "$ref": "#/components/schemas/ChangeStep"
+          },
+          {
+           "$ref": "#/components/schemas/RemoveStep"
+          },
+          {
+           "$ref": "#/components/schemas/RouteStep"
+          }
+         ]
+        },
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ops"
+     },
+     "proposal_id": {
+      "title": "Proposal Id",
+      "type": "string"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "replaced_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Replaced By"
+     },
+     "state": {
+      "$ref": "#/components/schemas/ProposalState"
+     },
+     "step_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Step Ref"
+     }
+    },
+    "required": [
+     "proposal_id",
+     "item_key",
+     "state",
+     "reason",
+     "step_ref",
+     "ops",
+     "graph",
+     "created_at",
+     "answered_by",
+     "answered_at",
+     "replaced_by"
+    ],
+    "title": "RunProposalOut",
     "type": "object"
    },
    "RunTables": {
@@ -36195,6 +36665,15 @@
     "title": "UndeliveredAlertResponse",
     "type": "object"
    },
+   "UnservedReason": {
+    "enum": [
+     "table_not_built",
+     "no_role_reads",
+     "cube_refused"
+    ],
+    "title": "UnservedReason",
+    "type": "string"
+   },
    "UnshareResult": {
     "properties": {
      "project_id": {
@@ -37352,6 +37831,7 @@
     "type": "string"
    },
    "WaitAddressed": {
+    "description": "Whom a run's questions go to.\n\n`starter`: the one member the run acts as, who started it or else owns the workflow. `group`: the project's\npublishers who read its tables whole; the first answer settles it.",
     "enum": [
      "starter",
      "group"
@@ -37470,6 +37950,10 @@
       "title": "May Answer",
       "type": "boolean"
      },
+     "may_skip": {
+      "title": "May Skip",
+      "type": "boolean"
+     },
      "node_id": {
       "title": "Node Id",
       "type": "string"
@@ -37499,6 +37983,7 @@
      "state",
      "addressed",
      "may_answer",
+     "may_skip",
      "questions",
      "answers",
      "answered_by",
@@ -37915,6 +38400,206 @@
      "updated_at"
     ],
     "title": "WorkflowOut",
+    "type": "object"
+   },
+   "WorkflowProposalOut": {
+    "description": "A change suggested for the workflow after this run: once its owner approves it, a new version is saved.",
+    "properties": {
+     "answered_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answered At"
+     },
+     "answered_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answered By"
+     },
+     "base_graph": {
+      "$ref": "#/components/schemas/Graph"
+     },
+     "base_version": {
+      "title": "Base Version",
+      "type": "integer"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "graph": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Graph"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "item_key": {
+      "title": "Item Key",
+      "type": "string"
+     },
+     "ops": {
+      "anyOf": [
+       {
+        "items": {
+         "discriminator": {
+          "mapping": {
+           "add_step": "#/components/schemas/AddStep",
+           "change_step": "#/components/schemas/ChangeStep",
+           "remove_step": "#/components/schemas/RemoveStep",
+           "route": "#/components/schemas/RouteStep"
+          },
+          "propertyName": "op"
+         },
+         "oneOf": [
+          {
+           "$ref": "#/components/schemas/AddStep"
+          },
+          {
+           "$ref": "#/components/schemas/ChangeStep"
+          },
+          {
+           "$ref": "#/components/schemas/RemoveStep"
+          },
+          {
+           "$ref": "#/components/schemas/RouteStep"
+          }
+         ]
+        },
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ops"
+     },
+     "proposal_id": {
+      "title": "Proposal Id",
+      "type": "string"
+     },
+     "read_only": {
+      "title": "Read Only",
+      "type": "boolean"
+     },
+     "read_only_reason": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ReadOnlyReason"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "replaces": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Replaces"
+     },
+     "saved_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Saved Version"
+     },
+     "saving": {
+      "title": "Saving",
+      "type": "boolean"
+     },
+     "state": {
+      "$ref": "#/components/schemas/ProposalState"
+     },
+     "step_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Step Ref"
+     },
+     "trigger": {
+      "anyOf": [
+       {
+        "discriminator": {
+         "mapping": {
+          "event": "#/components/schemas/EventTrigger",
+          "schedule": "#/components/schemas/ScheduleTrigger"
+         },
+         "propertyName": "kind"
+        },
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/EventTrigger"
+         },
+         {
+          "$ref": "#/components/schemas/ScheduleTrigger"
+         }
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trigger"
+     }
+    },
+    "required": [
+     "proposal_id",
+     "item_key",
+     "state",
+     "read_only",
+     "read_only_reason",
+     "saving",
+     "reason",
+     "step_ref",
+     "ops",
+     "base_version",
+     "base_graph",
+     "trigger",
+     "graph",
+     "saved_version",
+     "replaces",
+     "created_at",
+     "answered_by",
+     "answered_at"
+    ],
+    "title": "WorkflowProposalOut",
     "type": "object"
    },
    "WorkflowRefusals": {

@@ -309,12 +309,18 @@ class GraphLookupMetric(ResponseModel):
     name: str
 
 
+class GraphLookupMetricNotBuilt(ResponseModel):
+    name: str
+    reason: str
+
+
 class GraphLookupMatch(ResponseModel):
     data_hub: str
     description: str | None
     id: str
     kind: str
     metrics: list[GraphLookupMetric]
+    metrics_not_built: list[GraphLookupMetricNotBuilt]
     metrics_withheld: bool
     name: str
     state: GraphNodeState

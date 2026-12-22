@@ -551,6 +551,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'run_as_permission_undeclared': ErrorInfo("Add the permission this step needs to the workflow's declared permissions, then run it again.", 'fix_and_retry', 'none', None),
     'run_as_right_missing': ErrorInfo('Ask an admin for the role this step needs, or give the workflow a run-as person who holds it.', 'ask_human', 'none', None),
     'run_as_route_not_allowed': ErrorInfo('Do this step by hand; a workflow cannot run it.', 'ask_human', 'none', None),
+    'run_check_no_writes': ErrorInfo("Suggest the change to the workflow's steps with propose_change instead.", 'do_first', 'none', None),
     'sandbox_lost': ErrorInfo('Start a new session and read the data again.', 'fix_and_retry', 'unknown', None),
     'sandbox_unavailable': ErrorInfo('Wait a moment, then try again.', 'retry', 'none', 3),
     'schema_change_unsupported': ErrorInfo("Change the destination table yourself, or rebuild the pipe's table; it cannot be applied for you.", 'ask_human', 'none', None),
@@ -747,6 +748,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'workflow_revision_conflict': ErrorInfo('Read the workflow again, reapply your change to its newest version, then save.', 'do_first', 'none', None),
     'workflow_run_as_not_a_person': ErrorInfo('Ask a member of the project to do this signed in as themselves.', 'ask_human', 'none', None),
     'workflow_run_cap_reached': ErrorInfo('The workflow ran as often as it may today; start it again after resets_at.', 'retry', 'none', 1),
+    'workflow_run_not_steerable': ErrorInfo('Send the instruction to a running run, or ask for a change to the workflow instead.', 'do_first', 'none', None),
     'workflow_too_many_nodes': ErrorInfo('Split the workflow or remove nodes until it is within the limit.', 'fix_and_retry', 'none', None),
     'workflow_verdict_unrouted': ErrorInfo('Add a route for the named verdict value to the condition.', 'fix_and_retry', 'none', None),
     'workflow_wait_closed': ErrorInfo('Read the run again: its question was already answered, asked again or ended.', 'do_first', 'none', None),
@@ -2936,6 +2938,10 @@ class RunAsRouteNotAllowedError(DataburstApiError):
     code = 'run_as_route_not_allowed'
 
 
+class RunCheckNoWritesError(DataburstApiError):
+    code = 'run_check_no_writes'
+
+
 class SandboxLostError(DataburstApiError):
     code = 'sandbox_lost'
 
@@ -3720,6 +3726,10 @@ class WorkflowRunCapReachedError(DataburstApiError):
     code = 'workflow_run_cap_reached'
 
 
+class WorkflowRunNotSteerableError(DataburstApiError):
+    code = 'workflow_run_not_steerable'
+
+
 class WorkflowTooManyNodesError(DataburstApiError):
     code = 'workflow_too_many_nodes'
 
@@ -4290,6 +4300,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'run_as_permission_undeclared': RunAsPermissionUndeclaredError,
     'run_as_right_missing': RunAsRightMissingError,
     'run_as_route_not_allowed': RunAsRouteNotAllowedError,
+    'run_check_no_writes': RunCheckNoWritesError,
     'sandbox_lost': SandboxLostError,
     'sandbox_unavailable': SandboxUnavailableError,
     'schema_change_unsupported': SchemaChangeUnsupportedError,
@@ -4486,6 +4497,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'workflow_revision_conflict': WorkflowRevisionConflictError,
     'workflow_run_as_not_a_person': WorkflowRunAsNotAPersonError,
     'workflow_run_cap_reached': WorkflowRunCapReachedError,
+    'workflow_run_not_steerable': WorkflowRunNotSteerableError,
     'workflow_too_many_nodes': WorkflowTooManyNodesError,
     'workflow_verdict_unrouted': WorkflowVerdictUnroutedError,
     'workflow_wait_closed': WorkflowWaitClosedError,
