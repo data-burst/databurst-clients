@@ -165,7 +165,7 @@ def test_a_study_that_does_not_finish_exits_5_with_its_phase(cli, server, phase)
     run = cli("graph", "study")
 
     assert run.code == 5
-    assert run.error()["details"]["state"] == phase
+    assert run.error()["details"] == {"state": phase, "error": None, "recorded": None, "failures": []}
 
 
 def _ended(phase: str, recorded: str, *codes: str):
@@ -182,7 +182,7 @@ def test_a_done_study_that_saved_nothing_exits_5_and_says_why(cli, server):
     error = run.error()
     assert (error["code"], error["next"]) == ("wait_failed", None)
     assert error["message"].endswith("ended without saving its proposals: save_refused")
-    assert "refused or declined" in error["hint"]
+    assert "declined" not in error["hint"]
     assert error["details"] == {
         "state": "done",
         "error": "save_refused",
@@ -232,15 +232,47 @@ def test_a_done_study_still_recorded_at_the_timeout_can_be_followed_on(server):
     assert stopped.value.details["state"] == "done (recorded=recording)"
 
 
-def test_a_done_study_whose_end_could_not_be_confirmed_is_no_success(cli, server):
+def test_a_done_study_whose_proposals_were_not_approved_exits_5_and_never_says_it_found_nothing(cli, server):
+    _started(server)
+    server.on("GET", STATUS, _ended("done", "not_approved"))
+
+    run = cli("graph", "study")
+
+    assert run.code == 5
+    error = run.error()
+    assert error["code"] == "wait_failed"
+    assert error["message"].endswith("its proposals were not approved, so nothing was saved")
+    assert "declined or dismissed" in error["hint"]
+    assert error["details"] == {"state": "done", "error": None, "recorded": "not_approved", "failures": []}
+    assert run.json()["wait"]["outcome"] == "failure"
+
+
+def test_a_done_study_saved_in_part_or_not_confirmed_is_no_success_and_points_at_the_draft(cli, server):
     _started(server)
     server.on("GET", STATUS, _ended("done", "unrecorded"))
 
     run = cli("graph", "study")
 
     assert run.code == 5
-    assert "could not be confirmed" in run.error()["message"]
-    assert run.error()["details"]["recorded"] == "unrecorded"
+    error = run.error()
+    assert "may be saved in part" in error["message"]
+    assert "Check the draft" in error["hint"]
+    assert error["details"] == {"state": "done", "error": None, "recorded": "unrecorded", "failures": []}
+
+
+@pytest.mark.parametrize("phase", ["failed", "cancelled", "ended_by_admin"])
+@pytest.mark.parametrize("recorded", ["saved", "unrecorded"])
+def test_a_study_stopped_after_its_changes_were_approved_says_to_check_the_draft(cli, server, phase, recorded):
+    _started(server)
+    server.on("GET", STATUS, _ended(phase, recorded))
+
+    run = cli("graph", "study")
+
+    assert run.code == 5
+    error = run.error()
+    assert f"ended {phase}" in error["message"]
+    assert "Check the draft" in error["hint"]
+    assert (error["details"]["state"], error["details"]["failures"]) == (phase, [])
 
 
 def test_a_recorded_end_this_cli_does_not_know_is_not_guessed(cli, server):
@@ -250,7 +282,18 @@ def test_a_recorded_end_this_cli_does_not_know_is_not_guessed(cli, server):
     run = cli("graph", "study")
 
     assert (run.code, run.error()["code"]) == (5, "unexpected_wait_state")
+    assert run.error()["details"]["failures"] == []
     assert "half_saved" in run.error()["message"]
+
+
+def test_a_phase_this_cli_does_not_know_has_the_same_details_as_any_other_end(cli, server):
+    _started(server)
+    server.on("GET", STATUS, _status("rebooting"))
+
+    run = cli("graph", "study")
+
+    assert (run.code, run.error()["code"]) == (5, "unexpected_wait_state")
+    assert run.error()["details"] == {"state": "rebooting", "error": None, "recorded": None, "failures": []}
 
 
 def test_a_study_waiting_for_the_agent_budget_is_followed_and_says_why_once(server):

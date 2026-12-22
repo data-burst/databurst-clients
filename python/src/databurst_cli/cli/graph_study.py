@@ -59,7 +59,7 @@ BUDGET_WAIT = (
 FAILURE_CODES_WAIT_S = 60.0
 #: A study's failure codes that have no ``graph_study_<code>`` entry in the server's error registry.
 _FAILURE_HINTS = {
-    "save_refused": "The save of its proposals was refused or declined. Start the study again to propose them anew.",
+    "save_refused": "The save of its proposals was refused. Start the study again to propose them anew.",
     "preview_failed": "The preview of what it drafted failed. Start the study again.",
     "preview_unavailable": "Its preview could not run. Start the study again later.",
     "deadline_reached": "The study ran out of time. Start it again.",
@@ -88,8 +88,9 @@ Without a terminal, or when it waits on your approval in the web chat, the
 command ends with outcome success, reason waits_on_you, and `next`.
 \b
 Exit 0 with wait.state done: its proposals are in the draft, or it had
-nothing to propose. A study that fails, is cancelled or ended, or whose
-proposals were not saved exits 5 and names its failure codes. Running out
+nothing to propose. Exit 5: it failed, was cancelled or ended, its
+proposals were not approved or not saved, or they may be saved in part;
+the error says which, and names its failure codes. Running out
 of time exits 4, and `next` follows the same study again: its request id
 answers the first start and starts nothing new.
 
@@ -209,47 +210,64 @@ def _failure_hint(code: str) -> str:
     return _FAILURE_HINTS.get(code, "This CLI does not know this code. Upgrade it, or ask whoever runs the server.")
 
 
-def _not_a_success(status: dict[str, Any], said: str) -> DataburstWaitError:
-    """The failure of an ended study: ``said``, and each recorded failure code with its hint."""
+def _not_a_success(status: dict[str, Any], said: str, hint: str | None = None) -> DataburstWaitError:
+    """The failure of an ended study: ``said``, and each recorded failure code with its hint, else ``hint``."""
     from databurst_cli.errors import DataburstWaitError  # noqa: PLC0415
 
-    ended = status["ended"]
+    ended = status.get("ended") or {"recorded": None, "failure_codes": []}
     failures = [{"code": code, "hint": _failure_hint(code)} for code in ended["failure_codes"]]
     codes = ", ".join(ended["failure_codes"]) or None
     hints = [failure["hint"] if len(failures) == 1 else f"{failure['code']}: {failure['hint']}" for failure in failures]
     return DataburstWaitError(
         f"{COMMAND}: {said}" + (f": {codes}" if codes else ""),
-        hint=" ".join(hints) or None,
+        hint=" ".join(hints) or hint,
         details={"state": status["phase"], "error": codes, "recorded": ended["recorded"], "failures": failures},
     )
 
 
+#: What a study may have saved before it stopped, or saved in part: only the draft says.
+_CHECK_THE_DRAFT = "Check the draft for what it saved, then start the study again if something is missing."
+#: A ``done`` study that is no success, by ``ended.recorded``: what is said, and the hint without failure codes.
+_DONE_NOT_SAVED = {
+    "not_saved": ("the study ended without saving its proposals", None),
+    "not_approved": (
+        "the study ended and its proposals were not approved, so nothing was saved",
+        "They were declined or dismissed, or nobody answered in time. Start the study again to see new proposals.",
+    ),
+    "unrecorded": (
+        "the study ended, but its proposals may be saved in part, or what it saved could not be confirmed",
+        _CHECK_THE_DRAFT,
+    ),
+}
+
+
 def _read_end(reading: Reading) -> Reading:
-    """Read a ``done`` or ``failed`` study's phase with what the server recorded that it left."""
+    """Read an ended study's phase with what the server recorded that it left."""
     from databurst_cli.errors import DataburstWaitError  # noqa: PLC0415
 
     status = reading.status
-    # Null for a study with no record of its end, such as one an older server ran: the phase is all there is.
-    if status["phase"] not in {"done", "failed"} or status.get("ended") is None:
-        return reading
-    recorded = status["ended"]["recorded"]
-    state = f"{status['phase']} (recorded={recorded})"
-    if recorded == "recording":
+    phase, ended = status["phase"], status.get("ended")
+    recorded = None if ended is None else ended["recorded"]
+    state = f"{phase} (recorded={recorded})"
+    if recorded == "recording" and phase in {"done", "failed"}:
         return replace(reading, outcome="pending", state=state, stop=None)
-    if status["phase"] == "failed":
-        return replace(reading, stop=_not_a_success(status, "ended failed"))
-    if recorded in {"saved", "nothing"}:
+    if phase in STUDY_WAIT.failure:
+        hint = _CHECK_THE_DRAFT if recorded in {"saved", "unrecorded"} else None
+        return replace(reading, stop=_not_a_success(status, f"ended {phase}", hint))
+    if reading.stop is not None:
+        # A phase this CLI does not know: its error has the same fields as any other end.
+        reading.stop.details = {**reading.stop.details, "error": None, "recorded": recorded, "failures": []}
         return reading
-    if recorded == "not_saved":
-        stop = _not_a_success(status, "the study ended without saving its proposals")
-    elif recorded == "unrecorded":
-        stop = _not_a_success(status, "the study ended, but what it saved could not be confirmed; check the draft")
-    else:
-        stop = DataburstWaitError(
-            f"{COMMAND}: ended.recorded is {recorded!r}, a value this CLI does not know",
-            code="unexpected_wait_state",
-            details={"state": state},
-        )
+    # A null ``ended`` is a study with no record of its end, such as one an older server ran: its phase is all there is.
+    if phase != "done" or recorded in {None, "saved", "nothing"}:
+        return reading
+    if recorded in _DONE_NOT_SAVED:
+        return replace(reading, outcome="failure", state=state, stop=_not_a_success(status, *_DONE_NOT_SAVED[recorded]))
+    stop = DataburstWaitError(
+        f"{COMMAND}: ended.recorded is {recorded!r}, a value this CLI does not know",
+        code="unexpected_wait_state",
+        details={"state": state, "error": None, "recorded": recorded, "failures": []},
+    )
     return replace(reading, outcome="failure", state=state, stop=stop)
 
 

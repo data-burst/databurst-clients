@@ -200,15 +200,20 @@ A study waiting for the organization's agent budget to renew is followed like an
 event on stderr says why it waits. An ended study is followed until the server recorded what it left
 (`result.ended.recorded`):
 
-| Exit | `wait` | Meaning |
+| Exit | How it ended | `result.ended.recorded` |
 |---|---|---|
-| 0 | `state` `done` | `saved`: its proposals are in the draft; `nothing`: it had nothing to propose |
-| 0 | `reason` `waits_on_you` | it waits on your answer or approval: run `next` |
-| 4 | `outcome` `pending` | `--timeout` ran out first, also while the end is still being recorded: run `next` |
-| 5 | `outcome` `failure` | it failed, was cancelled, skipped or ended by an admin; it ended `done` without saving its proposals (`not_saved`); or what it saved could not be confirmed (`unrecorded`) |
+| 0 | `done`: its proposals are in the draft | `saved` |
+| 0 | `done`: it had nothing to propose | `nothing` |
+| 0 | it waits on your answer or approval (`wait.reason` is `waits_on_you`): run `next` | - |
+| 4 | `--timeout` ran out first, also while the end is still being recorded: run `next` | `recording` once it ended |
+| 5 | `done`: its proposals were declined or dismissed, or nobody answered in time; nothing was saved | `not_approved` |
+| 5 | `done`: the save was refused | `not_saved` |
+| 5 | `done`: saved in part, or what it saved could not be confirmed; check the draft | `unrecorded` |
+| 5 | `failed`, `cancelled`, `skipped` or `ended_by_admin`; check the draft when `recorded` is `saved` or `unrecorded` | any |
 
-On exit 5 the error's `details.failures` lists each failure code with its hint, such as `save_refused` when the
-save was refused or declined.
+A server that does not record the end answers `ended` `null`; `done` is then exit 0. On exit 5 the error's `details`
+hold the phase (`state`), `recorded`, and `failures`: each failure code with its hint, such as `save_refused`, and an
+empty list when there are none.
 
 ## Exit codes
 
