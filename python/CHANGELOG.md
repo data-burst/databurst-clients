@@ -20,6 +20,38 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.13.0 (2026-12-22)
+
+### Bug Fixes
+
+- **cli**: Graph study fails when nothing was saved, names its failure codes and waits for the agent
+  budget
+  ([`abfc256`](https://github.com/data-burst/databurst-clients/commit/abfc256885f10b4c1ed5448afcd01e35e59173cf))
+
+- **cli**: Graph study says when its proposals were not approved, or may be saved in part
+  ([`4083503`](https://github.com/data-burst/databurst-clients/commit/4083503dec3ad2308e78ba9489f1400707a05c23))
+
+### Chores
+
+- **contract**: Sync the contract from databay 270dcd1a30e8
+  ([`0d35b54`](https://github.com/data-burst/databurst-clients/commit/0d35b542fcdc9fc879f6334f3c06fcad9790b104))
+
+- **contract**: Sync the contract from databay 52231e134c7e
+  ([`643fdf0`](https://github.com/data-burst/databurst-clients/commit/643fdf01bbb9feaeb49bc6e36c8df1c3e9762d9c))
+
+- **contract**: Sync the contract from databay 9df5dac00f18
+  ([`712a7bc`](https://github.com/data-burst/databurst-clients/commit/712a7bca601a4f3467e44fb09d8702e8f26a78e1))
+
+- **contract**: Sync the contract from databay b3ec80a3d2b1
+  ([`fbfde7b`](https://github.com/data-burst/databurst-clients/commit/fbfde7b02281e7373cb28ce37e6143a3022def62))
+
+### Features
+
+- **cli**: Graph study exits 5 when a study saved nothing, and follows it until what it left is
+  known
+  ([`d5159a4`](https://github.com/data-burst/databurst-clients/commit/d5159a41535534875b5e1821013210cd5e307b52))
+
+
 ## v0.12.0 (2026-12-22)
 
 ### Chores
