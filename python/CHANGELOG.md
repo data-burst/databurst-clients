@@ -20,6 +20,19 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.12.0 (2026-12-22)
+
+### Chores
+
+- **contract**: Sync the contract from databay bbfbbecd7d76
+  ([`bda14aa`](https://github.com/data-burst/databurst-clients/commit/bda14aa6b526e97a7d55ec81ec577658c00d53d3))
+
+### Features
+
+- **cli**: Graph lookup names a metric that is not built, with its reason
+  ([`1e4b302`](https://github.com/data-burst/databurst-clients/commit/1e4b302da3ad48034438caff59d20464d27cc743))
+
+
 ## v0.11.0 (2026-12-21)
 
 ### Bug Fixes
