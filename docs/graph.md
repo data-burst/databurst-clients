@@ -207,11 +207,12 @@ event on stderr says why it waits. An ended study is followed until the server r
 | 0 | it waits on your answer or approval (`wait.reason` is `waits_on_you`): run `next` | - |
 | 4 | `--timeout` ran out first, also while the end is still being recorded: run `next` | `recording` once it ended |
 | 5 | `done`: its proposals were declined or dismissed, or nobody answered in time; nothing was saved | `not_approved` |
-| 5 | `done`: the save was refused | `not_saved` |
+| 5 | `done`: nothing was saved for its tables; `failures` says why | `not_saved` |
 | 5 | `done`: saved in part, or what it saved could not be confirmed; check the draft | `unrecorded` |
-| 5 | `failed`, `cancelled`, `skipped` or `ended_by_admin`; check the draft when `recorded` is `saved` or `unrecorded` | any |
+| 5 | `failed`, `cancelled`, `skipped` or `ended_by_admin`; check the draft when `recorded` is `saved`, `unrecorded` or `recording` | any |
 
-A server that does not record the end answers `ended` `null`; `done` is then exit 0. On exit 5 the error's `details`
+What a `failed`, `cancelled` or `ended_by_admin` study left is recorded after its phase, so the command reads on for up
+to a minute; `recording` then means it is not known yet. A server that does not record the end answers `ended` `null`; `done` is then exit 0. On exit 5 the error's `details`
 hold the phase (`state`), `recorded`, and `failures`: each failure code with its hint, such as `save_refused`, and an
 empty list when there are none.
 

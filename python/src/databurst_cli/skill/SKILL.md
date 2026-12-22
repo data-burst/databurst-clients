@@ -318,8 +318,8 @@ them. Edit its draft as a YAML file, then publish it as a version; metrics read 
    the draft, or, with `result.ended.recorded` `nothing`, that it had nothing to propose. Exit 5 means it
    failed, was cancelled, skipped or ended, or did not save: read the error's `details.recorded`.
    `not_approved`: they declined or dismissed its proposals, or did not answer in time; do not start another
-   unless they ask. `not_saved`: the save was refused; report each of `details.failures`. `unrecorded`: it may
-   be saved in part; tell them to check the draft. The envelope's `follow` is the same command with the
+   unless they ask. `not_saved`: nothing was saved for its tables; report each of `details.failures`.
+   `unrecorded` or `recording`: it may be saved in part, or what it left is not known; tell them to check the draft. The envelope's `follow` is the same command with the
    start's `--request-id`: run it to follow the same study again (after a timeout, an approval or an answer), never a plain `graph study`,
    which starts another. Waiting on a question, `next` is `databurst workflow-run wait <workflow_id> <run_id>`:
    show the user each question with its evidence and choices, never pick for them, then send their reply

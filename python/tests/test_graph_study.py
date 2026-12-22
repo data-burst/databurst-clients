@@ -326,39 +326,57 @@ def test_a_failed_study_names_its_codes_with_the_registrys_hint_or_its_own(cli, 
     assert error["details"]["state"] == "failed"
 
 
-def test_a_failed_study_is_read_again_until_its_codes_are_recorded(server):
-    server.on("GET", STATUS, _ended("failed", "recording"), _ended("failed", "not_saved", "deadline_reached"))
+STOPPED = ["failed", "cancelled", "ended_by_admin"]
 
-    with pytest.raises(DataburstWaitError, match="ended failed: deadline_reached"):
+
+@pytest.mark.parametrize("phase", STOPPED)
+def test_a_stopped_study_is_read_again_until_what_it_left_is_recorded(server, phase):
+    server.on("GET", STATUS, _ended(phase, "recording"), _ended(phase, "not_saved", "deadline_reached"))
+
+    with pytest.raises(DataburstWaitError, match=f"ended {phase}: deadline_reached"):
         _follow(server, None)
 
+    assert len(server.calls("GET", STATUS)) == 2
 
+
+def test_a_study_cancelled_while_its_save_ran_is_sent_to_the_draft_once_that_is_recorded(server):
+    server.on("GET", STATUS, _ended("cancelled", "recording"), _ended("cancelled", "unrecorded"))
+
+    with pytest.raises(DataburstWaitError) as stopped:
+        _follow(server, None)
+
+    assert "Check the draft" in stopped.value.hint
+    assert stopped.value.details["recorded"] == "unrecorded"
+
+
+@pytest.mark.parametrize("phase", STOPPED)
 @pytest.mark.parametrize("timeout_s", [5, 600])
-def test_a_failed_study_whose_codes_never_come_still_fails(server, timeout_s):
-    server.on("GET", STATUS, _ended("failed", "recording"))
+def test_a_stopped_study_whose_end_is_never_recorded_says_it_is_not_known_and_to_check_the_draft(
+    server, phase, timeout_s
+):
+    server.on("GET", STATUS, _ended(phase, "recording"))
     clock = Clock()
 
-    with pytest.raises(DataburstWaitError) as failed:
+    with pytest.raises(DataburstWaitError) as stopped:
         _follow(server, None, clock=clock, timeout_s=timeout_s)
 
-    assert (failed.value.code, failed.value.exit_code) == ("wait_failed", 5)
-    assert failed.value.details == {
-        "state": "failed",
-        "error": None,
-        "recorded": "recording",
-        "failures": [],
-    }
-    assert failed.value.outcome.outcome == "failure"
+    error = stopped.value
+    assert (error.code, error.exit_code) == ("wait_failed", 5)
+    assert error.message.endswith(f"ended {phase}, and what it left is not known yet")
+    assert "Check the draft" in error.hint
+    assert error.details == {"state": phase, "error": None, "recorded": "recording", "failures": []}
+    assert (error.outcome.outcome, error.outcome.state) == ("failure", phase)
     assert clock.now <= 90
 
 
-def test_a_failed_study_the_server_stops_answering_for_is_still_a_failed_study(server):
-    server.on("GET", STATUS, _ended("failed", "recording"), answer(503, {"detail": "busy"}))
+@pytest.mark.parametrize("phase", STOPPED)
+def test_a_stopped_study_the_server_stops_answering_for_still_ended_so(server, phase):
+    server.on("GET", STATUS, _ended(phase, "recording"), answer(503, {"detail": "busy"}))
 
-    with pytest.raises(DataburstWaitError) as failed:
+    with pytest.raises(DataburstWaitError, match=f"ended {phase}") as stopped:
         _follow(server, None)
 
-    assert failed.value.code == "wait_failed"
+    assert stopped.value.code == "wait_failed"
 
 
 def test_an_answer_typed_in_the_terminal_is_sent_and_the_study_followed_on(server):
