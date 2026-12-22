@@ -194,7 +194,21 @@ transit is sent again, and one someone else settled first is said and the comman
 approval in the web chat, it ends with reason `waits_on_you` and `next`: the
 `databurst workflow-run wait <workflow_id> <run_id>` that reads the question, or the same study command
 to follow on after you approved. The JSON answer's `follow` always holds that command, with the start's request
-id; a start that fails in transit or is interrupted names it as `next` too. A study that fails, is cancelled or ended exits 5.
+id; a start that fails in transit or is interrupted names it as `next` too.
+
+A study waiting for the organization's agent budget to renew is followed like any other, and a `study_held`
+event on stderr says why it waits. An ended study is followed until the server recorded what it left
+(`result.ended.recorded`):
+
+| Exit | `wait` | Meaning |
+|---|---|---|
+| 0 | `state` `done` | `saved`: its proposals are in the draft; `nothing`: it had nothing to propose |
+| 0 | `reason` `waits_on_you` | it waits on your answer or approval: run `next` |
+| 4 | `outcome` `pending` | `--timeout` ran out first, also while the end is still being recorded: run `next` |
+| 5 | `outcome` `failure` | it failed, was cancelled, skipped or ended by an admin; it ended `done` without saving its proposals (`not_saved`); or what it saved could not be confirmed (`unrecorded`) |
+
+On exit 5 the error's `details.failures` lists each failure code with its hint, such as `save_refused` when the
+save was refused or declined.
 
 ## Exit codes
 
@@ -204,7 +218,7 @@ id; a start that fails in transit or is interrupted names it as `next` too. A st
 | 1 | the server refused: read `code` and `hint` (`draft_changed`, `graph_invalid`, …) |
 | 2 | the command line or the file is wrong (`graph_file_invalid` names each path) |
 | 4 | still waiting: run `next` |
-| 5 | the version or preview ended in failure |
+| 5 | the version, preview or study ended in failure |
 | 6 | transient: wait `retry_after_s` when given, then run it again |
 | 8 | the server answered something this CLI does not know: upgrade `databurst-cli` |
 
