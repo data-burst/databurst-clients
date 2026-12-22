@@ -787,6 +787,7 @@ class ErrorCode(OpenStrEnum):
     OPERATION_NOT_IN_CHAT = 'operation_not_in_chat'
     STUDY_READ_UNSCREENED = 'study_read_unscreened'
     STUDY_WRITE_NOT_SAVE = 'study_write_not_save'
+    RUN_CHECK_NO_WRITES = 'run_check_no_writes'
     SDK_VERSION_UNSUPPORTED = 'sdk_version_unsupported'
     AGENT_UNAVAILABLE = 'agent_unavailable'
     CELL_TIMEOUT = 'cell_timeout'
@@ -877,6 +878,7 @@ class ErrorCode(OpenStrEnum):
     WORKFLOW_RUN_CAP_REACHED = 'workflow_run_cap_reached'
     WORKFLOW_GROUP_CHANGE_LIVE_RUNS = 'workflow_group_change_live_runs'
     WORKFLOW_WAIT_CLOSED = 'workflow_wait_closed'
+    WORKFLOW_RUN_NOT_STEERABLE = 'workflow_run_not_steerable'
     AGENT_NODE_SPEND_GATE = 'agent_node_spend_gate'
     AGENT_NODE_IN_PROGRESS = 'agent_node_in_progress'
     AGENT_NODE_ANSWERS_INVALID = 'agent_node_answers_invalid'
@@ -1223,6 +1225,14 @@ class PrincipalState(OpenStrEnum):
     DROPPING = 'dropping'
 
 
+class ProposalState(OpenStrEnum):
+    PROPOSED = 'proposed'
+    APPLIED = 'applied'
+    REJECTED = 'rejected'
+    TOO_LATE = 'too_late'
+    OUTDATED = 'outdated'
+
+
 class PublicationMode(OpenStrEnum):
     CUSTOMER_MANAGED = 'customer_managed'
     DATABAY_MANAGED = 'databay_managed'
@@ -1231,6 +1241,12 @@ class PublicationMode(OpenStrEnum):
 class ReadMode(OpenStrEnum):
     REALTIME = 'realtime'
     BATCH = 'batch'
+
+
+class ReadOnlyReason(OpenStrEnum):
+    NOT_PUBLISHER = 'not_publisher'
+    NO_PROJECT_ACCESS = 'no_project_access'
+    WORKFLOWS_OFF = 'workflows_off'
 
 
 class RecipientsKind(OpenStrEnum):
@@ -1363,6 +1379,12 @@ class TablesReadCertainty(OpenStrEnum):
     EXACT = 'exact'
     OVER = 'over'
     UNKNOWN = 'unknown'
+
+
+class UnservedReason(OpenStrEnum):
+    TABLE_NOT_BUILT = 'table_not_built'
+    NO_ROLE_READS = 'no_role_reads'
+    CUBE_REFUSED = 'cube_refused'
 
 
 class CardChartFormat(OpenStrEnum):
@@ -1536,6 +1558,18 @@ class AdSourceResponse(ResponseModel):
     source_type: SourceType
     status: SourceStatus
     uuid: str
+
+
+class Node(ResponseModel):
+    config: dict[str, Any] | None = None
+    id: str
+    inputs: dict[str, str] | None = None
+    kind: str
+
+
+class AddStep(ResponseModel):
+    op: Literal['add_step']
+    step: Node
 
 
 class RowCondition(ResponseModel):
@@ -1869,6 +1903,13 @@ class CardRunRequest(RequestModel):
     refresh: bool = False
 
 
+class ChangeStep(ResponseModel):
+    config: dict[str, Any] | None = None
+    inputs: dict[str, str] | None = None
+    op: Literal['change_step']
+    step_id: str
+
+
 class PrecheckFixView(ResponseModel):
     action: str | None = None
     note: str | None = None
@@ -1990,13 +2031,6 @@ class GitOrigin(ResponseModel):
     line: int
     path: str
     short_commit: str
-
-
-class Node(ResponseModel):
-    config: dict[str, Any] | None = None
-    id: str
-    inputs: dict[str, str] | None = None
-    kind: str
 
 
 class Graph(ResponseModel):
@@ -2204,6 +2238,11 @@ class GraphConceptNode(ResponseModel):
     state: GraphNodeState | None = None
     study_run_id: str | None = None
     words: list[str] | None = None
+
+
+class GraphCubeRoleLoss(ResponseModel):
+    cube: str
+    role_ids: list[str]
 
 
 class GraphDuplicateKeys(ResponseModel):
@@ -2438,6 +2477,12 @@ class GraphPreviewItem(ResponseModel):
     reason: NotBuiltReason | None
 
 
+class GraphUnservedCube(ResponseModel):
+    cube: str
+    reason: UnservedReason
+    tables: list[str]
+
+
 class GraphPreviewFigures(ResponseModel):
     change_kind: ChangeKind | None
     entities: list[GraphEntityFigures]
@@ -2447,7 +2492,9 @@ class GraphPreviewFigures(ResponseModel):
     names_taken: list[GraphNameTaken]
     outliers: list[GraphOutlier]
     publish_blocked_by: list[GraphDuplicateKeys]
+    role_losses: list[GraphCubeRoleLoss] = []
     uncounted_sources: int
+    unreached_cubes: list[GraphUnservedCube] = []
 
 
 class GraphPreviewOut(ResponseModel):
@@ -2578,6 +2625,7 @@ class GraphVersionOut(ResponseModel):
     revision: int | None
     run_id: str | None
     state: GraphVersionState
+    unserved: list[GraphUnservedCube] = []
     unserved_cubes: list[str]
     version: int
 
@@ -2761,25 +2809,78 @@ class Recipients(ResponseModel):
     member_ids: list[str] | None = None
 
 
+class RemoveStep(ResponseModel):
+    op: Literal['remove_step']
+    step_id: str
+
+
+class RouteStep(ResponseModel):
+    branches: dict[str, list[str]]
+    default: list[str]
+    op: Literal['route']
+    step_id: str
+
+
+class RunProposalOut(ResponseModel):
+    answered_at: datetime | None
+    answered_by: str | None
+    created_at: datetime
+    graph: Graph | None
+    item_key: str
+    ops: list[Annotated[AddStep | ChangeStep | RemoveStep | RouteStep, Field(discriminator='op')]] | None
+    proposal_id: str
+    reason: str
+    replaced_by: str | None
+    state: ProposalState
+    step_ref: str | None
+
+
 class ScheduleTrigger(ResponseModel):
     cron: str
     kind: Literal['schedule']
     timezone: str
 
 
+class WorkflowProposalOut(ResponseModel):
+    answered_at: datetime | None
+    answered_by: str | None
+    base_graph: Graph
+    base_version: int
+    created_at: datetime
+    graph: Graph | None
+    item_key: str
+    ops: list[Annotated[AddStep | ChangeStep | RemoveStep | RouteStep, Field(discriminator='op')]] | None
+    proposal_id: str
+    read_only: bool
+    read_only_reason: ReadOnlyReason | None
+    reason: str
+    replaces: str | None
+    saved_version: int | None
+    saving: bool
+    state: ProposalState
+    step_ref: str | None
+    trigger: Annotated[EventTrigger | ScheduleTrigger, Field(discriminator='kind')] | None
+
+
 class RunDetail(ResponseModel):
     attempts: list[AttemptOut]
+    base_graph: Graph | None
     deliveries: list[DeliveryOut] | None
     ended_at: datetime | None
     graph: Graph
+    graph_rev: int
     occurrences: int
+    proposals: list[RunProposalOut] | None
     results_withheld: bool
     run_id: str
     started_at: datetime
     state: str
+    takes_instructions: bool | None
     trigger: Annotated[EventTrigger | ScheduleTrigger, Field(discriminator='kind')] | None
     version: int
+    withheld_steps: list[str]
     workflow_id: str
+    workflow_proposals: list[WorkflowProposalOut] | None
 
 
 class RunOut(ResponseModel):

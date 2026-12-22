@@ -622,6 +622,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `run_as_permission_undeclared` | 1 | fix_and_retry | none |  | Add the permission this step needs to the workflow's declared permissions, then run it again. |
 | `run_as_right_missing` | 1 | ask_human | none |  | Ask an admin for the role this step needs, or give the workflow a run-as person who holds it. |
 | `run_as_route_not_allowed` | 1 | ask_human | none |  | Do this step by hand; a workflow cannot run it. |
+| `run_check_no_writes` | 1 | do_first | none |  | Suggest the change to the workflow's steps with propose_change instead. |
 | `sandbox_lost` | 1 | fix_and_retry | unknown |  | Start a new session and read the data again. |
 | `sandbox_unavailable` | 6 | retry | none | 3 | Wait a moment, then try again. |
 | `schema_change_unsupported` | 1 | ask_human | none |  | Change the destination table yourself, or rebuild the pipe's table; it cannot be applied for you. |
@@ -818,6 +819,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `workflow_revision_conflict` | 1 | do_first | none |  | Read the workflow again, reapply your change to its newest version, then save. |
 | `workflow_run_as_not_a_person` | 1 | ask_human | none |  | Ask a member of the project to do this signed in as themselves. |
 | `workflow_run_cap_reached` | 6 | retry | none | 1 | The workflow ran as often as it may today; start it again after resets_at. |
+| `workflow_run_not_steerable` | 1 | do_first | none |  | Send the instruction to a running run, or ask for a change to the workflow instead. |
 | `workflow_too_many_nodes` | 1 | fix_and_retry | none |  | Split the workflow or remove nodes until it is within the limit. |
 | `workflow_verdict_unrouted` | 1 | fix_and_retry | none |  | Add a route for the named verdict value to the condition. |
 | `workflow_wait_closed` | 1 | do_first | none |  | Read the run again: its question was already answered, asked again or ended. |

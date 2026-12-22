@@ -16,6 +16,7 @@ from databurst_cli.models.shared import EventTrigger, Graph, Recipients, RunAsPe
 
 class MadeBy(OpenStrEnum):
     PERSON = 'person'
+    AGENT = 'agent'
     ENGINE = 'engine'
 
 

@@ -67,6 +67,7 @@ class WaitOut(ResponseModel):
     attempt_id: str
     generation: int
     may_answer: bool
+    may_skip: bool
     node_id: str
     questions: list[AgentNodeQuestion] | None
     state: WaitState

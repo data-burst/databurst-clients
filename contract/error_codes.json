@@ -3986,6 +3986,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "run_check_no_writes": {
+   "hint": "Suggest the change to the workflow's steps with propose_change instead.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "sandbox_lost": {
    "hint": "Start a new session and read the data again.",
    "action": "fix_and_retry",
@@ -5161,6 +5167,12 @@
    "action": "retry",
    "side_effects": "none",
    "max_retries": 1
+  },
+  "workflow_run_not_steerable": {
+   "hint": "Send the instruction to a running run, or ask for a change to the workflow instead.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
   },
   "workflow_too_many_nodes": {
    "hint": "Split the workflow or remove nodes until it is within the limit.",
