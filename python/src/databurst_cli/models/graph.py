@@ -30,6 +30,7 @@ class StudyRunRecorded(OpenStrEnum):
     UNRECORDED = 'unrecorded'
     SAVED = 'saved'
     NOT_SAVED = 'not_saved'
+    NOT_APPROVED = 'not_approved'
     NOTHING = 'nothing'
 
 

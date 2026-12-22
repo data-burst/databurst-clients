@@ -35711,12 +35711,13 @@
     "type": "object"
    },
    "StudyRunRecorded": {
-    "description": "What an ended run left, as its tables were recorded.",
+    "description": "What an ended run left, as its tables were recorded and as the engine says its proposals ended.",
     "enum": [
      "recording",
      "unrecorded",
      "saved",
      "not_saved",
+     "not_approved",
      "nothing"
     ],
     "title": "StudyRunRecorded",
