@@ -2084,6 +2084,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "graph_change_not_checkable": {
+   "hint": "Only a person can make this change; an agent leaves the mappings, stable names and refresh as they are.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "graph_check_missing": {
    "hint": "Preview the listed items so each carries a check, then save them again.",
    "action": "do_first",
@@ -2144,6 +2150,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "graph_preview_needed": {
+   "hint": "Preview the listed items before an agent saves them; a person's own save needs no check.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "graph_preview_outdated": {
    "hint": "Preview what you publish as it is now, then publish that preview.",
    "action": "do_first",
@@ -2201,6 +2213,12 @@
   "graph_study_no_data_hub": {
    "hint": "Add a data hub to this project, or connect a source to one, before starting a study.",
    "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_study_no_report": {
+   "hint": "A member can run the study again; it ended without reporting a result, and nothing was saved.",
+   "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
   },

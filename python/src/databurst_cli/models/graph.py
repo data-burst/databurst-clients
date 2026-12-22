@@ -366,6 +366,10 @@ class GraphPublishRequest(RequestModel):
     revision: int
 
 
+class GraphPushCheck(ResponseModel):
+    valid: Literal[True] = True
+
+
 class GraphRevertConfirmation(RequestModel):
     change_kind: ChangeKind
     largest_group: int

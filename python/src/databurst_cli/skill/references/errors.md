@@ -305,6 +305,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `github_unavailable` | 6 | retry | none | 3 | Retry in a moment; GitHub did not answer. |
 | `graph_build_failed` | 1 | fix_and_retry | none |  | Read the version's failure, fix the graph, then publish again. |
 | `graph_build_timed_out` | 1 | ask_human | none |  | Publish again; if it keeps timing out, ask support. |
+| `graph_change_not_checkable` | 1 | fix_and_retry | none |  | Only a person can make this change; an agent leaves the mappings, stable names and refresh as they are. |
 | `graph_check_missing` | 1 | do_first | none |  | Preview the listed items so each carries a check, then save them again. |
 | `graph_confirmation_required` | 1 | ask_human | none |  | Ask the person to confirm the listed changes, then publish again with the confirmation. |
 | `graph_construct_unknown` | 1 | fix_and_retry | none |  | Leave the listed constructs out, or describe those items without a binding. |
@@ -315,6 +316,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_invalid` | 1 | fix_and_retry | none |  | Fix each listed problem in the graph, then send it again. |
 | `graph_item_in_use` | 1 | ask_human | none |  | Keep the item, or ask a publisher to remove what uses it first. |
 | `graph_learning_tables_unknown` | 1 | ask_human | none |  | Ask a person to make this change to the shared items, or save it as new items of your own. |
+| `graph_preview_needed` | 1 | do_first | none |  | Preview the listed items before an agent saves them; a person's own save needs no check. |
 | `graph_preview_outdated` | 1 | do_first | none |  | Preview what you publish as it is now, then publish that preview. |
 | `graph_preview_running` | 1 | do_first | none |  | Wait for the running preview to finish, then start yours. |
 | `graph_preview_unavailable` | 6 | retry | none | 1 | Start a new preview of the graph. |
@@ -325,6 +327,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_study_document_unfit` | 1 | ask_human | none |  | A member can run the study again; its proposal was not kept. |
 | `graph_study_needs_agent` | 1 | ask_human | none |  | Ask an organization admin to add the agent to the plan. |
 | `graph_study_no_data_hub` | 1 | do_first | none |  | Add a data hub to this project, or connect a source to one, before starting a study. |
+| `graph_study_no_report` | 1 | ask_human | none |  | A member can run the study again; it ended without reporting a result, and nothing was saved. |
 | `graph_study_not_provisioned` | 6 | retry | none | 3 | The study is still being set up for this project; try again later. |
 | `graph_study_not_ready` | 1 | ask_human | none |  | The study is not available on this server yet. |
 | `graph_study_nothing_studied` | 1 | ask_human | partial |  | A member can run the study again; it read none of its tables. |
