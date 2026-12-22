@@ -169,7 +169,8 @@ databurst graph lookup "<word>" --output json
 ```
 
 - Each of `matches` says what the word means here (`description`) and which `metrics` answer it: query that
-  metric as in "Answer with a metric".
+  metric as in "Answer with a metric". A metric in `metrics_not_built` cannot be queried yet: tell the user its
+  `reason` instead of writing SQL for it.
 - Its `statements` relate it to other items: what `excludes` it, what it `requires`, and more. `direction` `out`
   reads "<item> <relation> <other_name>"; `in` reads "<other_name> <relation> <item>".
 - With no match, `vocabulary` lists the graph's items: pick the one that means what the user meant and look up

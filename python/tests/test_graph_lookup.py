@@ -27,6 +27,7 @@ REVENUE = {
     "statements_truncated": False,
     "metrics": [{"name": "net_revenue", "dimensions": []}],
     "metrics_withheld": False,
+    "metrics_not_built": [],
     "data_hub": "hub-1",
 }
 ENTRY = {
@@ -103,6 +104,17 @@ def test_a_project_with_no_live_graph_says_so(cli, server):
     assert run.code == 0, run.stderr
     assert run.events("no_live_graph")
     assert not run.events("no_match")
+
+
+@pytest.mark.parametrize("output", ["table", "csv"])
+def test_a_metric_that_is_not_built_is_named_with_its_reason(cli, server, output):
+    unbuilt = {"name": "net_revenue", "reason": "reporting_currency_required"}
+    server.on("GET", LOOKUP, answer(200, _answer(matches=[{**REVENUE, "metrics": [], "metrics_not_built": [unbuilt]}])))
+
+    run = cli("graph", "lookup", "revenue", "--output", output)
+
+    assert run.code == 0, run.stderr
+    assert "net_revenue (reporting_currency_required)" in run.stdout
 
 
 @pytest.mark.parametrize("term", ["  ", "x" * 101])

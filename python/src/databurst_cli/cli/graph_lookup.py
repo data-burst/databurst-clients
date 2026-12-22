@@ -15,7 +15,17 @@ if TYPE_CHECKING:
 #: The longest term the server takes, once trimmed.
 MAX_TERM_CHARS = 100
 _VOCABULARY_COLUMNS = ("id", "kind", "name", "words", "data_hub")
-_MATCH_COLUMNS = ("id", "kind", "name", "state", "description", "statements", "metrics", "data_hub")
+_MATCH_COLUMNS = (
+    "id",
+    "kind",
+    "name",
+    "state",
+    "description",
+    "statements",
+    "metrics",
+    "metrics_not_built",
+    "data_hub",
+)
 
 LOOKUP_HELP = """Look up what a business word means in the project's business graph.
 
@@ -43,12 +53,17 @@ def _statements(match: GraphLookupMatch) -> list[str]:
     ]
 
 
+def _not_built(match: GraphLookupMatch) -> str:
+    return ", ".join(f"{metric.name} ({metric.reason})" for metric in match.metrics_not_built)
+
+
 def _block(match: GraphLookupMatch) -> str:
     """One match as text: a table cell is cut short, and the definition is what the command is for."""
     lines = [f"{match.name} ({match.kind}, {match.state}, id {match.id}, data hub {match.data_hub})"]
     lines += [f"  {match.description}"] if match.description else []
     lines += [f"  - {statement}" for statement in _statements(match)]
     lines += [f"  metrics: {', '.join(metric.name for metric in match.metrics) or 'none'}"]
+    lines += [f"  not built: {_not_built(match)}"] if match.metrics_not_built else []
     return "\n".join(lines) + "\n"
 
 
@@ -106,7 +121,7 @@ def lookup(
         rows = [
             [
                 m.id, m.kind, m.name, m.state, m.description, "; ".join(_statements(m)),
-                ", ".join(x.name for x in m.metrics), m.data_hub,
+                ", ".join(x.name for x in m.metrics), _not_built(m), m.data_hub,
             ]
             for m in answer.matches
         ]  # fmt: skip
