@@ -31,6 +31,8 @@ screen.
 - Always end with the link to the screen where the fix happens (`show_pipelines`' `url`, or the source's `url` from
   `find` with `kinds: ["source"]`).
 
-Guided tools for pausing, resuming and reloading pipes are coming. Until then such a change goes through the generic
-operations (`find_operations`, `describe_operation`, `run_write_operation`), and only after you have said what it
-changes and the user agrees. A reload drops and reloads the destination table: say so before asking.
+`retry_sync` restarts a failed pipe once its cause is fixed, `pause_sync` and `resume_sync` stop and start one,
+`sync_app_now` syncs a connected app now and `recheck_source` checks a source again after the user fixed it. Say what
+the change does and call it only after the user agrees; `retry_sync` and `pause_sync` first answer what they would do
+and run only when called again with `confirm: true`. When an answer names a wait, call `wait_for_operation` with it.
+Any other change, such as reloading a table, is made in Databurst.

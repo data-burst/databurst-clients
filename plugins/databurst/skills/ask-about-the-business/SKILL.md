@@ -10,14 +10,16 @@ every tool sees only what their role allows.
 
 1. Call `whoami` once to learn the user and their projects. Without `project`, tools read the General project; pass a
    project's id or exact name only when the user names one.
-2. Prefer a defined metric: `find_operations` with `noun: "metrics"`, then `run_read_operation` with
-   `noun: "metrics", verb: "list"` to see what is defined. Before reading one, call `describe_operation` with
-   `noun: "metrics", verb: "query"` for its body, then `run_read_operation` with `verb: "query"`. A metric is the
-   number the business already agreed on; say which metric you used.
-3. With no metric for the question, write one read-only SQL query and run it with `run_sql`. Find tables and columns
+2. When `look_up_term` is among your tools, call it first for the business word the user said (revenue, customer, order).
+   It says what the word means in this business, what it leaves out and which metric answers it. No match lists the
+   words the business uses: look up the one the user meant.
+3. Prefer a defined metric: the one `look_up_term` names, or `list_metrics` to see what is defined,
+   `describe_metric` for how one can be split and filtered, then `query_metric`. A metric is the number the business
+   already agreed on; say which metric you used.
+4. With no metric for the question, write one read-only SQL query and run it with `run_sql`. Find tables and columns
    first (`run_sql` on `information_schema.columns`, filtered to the likely table names) rather than guessing them.
    One query per question; aggregate in SQL, not in the chat.
-4. If the user names a dashboard, page, source or data hub, look it up with `find` and use its id.
+5. If the user names a dashboard, page, source or data hub, look it up with `find` and use its id.
 
 ## Reading the answer
 
@@ -27,6 +29,8 @@ every tool sees only what their role allows.
 - A refusal carries `code`, `hint` and `action`. Follow `action`: `retry` up to `max_retries`, `fix_and_retry` after
   changing the call, `do_first` after the step the hint names, and never retry `ask_human`: tell the user the hint.
 - When the numbers look stale or empty, check `data_status` before blaming the query.
+- The user says a word or number means something else here, or that a shared number is wrong: follow the
+  `refine-the-graph` skill, so that the correction reaches everyone and not only this chat.
 
 ## Answer style
 
