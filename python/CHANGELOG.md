@@ -20,6 +20,22 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.17.0 (2026-12-23)
+
+### Chores
+
+- **contract**: Sync the contract from databay 722777528b3b
+  ([`16f10ca`](https://github.com/data-burst/databurst-clients/commit/16f10ca5eaae68b7f0bd928a7ef4f073ba7388aa))
+
+### Features
+
+- **cli**: Read the business graph's items whole, and how to write each kind
+  ([`6ba3cc9`](https://github.com/data-burst/databurst-clients/commit/6ba3cc9eb3aa5a75d91c9a89406f15010ba44bd5))
+
+- **plugins**: A skill for correcting what a business word or number means
+  ([`5b0fcbc`](https://github.com/data-burst/databurst-clients/commit/5b0fcbc9b0dc1be1362e15f492a15d44d9976268))
+
+
 ## v0.16.0 (2026-12-23)
 
 ### Chores
