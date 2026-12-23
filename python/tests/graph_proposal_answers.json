@@ -1,0 +1,907 @@
+{
+ "proposal": {
+  "id": "gp_7f3a",
+  "title": "Revenue leaves out gift cards",
+  "author": "u-sara",
+  "channel": "claude",
+  "state": "open",
+  "digest": "53b0643b9e179489cc1e82089b707dc0029f768dc0f70496ca0cdd2db740a426",
+  "headline": {
+   "kind": "metric_changed",
+   "lost": [],
+   "others": 0,
+   "metric": "revenue",
+   "name": "Revenue",
+   "currency": "USD",
+   "month": "2026-11",
+   "now": 41200,
+   "after": 40150,
+   "not_counted": 0
+  },
+  "item_count": 1,
+  "counted": {
+   "status": "done",
+   "live_version": 12,
+   "is_current": true,
+   "complete": true,
+   "figures_change": true
+  },
+  "change_kind": "definition",
+  "needs": [],
+  "overlaps": [],
+  "conflicts": 0,
+  "fits": true,
+  "build": null,
+  "still_live": null,
+  "undone_in": null,
+  "study_run_id": null,
+  "reverses": null,
+  "created_at": "2026-12-22T14:05:00Z",
+  "updated_at": "2026-12-22T14:05:00Z",
+  "sent_at": null,
+  "decided_by": null,
+  "decided_at": null,
+  "reason": null,
+  "can": [
+   "send",
+   "edit",
+   "withdraw"
+  ],
+  "data_hub": "public",
+  "live_version": 12,
+  "edit_digest": "a2a081b9973e090d022414637930ed995cb78e8677c4a7d8ba18b1df2e38d648",
+  "note": null,
+  "base_version": 12,
+  "sources": [
+   {
+    "kind": "person",
+    "items": [
+     "revenue"
+    ],
+    "words": "Gift cards are not revenue. We count them when they are used.",
+    "said_by": "u-sara"
+   }
+  ],
+  "items": [
+   {
+    "item": "revenue",
+    "kind": "metric",
+    "name": "Revenue",
+    "change": "changed",
+    "now": {
+     "id": "revenue",
+     "kind": "metric",
+     "name": "Revenue",
+     "description": "What customers paid.",
+     "words": [
+      "sales",
+      "net sales"
+     ],
+     "binding": {
+      "of": "order",
+      "type": "sum",
+      "sql": "amount - discount - refunds",
+      "filters": [],
+      "format": "currency",
+      "over_time": "flow"
+     }
+    },
+    "after": {
+     "id": "revenue",
+     "kind": "metric",
+     "name": "Revenue",
+     "description": "What customers paid.",
+     "words": [
+      "sales",
+      "net sales"
+     ],
+     "binding": {
+      "of": "order",
+      "type": "sum",
+      "sql": "amount - discount - refunds",
+      "filters": [
+       {
+        "column": "gift_card",
+        "op": "=",
+        "value": "false"
+       }
+      ],
+      "format": "currency",
+      "over_time": "flow"
+     }
+    },
+    "fields": [
+     {
+      "path": "binding.filters",
+      "change": "changed",
+      "before": [],
+      "after": [
+       {
+        "column": "gift_card",
+        "op": "=",
+        "value": "false"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "content": [
+   {
+    "id": "revenue",
+    "set": {
+     "binding.filters": [
+      {
+       "column": "gift_card",
+       "op": "=",
+       "value": "false"
+      }
+     ]
+    }
+   }
+  ],
+  "known_figures": [
+   {
+    "metric": "revenue",
+    "month": "2026-11",
+    "value": 40150,
+    "words": "Our books say 40,150 for November.",
+    "rounded_to": null,
+    "said_by": "u-sara",
+    "name": "Revenue",
+    "currency": "USD",
+    "after_count": false
+   }
+  ],
+  "conflict_fields": [],
+  "problems": [],
+  "readers": {
+   "who": "project",
+   "member": null,
+   "roles_reading": 5,
+   "roles_total": 5,
+   "roles_losing": [],
+   "tables": [],
+   "restricted_tables_named": []
+  },
+  "count": {
+   "id": "ct_19",
+   "status": "done",
+   "proposals": [
+    {
+     "id": "gp_7f3a",
+     "digest": "53b0643b9e179489cc1e82089b707dc0029f768dc0f70496ca0cdd2db740a426"
+    }
+   ],
+   "choices": [],
+   "live_version": 12,
+   "is_current": true,
+   "started_by": "u-sara",
+   "started_at": "2026-12-22T14:06:00Z",
+   "deadline_at": "2026-12-22T15:06:00Z",
+   "finished_at": "2026-12-22T14:08:00Z",
+   "expires_at": "2026-12-23T14:08:00Z",
+   "usual_seconds": 300,
+   "slot_taken_since": null,
+   "reach": {
+    "counted": 5,
+    "total": 5
+   },
+   "complete": true,
+   "builds": true,
+   "change_kind": "definition",
+   "metrics": [
+    {
+     "metric": "revenue",
+     "name": "Revenue",
+     "currency": "USD",
+     "change": "changed",
+     "months": [
+      {
+       "month": "2026-10",
+       "now": 39800,
+       "after": 38900
+      },
+      {
+       "month": "2026-11",
+       "now": 41200,
+       "after": 40150
+      }
+     ],
+     "now_not_counted": null,
+     "after_not_counted": null
+    }
+   ],
+   "records": [],
+   "records_not_counted": [],
+   "unchanged": [
+    "customers",
+    "orders"
+   ],
+   "left_out": [],
+   "known_figures": [
+    {
+     "proposal": "gp_7f3a",
+     "metric": "revenue",
+     "month": "2026-11",
+     "value": 40150,
+     "result": "matches",
+     "gives": 40150,
+     "difference": 0,
+     "difference_percent": 0
+    }
+   ],
+   "tables_moved": null,
+   "not_built": [],
+   "failure": null,
+   "largest_group": null,
+   "preview": null,
+   "hidden_parts": false
+  },
+  "author_count": null,
+  "expires_at": "2026-12-29T14:08:00Z",
+  "publishers": [
+   "u-mina",
+   "u-ali"
+  ],
+  "hidden_parts": false,
+  "member_names": {
+   "u-sara": "Sara",
+   "u-mina": "Mina K.",
+   "u-ali": "Ali"
+  }
+ },
+ "sent": {
+  "id": "gp_7f3a",
+  "title": "Revenue leaves out gift cards",
+  "author": "u-sara",
+  "channel": "claude",
+  "state": "sent",
+  "digest": "53b0643b9e179489cc1e82089b707dc0029f768dc0f70496ca0cdd2db740a426",
+  "headline": {
+   "kind": "metric_changed",
+   "lost": [],
+   "others": 0,
+   "metric": "revenue",
+   "name": "Revenue",
+   "currency": "USD",
+   "month": "2026-11",
+   "now": 41200,
+   "after": 40150,
+   "not_counted": 0
+  },
+  "item_count": 1,
+  "counted": {
+   "status": "done",
+   "live_version": 12,
+   "is_current": true,
+   "complete": true,
+   "figures_change": true
+  },
+  "change_kind": "definition",
+  "needs": [],
+  "overlaps": [],
+  "conflicts": 0,
+  "fits": true,
+  "build": null,
+  "still_live": null,
+  "undone_in": null,
+  "study_run_id": null,
+  "reverses": null,
+  "created_at": "2026-12-22T14:05:00Z",
+  "updated_at": "2026-12-22T14:05:00Z",
+  "sent_at": "2026-12-22T14:05:00Z",
+  "decided_by": null,
+  "decided_at": null,
+  "reason": null,
+  "can": [
+   "publish",
+   "dismiss"
+  ],
+  "data_hub": "public",
+  "live_version": 12,
+  "edit_digest": "4e79dd31522eabf099e095afb7d713de2751e8b1e9421af7ebf0d5835d0d647c",
+  "note": null,
+  "base_version": 12,
+  "sources": [
+   {
+    "kind": "person",
+    "items": [
+     "revenue"
+    ],
+    "words": "Gift cards are not revenue. We count them when they are used.",
+    "said_by": "u-sara"
+   }
+  ],
+  "items": [
+   {
+    "item": "revenue",
+    "kind": "metric",
+    "name": "Revenue",
+    "change": "changed",
+    "now": {
+     "id": "revenue",
+     "kind": "metric",
+     "name": "Revenue",
+     "description": "What customers paid.",
+     "words": [
+      "sales",
+      "net sales"
+     ],
+     "binding": {
+      "of": "order",
+      "type": "sum",
+      "sql": "amount - discount - refunds",
+      "filters": [],
+      "format": "currency",
+      "over_time": "flow"
+     }
+    },
+    "after": {
+     "id": "revenue",
+     "kind": "metric",
+     "name": "Revenue",
+     "description": "What customers paid.",
+     "words": [
+      "sales",
+      "net sales"
+     ],
+     "binding": {
+      "of": "order",
+      "type": "sum",
+      "sql": "amount - discount - refunds",
+      "filters": [
+       {
+        "column": "gift_card",
+        "op": "=",
+        "value": "false"
+       }
+      ],
+      "format": "currency",
+      "over_time": "flow"
+     }
+    },
+    "fields": [
+     {
+      "path": "binding.filters",
+      "change": "changed",
+      "before": [],
+      "after": [
+       {
+        "column": "gift_card",
+        "op": "=",
+        "value": "false"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "content": null,
+  "known_figures": [
+   {
+    "metric": "revenue",
+    "month": "2026-11",
+    "value": 40150,
+    "words": "Our books say 40,150 for November.",
+    "rounded_to": null,
+    "said_by": "u-sara",
+    "name": "Revenue",
+    "currency": "USD",
+    "after_count": false
+   }
+  ],
+  "conflict_fields": [],
+  "problems": [],
+  "readers": {
+   "who": "project",
+   "member": null,
+   "roles_reading": 5,
+   "roles_total": 5,
+   "roles_losing": [],
+   "tables": [],
+   "restricted_tables_named": []
+  },
+  "count": {
+   "id": "ct_19",
+   "status": "done",
+   "proposals": [
+    {
+     "id": "gp_7f3a",
+     "digest": "53b0643b9e179489cc1e82089b707dc0029f768dc0f70496ca0cdd2db740a426"
+    }
+   ],
+   "choices": [],
+   "live_version": 12,
+   "is_current": true,
+   "started_by": "u-mina",
+   "started_at": "2026-12-22T14:06:00Z",
+   "deadline_at": "2026-12-22T15:06:00Z",
+   "finished_at": "2026-12-22T14:08:00Z",
+   "expires_at": "2026-12-23T14:08:00Z",
+   "usual_seconds": 300,
+   "slot_taken_since": null,
+   "reach": {
+    "counted": 5,
+    "total": 5
+   },
+   "complete": true,
+   "builds": true,
+   "change_kind": "definition",
+   "metrics": [
+    {
+     "metric": "revenue",
+     "name": "Revenue",
+     "currency": "USD",
+     "change": "changed",
+     "months": [
+      {
+       "month": "2026-10",
+       "now": 39800,
+       "after": 38900
+      },
+      {
+       "month": "2026-11",
+       "now": 41200,
+       "after": 40150
+      }
+     ],
+     "now_not_counted": null,
+     "after_not_counted": null
+    }
+   ],
+   "records": [],
+   "records_not_counted": [],
+   "unchanged": [
+    "customers",
+    "orders"
+   ],
+   "left_out": [],
+   "known_figures": [
+    {
+     "proposal": "gp_7f3a",
+     "metric": "revenue",
+     "month": "2026-11",
+     "value": 40150,
+     "result": "matches",
+     "gives": 40150,
+     "difference": 0,
+     "difference_percent": 0
+    }
+   ],
+   "tables_moved": null,
+   "not_built": [],
+   "failure": null,
+   "largest_group": 0,
+   "preview": null,
+   "hidden_parts": false
+  },
+  "author_count": null,
+  "expires_at": null,
+  "publishers": [
+   "u-mina",
+   "u-ali"
+  ],
+  "hidden_parts": false,
+  "member_names": {
+   "u-sara": "Sara",
+   "u-mina": "Mina K.",
+   "u-ali": "Ali"
+  }
+ },
+ "conflicting": {
+  "id": "gp_7f3a",
+  "title": "Revenue leaves out gift cards",
+  "author": "u-sara",
+  "channel": "claude",
+  "state": "sent",
+  "digest": "53b0643b9e179489cc1e82089b707dc0029f768dc0f70496ca0cdd2db740a426",
+  "headline": {
+   "kind": "metric_changed",
+   "lost": [],
+   "others": 0,
+   "metric": "revenue",
+   "name": "Revenue",
+   "currency": "USD",
+   "month": "2026-11",
+   "now": 41200,
+   "after": 40300,
+   "not_counted": 0
+  },
+  "item_count": 1,
+  "counted": {
+   "status": "done",
+   "live_version": 13,
+   "is_current": true,
+   "complete": true,
+   "figures_change": true
+  },
+  "change_kind": "definition",
+  "needs": [],
+  "overlaps": [],
+  "conflicts": 2,
+  "fits": true,
+  "build": null,
+  "still_live": null,
+  "undone_in": null,
+  "study_run_id": null,
+  "reverses": null,
+  "created_at": "2026-12-22T14:05:00Z",
+  "updated_at": "2026-12-22T14:05:00Z",
+  "sent_at": "2026-12-22T14:05:00Z",
+  "decided_by": null,
+  "decided_at": null,
+  "reason": null,
+  "can": [
+   "choose",
+   "publish",
+   "dismiss"
+  ],
+  "data_hub": "public",
+  "live_version": 13,
+  "edit_digest": "aeb9f8b7357d814769dedd33cec1ad284d2eed566075b9dd192c7d7c9400a123",
+  "note": null,
+  "base_version": 12,
+  "sources": [
+   {
+    "kind": "person",
+    "items": [
+     "revenue"
+    ],
+    "words": "Gift cards are not revenue. We count them when they are used.",
+    "said_by": "u-sara"
+   }
+  ],
+  "items": [
+   {
+    "item": "revenue",
+    "kind": "metric",
+    "name": "Revenue",
+    "change": "changed",
+    "now": {
+     "id": "revenue",
+     "kind": "metric",
+     "name": "Revenue",
+     "description": "What customers paid, once an order is paid.",
+     "words": [
+      "sales",
+      "net sales"
+     ],
+     "binding": {
+      "of": "order",
+      "type": "sum",
+      "sql": "amount - discount - refunds",
+      "filters": [
+       {
+        "column": "status",
+        "op": "=",
+        "value": "paid"
+       }
+      ],
+      "format": "currency",
+      "over_time": "flow"
+     }
+    },
+    "after": {
+     "id": "revenue",
+     "kind": "metric",
+     "name": "Revenue",
+     "description": "What customers paid, once an order is paid.",
+     "words": [
+      "sales",
+      "net sales",
+      "net income"
+     ],
+     "binding": {
+      "of": "order",
+      "type": "sum",
+      "sql": "amount - discount - refunds",
+      "filters": [
+       {
+        "column": "gift_card",
+        "op": "=",
+        "value": "false"
+       }
+      ],
+      "format": "currency",
+      "over_time": "flow"
+     }
+    },
+    "fields": [
+     {
+      "path": "binding.filters",
+      "change": "changed",
+      "before": [
+       {
+        "column": "status",
+        "op": "=",
+        "value": "paid"
+       }
+      ],
+      "after": [
+       {
+        "column": "gift_card",
+        "op": "=",
+        "value": "false"
+       }
+      ]
+     },
+     {
+      "path": "description",
+      "change": "changed",
+      "before": "What customers paid, once an order is paid.",
+      "after": "What customers paid, without gift cards."
+     },
+     {
+      "path": "words",
+      "change": "added",
+      "before": null,
+      "after": "net income"
+     }
+    ]
+   }
+  ],
+  "content": null,
+  "known_figures": [],
+  "conflict_fields": [
+   {
+    "item": "revenue",
+    "kind": "metric",
+    "name": "Revenue",
+    "path": "binding.filters",
+    "found": [],
+    "live": [
+     {
+      "column": "status",
+      "op": "=",
+      "value": "paid"
+     }
+    ],
+    "yours": [
+     {
+      "column": "gift_card",
+      "op": "=",
+      "value": "false"
+     }
+    ],
+    "live_from": {
+     "version": 13,
+     "proposal": "Revenue counts paid orders",
+     "author": "u-lena",
+     "channel": "app"
+    },
+    "use": "proposal"
+   },
+   {
+    "item": "revenue",
+    "kind": "metric",
+    "name": "Revenue",
+    "path": "description",
+    "found": "What customers paid.",
+    "live": "What customers paid, once an order is paid.",
+    "yours": "What customers paid, without gift cards.",
+    "live_from": {
+     "version": 13,
+     "proposal": "Revenue counts paid orders",
+     "author": "u-lena",
+     "channel": "app"
+    },
+    "use": "live"
+   }
+  ],
+  "problems": [],
+  "readers": {
+   "who": "project",
+   "member": null,
+   "roles_reading": 5,
+   "roles_total": 5,
+   "roles_losing": [],
+   "tables": [],
+   "restricted_tables_named": []
+  },
+  "count": {
+   "id": "ct_31",
+   "status": "done",
+   "proposals": [
+    {
+     "id": "gp_7f3a",
+     "digest": "53b0643b9e179489cc1e82089b707dc0029f768dc0f70496ca0cdd2db740a426"
+    }
+   ],
+   "choices": [
+    {
+     "proposal": "gp_7f3a",
+     "item": "revenue",
+     "path": "binding.filters",
+     "use": "proposal"
+    },
+    {
+     "proposal": "gp_7f3a",
+     "item": "revenue",
+     "path": "description",
+     "use": "live"
+    }
+   ],
+   "live_version": 13,
+   "is_current": true,
+   "started_by": "u-mina",
+   "started_at": "2026-12-22T15:01:00Z",
+   "deadline_at": "2026-12-22T16:01:00Z",
+   "finished_at": "2026-12-22T15:03:00Z",
+   "expires_at": "2026-12-23T15:03:00Z",
+   "usual_seconds": 300,
+   "slot_taken_since": null,
+   "reach": {
+    "counted": 5,
+    "total": 5
+   },
+   "complete": true,
+   "builds": true,
+   "change_kind": "definition",
+   "metrics": [
+    {
+     "metric": "revenue",
+     "name": "Revenue",
+     "currency": "USD",
+     "change": "changed",
+     "months": [
+      {
+       "month": "2026-10",
+       "now": 39800,
+       "after": 39100
+      },
+      {
+       "month": "2026-11",
+       "now": 41200,
+       "after": 40300
+      }
+     ],
+     "now_not_counted": null,
+     "after_not_counted": null
+    }
+   ],
+   "records": [],
+   "records_not_counted": [],
+   "unchanged": [
+    "customers",
+    "orders"
+   ],
+   "left_out": [],
+   "known_figures": [],
+   "tables_moved": null,
+   "not_built": [],
+   "failure": null,
+   "largest_group": 0,
+   "preview": null,
+   "hidden_parts": false
+  },
+  "author_count": null,
+  "expires_at": null,
+  "publishers": [
+   "u-mina",
+   "u-ali"
+  ],
+  "hidden_parts": false,
+  "member_names": {
+   "u-sara": "Sara",
+   "u-lena": "Lena",
+   "u-mina": "Mina K.",
+   "u-ali": "Ali"
+  }
+ },
+ "count": {
+  "id": "ct_23",
+  "status": "done",
+  "proposals": [
+   {
+    "id": "gp_2c55",
+    "digest": "7a436f231a19b8378d4b58c27f2e54f87112b8e76ad6ad5ba97c449ea43af632"
+   },
+   {
+    "id": "gp_7f3a",
+    "digest": "53b0643b9e179489cc1e82089b707dc0029f768dc0f70496ca0cdd2db740a426"
+   },
+   {
+    "id": "gp_90be",
+    "digest": "41237509069958cbaf81f83a0b6c3fb0292c695087d5cf4f1d5e8feb742be474"
+   }
+  ],
+  "choices": [],
+  "live_version": 12,
+  "is_current": true,
+  "started_by": "u-mina",
+  "started_at": "2026-12-22T14:11:00Z",
+  "deadline_at": "2026-12-22T15:11:00Z",
+  "finished_at": "2026-12-22T14:14:00Z",
+  "expires_at": "2026-12-23T14:14:00Z",
+  "usual_seconds": 300,
+  "slot_taken_since": null,
+  "reach": {
+   "counted": 5,
+   "total": 5
+  },
+  "complete": true,
+  "builds": true,
+  "change_kind": "definition",
+  "metrics": [
+   {
+    "metric": "revenue",
+    "name": "Revenue",
+    "currency": "USD",
+    "change": "changed",
+    "months": [
+     {
+      "month": "2026-10",
+      "now": 39800,
+      "after": 38900
+     },
+     {
+      "month": "2026-11",
+      "now": 41200,
+      "after": 40150
+     }
+    ],
+    "now_not_counted": null,
+    "after_not_counted": null
+   }
+  ],
+  "records": [
+   {
+    "item": "wholesale_buyers",
+    "name": "wholesale buyers",
+    "figure": "records",
+    "now": null,
+    "after": 212
+   }
+  ],
+  "records_not_counted": [],
+  "unchanged": [
+   "customers",
+   "orders"
+  ],
+  "left_out": [],
+  "known_figures": [],
+  "tables_moved": null,
+  "not_built": [],
+  "failure": null,
+  "largest_group": 0,
+  "preview": null,
+  "hidden_parts": false
+ },
+ "count_elsewhere": {
+  "id": null,
+  "status": "needed",
+  "proposals": [
+   {
+    "id": "gp_7f3a",
+    "digest": "53b0643b9e179489cc1e82089b707dc0029f768dc0f70496ca0cdd2db740a426"
+   }
+  ],
+  "choices": [],
+  "live_version": null,
+  "is_current": false,
+  "started_by": null,
+  "started_at": null,
+  "deadline_at": null,
+  "finished_at": null,
+  "expires_at": null,
+  "usual_seconds": null,
+  "slot_taken_since": "2026-12-22T14:18:00Z",
+  "reach": null,
+  "complete": false,
+  "builds": null,
+  "change_kind": null,
+  "metrics": [],
+  "records": [],
+  "records_not_counted": [],
+  "unchanged": [],
+  "left_out": [],
+  "known_figures": [],
+  "tables_moved": null,
+  "not_built": [],
+  "failure": null,
+  "largest_group": null,
+  "preview": null,
+  "hidden_parts": false
+ }
+}

@@ -1,7 +1,16 @@
 """
-The business graph builder: a program writes a project's draft graph with the generated classes.
+The business graph builder: a program changes a project's business graph with the generated classes.
 
-::
+How a builder is opened says what ``save`` writes. ``GraphBuilder.propose`` opens the live graph, or a proposal on
+it, and ``save`` makes a proposal, or replaces that one; nothing goes live until it is published::
+
+    g = GraphBuilder.propose(client)                 # the live graph, as you may read it
+    revenue = g.get_node("revenue")
+    revenue.words = [*(revenue.words or []), "turnover"]
+    saved = g.save(title="Turnover means revenue", sources=[{"kind": "person", "words": "We call it turnover"}])
+    client.graph_proposal.count(proposals=[{"id": saved.id, "digest": saved.digest}], wait=True)
+
+``GraphBuilder.pull`` opens the draft, and ``save`` writes the draft::
 
     g = GraphBuilder.pull(client)                    # the draft as you read it, at its revision
     users = g.get_entity("person").mappings["map_users"]
@@ -38,6 +47,7 @@ from databurst_cli.errors import (
     api_error,
 )
 from databurst_cli.graph_document import document_problems
+from databurst_cli.graph_proposals import replacement, sourced
 from databurst_cli.models.graph import (
     CandidatesPreview,
     GraphDocument,
@@ -70,13 +80,14 @@ from databurst_cli.models.shared import (
 from databurst_cli.operation import Response
 from databurst_cli.operations import graph as graph_ops
 from databurst_cli.operations import graph_preview as graph_preview_ops
-from databurst_cli.resource import call_values
+from databurst_cli.resource import call_values, wire_value
 from databurst_cli.version import CLIENT_VERSION
 
 if TYPE_CHECKING:
     from datetime import date, datetime
 
     from databurst_cli.models.graph import GraphDraftOut, GraphValidationOut
+    from databurst_cli.models.graph_proposal import GraphProposalSavedOut
     from databurst_cli.models.shared import (
         GraphCardinality,
         GraphCast,
@@ -100,6 +111,7 @@ if TYPE_CHECKING:
         MeasureType,
         MetricFormat,
     )
+    from databurst_cli.operation import Operation
     from databurst_cli.resources.graph_preview import GraphPreviewResource
     from databurst_cli.sdk import Databurst
 
@@ -118,6 +130,7 @@ Node = (
 
 # The pull reads the draft as JSON, so what the generated classes would drop or coerce is found before it parses.
 _RAW_PULL = dataclasses.replace(graph_ops.GRAPH_PULL, response=Response(kind="json", model=None, shape="object"))
+_RAW_FILE = dataclasses.replace(graph_ops.GRAPH_FILE, response=Response(kind="json", model=None, shape="object"))
 
 
 class HasId(Protocol):
@@ -327,21 +340,7 @@ class GraphBuilder:
         problems = document_problems(document, GraphDocument)
         if not isinstance(raw.get("data_hub"), str):
             problems.append("data_hub: missing")
-        if problems:
-            raise DataburstResponseInvalid(
-                f"The draft holds what this client does not know: {'; '.join(problems)}. Nothing was changed; "
-                "upgrade databurst-cli before writing this graph.",
-                details={"operation": _RAW_PULL.operation_id, "problems": problems},
-            )
-        try:
-            parsed = GraphDocument.model_validate(document)
-        except ValidationError as exc:
-            first = exc.errors(include_input=False, include_url=False)[0]
-            where = ".".join(str(part) for part in first["loc"])
-            raise DataburstResponseInvalid(
-                f"The draft does not fit this client's graph classes at {where} ({first['type']})",
-                details={"operation": _RAW_PULL.operation_id, "field": where, "error": first["type"]},
-            ) from None
+        parsed = _parsed(document, problems, _RAW_PULL, "The draft")
         return cls(
             client,
             revision=parsed.revision,
@@ -350,6 +349,13 @@ class GraphBuilder:
             nodes=parsed.nodes,
             edges=parsed.edges,
         )
+
+    @staticmethod
+    def propose(
+        client: Databurst, *, proposal: str | None = None, project: str | None = None, data_hub: str | None = None
+    ) -> ProposalBuilder:
+        """The live graph as the caller reads it, or with ``proposal`` on it; ``save`` makes or replaces a proposal."""
+        return ProposalBuilder.open(client, proposal=proposal, project=project, data_hub=data_hub)
 
     def get_node(self, id: str) -> Node:
         """The node held under ``id``, as its generated class: set its fields to change it."""
@@ -813,6 +819,138 @@ class GraphBuilder:
         if self._client is None:
             raise DataburstUsageError("this builder has no client: build it with GraphBuilder.pull(client)")
         return self._client
+
+
+def _draft_only(method: str) -> Any:  # noqa: ANN401 — stands in for a method of any signature
+    def refuse(*_: Any, **__: Any) -> None:  # noqa: ANN401
+        raise DataburstUsageError(
+            f"{method}() is for a builder of the draft (GraphBuilder.pull). A proposal is checked whole by save(), "
+            "and counted once it is saved: client.graph_proposal.count(proposals=[...], wait=True)"
+        )
+
+    return refuse
+
+
+class ProposalBuilder(GraphBuilder):
+    """
+    The live graph, or a proposal on it, held in memory: ``save`` makes a proposal, or replaces the one it opened.
+
+    It has the operators of ``GraphBuilder``. An item the program did not change is sent back as it was read, so only
+    what it changed is proposed; what somebody published since is neither undone nor dropped.
+    """
+
+    def __init__(
+        self,
+        client: Databurst | None,
+        *,
+        file: dict[str, Any],
+        project: str | None,
+        opened: dict[str, Any] | None = None,
+    ) -> None:
+        document = file["document"]
+        read = _parsed(document, document_problems(document | {"revision": 0}, GraphDocument), _RAW_FILE, "The graph")
+        super().__init__(
+            client, revision=0, project=project, data_hub=file["data_hub"], nodes=read.nodes, edges=read.edges
+        )
+        #: The live version it was read at; ``None`` when none is live.
+        self.version: int | None = file["version"]
+        #: The proposal it was opened on; ``None`` for the live graph alone.
+        self.proposal: str | None = file["proposal"]
+        self._token: str = file["token"]
+        #: The proposal's title, sources and digest as they were read with the file.
+        self._opened = opened
+        self._as_read = {item["id"]: item for item in [*document["nodes"], *document["edges"]]}
+
+    @classmethod
+    def open(
+        cls, client: Databurst, *, proposal: str | None, project: str | None, data_hub: str | None
+    ) -> ProposalBuilder:
+        # Before the file: a change between the two reads makes the digest old, and the save is refused.
+        opened = None
+        if proposal is not None:
+            where = {} if data_hub is None else {"data_hub": data_hub}
+            opened = wire_value(client.graph_proposal.get(proposal_id=proposal, project=project, **where))
+        arguments = {"proposal": proposal, "data_hub": data_hub}
+        values = call_values(_RAW_FILE, arguments, project=project, idempotency_key=None)
+        result = client.graph._session.call(_RAW_FILE, values)  # noqa: SLF001 — the file's JSON, before it parses
+        return cls(client, file=result.raw, project=result.project, opened=opened)
+
+    def document(self) -> dict[str, Any]:  # type: ignore[override]
+        """The whole graph as a save sends it: the items as they were read, with the program's changes."""
+        return {
+            "schema_version": SCHEMA_VERSION,
+            "nodes": [self._sent(node) for node in self._nodes.values()],
+            "edges": [self._sent(edge) for edge in self._edges.values()],
+        }
+
+    def _sent(self, item: Node | GraphStatement) -> dict[str, Any]:
+        now = _dump(item)
+        return self._as_read[item.id] if self._read.get(item.id) == now else now
+
+    def save(  # type: ignore[override]
+        self,
+        *,
+        title: str | None = None,
+        sources: list[Any] | None = None,
+        note: str | None = None,
+        known_figures: list[Any] | None = None,
+    ) -> GraphProposalSavedOut:
+        """
+        Save what the program changed as a proposal, open until it is sent; ``graph_invalid`` lists every problem.
+
+        A new one needs its ``title`` and ``sources``: a source without ``items`` is the source of every changed item.
+        On a builder opened on a proposal the save replaces its content, and what is not passed stays as it is.
+        """
+        self.writable()
+        given = _given(title=title, sources=sources and [sourced(wire_value(each)) for each in sources], note=note)
+        given |= _given(known_figures=known_figures)
+        proposals = self._client_or_refuse().graph_proposal
+        where = {"project": self.project, "data_hub": self.data_hub}
+        file = {"token": self._token, "document": self.document()}
+        if self._opened is None:
+            if not title or not sources:
+                raise DataburstUsageError("a new proposal needs a title and sources: say what changes, and who said so")
+            saved = proposals.save(file=file, **given, **where)
+        else:
+            saved = proposals.replace(
+                proposal_id=self._opened["id"], file=file, **replacement(self._opened, given), **where
+            )
+        self._saved = True
+        self.proposal = saved.id
+        return saved
+
+    def writable(self) -> None:
+        if self._saved:
+            raise DataburstUsageError(
+                f"this builder saved proposal {self.proposal}: to change it, open it with "
+                f"GraphBuilder.propose(client, proposal={self.proposal!r})"
+            )
+
+    validate = _draft_only("validate")
+    preview = _draft_only("preview")
+    start_preview = _draft_only("start_preview")
+    collect_preview = _draft_only("collect_preview")
+    state = _draft_only("state")
+    restore = _draft_only("restore")
+
+
+def _parsed(document: dict[str, Any], problems: list[str], op: Operation, what: str) -> GraphDocument:
+    """``document`` as the generated classes, or ``response_invalid`` naming what they do not know."""
+    if problems:
+        raise DataburstResponseInvalid(
+            f"{what} holds what this client does not know: {'; '.join(problems)}. Nothing was changed; "
+            "upgrade databurst-cli before writing this graph.",
+            details={"operation": op.operation_id, "problems": problems},
+        )
+    try:
+        return GraphDocument.model_validate({"revision": 0, **document})
+    except ValidationError as exc:
+        first = exc.errors(include_input=False, include_url=False)[0]
+        where = ".".join(str(part) for part in first["loc"])
+        raise DataburstResponseInvalid(
+            f"{what} does not fit this client's graph classes at {where} ({first['type']})",
+            details={"operation": op.operation_id, "field": where, "error": first["type"]},
+        ) from None
 
 
 def _dump(item: BaseModel) -> dict[str, Any]:

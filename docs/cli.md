@@ -62,8 +62,57 @@ whoever runs the server can end the session from the identity provider's list of
 
 ## Writing the business graph with the SDK
 
-`databurst_cli.graph_builder.GraphBuilder` writes a project's draft business graph from a program. It reads
-the draft, the program adds items and changes the ones it holds, and three server calls check and write it:
+`databurst_cli.graph_builder.GraphBuilder` changes a project's business graph from a program. How you open a builder
+says what its `save()` writes:
+
+| Opened with | Holds | `save()` writes | and answers |
+|---|---|---|---|
+| `GraphBuilder.propose(client)` | the live graph | a new proposal | `GraphProposalSavedOut` |
+| `GraphBuilder.propose(client, proposal="<id>")` | the live graph with that proposal on it | that proposal again | `GraphProposalSavedOut` |
+| `GraphBuilder.pull(client)` | the draft | the draft | `GraphDraftOut` |
+
+### A proposal
+
+```python
+from databurst_cli import Databurst
+from databurst_cli.graph_builder import GraphBuilder
+from databurst_cli.models.shared import GraphTable
+
+with Databurst.from_profile() as client:
+    g = GraphBuilder.propose(client)
+    revenue = g.get_node("revenue")                                      # change an item the graph holds
+    revenue.words = [*(revenue.words or []), "turnover"]                 # add to its words; a new list replaces them
+    stores = g.entity("store", name="store")                             # add one
+    stores.mapping("map_stores", table=GraphTable(kind="landed", name="stores"), key=["id"])
+    saved = g.save(title="Turnover, and our stores", sources=[{"kind": "person", "words": "We call it turnover"}])
+    print(saved.id, saved.dropped)        # dropped: everything the change takes away
+
+    ref = {"id": saved.id, "digest": saved.digest}
+    counted = client.graph_proposal.count(proposals=[ref], wait=True).wait.status
+    print(counted["complete"], counted["metrics"])
+    client.graph_proposal.send(proposal_id=saved.id, digest=saved.digest)  # once the person agrees
+```
+
+- To change an existing graph, open it, set the fields of the items it holds (`get_node`, `get_entity`,
+  `get_statement`), add new ones, and save. An item the program leaves alone is sent back as it was read, so only what it
+  changed is proposed, and what others published since is neither dropped nor undone.
+- A new graph is the same: with nothing live the builder holds the bare `person` entity, and the program adds the rest.
+- A new proposal needs a `title` and `sources`. A source without `items` is the source of every changed item; one that
+  names an item the save does not change is refused.
+- Opened on a proposal, `save()` replaces it: a `title`, `note`, `sources` or `known_figures` that is not passed stays
+  as it is. It is refused with `graph_proposal_changed` when the proposal changed since it was opened, and with
+  `graph_proposal_parts_hidden` when it holds parts you can't see and you pass no `sources` and `known_figures`.
+- `save()` checks the whole graph on the server: `graph_invalid` lists every problem in `details["errors"]`, and nothing
+  is stored. `validate`, `preview`, `state` and `restore` are the draft's, and are refused here by name.
+- After `save()` the builder is spent: open it again with the proposal's id to change more.
+- `client.graph_proposal` has every other step: `count`, `send`, `withdraw`, `dismiss`, `split`, `publish`, `undo`, and
+  `save` and `replace` with edits by field in place of a builder. `publish` takes exactly the `proposals` a finished
+  count lists, and its `count_id`.
+
+### The draft
+
+A builder opened with `GraphBuilder.pull` reads the draft, the program adds items and changes the ones it holds, and
+three server calls check and write it:
 
 ```python
 from databurst_cli import Databurst

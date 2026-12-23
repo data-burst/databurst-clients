@@ -98,6 +98,18 @@ LOCAL_CODES: dict[str, LocalCode] = {
         "Nothing was sent. Fix each path the message names in the graph file; "
         f"a field a newer server added needs a newer {CLI_COMMAND}.",
     ),
+    "graph_file_not_draft": LocalCode(
+        2,
+        "do_first",
+        "none",
+        f"Save the file with {CLI_COMMAND} graph-proposal save. The draft was not touched.",
+    ),
+    "graph_proposal_parts_hidden": LocalCode(
+        1,
+        "ask_human",
+        "none",
+        "Ask an admin for access to the tables behind it, or take the proposal back and make a new one.",
+    ),
     "cancelled": LocalCode(1, "ask_human", "none", "Nothing was changed. Run the command again and answer y."),
     "feature_disabled": LocalCode(
         1,

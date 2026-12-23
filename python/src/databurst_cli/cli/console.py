@@ -111,6 +111,8 @@ class Console:
             self.stderr.flush()
             return
         self.stderr.write(f"error: {body['code']}: {body['message']}\n")
+        for line in _listed(body.get("details") or {}):
+            self.stderr.write(f"  {line}\n")
         if body.get("hint"):
             self.stderr.write(f"hint: {body['hint']}\n")
         if body.get("next") and self._noticed.get("next") != body["next"]:
@@ -119,3 +121,22 @@ class Console:
         if trace_id and (body.get("status") or 0) >= 500:  # noqa: PLR2004
             self.stderr.write(f"trace_id: {trace_id}\n")
         self.stderr.flush()
+
+
+def _listed(details: dict[str, Any]) -> list[str]:
+    """What a refusal lists, a line each: every problem with its fix, and each conflict's two values."""
+    lines = []
+    for each in details.get("errors") or []:
+        if isinstance(each, dict) and "reason" in each:
+            where = " ".join(str(each[key]) for key in ("item", "path") if each.get(key))
+            fix = f" ({each['fix']})" if each.get("fix") else ""
+            lines.append(f"{where}: {each['reason']}{fix}" if where else f"{each['reason']}{fix}")
+    for each in details.get("conflicts") or []:
+        lines += conflict_lines(each)
+    return lines
+
+
+def conflict_lines(conflict: dict[str, Any]) -> list[str]:
+    where = " ".join(str(conflict[key]) for key in ("proposal", "item", "path") if conflict.get(key))
+    said = {side: json.dumps(conflict.get(side), ensure_ascii=False) for side in ("yours", "live")}
+    return [f"{where}:", f"  yours: {said['yours']}", f"  live:  {said['live']}"]

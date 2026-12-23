@@ -27,7 +27,7 @@ from databurst_cli.errors import (
     DataburstUsageError,
     DataburstWaitError,
 )
-from databurst_cli.invoke import CallValues, Session, resolve_project
+from databurst_cli.invoke import CallValues, Result, Session, resolve_project
 from databurst_cli.settings import CLI_COMMAND
 from databurst_cli.transport import Transport
 
@@ -301,21 +301,38 @@ def run(ctx: click.Context, op: Operation, variant: str | None, flags: list[Flag
             envelope["project"] = result.project
         if call.idempotency_key is not None:
             envelope["idempotency_key"] = call.idempotency_key
-        wait = op.wait
-        bound = waits.bind(wait, result.raw, result.path) if wait is not None else None
-        if wait is not None and values.get("wait"):
-            if bound is None:
-                envelope["wait"] = waits.not_started(wait).to_dict()
-                emit(console, envelope, op.columns, op.response.rows)
-                return
-            resume = _resume_command(wait, bound, values.get("timeout"), explicit_profile, project)
-            _wait(session, wait, bound, values.get("timeout"), project, console, envelope, op, resume, state)
-            return
-        if wait is not None and bound is not None:
-            envelope["next"] = _resume_command(wait, bound, None, explicit_profile, project)
-        emit(console, envelope, op.columns, op.response.rows)
+        answer_or_wait(op, result, envelope, session, console, values, state)
     finally:
         session.transport.close()
+
+
+def answer_or_wait(
+    op: Operation,
+    result: Result,
+    envelope: dict[str, Any],
+    session: Session,
+    console: Console,
+    values: dict[str, Any],
+    state: dict[str, Any],
+) -> None:
+    """Print ``op``'s answer with the command that waits on what it started, or with ``--wait`` wait for it first."""
+    from databurst_cli.cli.graph_proposal import BRIEF_OPERATIONS, brief  # noqa: PLC0415 — it imports this module
+
+    if op.operation_id in BRIEF_OPERATIONS:
+        envelope["result"] = brief(result.raw)
+    wait, project, explicit_profile = op.wait, result.project, values.get("profile")
+    bound = waits.bind(wait, result.raw, result.path) if wait is not None else None
+    if wait is not None and values.get("wait"):
+        if bound is None:
+            envelope["wait"] = waits.not_started(wait).to_dict()
+            emit(console, envelope, op.columns, op.response.rows)
+            return
+        resume = _resume_command(wait, bound, values.get("timeout"), explicit_profile, project)
+        _wait(session, wait, bound, values.get("timeout"), project, console, envelope, op, resume, state)
+        return
+    if wait is not None and bound is not None:
+        envelope["next"] = _resume_command(wait, bound, None, explicit_profile, project)
+    emit(console, envelope, op.columns, op.response.rows)
 
 
 def _wait(
@@ -355,13 +372,14 @@ def report_wait(
     state: dict[str, Any],
     *,
     from_status: bool = False,
-    then: Callable[[waits.WaitOutcome], str] | None = None,
+    then: Callable[[waits.WaitOutcome], str | None] | None = None,
 ) -> None:
     """
     Run ``poll``, reporting each state on stderr, then print the envelope, also when the wait does not succeed.
 
     A wait that can still end well (out of time, a transient failure, an interrupt) carries ``next``,
-    the command that resumes it without starting anything again. ``then`` names ``next`` after a success.
+    the command that resumes it without starting anything again. ``then`` names ``next`` after a
+    success, or ``None`` when no command follows.
     """
     state["next"] = resume
 
@@ -396,8 +414,9 @@ def report_wait(
         print_answer()
         raise
     record(outcome)
-    if then is not None:
-        envelope["next"] = then(outcome)
+    following = then(outcome) if then is not None else None
+    if following is not None:
+        envelope["next"] = following
     emit(console, envelope, columns, rows)
 
 
@@ -414,6 +433,9 @@ def _run_resume(
     """``--wait`` on a status command: poll it as the wait that started it would; the result is its last answer."""
     assert op.resumes is not None
     bound = {**{k: str(v) for k, v in call.path.items()}, **{k: str(v) for k, v in call.query.items()}}
+    location = op.project_location
+    if location is not None and location[0] == "path" and project is not None:
+        bound[location[1]] = project
     resume = _resume_command(op.resumes, bound, values.get("timeout"), profile, project)
     envelope: dict[str, Any] = {"result": None}
     if project is not None:

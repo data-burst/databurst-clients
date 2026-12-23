@@ -22,6 +22,8 @@ def _project(project_id: str, name: str, status: str = "active") -> dict:
         "name": name,
         "access": "restricted",
         "capabilities": CAPS,
+        "graph_agent_limit": "propose",
+        "graph_default_level": "propose",
         "is_general": False,
         "new_columns_default": "add",
         "revision": 1,

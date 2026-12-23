@@ -11041,10 +11041,10 @@ Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 | `GET /api/semantic/projects/{project_id}/graph/file` | `databurst graph pull` |
 | `GET /api/semantic/projects/{project_id}/graph/lookup` | `databurst graph lookup` |
 | `POST /api/semantic/projects/{project_id}/graph/study` | `databurst graph study` |
-| `POST /api/semantic/projects/{project_id}/graph/proposals` | `databurst graph-proposal save` (not in this CLI version) |
-| `POST /api/semantic/projects/{project_id}/graph/proposals/count` | `databurst graph-proposal count` (not in this CLI version) |
-| `POST /api/semantic/projects/{project_id}/graph/proposals/publish` | `databurst graph-proposal publish` (not in this CLI version) |
-| `PUT /api/semantic/projects/{project_id}/graph/proposals/{proposal_id}` | `databurst graph-proposal save` (not in this CLI version) |
+| `POST /api/semantic/projects/{project_id}/graph/proposals` | `databurst graph-proposal save` |
+| `POST /api/semantic/projects/{project_id}/graph/proposals/count` | `databurst graph-proposal count` |
+| `POST /api/semantic/projects/{project_id}/graph/proposals/publish` | `databurst graph-proposal publish` |
+| `PUT /api/semantic/projects/{project_id}/graph/proposals/{proposal_id}` | `databurst graph-proposal save` |
 | `POST /api/semantic/projects/{project_id}/metrics/query` | `databurst metrics query` |
 | `GET /api/semantic/projects/{project_id}/metrics/{metric}` | `databurst metrics describe` |
 | `PUT /api/auth/me/active-org` | `databurst org switch` |
@@ -11057,10 +11057,13 @@ Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 | Command | What it does |
 |---|---|
 | `databurst graph lookup` | Look up what a business word means |
-| `databurst graph pull` | Write the draft business graph to a YAML file |
-| `databurst graph push` | Store a graph file as the draft |
+| `databurst graph pull` | Write the live business graph, or a proposal, to a YAML file |
+| `databurst graph push` | Store a draft's file as the draft |
 | `databurst graph study` | Start the business graph study and follow it |
-| `databurst graph validate` | Check a graph file, storing nothing |
+| `databurst graph validate` | Check a draft's file, storing nothing |
+| `databurst graph-proposal count` | Count what proposals would change, and wait for the figures |
+| `databurst graph-proposal publish` | Publish the proposals of a finished count as a new version |
+| `databurst graph-proposal save` | Save a changed graph file as a proposal, or as the one it was pulled with |
 | `databurst login` | Sign in and save a profile |
 | `databurst logout` | Sign out: revoke and delete the profile's credential |
 | `databurst metrics describe` | Describe one metric you can query |

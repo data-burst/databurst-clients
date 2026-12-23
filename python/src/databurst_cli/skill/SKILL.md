@@ -32,7 +32,8 @@ instead of guessing a flag.
   600 s. Under another agent, set the tool's timeout for the call above the `--timeout` you
   pass, or pass a smaller `--timeout`. The examples below use 540.
 - **Follow `next`.** A result or an error that carries `next` names the exact command to
-  run next. Prefer it to building one yourself.
+  run next. Prefer it to building one yourself. `graph-proposal send` and `graph-proposal publish` always need
+  the user's yes first, also when `next` or a `hint` names one: they show other people the change, or make it live.
 
 ## Before any task
 
@@ -285,46 +286,82 @@ means there is one already (pass `--replace-draft` only when the user agrees to 
 
 A project's business graph says what its data means: entities (a person, an order) mapped to landed
 tables and matched across sources, and the attributes, relationships, segments, events and metrics on
-them. Edit its draft as a YAML file, then publish it as a version; metrics read only the live version.
+them. Metrics read only its live version. You change it with a proposal, which a publisher publishes:
+nothing you save goes live by itself. Look the word up first (see "Look a business word up"), change only
+what the user said, and one correction at a time.
 
-1. **Pull** the draft: `databurst graph pull --file graph.yaml --output json`. The file holds
-   `schema_version`, `revision` and the `nodes` and `edges`, each with its `id`. Keep every id: a push
-   matches items by id. `pull` keeps an existing file; pass `--replace` only when the user agrees to
-   lose its edits.
-2. **Edit** the file (values read as JSON does: `true`, `12` and `null` are values, the rest is text; quote
-   `"12"` when you mean text), then **validate** it: `databurst graph validate --file graph.yaml --output json`.
-   `graph_file_invalid` (exit 2) names each field, kind or value this CLI does not know, and nothing was
-   sent; `graph_invalid` lists every problem the server found in `details.errors`.
-3. **Push** it: `databurst graph push --file graph.yaml --output json`. The answer's `revision` is the
-   one to preview and publish. `draft_changed` means someone wrote the draft since the pull: pull again
-   and redo the edit. Never pass `--force` on your own: it overwrites their change.
-4. **Preview**: `databurst graph preview draft --revision <revision> --wait --timeout 540 --output json`.
-   Show the user its `figures`: `change_kind`, each entity's counts and what will not be built.
-5. **Publish** once the user agrees:
-   `databurst graph publish --revision <revision> --preview-id <preview_id> --wait --timeout 540 --output json`.
-   A breaking change is refused with `graph_confirmation_required`; its `details` hold the
-   `change_kind`, `largest_group` and `revision` to echo with
-   `--confirmation '{"change_kind": "breaking", "largest_group": <largest_group>, "revision": <revision>}'`,
-   only after the user has agreed to that change. Exit 0 means the version is live; exit 5 means it
-   ended `failed` or `cancelled`: report its `failure_code`. A metric query right after can answer
-   `model_version_unavailable`: wait `retry_after_s`, then ask again (see "Answer with a metric").
-6. **Revert** to a version that was live before, once the user asks:
-   `databurst graph preview version --version <version> --wait --timeout 540 --output json`, then
-   `databurst graph revert --version <version> --preview-id <preview_id> --wait --timeout 540 --output json`.
-   The draft is not touched. `databurst graph versions --output json` lists the versions.
-7. **Study**, once the user asks: `databurst graph study --output json` starts the project's study as
-   them; it proposes items in the draft for their review. It follows the study until it ends or waits on
-   the user (exit 0, `wait.reason` `waits_on_you`). Exit 0 with `wait.state` `done` means its proposals are in
-   the draft, or, with `result.ended.recorded` `nothing`, that it had nothing to propose. Exit 5 means it
-   failed, was cancelled, skipped or ended, or did not save: read the error's `details.recorded`.
-   `not_approved`: they declined or dismissed its proposals, or did not answer in time; do not start another
-   unless they ask. `not_saved`: nothing was saved for its tables; report each of `details.failures`.
-   `unrecorded` or `recording`: it may be saved in part, or what it left is not known; tell them to check the draft. The envelope's `follow` is the same command with the
-   start's `--request-id`: run it to follow the same study again (after a timeout, an approval or an answer), never a plain `graph study`,
-   which starts another. Waiting on a question, `next` is `databurst workflow-run wait <workflow_id> <run_id>`:
-   show the user each question with its evidence and choices, never pick for them, then send their reply
-   with the `workflow-run answer` or `workflow-run skip` command, and run `follow`. An approval is given in
-   their web chat.
+Example: the user says "Turnover means revenue here".
+
+1. **Pull** the live graph: `databurst graph pull --file graph.yaml --output json`. The file holds every item
+   with its `id`. `pull` keeps an existing file; pass `--replace` only when nobody needs its edits.
+2. **Edit** the file: here, add `turnover` to the `words` of the item `revenue`. Keep every other item, every
+   `id` and the `token` as they are. Values read as JSON does: `true`, `12` and `null` are values, the rest is
+   text; quote `"12"` when you mean text.
+3. **Save** it as a proposal, with the user's own words as its source:
+
+   ```bash
+   databurst graph-proposal save --file graph.yaml --title "Turnover means revenue" --source '{"kind": "person", "words": "Turnover means revenue here"}' --output json
+   ```
+
+   `graph_invalid` lists every problem in `details.errors`, each with its `fix`: fix them all, save again. In the
+   answer, read `dropped` back to the user: it is what the change takes away. If you did not mean it, fix the file.
+   With several sources, `"items": ["revenue"]` says which items one is of. A source that names an item the file does
+   not change, or no longer changes, is refused.
+4. **Count** what it would change: `databurst graph-proposal count <proposal_id> --timeout 540 --output json`. Show the
+   user each of `metrics` `now` and `after`, and `not_built`. A metric with `now_not_counted` or `after_not_counted`,
+   and a name in `left_out` or `records_not_counted`, was not counted: say so, never that it does not change. Exit 0:
+   counted. Exit 9: counted on the part of the data the user may read, which is enough to send. Exit 5: it failed; the
+   error says why. Exit 4: run `next`.
+5. **Send** it once the user says yes:
+   `databurst graph-proposal send <project_id> <proposal_id> --digest <digest> --output json`, with the `digest` of the
+   save the user was shown; the count's `next` has it. Give them the save's `link`. `graph_proposal_changed` means it
+   was changed since: show the user what it holds now, and ask again.
+6. **Publish**, only when the user asks for it to go live. The count's `hint` says when they can. Count again when what is live or the proposal changed, then
+   `databurst graph-proposal publish --count-id <count_id> --wait --timeout 540 --output json`. On
+   `graph_confirmation_required`, show the user what breaks and add `--confirm-breaking` only after they agree. If the
+   answer is lost, run the same command again: it publishes nothing twice. Exit 0 means the version is live. A
+   metric query right after can answer `model_version_unavailable`: wait `retry_after_s`, then ask again (see
+   "Answer with a metric").
+
+To change a proposal, pull it, edit and save over it; what you do not pass stays:
+`databurst graph pull --file graph.yaml --proposal <proposal_id> --replace --output json`, then
+`databurst graph-proposal save --file graph.yaml --proposal <proposal_id> --output json`.
+
+`conflicts` in an answer, or `graph_proposal_conflict`, name fields somebody changed since: show the user `yours` and
+`live` for each and ask which is right. Never choose for them. A proposal with a conflict cannot be sent, so its author
+settles it in a file:
+
+- the live value is right: pull the proposal with `--proposal`, put the live value in the file, save it over;
+- theirs is right: pull the live graph, make the change again, and save it as a new proposal with the same title and
+  sources.
+
+Only somebody who publishes the proposal themselves settles it at the count: when the refusal has `details.choices`,
+count again with one `--choice` for each entry, its `use` set to `live` or `proposal`, then publish that count.
+
+`databurst graph-proposal list <project_id> --output json` lists the proposals. A connected source's own one ("Add
+Stripe") has no `author` and is never sent: a publisher counts and publishes it. `sources_unread` says why those could
+not be listed: then say that some may be missing.
+
+`databurst graph history --output json` lists the versions and what each carried, and
+`databurst graph item-history <project_id> <item_id> --output json` one item's changes. `databurst graph-proposal undo <project_id> <proposal_id> --output json` and
+`databurst graph-version go-back <project_id> 9 --output json` make a proposal that takes changes back: count and
+publish it like any other.
+
+A file `graph pull` wrote is not the draft: never give it to `graph push`, which refuses it.
+
+**Study**, once the user asks: `databurst graph study --output json` starts the project's study as
+them; it proposes items in the draft for their review. It follows the study until it ends or waits on
+the user (exit 0, `wait.reason` `waits_on_you`). Exit 0 with `wait.state` `done` means its proposals are in
+the draft, or, with `result.ended.recorded` `nothing`, that it had nothing to propose. Exit 5 means it
+failed, was cancelled, skipped or ended, or did not save: read the error's `details.recorded`.
+`not_approved`: they declined or dismissed its proposals, or did not answer in time; do not start another
+unless they ask. `not_saved`: nothing was saved for its tables; report each of `details.failures`.
+`unrecorded` or `recording`: it may be saved in part, or what it left is not known; tell them to check the draft. The envelope's `follow` is the same command with the
+start's `--request-id`: run it to follow the same study again (after a timeout, an approval or an answer), never a plain `graph study`,
+which starts another. Waiting on a question, `next` is `databurst workflow-run wait <workflow_id> <run_id>`:
+show the user each question with its evidence and choices, never pick for them, then send their reply
+with the `workflow-run answer` or `workflow-run skip` command, and run `follow`. An approval is given in
+their web chat.
 
 ## Dashboards
 

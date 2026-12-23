@@ -1,17 +1,21 @@
 """
-``databurst graph pull``, ``push`` and ``validate``: the business graph's draft as a YAML file.
+The business graph as a YAML file: ``databurst graph pull``, and the draft's ``push`` and ``validate``.
 
-The file is the draft's document as the server answers it: ``schema_version``, ``revision``, ``nodes`` and
-``edges``, every item with its id. A push sends it back as written, so a pull then a push changes nothing.
-Every problem the client can see (``graph_document.document_problems``: an unknown key, kind or value, a missing
-field, a wrong or coerced type) stops the command and names its path, on a pull (``response_invalid``) and on a
-push or validate (``graph_file_invalid``): nothing is dropped, changed or sent unchecked.
+``pull`` writes the live graph, or a proposal on it, as the server answers it, with the ``token`` that says what was
+pulled; ``graph-proposal save`` sends it back. An item this client does not know is written and sent as it is: the
+server compares the file with what it answered, and says every problem of what changed.
+
+The draft's file holds ``schema_version``, ``revision``, ``nodes`` and ``edges``, and a push replaces the whole draft
+with it. So every problem the client can see (``graph_document.document_problems``: an unknown key, kind or value, a
+missing field, a wrong or coerced type) stops a push or a validate and names its path (``graph_file_invalid``), and a
+pulled live graph is refused by name (``graph_file_not_draft``).
 """
 
 from __future__ import annotations
 
 import math
 import os
+import shlex
 import stat
 import tempfile
 from pathlib import Path
@@ -20,11 +24,15 @@ from typing import TYPE_CHECKING, Any
 import click
 
 from databurst_cli.cli.common import call_once, common_options, result_envelope
+from databurst_cli.settings import CLI_COMMAND
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
 DOCUMENT_KEYS = ("schema_version", "revision", "nodes", "edges")
+#: The keys a pull writes around the graph; a draft's file has none of them.
+_PULLED_KEYS = ("version", "proposal", "data_hub", "token")
+_GRAPH_KEYS = ("schema_version", "nodes", "edges")
 _PROJECT_HELP = "the project to act in (default: the active project)"
 _DATA_HUB_HELP = "the data hub's id; required when the project has several"
 #: The only plain values read as something other than text: YAML 1.2's JSON schema. YAML 1.1 would also read
@@ -163,32 +171,67 @@ def _invalid(message: str, found: list[str] | None = None) -> Exception:
 
 
 def checked_file(path: str) -> dict[str, Any]:
+    from databurst_cli.errors import DataburstError  # noqa: PLC0415
+
     document = read_file(path)
+    if {"version", "proposal", "token"} & document.keys():
+        # A new proposal says where it comes from; one that is saved over keeps what it says.
+        said = ["--title", "TITLE", "--source", '{"kind": "person", "words": "WHY"}']
+        saving = said if document.get("proposal") is None else ["--proposal", str(document["proposal"])]
+        command = shlex.join([CLI_COMMAND, "graph-proposal", "save", "--file", path, *saving])
+        raise DataburstError(
+            f"{path} holds the live graph or a proposal, not the draft. Nothing was sent.",
+            code="graph_file_not_draft",
+            hint=f"The draft was not touched. To propose what the file changes: {command}",
+        )
     found = problems(document)
     if found:
         raise _invalid(f"{path} does not fit this CLI's graph document: {'; '.join(found)}. Nothing was sent.", found)
     return document
 
 
+def pulled_file(path: str) -> tuple[str, dict[str, Any]]:
+    """The data hub and the ``{"token", "document"}`` of a file ``graph pull`` wrote, changed or not."""
+    data = read_file(path)
+    if "token" not in data:
+        raise _invalid(
+            f"{path} has no token, so it cannot be told from what it was changed: write it with `graph pull`, make "
+            "the change there and save that file. Nothing was sent."
+        )
+    known = (*_PULLED_KEYS, *_GRAPH_KEYS)
+    found = [f"{key}: missing" for key in known if key not in data]
+    found += [f"{key}: unknown key" for key in data if key not in known]
+    found += _not_json(data, "")
+    if found:
+        raise _invalid(f"{path} is not a file `graph pull` wrote: {'; '.join(found)}. Nothing was sent.", found)
+    return data["data_hub"], {"token": data["token"], "document": {key: data[key] for key in _GRAPH_KEYS}}
+
+
 def _query(data_hub: str | None) -> dict[str, Any]:
     return {"data_hub": data_hub} if data_hub is not None else {}
 
 
-PULL_HELP = """Write the project's draft business graph to a YAML file.
+PULL_HELP = """Write the live business graph, or a proposal on it, to a YAML file.
 
 \b
-The file holds schema_version, revision, nodes and edges, every item with
-its id. Edit it, check it with `graph validate`, then store it with
-`graph push`. With no draft yet, the file is the starter. An existing
-file is kept unless --replace is given.
+The file holds the graph's nodes and edges, every item with its id, the
+version it is of, and the token that says what was pulled. Change the items
+and save the file with `graph-proposal save`; leave the token as it is.
 
 \b
-Example:
-  databurst graph pull --file graph.yaml"""
+With --proposal the file also holds that proposal's changes, and only such a
+file can be saved as that proposal again. An existing file is kept unless
+--replace is given.
+
+\b
+Examples:
+  databurst graph pull --file graph.yaml
+  databurst graph pull --file graph.yaml --proposal <proposal_id> --replace"""
 
 
-@click.command("pull", help=PULL_HELP, short_help="Write the draft business graph to a YAML file")
+@click.command("pull", help=PULL_HELP, short_help="Write the live business graph, or a proposal, to a YAML file")
 @click.option("--file", "path", required=True, metavar="PATH", help="the YAML file to write")
+@click.option("--proposal", default=None, metavar="ID", help="lay this proposal on the live graph")
 @click.option("--replace", is_flag=True, default=False, help="overwrite the file when it exists")
 @click.option("--data-hub", "data_hub", default=None, help=_DATA_HUB_HELP)
 @click.option("--project", default=None, help=_PROJECT_HELP)
@@ -197,47 +240,50 @@ Example:
 def pull(
     ctx: click.Context,
     path: str,
+    proposal: str | None,
     replace: bool,
     data_hub: str | None,
     project: str | None,
     **values: Any,  # noqa: ANN401
 ) -> None:
     from databurst_cli.cli.output import emit  # noqa: PLC0415
-    from databurst_cli.errors import DataburstResponseInvalid, DataburstUsageError  # noqa: PLC0415
+    from databurst_cli.errors import DataburstUsageError  # noqa: PLC0415
     from databurst_cli.invoke import CallValues  # noqa: PLC0415
-    from databurst_cli.operations.graph import GRAPH_PULL  # noqa: PLC0415
+    from databurst_cli.operations.graph import GRAPH_FILE  # noqa: PLC0415
 
     target = Path(path)
     if target.exists() and not replace:
         raise DataburstUsageError(f"{path} exists; pass --replace to overwrite it")
-    console, result = call_once(ctx, values, GRAPH_PULL, CallValues(query=_query(data_hub), project_flag=project))
-    from databurst_cli.models.graph import GraphDraftRead  # noqa: PLC0415
-
-    read_keys = {field.alias or name for name, field in GraphDraftRead.model_fields.items()}
-    document = {key: result.raw[key] for key in DOCUMENT_KEYS}
-    found = [f"{key}: unknown key" for key in result.raw if key not in read_keys] + problems(document)
-    if found:
-        raise DataburstResponseInvalid(
-            f"The draft holds what this CLI does not know: {'; '.join(found)}. Nothing was written; "
-            "upgrade databurst-cli before pulling this graph.",
-            details={"operation": GRAPH_PULL.operation_id, "problems": found},
-        )
+    query = _query(data_hub) | ({"proposal": proposal} if proposal is not None else {})
+    console, result = call_once(ctx, values, GRAPH_FILE, CallValues(query=query, project_flag=project))
+    raw = result.raw
+    document = raw["document"]
+    # The token is last: it is long, and nobody edits it.
+    file = {
+        "version": raw["version"],
+        "proposal": raw["proposal"],
+        "data_hub": raw["data_hub"],
+        **{key: document[key] for key in _GRAPH_KEYS},
+        "token": raw["token"],
+    }
     try:
-        write_file(target, document)
+        write_file(target, file)
     except OSError as exc:
         raise DataburstUsageError(f"{path}: {exc.strerror}") from None
     envelope = result_envelope(result)
     envelope["result"] = {
         "file": str(target),
-        "revision": document["revision"],
-        "starter": result.raw["starter"],
+        "version": raw["version"],
+        "proposal": raw["proposal"],
+        "data_hub": raw["data_hub"],
         "nodes": len(document["nodes"]),
         "edges": len(document["edges"]),
+        "hidden_parts": raw["hidden_parts"],
     }
     emit(console, envelope, ())
 
 
-VALIDATE_HELP = """Check a graph file as a push would, storing nothing.
+VALIDATE_HELP = """Check a draft's file as a push would, storing nothing.
 
 \b
 The CLI first checks every field and value against its own models; the
@@ -271,13 +317,16 @@ def validate(
     emit(console, result_envelope(result), ())
 
 
-PUSH_HELP = """Store a graph file as the project's draft, at the revision it was pulled at.
+PUSH_HELP = """Store a draft's file as the project's draft, at its revision.
 
 \b
-Ids are kept, so a pull then a push changes nothing. When someone wrote
-the draft since, the server refuses with draft_changed: pull again and
-redo the edit. --force overwrites the draft whatever its revision; it is
-never implied. The answer's revision is the one to preview and publish.
+To change the graph, use `graph pull` and `graph-proposal save`: a file
+`graph pull` wrote is not the draft's, and is refused here.
+
+\b
+The file holds schema_version, revision, nodes and edges. When someone wrote
+the draft since that revision, the server refuses with draft_changed.
+--force overwrites the draft whatever its revision; it is never implied.
 
 \b
 Examples:

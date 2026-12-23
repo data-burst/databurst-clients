@@ -1,4 +1,7 @@
-"""``databurst graph pull``, ``push`` and ``validate`` on a YAML file, and the graph's publish and revert waits."""
+"""
+The graph's YAML files: ``graph pull`` and what ``graph-proposal save`` sends of one, the draft's ``push`` and
+``validate``, and the graph's publish and revert waits.
+"""
 
 from __future__ import annotations
 
@@ -8,7 +11,9 @@ import json
 
 import pytest
 import yaml
+from cli_parse import parse
 from conftest import PROJECT, SERVER, TOKEN, answer
+from graph_proposal_answers import SAVED
 
 from databurst_cli import waits
 from databurst_cli.cli.graph_file import read_file
@@ -21,6 +26,8 @@ from databurst_cli.transport import Transport
 GRAPH = f"/api/semantic/projects/{PROJECT}/graph"
 DRAFT = f"{GRAPH}/draft"
 VALIDATE = f"{DRAFT}/validate"
+FILE = f"{GRAPH}/file"
+PROPOSALS = f"{GRAPH}/proposals"
 
 #: The grammar's canonical example: a person matched across three sources, an order, a segment, an event and
 #: a metric described with a gap, and the open layer.
@@ -161,10 +168,32 @@ DOCUMENT = {
 UNKNOWN_KEY = "nodes[person].binding.mappings[map_users].lookup_table"
 
 
-def _read(document: dict | None = None) -> dict:
+@pytest.fixture(autouse=True)
+def _proposals(server):
+    server.client_config["api_version"] = "1.2"
+
+
+def _graph(document: dict | None = None) -> dict:
+    """The document of the live graph, which has no revision."""
+    return {key: value for key, value in copy.deepcopy(document or DOCUMENT).items() if key != "revision"}
+
+
+def _pulled(document: dict | None = None, proposal: str | None = None) -> dict:
+    """``GET /graph/file``'s answer."""
+    return {
+        "data_hub": "hub-1",
+        "version": 12,
+        "proposal": proposal,
+        "token": "dG9rZW4=",
+        "document": _graph(document),
+        "hidden_parts": False,
+    }
+
+
+def _read() -> dict:
     """The draft read: the document plus the fields the file leaves out."""
     return {
-        **copy.deepcopy(document or DOCUMENT),
+        **copy.deepcopy(DOCUMENT),
         "data_hub": "hub-1",
         "graph_id": "graph-1",
         "hidden_parts": False,
@@ -191,34 +220,59 @@ def _write(path, document: dict) -> str:
     return str(path)
 
 
-def test_pull_writes_the_draft_document_as_yaml_with_every_id(cli, server, profile_env):
-    server.on("GET", DRAFT, answer(200, _read()))
+#: What ``graph-proposal save`` passes besides the file.
+SAID = ("--title", "Turnover means revenue", "--source", '{"kind": "person", "words": "We call it turnover"}')
+
+
+def test_pull_writes_the_live_graph_as_yaml_with_its_version_and_token(cli, server, profile_env):
+    server.on("GET", FILE, answer(200, _pulled()))
 
     run = cli("graph", "pull", "--file", "graph.yaml")
 
     assert run.code == 0, run.stderr
     written = yaml.safe_load((profile_env["work"] / "graph.yaml").read_text(encoding="utf-8"))
-    assert written == DOCUMENT
-    assert list(written) == ["schema_version", "revision", "nodes", "edges"]
-    assert run.json()["result"] == {"file": "graph.yaml", "revision": 4, "starter": False, "nodes": 8, "edges": 3}
+    assert written == {"version": 12, "proposal": None, "data_hub": "hub-1", **_graph(), "token": "dG9rZW4="}
+    assert list(written) == ["version", "proposal", "data_hub", "schema_version", "nodes", "edges", "token"]
+    assert run.json()["result"] == {
+        "file": "graph.yaml",
+        "version": 12,
+        "proposal": None,
+        "data_hub": "hub-1",
+        "nodes": 8,
+        "edges": 3,
+        "hidden_parts": False,
+    }
 
 
-def test_a_pull_then_a_push_with_no_edit_sends_the_document_as_read(cli, server):
-    server.on("GET", DRAFT, answer(200, _read()))
-    server.on("PUT", DRAFT, answer(200, _stored(5)))
+def test_pull_asks_for_the_proposal_and_the_data_hub_it_names(cli, server):
+    server.on("GET", FILE, answer(200, _pulled(proposal="gp_7f3a")))
+
+    assert cli("graph", "pull", "--file", "g.yaml", "--proposal", "gp_7f3a", "--data-hub", "hub-2").code == 0
+
+    assert dict(server.calls("GET", FILE)[0].url.params) == {"data_hub": "hub-2", "proposal": "gp_7f3a"}
+
+
+def test_a_pulled_file_saved_with_no_edit_sends_the_document_and_the_token_as_they_were_answered(cli, server):
+    # An item this client's classes do not know, and texts another YAML reader takes for values.
+    document = copy.deepcopy(DOCUMENT)
+    document["nodes"][0]["binding"]["mappings"][0]["lookup_table"] = "x"
+    document["nodes"].append({"id": "later", "kind": "a_kind_added_later", "ratio": 1.0})
+    document["nodes"][-2]["words"] = LOOKALIKES
+    server.on("GET", FILE, answer(200, _pulled(document)))
+    server.on("POST", PROPOSALS, answer(200, SAVED))
 
     assert cli("graph", "pull", "--file", "graph.yaml").code == 0
-    run = cli("graph", "push", "--file", "graph.yaml")
+    run = cli("graph-proposal", "save", "--file", "graph.yaml", *SAID)
 
     assert run.code == 0, run.stderr
-    [sent] = server.calls("PUT", DRAFT)
-    assert json.loads(sent.content) == DOCUMENT
-    assert run.json()["result"]["revision"] == 5
+    [sent] = server.calls("POST", PROPOSALS)
+    assert json.loads(sent.content)["file"] == {"token": "dG9rZW4=", "document": _graph(document)}
+    assert sent.url.params["data_hub"] == "hub-1", "the file says which data hub it is of"
 
 
 def test_pull_keeps_an_existing_file_unless_replace_is_given(cli, server, profile_env):
     (profile_env["work"] / "graph.yaml").write_text("my edits\n", encoding="utf-8")
-    server.on("GET", DRAFT, answer(200, _read()))
+    server.on("GET", FILE, answer(200, _pulled()))
 
     kept = cli("graph", "pull", "--file", "graph.yaml")
     replaced = cli("graph", "pull", "--file", "graph.yaml", "--replace")
@@ -226,39 +280,49 @@ def test_pull_keeps_an_existing_file_unless_replace_is_given(cli, server, profil
     assert kept.code == 2
     assert kept.error()["code"] == "usage_invalid"
     assert replaced.code == 0, replaced.stderr
-    assert len(server.calls("GET", DRAFT)) == 1
-    assert yaml.safe_load((profile_env["work"] / "graph.yaml").read_text(encoding="utf-8")) == DOCUMENT
+    assert len(server.calls("GET", FILE)) == 1
 
 
-def test_pull_names_the_data_hub_it_reads(cli, server):
-    server.on("GET", DRAFT, answer(200, _read()))
+@pytest.mark.parametrize("proposal", [None, "gp_7f3a"], ids=["the live graph", "a proposal"])
+@pytest.mark.parametrize("verb", ["push", "validate"])
+def test_a_file_of_the_live_graph_never_reaches_the_draft(cli, server, verb, proposal):
+    server.on("GET", FILE, answer(200, _pulled(proposal=proposal)))
+    assert cli("graph", "pull", "--file", "graph.yaml").code == 0
 
-    assert cli("graph", "pull", "--file", "graph.yaml", "--data-hub", "hub-2").code == 0
+    run = cli("graph", verb, "--file", "graph.yaml", *(["--force"] if verb == "push" else []))
 
-    assert server.calls("GET", DRAFT)[0].url.params["data_hub"] == "hub-2"
+    assert run.code == 2
+    assert run.error()["code"] == "graph_file_not_draft"
+    command = parse(run.error()["hint"].split(": ", 1)[1])
+    assert command.params["proposal"] == proposal
+    assert (command.params["title"] is None) is (proposal is not None), "a new proposal says what it is"
+    assert [r.url.path for r in server.requests if r.url.path.startswith(DRAFT)] == []
 
 
 @pytest.mark.parametrize(
-    ("change", "path"),
+    ("change", "said"),
     [
-        (lambda doc: doc["nodes"][0]["binding"]["mappings"][0].update(lookup_table="x"), UNKNOWN_KEY),
-        (lambda doc: doc["nodes"][5]["gaps"][0].update(tag="someday"), "nodes[payment].gaps[0].tag"),
-        (lambda doc: doc["edges"][0].update(weight=2), "edges[st_gift_card_revenue].weight"),
+        (lambda file: file.pop("token"), "has no token"),
+        (lambda file: file.pop("nodes"), "nodes: missing"),
+        (lambda file: file.update(revision=4), "revision: unknown key"),
+        (lambda file: file["nodes"][0].update(name=float("inf")), "nodes[person].name: inf is not a JSON number"),
     ],
-    ids=["unknown construct", "unknown enum value", "unknown statement field"],
+    ids=["no token", "no nodes", "a draft's key", "no JSON value"],
 )
-def test_pull_of_a_draft_holding_what_this_cli_does_not_know_writes_nothing(cli, server, profile_env, change, path):
-    document = copy.deepcopy(DOCUMENT)
-    change(document)
-    server.on("GET", DRAFT, answer(200, _read(document)))
+def test_a_file_that_is_no_pulled_one_is_refused_before_sending(cli, server, profile_env, change, said):
+    file = {"version": 12, "proposal": None, "data_hub": "hub-1", **_graph(), "token": "dG9rZW4="}
+    change(file)
+    _write(profile_env["work"] / "graph.yaml", file)
+    if said.endswith("number"):
+        text = (profile_env["work"] / "graph.yaml").read_text(encoding="utf-8").replace(".inf", "!!float .inf")
+        (profile_env["work"] / "graph.yaml").write_text(text, encoding="utf-8")
 
-    run = cli("graph", "pull", "--file", "graph.yaml")
+    run = cli("graph-proposal", "save", "--file", "graph.yaml", *SAID)
 
-    assert run.code == 8
-    error = run.error()
-    assert error["code"] == "response_invalid"
-    assert any(problem.startswith(path) for problem in error["details"]["problems"]), error
-    assert not (profile_env["work"] / "graph.yaml").exists()
+    assert run.code == 2
+    assert run.error()["code"] == "graph_file_invalid"
+    assert said in run.error()["message"]
+    assert server.calls("POST", PROPOSALS) == []
 
 
 @pytest.mark.parametrize(
@@ -476,19 +540,6 @@ LOOKALIKES = [
 ]  # fmt: skip
 
 
-def test_text_that_looks_like_a_value_survives_a_pull_then_a_push(cli, server):
-    document = copy.deepcopy(DOCUMENT)
-    document["nodes"][-1]["words"] = LOOKALIKES
-    server.on("GET", DRAFT, answer(200, _read(document)))
-    server.on("PUT", DRAFT, answer(200, _stored(5)))
-
-    assert cli("graph", "pull", "--file", "graph.yaml").code == 0
-    run = cli("graph", "push", "--file", "graph.yaml")
-
-    assert run.code == 0, run.stderr
-    assert json.loads(server.calls("PUT", DRAFT)[0].content) == document
-
-
 def test_a_failed_write_leaves_the_file_as_it_was(cli, server, profile_env, monkeypatch):
     target = profile_env["work"] / "graph.yaml"
     target.write_text("revision: 1\n", encoding="utf-8")
@@ -498,7 +549,7 @@ def test_a_failed_write_leaves_the_file_as_it_was(cli, server, profile_env, monk
         raise OSError(errno.ENOSPC, "No space left on device")
 
     monkeypatch.setattr(yaml, "dump", full_disk)
-    server.on("GET", DRAFT, answer(200, _read()))
+    server.on("GET", FILE, answer(200, _pulled()))
 
     run = cli("graph", "pull", "--file", "graph.yaml", "--replace")
 
@@ -512,7 +563,7 @@ def test_a_replaced_file_keeps_its_permissions(cli, server, profile_env):
     target = profile_env["work"] / "graph.yaml"
     target.write_text("revision: 1\n", encoding="utf-8")
     target.chmod(0o640)
-    server.on("GET", DRAFT, answer(200, _read()))
+    server.on("GET", FILE, answer(200, _pulled()))
 
     assert cli("graph", "pull", "--file", "graph.yaml", "--replace").code == 0
 
@@ -564,16 +615,6 @@ def test_a_file_using_yaml_beyond_json_is_refused_by_name(cli, server, tmp_path,
     assert run.code == 2
     assert run.error()["code"] == "graph_file_invalid"
     assert server.calls("PUT", DRAFT) == []
-
-
-def test_pull_of_a_draft_with_a_document_level_key_this_cli_does_not_know_writes_nothing(cli, server, profile_env):
-    server.on("GET", DRAFT, answer(200, {**_read(), "lineage": {"source": "x"}}))
-
-    run = cli("graph", "pull", "--file", "graph.yaml")
-
-    assert run.code == 8
-    assert "lineage: unknown key" in run.error()["details"]["problems"]
-    assert not (profile_env["work"] / "graph.yaml").exists()
 
 
 def test_an_interrupted_push_says_the_draft_may_have_changed(cli, server, tmp_path):
@@ -665,3 +706,7 @@ def test_a_version_wait_out_of_time_exits_4_and_names_the_wait_to_resume(cli, se
     assert run.json()["wait"]["state"] == "building"
     resume = f"databurst graph-version get {PROJECT} 3 --data-hub hub-1 --wait --timeout 0.001 --project {PROJECT}"
     assert run.json()["next"] == resume
+
+    server.on("GET", f"{GRAPH}/versions/3", _version("live"))
+    resumed = cli(*resume.split()[1:])
+    assert (resumed.code, resumed.json()["wait"]["state"]) == (0, "live"), resumed.stderr
