@@ -98,12 +98,6 @@ LOCAL_CODES: dict[str, LocalCode] = {
         "Nothing was sent. Fix each path the message names in the graph file; "
         f"a field a newer server added needs a newer {CLI_COMMAND}.",
     ),
-    "graph_file_not_draft": LocalCode(
-        2,
-        "do_first",
-        "none",
-        f"Save the file with {CLI_COMMAND} graph-proposal save. The draft was not touched.",
-    ),
     "graph_proposal_parts_hidden": LocalCode(
         1,
         "ask_human",
@@ -224,7 +218,7 @@ LOCAL_CODES: dict[str, LocalCode] = {
         7,
         "do_first",
         "none",
-        "This builder state was saved by another client or graph schema version, or is damaged: pull the draft "
+        "This builder state was saved by another client or graph schema version, or is damaged: pull the graph "
         "again and redo its changes.",
     ),
     "unsupported_product": LocalCode(

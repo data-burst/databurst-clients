@@ -248,6 +248,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'graph_item_in_use': ErrorInfo('Keep the item, or have what still uses it removed first.', 'ask_human', 'none', None),
     'graph_learning_known': ErrorInfo('Nothing more to do: read the item or the proposal the answer names.', 'ask_human', 'none', None),
     'graph_learning_tables_unknown': ErrorInfo('Ask a person to make this change to the shared items, or save it as new items of your own.', 'ask_human', 'none', None),
+    'graph_metric_not_calculated': ErrorInfo("Change each listed metric as its count's not_built says, then count again.", 'fix_and_retry', 'none', None),
     'graph_no_role_reads': ErrorInfo('Ask an admin to choose a default access role, or let a role read the listed tables, then publish again.', 'ask_human', 'none', None),
     'graph_person_full': ErrorInfo('Leave out some of the listed sources, then count the rest.', 'fix_and_retry', 'none', None),
     'graph_preview_needed': ErrorInfo("Preview the listed items before an agent saves them; a person's own save needs no check.", 'do_first', 'none', None),
@@ -266,7 +267,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'graph_proposals_overlap': ErrorInfo('Publish one of the two first, then look at the other.', 'fix_and_retry', 'none', None),
     'graph_publish_blocked': ErrorInfo('Give each listed mapping an order that picks one row per key, then preview and publish again.', 'fix_and_retry', 'none', None),
     'graph_publish_needs_review': ErrorInfo('Open the proposal in the app, where a publisher can publish it.', 'ask_human', 'none', None),
-    'graph_rebuild_drops_items': ErrorInfo('Bring back what each listed item reads, or publish a draft that changes them, then build again.', 'fix_and_retry', 'none', None),
+    'graph_rebuild_drops_items': ErrorInfo('Bring back what each listed item reads, or publish proposals that change them, then build again.', 'fix_and_retry', 'none', None),
     'graph_rebuild_nothing_to_build': ErrorInfo("Fix what the items not built need, such as a source's sync or a setting, then build again.", 'fix_and_retry', 'none', None),
     'graph_source_missing': ErrorInfo('Say where each listed item comes from, then send the proposal again.', 'fix_and_retry', 'none', None),
     'graph_stock_metric_over_time': ErrorInfo('Query this metric without a time dimension.', 'fix_and_retry', 'none', None),
@@ -279,14 +280,11 @@ REGISTRY: dict[str, ErrorInfo] = {
     'graph_study_nothing_studied': ErrorInfo('A member can run the study again; it read none of its tables.', 'ask_human', 'partial', None),
     'graph_study_run_stale': ErrorInfo('Stop this attempt; a newer attempt of the same study run carries on.', 'ask_human', 'none', None),
     'graph_study_save_not_built': ErrorInfo('Run the study as a member, who saves its proposals with their approval.', 'ask_human', 'none', None),
-    'graph_study_workflow_unknown': ErrorInfo("Start the study from the project's own study, not from another workflow.", 'ask_human', 'none', None),
-    'graph_suggestion_decided': ErrorInfo("Read the draft's suggestions again; this one was already applied or dismissed.", 'fix_and_retry', 'none', None),
-    'graph_suggestion_item_changed': ErrorInfo('Read the item as it is now, then make the change yourself or dismiss the suggestion.', 'fix_and_retry', 'none', None),
-    'graph_suggestion_not_applicable': ErrorInfo('Make the change in the draft yourself, or dismiss the suggestion.', 'fix_and_retry', 'none', None),
+    'graph_study_workflow_unknown': ErrorInfo("Save the change as a proposal; only a run of the project's own study makes this call.", 'ask_human', 'none', None),
     'graph_tables_not_readable': ErrorInfo('Ask an admin for access to the listed tables.', 'ask_human', 'none', None),
     'graph_version_building': ErrorInfo('Wait for the building version to finish, or cancel it, then publish again.', 'do_first', 'none', None),
     'graph_version_models_changed': ErrorInfo('Send the models first sent for this version, and give a changed model a new name.', 'fix_and_retry', 'none', None),
-    'graph_version_not_revertable': ErrorInfo('List the versions and revert to one that was live before the live one.', 'fix_and_retry', 'none', None),
+    'graph_version_not_revertable': ErrorInfo('List the versions and go back to one that was live before the live one.', 'fix_and_retry', 'none', None),
     'graph_version_state_invalid': ErrorInfo('Read the state and the live version, then send the step that fits them.', 'fix_and_retry', 'none', None),
     'graph_version_zone_missing': ErrorInfo('Ask a publisher of the business graph to publish it again.', 'ask_human', 'none', None),
     'home_board_not_deletable': ErrorInfo("Set another dashboard as the project's Overview, then delete this one.", 'do_first', 'none', None),
@@ -1747,6 +1745,10 @@ class GraphLearningTablesUnknownError(DataburstApiError):
     code = 'graph_learning_tables_unknown'
 
 
+class GraphMetricNotCalculatedError(DataburstApiError):
+    code = 'graph_metric_not_calculated'
+
+
 class GraphNoRoleReadsError(DataburstApiError):
     code = 'graph_no_role_reads'
 
@@ -1873,18 +1875,6 @@ class GraphStudySaveNotBuiltError(DataburstApiError):
 
 class GraphStudyWorkflowUnknownError(DataburstApiError):
     code = 'graph_study_workflow_unknown'
-
-
-class GraphSuggestionDecidedError(DataburstApiError):
-    code = 'graph_suggestion_decided'
-
-
-class GraphSuggestionItemChangedError(DataburstApiError):
-    code = 'graph_suggestion_item_changed'
-
-
-class GraphSuggestionNotApplicableError(DataburstApiError):
-    code = 'graph_suggestion_not_applicable'
 
 
 class GraphTablesNotReadableError(DataburstApiError):
@@ -4102,6 +4092,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'graph_item_in_use': GraphItemInUseError,
     'graph_learning_known': GraphLearningKnownError,
     'graph_learning_tables_unknown': GraphLearningTablesUnknownError,
+    'graph_metric_not_calculated': GraphMetricNotCalculatedError,
     'graph_no_role_reads': GraphNoRoleReadsError,
     'graph_person_full': GraphPersonFullError,
     'graph_preview_needed': GraphPreviewNeededError,
@@ -4134,9 +4125,6 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'graph_study_run_stale': GraphStudyRunStaleError,
     'graph_study_save_not_built': GraphStudySaveNotBuiltError,
     'graph_study_workflow_unknown': GraphStudyWorkflowUnknownError,
-    'graph_suggestion_decided': GraphSuggestionDecidedError,
-    'graph_suggestion_item_changed': GraphSuggestionItemChangedError,
-    'graph_suggestion_not_applicable': GraphSuggestionNotApplicableError,
     'graph_tables_not_readable': GraphTablesNotReadableError,
     'graph_version_building': GraphVersionBuildingError,
     'graph_version_models_changed': GraphVersionModelsChangedError,

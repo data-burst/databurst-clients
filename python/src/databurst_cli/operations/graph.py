@@ -12,8 +12,8 @@ GRAPH_CHECK_PUSH = Operation(
     verb='check-push',
     method='post',
     path='/api/semantic/projects/{project_id}/graph/draft/check-push',
-    summary="Check an agent's business graph save",
-    description="Check whether an agent may save this document, storing nothing: each bound item it changes needs a preview's check.\n\nA person's own save needs no check.",
+    summary="Check a business graph study's save",
+    description="Check whether a run of the project's study may save this graph, storing nothing.\n\nEach bound item it changes needs a preview's check.",
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -36,7 +36,7 @@ GRAPH_CHECK_PUSH = Operation(
         ),
     ),
     body=Body(
-        schema='GraphDraftPush',
+        schema='GraphStudyPush',
         fields=(
             Param(
                 name='edges',
@@ -50,7 +50,7 @@ GRAPH_CHECK_PUSH = Operation(
                 location='body',
                 kind='boolean',
                 required=False,
-                description='Overwrite the draft whatever revision it is at; never the default.',
+                description="Always false: a study's save overwrites nothing.",
             ),
             Param(
                 name='nodes',
@@ -64,14 +64,14 @@ GRAPH_CHECK_PUSH = Operation(
                 location='body',
                 kind='json',
                 required=False,
-                description="Why an item this write removes was removed, or a member's proposal rejected; optional per item.",
+                description='Always empty.',
             ),
             Param(
                 name='revision',
                 location='body',
                 kind='integer',
                 required=True,
-                description='The draft revision the document was read at.',
+                description='The live version it was read at; 0 while none is live.',
             ),
             Param(
                 name='schema_version',
@@ -92,114 +92,6 @@ GRAPH_CHECK_PUSH = Operation(
     ),
     examples=(
         'databurst graph check-push <project_id> --file graph.json',
-    ),
-)
-
-GRAPH_DISCARD = Operation(
-    operation_id='graph_discard',
-    noun='graph',
-    verb='discard',
-    method='delete',
-    path='/api/semantic/projects/{project_id}/graph/draft',
-    summary='Discard the business graph draft',
-    description="Discard the project's draft business graph and its decided suggestions; its reads answer the starter again.",
-    project='path:project_id',
-    destructive=True,
-    idempotent=False,
-    since='1.0',
-    params=(
-        Param(
-            name='project_id',
-            location='path',
-            kind='string',
-            required=True,
-            description='Project Id',
-        ),
-        Param(
-            name='revision',
-            location='query',
-            kind='integer',
-            required=True,
-            description='The draft revision you read.',
-        ),
-        Param(
-            name='data_hub',
-            location='query',
-            kind='string',
-            required=False,
-            description="The data hub's id; required when the project has several.",
-            nullable=True,
-        ),
-    ),
-    body=Body(
-        schema='GraphDraftDiscard',
-        fields=(
-            Param(
-                name='reason',
-                location='body',
-                kind='string',
-                required=False,
-                description='Why you discard the draft; screened.',
-                nullable=True,
-            ),
-        ),
-    ),
-    response=Response(
-        kind='json',
-        model='graph:GraphDraftOut',
-        shape='object',
-    ),
-    examples=(
-        "databurst graph discard --revision 3 --reason 'Starting over' --yes",
-    ),
-)
-
-GRAPH_FILE = Operation(
-    operation_id='graph_file',
-    noun='graph',
-    verb='file',
-    method='get',
-    path='/api/semantic/projects/{project_id}/graph/file',
-    summary='Get File',
-    description='Pull the live business graph as a file, or with a proposal on it: change it and save it with its `token`.',
-    project='path:project_id',
-    destructive=False,
-    idempotent=False,
-    since='1.2',
-    params=(
-        Param(
-            name='project_id',
-            location='path',
-            kind='string',
-            required=True,
-            description='Project Id',
-        ),
-        Param(
-            name='proposal',
-            location='query',
-            kind='string',
-            required=False,
-            description='Lay this proposal on the live graph.',
-            nullable=True,
-        ),
-        Param(
-            name='data_hub',
-            location='query',
-            kind='string',
-            required=False,
-            description="The data hub's id; required when the project has several.",
-            nullable=True,
-        ),
-    ),
-    body=None,
-    response=Response(
-        kind='json',
-        model='graph:GraphFileOut',
-        shape='object',
-    ),
-    examples=(
-        'databurst graph pull --file graph.yaml',
-        'databurst graph pull --file graph.yaml --proposal <proposal_id>',
     ),
 )
 
@@ -344,8 +236,8 @@ GRAPH_PIECES = Operation(
     verb='pieces',
     method='get',
     path='/api/semantic/projects/{project_id}/graph/draft/pieces',
-    summary='Get Draft Pieces',
-    description="Show the connector pieces of the project's connected sources that the draft does not hold yet.\n\nAdd them to the draft with their own ids; they need no check. A member who cannot publish compares them with\nthe draft as they read it.",
+    summary="Read the connected sources' pieces a study can add",
+    description="Show the connector pieces of the project's connected sources that the graph a study works on does not hold yet.\n\nAdd them with their own ids; they need no check. Only a run of the study may read them.",
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -374,7 +266,7 @@ GRAPH_PIECES = Operation(
         shape='object',
     ),
     examples=(
-        'databurst graph pieces',
+        'databurst graph pieces <project_id>',
     ),
 )
 
@@ -385,7 +277,7 @@ GRAPH_PREVIEW = Operation(
     method='post',
     path='/api/semantic/projects/{project_id}/graph/preview',
     summary='Post Preview',
-    description='Start counting what publishing the draft (or candidate items on it, or a past version) would do.\n\nIt publishes nothing. A past version is counted against the live one before a revert, and the live version\n(`of: live`) over the tables as they are now before Build again.',
+    description='Start counting what candidate items on the live graph would do, or what Build again would.\n\nIt publishes nothing. Candidate items (`of: candidates`) are counted on the live graph as it is now; the live\nversion (`of: live`) over the tables as they are now, before Build again. Count proposals to publish them.',
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -434,39 +326,13 @@ GRAPH_PREVIEW = Operation(
                         location='body',
                         kind='integer',
                         required=True,
-                        description='Revision',
-                    ),
-                ),
-            ),
-            (
-                'draft',
-                'DraftPreview',
-                (
-                    Param(
-                        name='revision',
-                        location='body',
-                        kind='integer',
-                        required=True,
-                        description='Revision',
+                        description='The live version you read; 0 for none. A newer one refuses nothing.',
                     ),
                 ),
             ),
             (
                 'live',
                 'LivePreview',
-                (
-                    Param(
-                        name='version',
-                        location='body',
-                        kind='integer',
-                        required=True,
-                        description='Version',
-                    ),
-                ),
-            ),
-            (
-                'version',
-                'VersionPreview',
                 (
                     Param(
                         name='version',
@@ -485,7 +351,6 @@ GRAPH_PREVIEW = Operation(
         shape='object',
     ),
     examples=(
-        'databurst graph preview draft --revision 3',
         'databurst graph preview candidates --revision 3 --file candidates.json',
     ),
     wait=Wait(
@@ -514,115 +379,18 @@ GRAPH_PREVIEW = Operation(
     ),
 )
 
-GRAPH_PUBLISH = Operation(
-    operation_id='graph_publish',
-    noun='graph',
-    verb='publish',
-    method='post',
-    path='/api/semantic/projects/{project_id}/graph/publish',
-    summary='Publish the business graph',
-    description="Publish the draft revision you previewed as a new version; it builds, then goes live or fails.\n\nA breaking change needs `confirmation`, echoing the preview's change kind, largest group and the revision. A\nrepeated `Idempotency-Key` answers the first publish.",
-    project='path:project_id',
-    destructive=False,
-    idempotent=True,
-    since='1.0',
-    params=(
-        Param(
-            name='project_id',
-            location='path',
-            kind='string',
-            required=True,
-            description='Project Id',
-        ),
-        Param(
-            name='data_hub',
-            location='query',
-            kind='string',
-            required=False,
-            description="The data hub's id; required when the project has several.",
-            nullable=True,
-        ),
-    ),
-    body=Body(
-        schema='GraphPublishRequest',
-        fields=(
-            Param(
-                name='confirmation',
-                location='body',
-                kind='json',
-                required=False,
-                description="Required when the preview's change kind is breaking; refused when it differs.",
-                nullable=True,
-            ),
-            Param(
-                name='preview_id',
-                location='body',
-                kind='string',
-                required=True,
-                description='The done preview of that revision.',
-            ),
-            Param(
-                name='revision',
-                location='body',
-                kind='integer',
-                required=True,
-                description='The draft revision you previewed and publish.',
-            ),
-        ),
-    ),
-    response=Response(
-        kind='json',
-        model='shared:GraphVersionOut',
-        shape='object',
-    ),
-    examples=(
-        'databurst graph publish --revision 3 --preview-id <preview_id>',
-    ),
-    wait=Wait(
-        status_operation='graph_version_get',
-        bind=(
-            (
-                'data_hub',
-                '/data_hub',
-            ),
-            (
-                'project_id',
-                'path:project_id',
-            ),
-            (
-                'version',
-                '/version',
-            ),
-        ),
-        field='/state',
-        pending=(
-            'applying',
-            'building',
-        ),
-        success=(
-            'live',
-            'superseded',
-        ),
-        failure=(
-            'failed',
-            'cancelled',
-        ),
-        error_field='/failure_code',
-    ),
-)
-
 GRAPH_PULL = Operation(
     operation_id='graph_pull',
     noun='graph',
     verb='pull',
     method='get',
-    path='/api/semantic/projects/{project_id}/graph/draft',
-    summary='Get Draft',
-    description="Show the project's draft business graph, or the starter when it has none, with its suggestions.\n\nA member who cannot publish reads the draft with their own proposals and suggestions only.",
+    path='/api/semantic/projects/{project_id}/graph/file',
+    summary='Get File',
+    description='Pull the live business graph as a file, or with a proposal on it: change it and save it with its `token`.',
     project='path:project_id',
     destructive=False,
     idempotent=False,
-    since='1.0',
+    since='1.2',
     params=(
         Param(
             name='project_id',
@@ -630,6 +398,14 @@ GRAPH_PULL = Operation(
             kind='string',
             required=True,
             description='Project Id',
+        ),
+        Param(
+            name='proposal',
+            location='query',
+            kind='string',
+            required=False,
+            description='Lay this proposal on the live graph.',
+            nullable=True,
         ),
         Param(
             name='data_hub',
@@ -643,11 +419,12 @@ GRAPH_PULL = Operation(
     body=None,
     response=Response(
         kind='json',
-        model='graph:GraphDraftRead',
+        model='graph:GraphFileOut',
         shape='object',
     ),
     examples=(
         'databurst graph pull --file graph.yaml',
+        'databurst graph pull --file graph.yaml --proposal <proposal_id>',
     ),
 )
 
@@ -657,8 +434,8 @@ GRAPH_PUSH = Operation(
     verb='push',
     method='put',
     path='/api/semantic/projects/{project_id}/graph/draft',
-    summary='Save the business graph draft',
-    description="Store a business graph document as the project's draft, at the revision it was read at.\n\nA member who cannot publish writes their proposals: new items and their own, the rest as they read them. Give\n`reasons` for removed items, a removed member's proposal included; its author is told.",
+    summary='Save a business graph study',
+    description="Save what a run of the project's study changed of the graph it read, as one proposal sent to the publishers.\n\nSend the whole graph at the version it was read at. Anybody else saves a proposal.",
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -681,7 +458,7 @@ GRAPH_PUSH = Operation(
         ),
     ),
     body=Body(
-        schema='GraphDraftPush',
+        schema='GraphStudyPush',
         fields=(
             Param(
                 name='edges',
@@ -695,7 +472,7 @@ GRAPH_PUSH = Operation(
                 location='body',
                 kind='boolean',
                 required=False,
-                description='Overwrite the draft whatever revision it is at; never the default.',
+                description="Always false: a study's save overwrites nothing.",
             ),
             Param(
                 name='nodes',
@@ -709,14 +486,14 @@ GRAPH_PUSH = Operation(
                 location='body',
                 kind='json',
                 required=False,
-                description="Why an item this write removes was removed, or a member's proposal rejected; optional per item.",
+                description='Always empty.',
             ),
             Param(
                 name='revision',
                 location='body',
                 kind='integer',
                 required=True,
-                description='The draft revision the document was read at.',
+                description='The live version it was read at; 0 while none is live.',
             ),
             Param(
                 name='schema_version',
@@ -732,108 +509,11 @@ GRAPH_PUSH = Operation(
     ),
     response=Response(
         kind='json',
-        model='graph:GraphDraftOut',
+        model='graph:StudyGraphOut',
         shape='object',
     ),
     examples=(
         'databurst graph push --file graph.yaml',
-    ),
-)
-
-GRAPH_REVERT = Operation(
-    operation_id='graph_revert',
-    noun='graph',
-    verb='revert',
-    method='post',
-    path='/api/semantic/projects/{project_id}/graph/revert',
-    summary='Revert the business graph',
-    description="Publish a version that was live before the live one again, as a new version; the draft is not touched.\n\nPreview that version first (`of: version`). A breaking revert needs `confirmation`, echoing the preview's change\nkind, largest group and the version. A repeated `Idempotency-Key` answers the first revert.",
-    project='path:project_id',
-    destructive=False,
-    idempotent=True,
-    since='1.0',
-    params=(
-        Param(
-            name='project_id',
-            location='path',
-            kind='string',
-            required=True,
-            description='Project Id',
-        ),
-        Param(
-            name='data_hub',
-            location='query',
-            kind='string',
-            required=False,
-            description="The data hub's id; required when the project has several.",
-            nullable=True,
-        ),
-    ),
-    body=Body(
-        schema='GraphRevertRequest',
-        fields=(
-            Param(
-                name='confirmation',
-                location='body',
-                kind='json',
-                required=False,
-                description="Required when the preview's change kind is breaking; refused when it differs.",
-                nullable=True,
-            ),
-            Param(
-                name='preview_id',
-                location='body',
-                kind='string',
-                required=True,
-                description='The done preview of that version (`of: version`).',
-            ),
-            Param(
-                name='version',
-                location='body',
-                kind='integer',
-                required=True,
-                description='A version that was live before the live one.',
-            ),
-        ),
-    ),
-    response=Response(
-        kind='json',
-        model='shared:GraphVersionOut',
-        shape='object',
-    ),
-    examples=(
-        'databurst graph revert --version 1 --preview-id <preview_id>',
-    ),
-    wait=Wait(
-        status_operation='graph_version_get',
-        bind=(
-            (
-                'data_hub',
-                '/data_hub',
-            ),
-            (
-                'project_id',
-                'path:project_id',
-            ),
-            (
-                'version',
-                '/version',
-            ),
-        ),
-        field='/state',
-        pending=(
-            'applying',
-            'building',
-        ),
-        success=(
-            'live',
-            'superseded',
-        ),
-        failure=(
-            'failed',
-            'cancelled',
-        ),
-        error_field='/failure_code',
     ),
 )
 
@@ -844,7 +524,7 @@ GRAPH_STATUS = Operation(
     method='get',
     path='/api/semantic/projects/{project_id}/graph',
     summary='Get Graph',
-    description="Show the project's live business graph and its draft's health; no version is live until one is published.",
+    description="Show the project's live business graph; no version is live until one is published.",
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -1022,6 +702,46 @@ GRAPH_STUDY_PAUSE = Operation(
     ),
     examples=(
         'databurst graph study-pause',
+    ),
+)
+
+GRAPH_STUDY_PULL = Operation(
+    operation_id='graph_study_pull',
+    noun='graph',
+    verb='study-pull',
+    method='get',
+    path='/api/semantic/projects/{project_id}/graph/draft',
+    summary='Read the graph a study works on',
+    description="Show the graph a run of the project's study works on: the live one with the study's waiting proposals on it.\n\nThe starter while the project has no graph. Only a run of the study may read it.",
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.0',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='data_hub',
+            location='query',
+            kind='string',
+            required=False,
+            description="The data hub's id; required when the project has several.",
+            nullable=True,
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:StudyGraphOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph study-pull <project_id>',
     ),
 )
 
@@ -1223,89 +943,6 @@ GRAPH_STUDY_SWITCH = Operation(
     ),
 )
 
-GRAPH_SUGGEST = Operation(
-    operation_id='graph_suggest',
-    noun='graph',
-    verb='suggest',
-    method='post',
-    path='/api/semantic/projects/{project_id}/graph/draft/suggestions',
-    summary='Suggest a business graph change',
-    description="Suggest a change to the business graph: an item as you would have it, your own words, or both.\n\nThe item enters the draft as your proposal, at the revision you read. The project's publishers are told once\nan hour; `sent_to` lists their ids, or is null when they could not be named.",
-    project='path:project_id',
-    destructive=False,
-    idempotent=False,
-    since='1.0',
-    params=(
-        Param(
-            name='project_id',
-            location='path',
-            kind='string',
-            required=True,
-            description='Project Id',
-        ),
-        Param(
-            name='data_hub',
-            location='query',
-            kind='string',
-            required=False,
-            description="The data hub's id; required when the project has several.",
-            nullable=True,
-        ),
-    ),
-    body=Body(
-        schema='GraphSuggestionRequest',
-        fields=(
-            Param(
-                name='item',
-                location='body',
-                kind='string',
-                required=False,
-                description='The item the suggestion is about; null for a new item or for words about the graph.',
-                nullable=True,
-            ),
-            Param(
-                name='node',
-                location='body',
-                kind='json',
-                required=False,
-                description='The node as you would have it.',
-                nullable=True,
-            ),
-            Param(
-                name='revision',
-                location='body',
-                kind='integer',
-                required=True,
-                description='The draft revision you read.',
-            ),
-            Param(
-                name='statement',
-                location='body',
-                kind='json',
-                required=False,
-                description='The statement as you would have it.',
-                nullable=True,
-            ),
-            Param(
-                name='text',
-                location='body',
-                kind='string',
-                required=False,
-                description='What to change, in your own words.',
-                nullable=True,
-            ),
-        ),
-    ),
-    response=Response(
-        kind='json',
-        model='shared:GraphSuggestionOut',
-        shape='object',
-    ),
-    examples=(
-        "databurst graph suggest --revision 3 --text 'Stripe metadata.user_id is our user id'",
-    ),
-)
-
 GRAPH_UNSTUDIED = Operation(
     operation_id='graph_unstudied',
     noun='graph',
@@ -1345,7 +982,7 @@ GRAPH_VALIDATE = Operation(
     method='post',
     path='/api/semantic/projects/{project_id}/graph/draft/validate',
     summary='Post Validate',
-    description='Check a business graph document as a save would, storing nothing.',
+    description='Check a business graph document against the grammar, storing nothing.',
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -1389,7 +1026,7 @@ GRAPH_VALIDATE = Operation(
                 location='body',
                 kind='integer',
                 required=True,
-                description='The draft revision the document was read at.',
+                description='The live version it was read at; 0 while none is live.',
             ),
             Param(
                 name='schema_version',
@@ -1455,28 +1092,24 @@ GRAPH_VERSIONS = Operation(
 
 OPERATIONS = (
     GRAPH_CHECK_PUSH,
-    GRAPH_DISCARD,
-    GRAPH_FILE,
     GRAPH_HISTORY,
     GRAPH_ITEM_HISTORY,
     GRAPH_LOOKUP,
     GRAPH_PIECES,
     GRAPH_PREVIEW,
-    GRAPH_PUBLISH,
     GRAPH_PULL,
     GRAPH_PUSH,
-    GRAPH_REVERT,
     GRAPH_STATUS,
     GRAPH_STUDY,
     GRAPH_STUDY_CANCEL,
     GRAPH_STUDY_LIST,
     GRAPH_STUDY_PAUSE,
+    GRAPH_STUDY_PULL,
     GRAPH_STUDY_RESUME,
     GRAPH_STUDY_RUN_AGAIN,
     GRAPH_STUDY_RUNS,
     GRAPH_STUDY_STATUS,
     GRAPH_STUDY_SWITCH,
-    GRAPH_SUGGEST,
     GRAPH_UNSTUDIED,
     GRAPH_VALIDATE,
     GRAPH_VERSIONS,

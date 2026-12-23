@@ -2168,6 +2168,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "graph_metric_not_calculated": {
+   "hint": "Change each listed metric as its count's not_built says, then count again.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "graph_no_role_reads": {
    "hint": "Ask an admin to choose a default access role, or let a role read the listed tables, then publish again.",
    "action": "ask_human",
@@ -2277,7 +2283,7 @@
    "max_retries": null
   },
   "graph_rebuild_drops_items": {
-   "hint": "Bring back what each listed item reads, or publish a draft that changes them, then build again.",
+   "hint": "Bring back what each listed item reads, or publish proposals that change them, then build again.",
    "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
@@ -2355,26 +2361,8 @@
    "max_retries": null
   },
   "graph_study_workflow_unknown": {
-   "hint": "Start the study from the project's own study, not from another workflow.",
+   "hint": "Save the change as a proposal; only a run of the project's own study makes this call.",
    "action": "ask_human",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "graph_suggestion_decided": {
-   "hint": "Read the draft's suggestions again; this one was already applied or dismissed.",
-   "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "graph_suggestion_item_changed": {
-   "hint": "Read the item as it is now, then make the change yourself or dismiss the suggestion.",
-   "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "graph_suggestion_not_applicable": {
-   "hint": "Make the change in the draft yourself, or dismiss the suggestion.",
-   "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
   },
@@ -2397,7 +2385,7 @@
    "max_retries": null
   },
   "graph_version_not_revertable": {
-   "hint": "List the versions and revert to one that was live before the live one.",
+   "hint": "List the versions and go back to one that was live before the live one.",
    "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null

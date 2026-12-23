@@ -10,9 +10,10 @@ it, and ``save`` makes a proposal, or replaces that one; nothing goes live until
     saved = g.save(title="Turnover means revenue", sources=[{"kind": "person", "words": "We call it turnover"}])
     client.graph_proposal.count(proposals=[{"id": saved.id, "digest": saved.digest}], wait=True)
 
-``GraphBuilder.pull`` opens the draft, and ``save`` writes the draft::
+A run of the project's study, and nobody else, opens the graph it works on with ``GraphBuilder.pull``: the live one
+with the study's waiting proposals on it. Its ``save`` is one proposal, sent to the publishers at once::
 
-    g = GraphBuilder.pull(client)                    # the draft as you read it, at its revision
+    g = GraphBuilder.pull(client)                    # that graph, at the version it was read
     users = g.get_entity("person").mappings["map_users"]
     orders = g.entity("order", name="order").mapping("map_orders", table=GraphTable(kind="landed", name="orders"),
                                                      key=["id"])
@@ -21,7 +22,7 @@ it, and ``save`` makes a proposal, or replaces that one; nothing goes live until
     g.validate()                                     # every problem at once, nothing saved
     g.preview(timeout=600)                           # counts the changed items, unsaved; records their checks
                                                      # (or start_preview(), then collect_preview(id) once it ends)
-    g.save()                                         # writes the draft at the revision read
+    g.save()                                         # saves what changed since the version read
 
 Each operator adds an item and takes the fields of the generated class it writes (``databurst_cli.models``), by
 the same names; a nested shape is passed as its generated class. An item the builder already holds is changed
@@ -50,33 +51,31 @@ from databurst_cli.graph_document import document_problems
 from databurst_cli.graph_proposals import replacement, sourced
 from databurst_cli.models.graph import (
     CandidatesPreview,
-    GraphDocument,
-    GraphDraftPush,
-    GraphEntityBindingInput,
-    GraphEntityNodeInput,
-    GraphLeftOutValueInput,
-    GraphRowScopeInput,
-)
-from databurst_cli.models.shared import (
     GraphAttributeBinding,
     GraphAttributeNode,
     GraphCalendarBinding,
     GraphCalendarNode,
     GraphConceptNode,
+    GraphDocument,
+    GraphEntityBindingInput,
+    GraphEntityNodeInput,
     GraphEventBinding,
     GraphEventNode,
+    GraphLeftOutValueInput,
     GraphMatchRule,
     GraphMetricBinding,
     GraphMetricNode,
     GraphMetricPart,
-    GraphPreviewOut,
     GraphRelationshipBinding,
     GraphRelationshipNode,
+    GraphRowScopeInput,
     GraphSegmentBinding,
     GraphSegmentNode,
     GraphSourceLimit,
     GraphStatement,
+    GraphStudyPush,
 )
+from databurst_cli.models.shared import GraphPreviewOut
 from databurst_cli.operation import Response
 from databurst_cli.operations import graph as graph_ops
 from databurst_cli.operations import graph_preview as graph_preview_ops
@@ -86,9 +85,7 @@ from databurst_cli.version import CLIENT_VERSION
 if TYPE_CHECKING:
     from datetime import date, datetime
 
-    from databurst_cli.models.graph import GraphDraftOut, GraphValidationOut
-    from databurst_cli.models.graph_proposal import GraphProposalSavedOut
-    from databurst_cli.models.shared import (
+    from databurst_cli.models.graph import (
         GraphCardinality,
         GraphCast,
         GraphEventCondition,
@@ -103,14 +100,14 @@ if TYPE_CHECKING:
         GraphSeason,
         GraphStableNames,
         GraphStages,
-        GraphTable,
         GraphUnnest,
+        GraphValidationOut,
         GraphValue,
         GraphWeekday,
-        MeasureFilter,
-        MeasureType,
-        MetricFormat,
+        StudyGraphOut,
     )
+    from databurst_cli.models.graph_proposal import GraphProposalSavedOut
+    from databurst_cli.models.shared import GraphTable, MeasureFilter, MeasureType, MetricFormat
     from databurst_cli.operation import Operation
     from databurst_cli.resources.graph_preview import GraphPreviewResource
     from databurst_cli.sdk import Databurst
@@ -128,9 +125,9 @@ Node = (
     | GraphConceptNode
 )
 
-# The pull reads the draft as JSON, so what the generated classes would drop or coerce is found before it parses.
-_RAW_PULL = dataclasses.replace(graph_ops.GRAPH_PULL, response=Response(kind="json", model=None, shape="object"))
-_RAW_FILE = dataclasses.replace(graph_ops.GRAPH_FILE, response=Response(kind="json", model=None, shape="object"))
+# A read is taken as JSON, so what the generated classes would drop or coerce is found before it parses.
+_RAW_PULL = dataclasses.replace(graph_ops.GRAPH_STUDY_PULL, response=Response(kind="json", model=None, shape="object"))
+_RAW_FILE = dataclasses.replace(graph_ops.GRAPH_PULL, response=Response(kind="json", model=None, shape="object"))
 
 
 class HasId(Protocol):
@@ -299,7 +296,7 @@ class Entity:
 
 class GraphBuilder:
     """
-    A draft graph held in memory: the items read, and the ones the program added or changed.
+    The graph a study works on, held in memory: the items read, and the ones the program added or changed.
 
     ``validate``, ``preview`` and ``save`` are the server's; the rest never leaves the program. Once ``save``
     succeeds the builder is spent: pull again to write more.
@@ -330,7 +327,7 @@ class GraphBuilder:
 
     @classmethod
     def pull(cls, client: Databurst, *, project: str | None = None, data_hub: str | None = None) -> GraphBuilder:
-        """The draft as the caller reads it, the starter when there is none; later calls name its project and hub."""
+        """The graph a run of the study works on, or the starter; later calls name its project and hub."""
         values = call_values(
             _RAW_PULL, {"project_id": project, "data_hub": data_hub}, project=project, idempotency_key=None
         )
@@ -340,7 +337,7 @@ class GraphBuilder:
         problems = document_problems(document, GraphDocument)
         if not isinstance(raw.get("data_hub"), str):
             problems.append("data_hub: missing")
-        parsed = _parsed(document, problems, _RAW_PULL, "The draft")
+        parsed = _parsed(document, problems, _RAW_PULL, "The graph")
         return cls(
             client,
             revision=parsed.revision,
@@ -568,9 +565,9 @@ class GraphBuilder:
         self._edges[id] = edge
         return edge
 
-    def document(self) -> GraphDraftPush:
-        """The whole draft as a write sends it: the items read, with the program's over them."""
-        return GraphDraftPush(
+    def document(self) -> GraphStudyPush:
+        """The whole graph as a write sends it: the items read, with the program's over them."""
+        return GraphStudyPush(
             schema_version=SCHEMA_VERSION,
             revision=self.revision,
             nodes=list(self._nodes.values()),
@@ -578,7 +575,7 @@ class GraphBuilder:
         )
 
     def validate(self) -> GraphValidationOut:
-        """Check the whole draft as a save would, and save nothing; ``graph_invalid`` lists every problem."""
+        """Check the whole graph against the grammar, and save nothing; ``graph_invalid`` lists every problem."""
         document = self._checked_document()
         return self._call(
             "validate",
@@ -590,7 +587,7 @@ class GraphBuilder:
 
     def preview(self, *, timeout: float | None = None) -> Previewed:
         """
-        Count the items the program added or changed, as candidates over the draft, and wait for the figures.
+        Count the items the program added or changed, as candidates over the live graph, and wait for the figures.
 
         Each counted node's checks are kept for ``save``, with the node as counted; a preview that fails keeps
         none. A preview already running is ``graph_preview_running``: the builder does not wait for it.
@@ -614,7 +611,7 @@ class GraphBuilder:
         self._checked_document()
         nodes, edges = self._changed()
         if not nodes and not edges:
-            raise DataburstUsageError("nothing to preview: no item was added or changed since the draft was read")
+            raise DataburstUsageError("nothing to preview: no item was added or changed since the graph was read")
         self._previewed = {}
         self._started = None
         started = self._call(
@@ -660,7 +657,7 @@ class GraphBuilder:
 
     def state(self) -> dict[str, Any]:
         """
-        What the builder holds, as JSON: the draft read, the program's items over it, and each previewed node's checks.
+        What the builder holds, as JSON: the graph read, the program's items over it, and each previewed node's checks.
 
         ``restore`` rebuilds it only under the same clients and graph schema versions. A preview started and not
         collected is not kept: start it again after a restore.
@@ -690,7 +687,7 @@ class GraphBuilder:
             )
         try:
             document = state["document"]
-            parsed = GraphDraftPush.model_validate({key: document[key] for key in GraphDocument.model_fields})
+            parsed = GraphStudyPush.model_validate({key: document[key] for key in GraphDocument.model_fields})
             builder = cls(
                 client,
                 revision=parsed.revision,
@@ -728,9 +725,9 @@ class GraphBuilder:
         incomplete = answer.figures.incomplete if answer.figures else True
         return Previewed(answer=answer, incomplete=incomplete, uncounted=uncounted)
 
-    def save(self) -> GraphDraftOut:
+    def save(self) -> StudyGraphOut:
         """
-        Write the whole draft at the revision read, never forced; each changed node names its last preview's checks.
+        Save the whole graph at the version read, never forced; each changed node names its last preview's checks.
 
         A node changed since the preview counted it is refused before anything is sent: preview again. A member
         who cannot publish writes their proposals; in an agent's chat the write is held for the member's approval.
@@ -753,10 +750,10 @@ class GraphBuilder:
         return saved
 
     def writable(self) -> None:
-        """Raise when the builder already saved: what it holds is behind the draft."""
+        """Raise when the builder already saved: what it holds is behind what it saved."""
         if self._saved:
             raise DataburstUsageError(
-                f"this builder saved the draft read at revision {self.revision}; pull again to write more"
+                f"this builder saved the graph read at version {self.revision}; pull again to write more"
             )
 
     def _put_node(self, node: Node) -> None:
@@ -792,10 +789,10 @@ class GraphBuilder:
         self._put_node(node)
         return node
 
-    def _checked_document(self) -> GraphDraftPush:
+    def _checked_document(self) -> GraphStudyPush:
         self.writable()
         document = self.document()
-        problems = document_problems(_dump(document), GraphDraftPush)
+        problems = document_problems(_dump(document), GraphStudyPush)
         if problems:
             raise DataburstUsageError(
                 f"the graph does not fit the contract: {'; '.join(problems)}", details={"problems": problems}
@@ -821,10 +818,10 @@ class GraphBuilder:
         return self._client
 
 
-def _draft_only(method: str) -> Any:  # noqa: ANN401 — stands in for a method of any signature
+def _study_only(method: str) -> Any:  # noqa: ANN401 — stands in for a method of any signature
     def refuse(*_: Any, **__: Any) -> None:  # noqa: ANN401
         raise DataburstUsageError(
-            f"{method}() is for a builder of the draft (GraphBuilder.pull). A proposal is checked whole by save(), "
+            f"{method}() is for the project's study (GraphBuilder.pull). A proposal is checked whole by save(), "
             "and counted once it is saved: client.graph_proposal.count(proposals=[...], wait=True)"
         )
 
@@ -926,12 +923,12 @@ class ProposalBuilder(GraphBuilder):
                 f"GraphBuilder.propose(client, proposal={self.proposal!r})"
             )
 
-    validate = _draft_only("validate")
-    preview = _draft_only("preview")
-    start_preview = _draft_only("start_preview")
-    collect_preview = _draft_only("collect_preview")
-    state = _draft_only("state")
-    restore = _draft_only("restore")
+    validate = _study_only("validate")
+    preview = _study_only("preview")
+    start_preview = _study_only("start_preview")
+    collect_preview = _study_only("collect_preview")
+    state = _study_only("state")
+    restore = _study_only("restore")
 
 
 def _parsed(document: dict[str, Any], problems: list[str], op: Operation, what: str) -> GraphDocument:

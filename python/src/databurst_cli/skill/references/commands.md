@@ -3546,9 +3546,9 @@ Usage: `databurst google-analytics-source list [OPTIONS]`
 
 ### databurst graph check-push
 
-Check whether an agent may save this document, storing nothing: each bound item it changes needs a preview's check.
+Check whether a run of the project's study may save this graph, storing nothing.
 
-A person's own save needs no check.
+Each bound item it changes needs a preview's check.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -3564,42 +3564,13 @@ Usage: `databurst graph check-push [PROJECT_ID] [OPTIONS]`
 | `PROJECT_ID` |  | Project Id |
 | `--data-hub STRING` |  | The data hub's id; required when the project has several. |
 | `--edges JSON` | yes | Edges (JSON) |
-| `--force` / `--no-force` |  | Overwrite the draft whatever revision it is at; never the default. |
+| `--force` / `--no-force` |  | Always false: a study's save overwrites nothing. |
 | `--nodes JSON` | yes | Nodes (JSON) |
-| `--reasons JSON` |  | Why an item this write removes was removed, or a member's proposal rejected; optional per item. (JSON) |
-| `--revision INTEGER` | yes | The draft revision the document was read at. |
+| `--reasons JSON` |  | Always empty. (JSON) |
+| `--revision INTEGER` | yes | The live version it was read at; 0 while none is live. |
 | `--schema-version INTEGER` | yes | Schema Version. One of: 1. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-### databurst graph discard
-
-Discard the project's draft business graph and its decided suggestions; its reads answer the starter again.
-
-Acts in a project, sent as path project_id: --project, else the profile's active project.
-
-Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
-
-```
-Examples:
-  databurst graph discard --revision 3 --reason 'Starting over' --yes
-```
-
-Usage: `databurst graph discard [PROJECT_ID] [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PROJECT_ID` |  | Project Id |
-| `--revision INTEGER` | yes | The draft revision you read. |
-| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
-| `--reason STRING` |  | Why you discard the draft; screened. |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--yes` |  | confirm: this removes or overwrites state |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
 | `--verbose` |  | log each request on stderr, secrets redacted |
@@ -3654,16 +3625,15 @@ Usage: `databurst graph item-history PROJECT_ID ITEM_ID [OPTIONS]`
 
 ### databurst graph pieces
 
-Show the connector pieces of the project's connected sources that the draft does not hold yet.
+Show the connector pieces of the project's connected sources that the graph a study works on does not hold yet.
 
-Add them to the draft with their own ids; they need no check. A member who cannot publish compares them with
-the draft as they read it.
+Add them with their own ids; they need no check. Only a run of the study may read them.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
 ```
 Examples:
-  databurst graph pieces
+  databurst graph pieces <project_id>
 ```
 
 Usage: `databurst graph pieces [PROJECT_ID] [OPTIONS]`
@@ -3680,10 +3650,10 @@ Usage: `databurst graph pieces [PROJECT_ID] [OPTIONS]`
 
 ### databurst graph preview candidates
 
-Start counting what publishing the draft (or candidate items on it, or a past version) would do.
+Start counting what candidate items on the live graph would do, or what Build again would.
 
-It publishes nothing. A past version is counted against the live one before a revert, and the live version
-(`of: live`) over the tables as they are now before Build again.
+It publishes nothing. Candidate items (`of: candidates`) are counted on the live graph as it is now; the live
+version (`of: live`) over the tables as they are now, before Build again. Count proposals to publish them.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -3702,39 +3672,7 @@ Usage: `databurst graph preview candidates [PROJECT_ID] [OPTIONS]`
 | `--data-hub STRING` |  | The data hub's id; required when the project has several. |
 | `--edges JSON` | yes | Edges (JSON) |
 | `--nodes JSON` | yes | Nodes (JSON) |
-| `--revision INTEGER` | yes | Revision |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--wait` |  | wait until it is done, polling its status |
-| `--timeout S` |  | seconds --wait may take before exit 4 (resumable) |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-### databurst graph preview draft
-
-Start counting what publishing the draft (or candidate items on it, or a past version) would do.
-
-It publishes nothing. A past version is counted against the live one before a revert, and the live version
-(`of: live`) over the tables as they are now before Build again.
-
-Acts in a project, sent as path project_id: --project, else the profile's active project.
-
---wait polls graph_preview_get until status is done; it fails on failed.
-
-```
-Examples:
-  databurst graph preview draft --revision 3
-```
-
-Usage: `databurst graph preview draft [PROJECT_ID] [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PROJECT_ID` |  | Project Id |
-| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
-| `--revision INTEGER` | yes | Revision |
+| `--revision INTEGER` | yes | The live version you read; 0 for none. A newer one refuses nothing. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--wait` |  | wait until it is done, polling its status |
@@ -3746,10 +3684,10 @@ Usage: `databurst graph preview draft [PROJECT_ID] [OPTIONS]`
 
 ### databurst graph preview live
 
-Start counting what publishing the draft (or candidate items on it, or a past version) would do.
+Start counting what candidate items on the live graph would do, or what Build again would.
 
-It publishes nothing. A past version is counted against the live one before a revert, and the live version
-(`of: live`) over the tables as they are now before Build again.
+It publishes nothing. Candidate items (`of: candidates`) are counted on the live graph as it is now; the live
+version (`of: live`) over the tables as they are now, before Build again. Count proposals to publish them.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -3771,106 +3709,9 @@ Usage: `databurst graph preview live [PROJECT_ID] [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
-### databurst graph preview version
-
-Start counting what publishing the draft (or candidate items on it, or a past version) would do.
-
-It publishes nothing. A past version is counted against the live one before a revert, and the live version
-(`of: live`) over the tables as they are now before Build again.
-
-Acts in a project, sent as path project_id: --project, else the profile's active project.
-
---wait polls graph_preview_get until status is done; it fails on failed.
-
-Usage: `databurst graph preview version [PROJECT_ID] [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PROJECT_ID` |  | Project Id |
-| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
-| `--version INTEGER` | yes | Version |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--wait` |  | wait until it is done, polling its status |
-| `--timeout S` |  | seconds --wait may take before exit 4 (resumable) |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-### databurst graph publish
-
-Publish the draft revision you previewed as a new version; it builds, then goes live or fails.
-
-A breaking change needs `confirmation`, echoing the preview's change kind, largest group and the revision. A
-repeated `Idempotency-Key` answers the first publish.
-
-Acts in a project, sent as path project_id: --project, else the profile's active project.
-
---wait polls graph_version_get until state is live or superseded; it fails on failed, cancelled.
-
-```
-Examples:
-  databurst graph publish --revision 3 --preview-id <preview_id>
-```
-
-Usage: `databurst graph publish [PROJECT_ID] [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PROJECT_ID` |  | Project Id |
-| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
-| `--confirmation JSON` |  | Required when the preview's change kind is breaking; refused when it differs. (JSON) |
-| `--preview-id STRING` | yes | The done preview of that revision. |
-| `--revision INTEGER` | yes | The draft revision you previewed and publish. |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--idempotency-key TEXT` |  | repeat an earlier call: the server answers it again and creates nothing (default: a new key) |
-| `--wait` |  | wait until it is done, polling its status |
-| `--timeout S` |  | seconds --wait may take before exit 4 (resumable) |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-### databurst graph revert
-
-Publish a version that was live before the live one again, as a new version; the draft is not touched.
-
-Preview that version first (`of: version`). A breaking revert needs `confirmation`, echoing the preview's change
-kind, largest group and the version. A repeated `Idempotency-Key` answers the first revert.
-
-Acts in a project, sent as path project_id: --project, else the profile's active project.
-
---wait polls graph_version_get until state is live or superseded; it fails on failed, cancelled.
-
-```
-Examples:
-  databurst graph revert --version 1 --preview-id <preview_id>
-```
-
-Usage: `databurst graph revert [PROJECT_ID] [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PROJECT_ID` |  | Project Id |
-| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
-| `--confirmation JSON` |  | Required when the preview's change kind is breaking; refused when it differs. (JSON) |
-| `--preview-id STRING` | yes | The done preview of that version (`of: version`). |
-| `--version INTEGER` | yes | A version that was live before the live one. |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--idempotency-key TEXT` |  | repeat an earlier call: the server answers it again and creates nothing (default: a new key) |
-| `--wait` |  | wait until it is done, polling its status |
-| `--timeout S` |  | seconds --wait may take before exit 4 (resumable) |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
 ### databurst graph status
 
-Show the project's live business graph and its draft's health; no version is live until one is published.
+Show the project's live business graph; no version is live until one is published.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -3961,6 +3802,31 @@ Usage: `databurst graph study-pause [PROJECT_ID] [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph study-pull
+
+Show the graph a run of the project's study works on: the live one with the study's waiting proposals on it.
+
+The starter while the project has no graph. Only a run of the study may read it.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph study-pull <project_id>
+```
+
+Usage: `databurst graph study-pull [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -4085,38 +3951,6 @@ Usage: `databurst graph study-switch [PROJECT_ID] [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-### databurst graph suggest
-
-Suggest a change to the business graph: an item as you would have it, your own words, or both.
-
-The item enters the draft as your proposal, at the revision you read. The project's publishers are told once
-an hour; `sent_to` lists their ids, or is null when they could not be named.
-
-Acts in a project, sent as path project_id: --project, else the profile's active project.
-
-```
-Examples:
-  databurst graph suggest --revision 3 --text 'Stripe metadata.user_id is our user id'
-```
-
-Usage: `databurst graph suggest [PROJECT_ID] [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PROJECT_ID` |  | Project Id |
-| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
-| `--item STRING` |  | The item the suggestion is about; null for a new item or for words about the graph. |
-| `--node JSON` |  | The node as you would have it. (JSON) |
-| `--revision INTEGER` | yes | The draft revision you read. |
-| `--statement JSON` |  | The statement as you would have it. (JSON) |
-| `--text STRING` |  | What to change, in your own words. |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -4409,63 +4243,6 @@ Usage: `databurst graph-proposal withdraw PROJECT_ID PROPOSAL_ID [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
-## graph-suggestion
-
-### databurst graph-suggestion apply
-
-Apply a suggestion: put the changed item it holds into the draft, at the revision you read, and mark it applied.
-
-The item is saved as your change. A suggestion in words only, or whose item entered the draft as its sender's
-proposal, holds nothing to apply.
-
-Acts in a project, sent as path project_id: --project, else the profile's active project.
-
-```
-Examples:
-  databurst graph-suggestion apply <project_id> <suggestion_id> --revision 3
-```
-
-Usage: `databurst graph-suggestion apply PROJECT_ID SUGGESTION_ID [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PROJECT_ID` | yes | Project Id |
-| `SUGGESTION_ID` | yes | Suggestion Id |
-| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
-| `--revision INTEGER` | yes | The draft revision you read. |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-### databurst graph-suggestion dismiss
-
-Dismiss a suggestion with your reason; its sender is told it. The draft does not change.
-
-Acts in a project, sent as path project_id: --project, else the profile's active project.
-
-```
-Examples:
-  databurst graph-suggestion dismiss <project_id> <suggestion_id> --reason 'We say gift card'
-```
-
-Usage: `databurst graph-suggestion dismiss PROJECT_ID SUGGESTION_ID [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PROJECT_ID` | yes | Project Id |
-| `SUGGESTION_ID` | yes | Suggestion Id |
-| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
-| `--reason STRING` | yes | Why you dismiss it; the sender reads it. Screened. |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
 ## graph-version
 
 ### databurst graph-version cancel
@@ -4557,7 +4334,7 @@ Usage: `databurst graph-version go-back PROJECT_ID VERSION [OPTIONS]`
 Build the live version again, unchanged, as a new version, resting on your preview of it (`of: live`).
 
 Use it once something outside the graph that kept items from being built is fixed: the reporting currency set,
-a missing table or column landed again. The preview counts what would now be built; the draft is not touched.
+a missing table or column landed again. The preview counts what would now be built.
 A graph that moved here from another project has no live version: name the last one that was live, and it is
 published here as it was.
 A repeated `Idempotency-Key` answers the first.
@@ -11061,9 +10838,8 @@ Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 
 | Operation | Command |
 |---|---|
-| `GET /api/semantic/projects/{project_id}/graph/draft` | `databurst graph pull` |
-| `PUT /api/semantic/projects/{project_id}/graph/draft` | `databurst graph push` |
-| `POST /api/semantic/projects/{project_id}/graph/draft/validate` | `databurst graph validate` |
+| `PUT /api/semantic/projects/{project_id}/graph/draft` | none: `client.graph.push` in the SDK |
+| `POST /api/semantic/projects/{project_id}/graph/draft/validate` | none: `client.graph.validate` in the SDK |
 | `GET /api/semantic/projects/{project_id}/graph/file` | `databurst graph pull` |
 | `GET /api/semantic/projects/{project_id}/graph/lookup` | `databurst graph lookup` |
 | `POST /api/semantic/projects/{project_id}/graph/study` | `databurst graph study` |
@@ -11084,9 +10860,7 @@ Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 |---|---|
 | `databurst graph lookup` | Look up what a business word means |
 | `databurst graph pull` | Write the live business graph, or a proposal, to a YAML file |
-| `databurst graph push` | Store a draft's file as the draft |
 | `databurst graph study` | Start the business graph study and follow it |
-| `databurst graph validate` | Check a draft's file, storing nothing |
 | `databurst graph-proposal count` | Count what proposals would change, and wait for the figures |
 | `databurst graph-proposal publish` | Publish the proposals of a finished count as a new version |
 | `databurst graph-proposal save` | Save a changed graph file as a proposal, or as the one it was pulled with |

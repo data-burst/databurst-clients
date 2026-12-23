@@ -341,15 +341,12 @@ count again with one `--choice` for each entry, its `use` set to `live` or `prop
 
 `databurst graph-proposal list <project_id> --output json` lists the proposals. A connected source's own one ("Add
 Stripe") has no `author` and is never sent: a publisher counts and publishes it. `sources_unread` says why those could
-not be listed: then say that some may be missing.
+not be listed: then say that some may be missing. `sources_left_out` names sources that bring none yet, and why.
 
 `databurst graph history --output json` lists the versions and what each carried, and
 `databurst graph item-history <project_id> <item_id> --output json` one item's changes. `databurst graph-proposal undo <project_id> <proposal_id> --output json` and
 `databurst graph-version go-back <project_id> 9 --output json` make a proposal that takes changes back: count and
 publish it like any other.
-
-The graph's shared draft is gone: `graph push`, `graph publish`, `graph revert`, `graph discard` and `graph suggest` are
-refused with `endpoint_removed`. Use the proposals above.
 
 **Study**, once the user asks: `databurst graph study --output json` starts the project's study as
 them; what it finds is saved, once they approve it, as a proposal of theirs, sent to the publishers at once. It follows the study until it ends or waits on

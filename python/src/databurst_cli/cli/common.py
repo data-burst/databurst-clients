@@ -67,7 +67,7 @@ def call_once(
     ctx: click.Context, values: dict[str, Any], op: Operation, call: CallValues, *, writes: bool = False
 ) -> tuple[Console, Result]:
     """
-    Send ``op`` once for a curated command (``sql``, ``graph push``), recording the context a failure prints.
+    Send ``op`` once for a curated command (``sql``, ``graph pull``), recording the context a failure prints.
 
     ``writes`` says the call may change state, so an interrupt after sending it does not say nothing changed.
     """

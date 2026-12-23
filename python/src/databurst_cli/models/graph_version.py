@@ -30,7 +30,7 @@ class GraphVersionRead(ResponseModel):
     not_built_hidden: bool = False
     published_at: datetime
     published_by: str | None
-    revision: int | None
+    revision: int | None = None
     run_id: str | None
     state: GraphVersionState
     unserved: list[GraphUnservedCube] = []

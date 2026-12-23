@@ -11,8 +11,8 @@ from databurst_cli.operations import graph as _ops
 from databurst_cli.resource import Resource, UNSET, Unset, Waited
 
 if TYPE_CHECKING:
-    from databurst_cli.models.graph import CandidatesPreview, DraftPreview, GraphDraftOut, GraphDraftRead, GraphFileOut, GraphHistoryOut, GraphItemHistoryOut, GraphLiveOut, GraphLookupOut, GraphPiecesOut, GraphPushCheck, GraphStudyCancelOut, GraphStudyRunOut, GraphStudyStartOut, GraphStudyStartsOut, GraphStudySwitchOut, GraphValidationOut, GraphVersionsOut, LivePreview, StudyHistoryOut, StudyRunAgainOut, UnstudiedCountOut, VersionPreview
-    from databurst_cli.models.shared import GraphPreviewOut, GraphSuggestionOut, GraphVersionOut
+    from databurst_cli.models.graph import CandidatesPreview, GraphFileOut, GraphHistoryOut, GraphItemHistoryOut, GraphLiveOut, GraphLookupOut, GraphPiecesOut, GraphPushCheck, GraphStudyCancelOut, GraphStudyRunOut, GraphStudyStartOut, GraphStudyStartsOut, GraphStudySwitchOut, GraphValidationOut, GraphVersionsOut, LivePreview, StudyGraphOut, StudyHistoryOut, StudyRunAgainOut, UnstudiedCountOut
+    from databurst_cli.models.shared import GraphPreviewOut
 
 
 class GraphResource(Resource):
@@ -30,31 +30,8 @@ class GraphResource(Resource):
         reasons: Any | Unset = UNSET,
         project: str | None = None,
     ) -> GraphPushCheck:
-        """Check an agent's business graph save. ``databurst graph check-push``."""
+        """Check a business graph study's save. ``databurst graph check-push``."""
         return self._call(_ops.GRAPH_CHECK_PUSH, {'project_id': project_id, 'data_hub': data_hub, 'edges': edges, 'force': force, 'nodes': nodes, 'reasons': reasons, 'revision': revision, 'schema_version': schema_version}, project=project)
-
-    def discard(
-        self,
-        *,
-        revision: int,
-        project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
-        reason: str | None | Unset = UNSET,
-        project: str | None = None,
-    ) -> GraphDraftOut:
-        """Discard the business graph draft. ``databurst graph discard``."""
-        return self._call(_ops.GRAPH_DISCARD, {'project_id': project_id, 'revision': revision, 'data_hub': data_hub, 'reason': reason}, project=project)
-
-    def file(
-        self,
-        *,
-        project_id: str | Unset = UNSET,
-        proposal: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
-        project: str | None = None,
-    ) -> GraphFileOut:
-        """Get File. ``databurst graph file``."""
-        return self._call(_ops.GRAPH_FILE, {'project_id': project_id, 'proposal': proposal, 'data_hub': data_hub}, project=project)
 
     def history(
         self,
@@ -95,14 +72,14 @@ class GraphResource(Resource):
         data_hub: str | Unset = UNSET,
         project: str | None = None,
     ) -> GraphPiecesOut:
-        """Get Draft Pieces. ``databurst graph pieces``."""
+        """Read the connected sources' pieces a study can add. ``databurst graph pieces``."""
         return self._call(_ops.GRAPH_PIECES, {'project_id': project_id, 'data_hub': data_hub}, project=project)
 
     @overload
     def preview(
         self,
         *,
-        body: CandidatesPreview | DraftPreview | LivePreview | VersionPreview | dict[str, Any],
+        body: CandidatesPreview | LivePreview | dict[str, Any],
         project_id: str | Unset = UNSET,
         data_hub: str | Unset = UNSET,
         project: str | None = None,
@@ -115,7 +92,7 @@ class GraphResource(Resource):
     def preview(
         self,
         *,
-        body: CandidatesPreview | DraftPreview | LivePreview | VersionPreview | dict[str, Any],
+        body: CandidatesPreview | LivePreview | dict[str, Any],
         project_id: str | Unset = UNSET,
         data_hub: str | Unset = UNSET,
         project: str | None = None,
@@ -126,7 +103,7 @@ class GraphResource(Resource):
     def preview(
         self,
         *,
-        body: CandidatesPreview | DraftPreview | LivePreview | VersionPreview | dict[str, Any],
+        body: CandidatesPreview | LivePreview | dict[str, Any],
         project_id: str | Unset = UNSET,
         data_hub: str | Unset = UNSET,
         project: str | None = None,
@@ -136,62 +113,16 @@ class GraphResource(Resource):
         """Post Preview. ``databurst graph preview``."""
         return self._call(_ops.GRAPH_PREVIEW, {'project_id': project_id, 'data_hub': data_hub}, project=project, body=body, wait=wait, timeout=timeout)
 
-    @overload
-    def publish(
-        self,
-        *,
-        preview_id: str,
-        revision: int,
-        project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
-        confirmation: Any | None | Unset = UNSET,
-        project: str | None = None,
-        idempotency_key: str | None = None,
-        wait: Literal[False] = False,
-        timeout: None = None,
-    ) -> GraphVersionOut: ...
-
-
-    @overload
-    def publish(
-        self,
-        *,
-        preview_id: str,
-        revision: int,
-        project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
-        confirmation: Any | None | Unset = UNSET,
-        project: str | None = None,
-        idempotency_key: str | None = None,
-        wait: Literal[True],
-        timeout: float | None = None,
-    ) -> Waited[GraphVersionOut]: ...
-
-    def publish(
-        self,
-        *,
-        preview_id: str,
-        revision: int,
-        project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
-        confirmation: Any | None | Unset = UNSET,
-        project: str | None = None,
-        idempotency_key: str | None = None,
-        wait: bool = False,
-        timeout: float | None = None,
-    ) -> GraphVersionOut | Waited[GraphVersionOut]:
-        """Publish the business graph. ``databurst graph publish``."""
-        return self._call(_ops.GRAPH_PUBLISH, {'project_id': project_id, 'data_hub': data_hub, 'confirmation': confirmation, 'preview_id': preview_id, 'revision': revision}, project=project, idempotency_key=idempotency_key, wait=wait, timeout=timeout)
-
     def pull(
         self,
         *,
         project_id: str | Unset = UNSET,
+        proposal: str | Unset = UNSET,
         data_hub: str | Unset = UNSET,
         project: str | None = None,
-    ) -> GraphDraftRead:
-        """Get Draft. ``databurst graph pull``."""
-        return self._call(_ops.GRAPH_PULL, {'project_id': project_id, 'data_hub': data_hub}, project=project)
+    ) -> GraphFileOut:
+        """Get File. ``databurst graph pull``."""
+        return self._call(_ops.GRAPH_PULL, {'project_id': project_id, 'proposal': proposal, 'data_hub': data_hub}, project=project)
 
     def push(
         self,
@@ -205,56 +136,9 @@ class GraphResource(Resource):
         force: bool | Unset = UNSET,
         reasons: Any | Unset = UNSET,
         project: str | None = None,
-    ) -> GraphDraftOut:
-        """Save the business graph draft. ``databurst graph push``."""
+    ) -> StudyGraphOut:
+        """Save a business graph study."""
         return self._call(_ops.GRAPH_PUSH, {'project_id': project_id, 'data_hub': data_hub, 'edges': edges, 'force': force, 'nodes': nodes, 'reasons': reasons, 'revision': revision, 'schema_version': schema_version}, project=project)
-
-    @overload
-    def revert(
-        self,
-        *,
-        preview_id: str,
-        version: int,
-        project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
-        confirmation: Any | None | Unset = UNSET,
-        project: str | None = None,
-        idempotency_key: str | None = None,
-        wait: Literal[False] = False,
-        timeout: None = None,
-    ) -> GraphVersionOut: ...
-
-
-    @overload
-    def revert(
-        self,
-        *,
-        preview_id: str,
-        version: int,
-        project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
-        confirmation: Any | None | Unset = UNSET,
-        project: str | None = None,
-        idempotency_key: str | None = None,
-        wait: Literal[True],
-        timeout: float | None = None,
-    ) -> Waited[GraphVersionOut]: ...
-
-    def revert(
-        self,
-        *,
-        preview_id: str,
-        version: int,
-        project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
-        confirmation: Any | None | Unset = UNSET,
-        project: str | None = None,
-        idempotency_key: str | None = None,
-        wait: bool = False,
-        timeout: float | None = None,
-    ) -> GraphVersionOut | Waited[GraphVersionOut]:
-        """Revert the business graph. ``databurst graph revert``."""
-        return self._call(_ops.GRAPH_REVERT, {'project_id': project_id, 'data_hub': data_hub, 'confirmation': confirmation, 'preview_id': preview_id, 'version': version}, project=project, idempotency_key=idempotency_key, wait=wait, timeout=timeout)
 
     def status(
         self,
@@ -303,6 +187,16 @@ class GraphResource(Resource):
     ) -> GraphStudySwitchOut:
         """Post Study Pause. ``databurst graph study-pause``."""
         return self._call(_ops.GRAPH_STUDY_PAUSE, {'project_id': project_id}, project=project)
+
+    def study_pull(
+        self,
+        *,
+        project_id: str | Unset = UNSET,
+        data_hub: str | Unset = UNSET,
+        project: str | None = None,
+    ) -> StudyGraphOut:
+        """Read the graph a study works on. ``databurst graph study-pull``."""
+        return self._call(_ops.GRAPH_STUDY_PULL, {'project_id': project_id, 'data_hub': data_hub}, project=project)
 
     def study_resume(
         self,
@@ -354,21 +248,6 @@ class GraphResource(Resource):
         """Get Study Switch State. ``databurst graph study-switch``."""
         return self._call(_ops.GRAPH_STUDY_SWITCH, {'project_id': project_id}, project=project)
 
-    def suggest(
-        self,
-        *,
-        revision: int,
-        project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
-        item: str | None | Unset = UNSET,
-        node: Any | None | Unset = UNSET,
-        statement: Any | None | Unset = UNSET,
-        text: str | None | Unset = UNSET,
-        project: str | None = None,
-    ) -> GraphSuggestionOut:
-        """Suggest a business graph change. ``databurst graph suggest``."""
-        return self._call(_ops.GRAPH_SUGGEST, {'project_id': project_id, 'data_hub': data_hub, 'item': item, 'node': node, 'revision': revision, 'statement': statement, 'text': text}, project=project)
-
     def unstudied(
         self,
         *,
@@ -389,7 +268,7 @@ class GraphResource(Resource):
         data_hub: str | Unset = UNSET,
         project: str | None = None,
     ) -> GraphValidationOut:
-        """Post Validate. ``databurst graph validate``."""
+        """Post Validate."""
         return self._call(_ops.GRAPH_VALIDATE, {'project_id': project_id, 'data_hub': data_hub, 'edges': edges, 'nodes': nodes, 'revision': revision, 'schema_version': schema_version}, project=project)
 
     def versions(
