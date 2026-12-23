@@ -10,16 +10,17 @@ What you can do:
 - Open a saved dashboard, change its date range or filters for this view, and read every card.
 - Check whether your data is up to date: which syncs are healthy, which failed and why, which app needs you to
   sign in again, and the link to fix it.
-- Connect a new app from the chat: Databurst gives you a one-time link and you sign in to the app yourself.
+- Build a dashboard from the chat, card by card, and pause, resume or retry a data sync.
+- Add a source from the chat: for many apps Databurst gives you a one-time link and you sign in to the app yourself;
+  for other apps, databases and files it links you to their setup in the Databurst web app.
 - See your plan's usage against its limits.
 
 Who it is for: business owners, marketers and analysts who use Databurst, or want to start, and data teams who want
 the Databurst CLI's reach from a chat.
 
-Limits: Databurst acts as you, with your own roles, and sees only what you may see. Guided tools for building
-dashboards and changing data syncs are coming; until then any other change goes through Databurst's general
-operations, and only after you agree to it. Databases and files are connected in the Databurst web app. Results are
-capped at a fixed number of rows and say when they were cut.
+Limits: Databurst acts as you, with your own roles, and sees only what you may see. It changes something only after
+you agree to it, and a change no tool offers is made in the Databurst web app. Database details and files are entered
+in the Databurst web app, never in the chat. Results are capped at a fixed number of rows and say when they were cut.
 
 ## What this plugin holds
 
@@ -30,6 +31,7 @@ capped at a fixed number of rows and say when they were cut.
 - `draw-databurst-charts`
 - `fix-a-broken-pipe`
 - `read-a-dashboard`
+- `refine-the-graph`
 
 The plugin runs nothing on your computer and sends nothing anywhere except to that connector, which you sign in to yourself.
 

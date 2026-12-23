@@ -306,7 +306,7 @@ PROJECT_UPDATE = Operation(
                 location='body',
                 kind='string',
                 required=False,
-                description="The highest business graph level an outside agent (Claude, ChatGPT) may use in this project, whatever its user's own level. Only an organization admin raises it to `publish`.",
+                description="The highest business graph level an outside agent (Claude, ChatGPT) may use in this project, whatever its user's own level: `read` or `propose`. `publish` is not available yet and is refused.",
                 choices=(
                     'read',
                     'propose',

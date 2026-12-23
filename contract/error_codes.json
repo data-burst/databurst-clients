@@ -2072,6 +2072,12 @@
    "side_effects": "none",
    "max_retries": 3
   },
+  "graph_agent_limit_unsupported": {
+   "hint": "Set the limit to read or propose; outside agents cannot publish the business graph yet.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "graph_build_failed": {
    "hint": "Read the version's failure, fix the graph, then publish again.",
    "action": "fix_and_retry",

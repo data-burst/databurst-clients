@@ -5,9 +5,8 @@ description: Open and read one of the user's saved Databurst dashboards, with it
 
 # Read a dashboard
 
-Guided tools for building and editing dashboards in the chat are coming. Today the task tools read dashboards; a
-change goes through the generic operations (below), and only after the user agrees to it. Each `find` result carries
-the dashboard's `url` for editing it in Databurst.
+The task tools read dashboards; the dashboard tools (below) change them, and only after the user agrees to it. Each
+`find` result carries the dashboard's `url` for editing it in Databurst.
 
 1. Find the dashboard by name with `find` (`kinds: ["dashboard"]`). If several match, list them and ask which one;
    `truncated: true` means more matched than shown, so ask for a narrower name.
@@ -31,7 +30,14 @@ the dashboard's `url` for editing it in Databurst.
 
 ## Asked to build a dashboard
 
-Say that guided dashboard building in the chat is coming, and answer the question behind it now (the
-`ask-about-the-business` skill). To build it today, offer two ways: in Databurst, or through the generic operations
-(`find_operations` with `noun: "dashboards"`, `describe_operation`, then `run_write_operation`). Describe the change
-first and call `run_write_operation` only after the user agrees to it.
+1. Answer the question behind it first (the `ask-about-the-business` skill), so each card's query is known to work.
+2. Say what you will build, and ask. Then `create_dashboard` with its name and an `idempotency_key`.
+3. For each card, try it with `preview_card`, then `add_card` with the card's `data_hub_id`, the new dashboard's id
+   as `board_id`, and its own `idempotency_key`; reuse a key only to retry the same call.
+4. Run it with `show_dashboard` and check every card's error.
+
+`rename_dashboard`, `pin_to_home` and `remove_card` (which takes a card off one dashboard and keeps the
+card) change a dashboard the same way. `delete_dashboard` and `edit_card` (a card keeps no earlier version) cannot be
+undone: each first changes nothing and asks you to check with the user, then runs only when called again with
+`confirm: true` after they said yes. A `layout_revision_conflict` refusal means someone changed it first: read it
+again with `show_dashboard` and retry.

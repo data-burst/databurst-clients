@@ -298,6 +298,11 @@ Example: the user says "Turnover means revenue here".
 2. **Edit** the file: here, add `turnover` to the `words` of the item `revenue`. Keep every other item, every
    `id` and the `token` as they are. Values read as JSON does: `true`, `12` and `null` are values, the rest is
    text; quote `"12"` when you mean text.
+
+   `databurst graph items <project_id> --id revenue --output json` reads one item whole with the statements about it,
+   and `--table landed:orders` in place of `--id` what is computed from a table: those may have to change too. Before
+   you add an item or a statement, read `databurst graph describe-kind <project_id> --kind metric --output json`: its
+   fields, its rules and an example.
 3. **Save** it as a proposal, with the user's own words as its source:
 
    ```bash

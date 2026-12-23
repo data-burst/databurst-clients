@@ -12597,53 +12597,6 @@
     "title": "GraphDocument",
     "type": "object"
    },
-   "GraphDraftHealth": {
-    "properties": {
-     "gaps": {
-      "title": "Gaps",
-      "type": "integer"
-     },
-     "hidden_parts": {
-      "title": "Hidden Parts",
-      "type": "boolean"
-     },
-     "nodes": {
-      "additionalProperties": {
-       "type": "integer"
-      },
-      "propertyNames": {
-       "$ref": "#/components/schemas/GraphNodeState"
-      },
-      "title": "Nodes",
-      "type": "object"
-     },
-     "revision": {
-      "title": "Revision",
-      "type": "integer"
-     },
-     "updated_at": {
-      "anyOf": [
-       {
-        "format": "date-time",
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Updated At"
-     }
-    },
-    "required": [
-     "revision",
-     "updated_at",
-     "nodes",
-     "gaps",
-     "hidden_parts"
-    ],
-    "title": "GraphDraftHealth",
-    "type": "object"
-   },
    "GraphDropped": {
     "description": "What one field, or a whole item, would no longer hold.",
     "properties": {
@@ -14747,16 +14700,6 @@
       "title": "Data Hub",
       "type": "string"
      },
-     "draft": {
-      "$ref": "#/components/schemas/GraphDraftHealth",
-      "default": {
-       "gaps": 0,
-       "hidden_parts": false,
-       "nodes": {},
-       "revision": 0
-      },
-      "description": "Always empty: a graph has no draft."
-     },
      "live": {
       "anyOf": [
        {
@@ -16660,18 +16603,6 @@
       "title": "Preview Id",
       "type": "string"
      },
-     "revision": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "Always null: a graph has no draft.",
-      "title": "Revision"
-     },
      "started_at": {
       "format": "date-time",
       "title": "Started At",
@@ -16773,18 +16704,6 @@
      "preview_id": {
       "title": "Preview Id",
       "type": "string"
-     },
-     "revision": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "Always null: a graph has no draft.",
-      "title": "Revision"
      },
      "started_at": {
       "format": "date-time",
@@ -22466,18 +22385,6 @@
       ],
       "title": "Published By"
      },
-     "revision": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "Always null: a graph has no draft.",
-      "title": "Revision"
-     },
      "run_id": {
       "anyOf": [
        {
@@ -22671,18 +22578,6 @@
        }
       ],
       "title": "Published By"
-     },
-     "revision": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "Always null: a graph has no draft.",
-      "title": "Revision"
      },
      "run_id": {
       "anyOf": [

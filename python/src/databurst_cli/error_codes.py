@@ -232,6 +232,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'github_app_not_configured': ErrorInfo('Connect with a deploy key or a token; this server has no GitHub App.', 'fix_and_retry', 'none', None),
     'github_app_permission_refused': ErrorInfo("Grant the server's GitHub App the permissions the server lists, then retry.", 'do_first', 'none', None),
     'github_unavailable': ErrorInfo('Retry in a moment; GitHub did not answer.', 'retry', 'none', 3),
+    'graph_agent_limit_unsupported': ErrorInfo('Set the limit to read or propose; outside agents cannot publish the business graph yet.', 'fix_and_retry', 'none', None),
     'graph_build_failed': ErrorInfo("Read the version's failure, fix the graph, then publish again.", 'fix_and_retry', 'none', None),
     'graph_build_timed_out': ErrorInfo('Publish again; if it keeps timing out, ask support.', 'ask_human', 'none', None),
     'graph_change_not_checkable': ErrorInfo('Only a person can make this change; an agent leaves the mappings, stable names and refresh as they are.', 'fix_and_retry', 'none', None),
@@ -1679,6 +1680,10 @@ class GithubAppPermissionRefusedError(DataburstApiError):
 
 class GithubUnavailableError(DataburstApiError):
     code = 'github_unavailable'
+
+
+class GraphAgentLimitUnsupportedError(DataburstApiError):
+    code = 'graph_agent_limit_unsupported'
 
 
 class GraphBuildFailedError(DataburstApiError):
@@ -4076,6 +4081,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'github_app_not_configured': GithubAppNotConfiguredError,
     'github_app_permission_refused': GithubAppPermissionRefusedError,
     'github_unavailable': GithubUnavailableError,
+    'graph_agent_limit_unsupported': GraphAgentLimitUnsupportedError,
     'graph_build_failed': GraphBuildFailedError,
     'graph_build_timed_out': GraphBuildTimedOutError,
     'graph_change_not_checkable': GraphChangeNotCheckableError,

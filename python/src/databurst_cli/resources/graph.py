@@ -11,7 +11,7 @@ from databurst_cli.operations import graph as _ops
 from databurst_cli.resource import Resource, UNSET, Unset, Waited
 
 if TYPE_CHECKING:
-    from databurst_cli.models.graph import CandidatesPreview, GraphFileOut, GraphHistoryOut, GraphItemHistoryOut, GraphLiveOut, GraphLookupOut, GraphPiecesOut, GraphPushCheck, GraphStudyCancelOut, GraphStudyRunOut, GraphStudyStartOut, GraphStudyStartsOut, GraphStudySwitchOut, GraphValidationOut, GraphVersionsOut, LivePreview, StudyGraphOut, StudyHistoryOut, StudyRunAgainOut, UnstudiedCountOut
+    from databurst_cli.models.graph import CandidatesPreview, GraphFileOut, GraphHistoryOut, GraphItemHistoryOut, GraphItemsOut, GraphKindsOut, GraphLiveOut, GraphLookupOut, GraphPiecesOut, GraphPushCheck, GraphStudyCancelOut, GraphStudyRunOut, GraphStudyStartOut, GraphStudyStartsOut, GraphStudySwitchOut, GraphValidationOut, GraphVersionsOut, LivePreview, StudyGraphOut, StudyHistoryOut, StudyRunAgainOut, UnstudiedCountOut
     from databurst_cli.models.shared import GraphPreviewOut
 
 
@@ -33,6 +33,16 @@ class GraphResource(Resource):
         """Check a business graph study's save. ``databurst graph check-push``."""
         return self._call(_ops.GRAPH_CHECK_PUSH, {'project_id': project_id, 'data_hub': data_hub, 'edges': edges, 'force': force, 'nodes': nodes, 'reasons': reasons, 'revision': revision, 'schema_version': schema_version}, project=project)
 
+    def describe_kind(
+        self,
+        *,
+        kind: list[str],
+        project_id: str | Unset = UNSET,
+        project: str | None = None,
+    ) -> GraphKindsOut:
+        """Read how to write a kind of business graph item. ``databurst graph describe-kind``."""
+        return self._call(_ops.GRAPH_DESCRIBE_KIND, {'project_id': project_id, 'kind': kind}, project=project)
+
     def history(
         self,
         *,
@@ -53,6 +63,18 @@ class GraphResource(Resource):
     ) -> GraphItemHistoryOut:
         """Get Item History. ``databurst graph item-history``."""
         return self._call(_ops.GRAPH_ITEM_HISTORY, {'project_id': project_id, 'item_id': item_id, 'data_hub': data_hub}, project=project)
+
+    def items(
+        self,
+        *,
+        project_id: str | Unset = UNSET,
+        id: list[str] | Unset = UNSET,
+        table: list[str] | Unset = UNSET,
+        data_hub: str | Unset = UNSET,
+        project: str | None = None,
+    ) -> GraphItemsOut:
+        """Get Items. ``databurst graph items``."""
+        return self._call(_ops.GRAPH_ITEMS, {'project_id': project_id, 'id': id, 'table': table, 'data_hub': data_hub}, project=project)
 
     def lookup(
         self,

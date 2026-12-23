@@ -73,7 +73,19 @@ databurst graph lookup                 # the graph's vocabulary
 `lookup` reads the live version. It answers each item whose id, name or words equal the term: its definition,
 what it excludes and requires, and the metrics that answer it. A term is matched whole. When nothing is named
 so, it lists the graph's vocabulary instead and exits 0: pick the item you mean and look up its id. Without
-`--data-hub` it reads every data hub of the project.
+`--data-hub` it reads every data hub of the project. Each statement comes with its `id`.
+
+## Read an item whole
+
+```bash
+databurst graph items <project_id> --id revenue --id person     # by id, an item's or a statement's
+databurst graph items <project_id> --table landed:orders        # what is computed from a table
+```
+
+`items` answers each live item in full, with every statement about it and the waiting proposals that change it. At most
+20 items come at once: `truncated` lists the ids to ask for next, and `missing` the ids that are not live or that you may
+not see. When `hidden_parts` is true, an entity may lack mappings you can't see: change it field by field, and never
+replace it whole.
 
 ## The file
 
@@ -127,7 +139,8 @@ Add a segment of people, for example:
     - {column: delinquent, op: "=", value: "false"}
 ```
 
-Each kind's binding is in the server's business graph reference. The file reads values as JSON does:
+`databurst graph describe-kind <project_id> --kind segment` shows how to write a kind of item, or `--kind statement`: its
+fields, its rules and one example, of a made-up business. It takes up to three kinds. The file reads values as JSON does:
 `true`, `false`, `null` and numbers such as `12` or `2.5` are values, and everything else is text, `yes`,
 `0042`, `10:30` and `2026-01-01` included. Quote `"false"` or `"12"` when you mean the text, as a filter on a
 text column does. A graph file uses no anchors, aliases or merge keys (`&`, `*`, `<<`); the CLI refuses them.

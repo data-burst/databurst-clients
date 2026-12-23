@@ -21,8 +21,22 @@ REVENUE = {
     "words": ["turnover"],
     "state": "bound",
     "statements": [
-        {"relation": "excludes", "direction": "in", "other_id": "gift_card", "other_name": "gift card", "note": None},
-        {"relation": "requires", "direction": "out", "other_id": "refund", "other_name": "refund", "note": None},
+        {
+            "id": "st_gift",
+            "relation": "excludes",
+            "direction": "in",
+            "other_id": "gift_card",
+            "other_name": "gift card",
+            "note": None,
+        },
+        {
+            "id": None,
+            "relation": "requires",
+            "direction": "out",
+            "other_id": "refund",
+            "other_name": "refund",
+            "note": None,
+        },
     ],
     "statements_truncated": False,
     "metrics": [{"name": "net_revenue", "dimensions": []}],
@@ -146,3 +160,25 @@ def test_a_table_prints_the_definition_whole_and_says_what_was_left_out(cli, ser
     assert "your proposals that wait: gp_1 (sent)" in run.stdout
     assert run.events("statements_truncated")
     assert run.events("metrics_withheld")
+
+
+def test_items_asks_for_every_id_and_answers_only_the_fields_an_item_has(cli, server):
+    server.client_config["api_version"] = "1.3"
+    path = f"/api/semantic/projects/{PROJECT}/graph/items"
+    body = {
+        "data_hub": "hub-1",
+        "live_version": 2,
+        "items": [{"id": "gift_card", "kind": "concept", "name": "gift card", "proposals": []}],
+        "statements": [{"id": "st_gift", "subject": "gift_card", "relation": "excludes", "object": "net_revenue"}],
+        "missing": ["refund"],
+        "truncated": [],
+        "hidden_parts": False,
+    }
+    server.on("GET", path, answer(200, body))
+
+    run = cli("graph", "items", PROJECT, "--id", "gift_card", "--id", "refund")
+
+    assert run.code == 0, run.stderr
+    assert run.json()["result"] == body
+    [sent] = server.calls("GET", path)
+    assert sent.url.params.get_list("id") == ["gift_card", "refund"]

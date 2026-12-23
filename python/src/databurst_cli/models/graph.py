@@ -39,6 +39,18 @@ class GraphCountOp(OpenStrEnum):
     LE = '<='
 
 
+class GraphDescribedKind(OpenStrEnum):
+    ENTITY = 'entity'
+    ATTRIBUTE = 'attribute'
+    RELATIONSHIP = 'relationship'
+    EVENT = 'event'
+    SEGMENT = 'segment'
+    METRIC = 'metric'
+    CALENDAR = 'calendar'
+    CONCEPT = 'concept'
+    STATEMENT = 'statement'
+
+
 class GraphEventAggregate(OpenStrEnum):
     COUNT = 'count'
     FIRST = 'first'
@@ -115,6 +127,17 @@ class GraphWindowUnit(OpenStrEnum):
     WEEKS = 'weeks'
     MONTHS = 'months'
     YEARS = 'years'
+
+
+class NodeKind(OpenStrEnum):
+    ENTITY = 'entity'
+    ATTRIBUTE = 'attribute'
+    RELATIONSHIP = 'relationship'
+    EVENT = 'event'
+    SEGMENT = 'segment'
+    METRIC = 'metric'
+    CALENDAR = 'calendar'
+    CONCEPT = 'concept'
 
 
 class StudyHold(OpenStrEnum):
@@ -665,14 +688,6 @@ class GraphDocument(RequestModel):
     schema_version: Literal[1]
 
 
-class GraphDraftHealth(ResponseModel):
-    gaps: int
-    hidden_parts: bool
-    nodes: dict[str, int]
-    revision: int
-    updated_at: datetime | None
-
-
 class GraphLeftOutValueOutput(ResponseModel):
     hash: str | None = None
     id: str
@@ -793,6 +808,71 @@ class GraphItemHistoryOut(ResponseModel):
     name: str | None
 
 
+class GraphItemProposal(ResponseModel):
+    id: str
+    mine: bool
+    state: GraphProposalState
+
+
+class GraphItemRead(ResponseModel):
+    binding: dict[str, Any] | None = None
+    description: str | None = None
+    gaps: list[GraphGap] | None = None
+    id: str
+    kind: NodeKind
+    name: str
+    proposals: list[GraphItemProposal]
+    words: list[str] | None = None
+
+
+class GraphStatementRead(ResponseModel):
+    id: str
+    note: str | None = None
+    object: str
+    relation: str
+    subject: str
+    valid_from: date | None = None
+    valid_to: date | None = None
+
+
+class GraphItemsOut(ResponseModel):
+    data_hub: str
+    hidden_parts: bool
+    items: list[GraphItemRead]
+    live_version: int | None
+    missing: list[str]
+    statements: list[GraphStatementRead]
+    truncated: list[str]
+
+
+class GraphKindEdits(ResponseModel):
+    add: list[str]
+    objects: list[str]
+    order: list[str]
+    remove: list[str]
+    set: list[str]
+
+
+class GraphKindField(ResponseModel):
+    path: str
+    required: bool
+    rule: str
+    type: str
+
+
+class GraphKindOut(ResponseModel):
+    edits: GraphKindEdits
+    example: dict[str, Any]
+    fields_: list[GraphKindField] = Field(alias='fields')
+    kind: GraphDescribedKind
+    rules: list[str]
+    what: str
+
+
+class GraphKindsOut(ResponseModel):
+    kinds: list[GraphKindOut]
+
+
 class GraphLiveCheck(ResponseModel):
     check_id: str
     counted_at: datetime | None
@@ -834,7 +914,6 @@ class GraphNeedsPublish(ResponseModel):
 
 class GraphLiveOut(ResponseModel):
     data_hub: str
-    draft: GraphDraftHealth = {'gaps': 0, 'hidden_parts': False, 'nodes': {}, 'revision': 0}
     live: GraphLiveVersion | None
     live_version: int | None
     member_names: dict[str, str | None] | None
@@ -917,7 +996,6 @@ class GraphPreviewMark(ResponseModel):
     incomplete: bool
     of: GraphPreviewMarkOf
     preview_id: str
-    revision: int | None = None
     started_at: datetime
     status: GraphPreviewStatus
     version: int | None

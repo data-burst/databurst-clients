@@ -10000,6 +10000,7 @@
      "schema_state_stuck_finishing",
      "schema_state_unknown_combination",
      "new_columns_unsupported",
+     "graph_agent_limit_unsupported",
      "column_decision_unavailable",
      "column_decision_stale",
      "no_subscription",
@@ -11601,11 +11602,13 @@
     "additionalProperties": false,
     "properties": {
      "attribute": {
+      "description": "An attribute read from a history table.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Attribute",
       "type": "string"
      },
      "role": {
+      "description": "The participant whose attribute it is.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Role",
       "type": "string"
@@ -11629,7 +11632,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "An event's count, first or last time for the record."
      },
      "mapping": {
       "anyOf": [
@@ -11641,9 +11645,11 @@
         "type": "null"
        }
       ],
+      "description": "Which of its mappings it reads; with value.via, the far entity's; none with from_event.",
       "title": "Mapping"
      },
      "of": {
+      "description": "The entity it is a fact about.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Of",
       "type": "string"
@@ -11656,7 +11662,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "A name for each record, by rules."
      },
      "value": {
       "anyOf": [
@@ -11666,7 +11673,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "Where it is read from. Give one of value, stages and from_event."
      }
     },
     "required": [
@@ -11698,7 +11706,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "How it is computed. Without it the item is only described."
      },
      "check_ids": {
       "description": "The checks that tested it. Kept by the server: a written value is ignored, but on a study's save, where each bound item it changes names the check a preview recorded for it.",
@@ -11720,6 +11729,7 @@
         "type": "null"
        }
       ],
+      "description": "What it means, what belongs in it and what does not.",
       "title": "Description"
      },
      "evidence_tables": {
@@ -11731,6 +11741,7 @@
       "type": "array"
      },
      "gaps": {
+      "description": "Leave it out.",
       "items": {
        "$ref": "#/components/schemas/GraphGap"
       },
@@ -11739,12 +11750,14 @@
       "type": "array"
      },
      "id": {
+      "description": "Small letters, digits and _, a letter first; never used before.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Id",
       "type": "string"
      },
      "kind": {
       "const": "attribute",
+      "description": "Fixed.",
       "title": "Kind",
       "type": "string"
      },
@@ -11761,6 +11774,7 @@
       "title": "Learning Id"
      },
      "name": {
+      "description": "What people call it.",
       "maxLength": 100,
       "minLength": 1,
       "title": "Name",
@@ -11825,6 +11839,7 @@
       "title": "Study Run Id"
      },
      "words": {
+      "description": "Other names people use; a word belongs to one item only.",
       "items": {
        "maxLength": 64,
        "minLength": 1,
@@ -11847,12 +11862,14 @@
     "additionalProperties": false,
     "properties": {
      "far_column": {
+      "description": "Its column with the key of refers_to.",
       "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
       "title": "Far Column",
       "type": "string"
      },
      "table": {
-      "$ref": "#/components/schemas/GraphTable"
+      "$ref": "#/components/schemas/GraphTable",
+      "description": "The table with both keys."
      },
      "where": {
       "anyOf": [
@@ -11868,6 +11885,7 @@
         "type": "null"
        }
       ],
+      "description": "Keeps only some of its rows.",
       "title": "Where"
      }
     },
@@ -11992,7 +12010,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "How it is computed. Without it the item is only described."
      },
      "check_ids": {
       "description": "The checks that tested it. Kept by the server: a written value is ignored, but on a study's save, where each bound item it changes names the check a preview recorded for it.",
@@ -12014,6 +12033,7 @@
         "type": "null"
        }
       ],
+      "description": "What it means, what belongs in it and what does not.",
       "title": "Description"
      },
      "evidence_tables": {
@@ -12025,6 +12045,7 @@
       "type": "array"
      },
      "gaps": {
+      "description": "Leave it out.",
       "items": {
        "$ref": "#/components/schemas/GraphGap"
       },
@@ -12033,12 +12054,14 @@
       "type": "array"
      },
      "id": {
+      "description": "Small letters, digits and _, a letter first; never used before.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Id",
       "type": "string"
      },
      "kind": {
       "const": "calendar",
+      "description": "Fixed.",
       "title": "Kind",
       "type": "string"
      },
@@ -12055,6 +12078,7 @@
       "title": "Learning Id"
      },
      "name": {
+      "description": "What people call it.",
       "maxLength": 100,
       "minLength": 1,
       "title": "Name",
@@ -12119,6 +12143,7 @@
       "title": "Study Run Id"
      },
      "words": {
+      "description": "Other names people use; a word belongs to one item only.",
       "items": {
        "maxLength": 64,
        "minLength": 1,
@@ -12193,6 +12218,7 @@
       "title": "Author"
      },
      "binding": {
+      "description": "How it is computed. Without it the item is only described.",
       "title": "Binding",
       "type": "null"
      },
@@ -12216,6 +12242,7 @@
         "type": "null"
        }
       ],
+      "description": "What it means, what belongs in it and what does not.",
       "title": "Description"
      },
      "evidence_tables": {
@@ -12227,6 +12254,7 @@
       "type": "array"
      },
      "gaps": {
+      "description": "Leave it out.",
       "items": {
        "$ref": "#/components/schemas/GraphGap"
       },
@@ -12235,12 +12263,14 @@
       "type": "array"
      },
      "id": {
+      "description": "Small letters, digits and _, a letter first; never used before.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Id",
       "type": "string"
      },
      "kind": {
       "const": "concept",
+      "description": "Fixed.",
       "title": "Kind",
       "type": "string"
      },
@@ -12257,6 +12287,7 @@
       "title": "Learning Id"
      },
      "name": {
+      "description": "What people call it.",
       "maxLength": 100,
       "minLength": 1,
       "title": "Name",
@@ -12321,6 +12352,7 @@
       "title": "Study Run Id"
      },
      "words": {
+      "description": "Other names people use; a word belongs to one item only.",
       "items": {
        "maxLength": 64,
        "minLength": 1,
@@ -12519,6 +12551,21 @@
     "title": "GraphCubeRoleLoss",
     "type": "object"
    },
+   "GraphDescribedKind": {
+    "enum": [
+     "entity",
+     "attribute",
+     "relationship",
+     "event",
+     "segment",
+     "metric",
+     "calendar",
+     "concept",
+     "statement"
+    ],
+    "title": "GraphDescribedKind",
+    "type": "string"
+   },
    "GraphDocument": {
     "additionalProperties": false,
     "properties": {
@@ -12595,53 +12642,6 @@
      "edges"
     ],
     "title": "GraphDocument",
-    "type": "object"
-   },
-   "GraphDraftHealth": {
-    "properties": {
-     "gaps": {
-      "title": "Gaps",
-      "type": "integer"
-     },
-     "hidden_parts": {
-      "title": "Hidden Parts",
-      "type": "boolean"
-     },
-     "nodes": {
-      "additionalProperties": {
-       "type": "integer"
-      },
-      "propertyNames": {
-       "$ref": "#/components/schemas/GraphNodeState"
-      },
-      "title": "Nodes",
-      "type": "object"
-     },
-     "revision": {
-      "title": "Revision",
-      "type": "integer"
-     },
-     "updated_at": {
-      "anyOf": [
-       {
-        "format": "date-time",
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Updated At"
-     }
-    },
-    "required": [
-     "revision",
-     "updated_at",
-     "nodes",
-     "gaps",
-     "hidden_parts"
-    ],
-    "title": "GraphDraftHealth",
     "type": "object"
    },
    "GraphDropped": {
@@ -12740,6 +12740,7 @@
     "additionalProperties": false,
     "properties": {
      "mappings": {
+      "description": "The tables it lives in: each entry is one table and the columns that name a row.",
       "items": {
        "$ref": "#/components/schemas/GraphRowScope-Input"
       },
@@ -12756,7 +12757,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "The names SQL readers read its tables by."
      },
      "refresh": {
       "anyOf": [
@@ -12780,6 +12782,7 @@
     "additionalProperties": false,
     "properties": {
      "mappings": {
+      "description": "The tables it lives in: each entry is one table and the columns that name a row.",
       "items": {
        "$ref": "#/components/schemas/GraphRowScope-Output"
       },
@@ -12796,7 +12799,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "The names SQL readers read its tables by."
      },
      "refresh": {
       "anyOf": [
@@ -12884,7 +12888,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "How it is computed. Without it the item is only described."
      },
      "check_ids": {
       "description": "The checks that tested it. Kept by the server: a written value is ignored, but on a study's save, where each bound item it changes names the check a preview recorded for it.",
@@ -12906,6 +12911,7 @@
         "type": "null"
        }
       ],
+      "description": "What it means, what belongs in it and what does not.",
       "title": "Description"
      },
      "evidence_tables": {
@@ -12917,6 +12923,7 @@
       "type": "array"
      },
      "gaps": {
+      "description": "Leave it out.",
       "items": {
        "$ref": "#/components/schemas/GraphGap"
       },
@@ -12925,12 +12932,14 @@
       "type": "array"
      },
      "id": {
+      "description": "Small letters, digits and _, a letter first; never used before.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Id",
       "type": "string"
      },
      "kind": {
       "const": "entity",
+      "description": "Fixed.",
       "title": "Kind",
       "type": "string"
      },
@@ -12947,6 +12956,7 @@
       "title": "Learning Id"
      },
      "name": {
+      "description": "What people call it.",
       "maxLength": 100,
       "minLength": 1,
       "title": "Name",
@@ -13011,6 +13021,7 @@
       "title": "Study Run Id"
      },
      "words": {
+      "description": "Other names people use; a word belongs to one item only.",
       "items": {
        "maxLength": 64,
        "minLength": 1,
@@ -13052,7 +13063,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "How it is computed. Without it the item is only described."
      },
      "check_ids": {
       "description": "The checks that tested it. Kept by the server: a written value is ignored, but on a study's save, where each bound item it changes names the check a preview recorded for it.",
@@ -13074,6 +13086,7 @@
         "type": "null"
        }
       ],
+      "description": "What it means, what belongs in it and what does not.",
       "title": "Description"
      },
      "evidence_tables": {
@@ -13085,6 +13098,7 @@
       "type": "array"
      },
      "gaps": {
+      "description": "Leave it out.",
       "items": {
        "$ref": "#/components/schemas/GraphGap"
       },
@@ -13093,12 +13107,14 @@
       "type": "array"
      },
      "id": {
+      "description": "Small letters, digits and _, a letter first; never used before.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Id",
       "type": "string"
      },
      "kind": {
       "const": "entity",
+      "description": "Fixed.",
       "title": "Kind",
       "type": "string"
      },
@@ -13115,6 +13131,7 @@
       "title": "Learning Id"
      },
      "name": {
+      "description": "What people call it.",
       "maxLength": 100,
       "minLength": 1,
       "title": "Name",
@@ -13179,6 +13196,7 @@
       "title": "Study Run Id"
      },
      "words": {
+      "description": "Other names people use; a word belongs to one item only.",
       "items": {
        "maxLength": 64,
        "minLength": 1,
@@ -13210,9 +13228,11 @@
     "additionalProperties": false,
     "properties": {
      "at": {
-      "$ref": "#/components/schemas/GraphValue"
+      "$ref": "#/components/schemas/GraphValue",
+      "description": "When it happened. A time stored without a time zone needs zone."
      },
      "key": {
+      "description": "The columns that together name one row.",
       "items": {
        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
        "type": "string"
@@ -13229,6 +13249,7 @@
       "type": "boolean"
      },
      "participants": {
+      "description": "Who or what took part, at least one.",
       "items": {
        "$ref": "#/components/schemas/GraphParticipant"
       },
@@ -13249,9 +13270,11 @@
       "description": "How often its table is rebuilt; null: every_1h."
      },
      "table": {
-      "$ref": "#/components/schemas/GraphTable"
+      "$ref": "#/components/schemas/GraphTable",
+      "description": "The table with one row for each time it happens."
      },
      "values": {
+      "description": "The other columns metrics read.",
       "items": {
        "$ref": "#/components/schemas/GraphEventValue"
       },
@@ -13273,6 +13296,7 @@
         "type": "null"
        }
       ],
+      "description": "Keeps only the rows that meet every condition; each reads a column of the table.",
       "title": "Where"
      }
     },
@@ -13289,9 +13313,11 @@
     "additionalProperties": false,
     "properties": {
      "aggregate": {
-      "$ref": "#/components/schemas/GraphEventAggregate"
+      "$ref": "#/components/schemas/GraphEventAggregate",
+      "description": "count compares their number; first and last must fall in the window."
      },
      "event": {
+      "description": "The event it looks at.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Event",
       "type": "string"
@@ -13308,6 +13334,7 @@
       "description": "Set for a count only."
      },
      "role": {
+      "description": "The event's role that names this entity.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Role",
       "type": "string"
@@ -13333,7 +13360,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "Only in a window that ends now."
      }
     },
     "required": [
@@ -13348,14 +13376,17 @@
     "additionalProperties": false,
     "properties": {
      "aggregate": {
-      "$ref": "#/components/schemas/GraphEventAggregate"
+      "$ref": "#/components/schemas/GraphEventAggregate",
+      "description": "How many events, or the time of the first or last."
      },
      "event": {
+      "description": "The event counted.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Event",
       "type": "string"
      },
      "role": {
+      "description": "The event's role that names this entity.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Role",
       "type": "string"
@@ -13368,7 +13399,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "Only in a window that ends now."
      }
     },
     "required": [
@@ -13402,7 +13434,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "How it is computed. Without it the item is only described."
      },
      "check_ids": {
       "description": "The checks that tested it. Kept by the server: a written value is ignored, but on a study's save, where each bound item it changes names the check a preview recorded for it.",
@@ -13424,6 +13457,7 @@
         "type": "null"
        }
       ],
+      "description": "What it means, what belongs in it and what does not.",
       "title": "Description"
      },
      "evidence_tables": {
@@ -13435,6 +13469,7 @@
       "type": "array"
      },
      "gaps": {
+      "description": "Leave it out.",
       "items": {
        "$ref": "#/components/schemas/GraphGap"
       },
@@ -13443,12 +13478,14 @@
       "type": "array"
      },
      "id": {
+      "description": "Small letters, digits and _, a letter first; never used before.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Id",
       "type": "string"
      },
      "kind": {
       "const": "event",
+      "description": "Fixed.",
       "title": "Kind",
       "type": "string"
      },
@@ -13465,6 +13502,7 @@
       "title": "Learning Id"
      },
      "name": {
+      "description": "What people call it.",
       "maxLength": 100,
       "minLength": 1,
       "title": "Name",
@@ -13529,6 +13567,7 @@
       "title": "Study Run Id"
      },
      "words": {
+      "description": "Other names people use; a word belongs to one item only.",
       "items": {
        "maxLength": 64,
        "minLength": 1,
@@ -13551,12 +13590,14 @@
     "additionalProperties": false,
     "properties": {
      "id": {
+      "description": "The name metrics read it by; not at, key or key_<n>, nor a role's.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Id",
       "type": "string"
      },
      "value": {
-      "$ref": "#/components/schemas/GraphValue"
+      "$ref": "#/components/schemas/GraphValue",
+      "description": "Where it is read from."
      }
     },
     "required": [
@@ -13664,11 +13705,13 @@
     "additionalProperties": false,
     "properties": {
      "attribute": {
+      "description": "An attribute of that participant's entity.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Attribute",
       "type": "string"
      },
      "role": {
+      "description": "The participant to read.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Role",
       "type": "string"
@@ -13696,16 +13739,19 @@
         "type": "null"
        }
       ],
+      "description": "What showed it.",
       "title": "Evidence"
      },
      "sentence": {
+      "description": "What was wanted.",
       "maxLength": 300,
       "minLength": 1,
       "title": "Sentence",
       "type": "string"
      },
      "tag": {
-      "$ref": "#/components/schemas/GraphGapTag"
+      "$ref": "#/components/schemas/GraphGapTag",
+      "description": "What is missing."
      }
     },
     "required": [
@@ -13750,17 +13796,20 @@
     "additionalProperties": false,
     "properties": {
      "at": {
+      "description": "Its column with the time of the change.",
       "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
       "title": "At",
       "type": "string"
      },
      "key_column": {
+      "description": "Its column with the key of the attribute's mapping.",
       "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
       "title": "Key Column",
       "type": "string"
      },
      "table": {
-      "$ref": "#/components/schemas/GraphTable"
+      "$ref": "#/components/schemas/GraphTable",
+      "description": "The table with one row per change."
      },
      "zone": {
       "anyOf": [
@@ -13772,6 +13821,7 @@
         "type": "null"
        }
       ],
+      "description": "The time's zone (Europe/Paris), only when it is stored without one.",
       "title": "Zone"
      }
     },
@@ -14342,6 +14392,315 @@
     "title": "GraphItemHistoryOut",
     "type": "object"
    },
+   "GraphItemProposal": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "mine": {
+      "description": "True when you made it.",
+      "title": "Mine",
+      "type": "boolean"
+     },
+     "state": {
+      "$ref": "#/components/schemas/GraphProposalState",
+      "description": "`open`: not sent yet; `sent`: a publisher decides."
+     }
+    },
+    "required": [
+     "id",
+     "state",
+     "mine"
+    ],
+    "title": "GraphItemProposal",
+    "type": "object"
+   },
+   "GraphItemRead": {
+    "description": "One live item as an edit of it is written; a field it leaves empty is not in the answer.",
+    "properties": {
+     "binding": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "How it is computed from the data; not there for an item that is only described.",
+      "title": "Binding"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "gaps": {
+      "description": "What its binding cannot state yet.",
+      "items": {
+       "$ref": "#/components/schemas/GraphGap"
+      },
+      "title": "Gaps",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/NodeKind"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "proposals": {
+      "description": "The waiting proposals you may read that change it or a statement about it, newest first. Nothing of them is live. A connected source's own proposal is not named here: `graph-proposal list` answers it.",
+      "items": {
+       "$ref": "#/components/schemas/GraphItemProposal"
+      },
+      "title": "Proposals",
+      "type": "array"
+     },
+     "words": {
+      "description": "The other words the business uses for it.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Words",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "name",
+     "proposals"
+    ],
+    "title": "GraphItemRead",
+    "type": "object"
+   },
+   "GraphItemsOut": {
+    "properties": {
+     "data_hub": {
+      "title": "Data Hub",
+      "type": "string"
+     },
+     "hidden_parts": {
+      "description": "True when parts of the live graph are hidden from you. An entity here may then lack mappings you can't see: change it field by field, and don't replace it whole.",
+      "title": "Hidden Parts",
+      "type": "boolean"
+     },
+     "items": {
+      "description": "At most 20: in the order asked, or for tables those that read one themselves first.",
+      "items": {
+       "$ref": "#/components/schemas/GraphItemRead"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "live_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The live version it was read at, which a proposal's `live_version` names; null when none is live.",
+      "title": "Live Version"
+     },
+     "missing": {
+      "description": "Ids asked for that the live graph does not have or that you may not see.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Missing",
+      "type": "array"
+     },
+     "statements": {
+      "description": "Every statement that names an item answered, and those asked for by id.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStatementRead"
+      },
+      "title": "Statements",
+      "type": "array"
+     },
+     "truncated": {
+      "description": "Ids of the items past the first 20: ask for them again.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Truncated",
+      "type": "array"
+     }
+    },
+    "required": [
+     "data_hub",
+     "live_version",
+     "items",
+     "statements",
+     "missing",
+     "truncated",
+     "hidden_parts"
+    ],
+    "title": "GraphItemsOut",
+    "type": "object"
+   },
+   "GraphKindEdits": {
+    "description": "How an edit changes an item: every path each part of it takes.",
+    "properties": {
+     "add": {
+      "description": "Lists that gain entries, each entry whole.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Add",
+      "type": "array"
+     },
+     "objects": {
+      "description": "Set whole when not set yet, and can be cleared. Once set, set changes only the keys it names.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Objects",
+      "type": "array"
+     },
+     "order": {
+      "description": "Lists whose entries are put in another order, by name.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Order",
+      "type": "array"
+     },
+     "remove": {
+      "description": "Lists that lose entries, by name.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Remove",
+      "type": "array"
+     },
+     "set": {
+      "description": "Replaced whole. One inside an object that is not set yet is set with the object. clear takes each that is not required.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Set",
+      "type": "array"
+     }
+    },
+    "required": [
+     "set",
+     "objects",
+     "add",
+     "remove",
+     "order"
+    ],
+    "title": "GraphKindEdits",
+    "type": "object"
+   },
+   "GraphKindField": {
+    "properties": {
+     "path": {
+      "description": "Where it stands. <id> or <role> stands for an entry's own name, as an edit's path says it; [] for each entry of a list whose entries have none.",
+      "title": "Path",
+      "type": "string"
+     },
+     "required": {
+      "description": "Whether what holds it cannot be without it.",
+      "title": "Required",
+      "type": "boolean"
+     },
+     "rule": {
+      "title": "Rule",
+      "type": "string"
+     },
+     "type": {
+      "description": "What it takes; 'as <path>': the same fields as at that path, not repeated.",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "path",
+     "type",
+     "required",
+     "rule"
+    ],
+    "title": "GraphKindField",
+    "type": "object"
+   },
+   "GraphKindOut": {
+    "properties": {
+     "edits": {
+      "$ref": "#/components/schemas/GraphKindEdits"
+     },
+     "example": {
+      "additionalProperties": true,
+      "description": "A whole new one, of a made-up business.",
+      "title": "Example",
+      "type": "object"
+     },
+     "fields": {
+      "items": {
+       "$ref": "#/components/schemas/GraphKindField"
+      },
+      "title": "Fields",
+      "type": "array"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/GraphDescribedKind"
+     },
+     "rules": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Rules",
+      "type": "array"
+     },
+     "what": {
+      "title": "What",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "what",
+     "fields",
+     "edits",
+     "rules",
+     "example"
+    ],
+    "title": "GraphKindOut",
+    "type": "object"
+   },
+   "GraphKindsOut": {
+    "properties": {
+     "kinds": {
+      "items": {
+       "$ref": "#/components/schemas/GraphKindOut"
+      },
+      "title": "Kinds",
+      "type": "array"
+     }
+    },
+    "required": [
+     "kinds"
+    ],
+    "title": "GraphKindsOut",
+    "type": "object"
+   },
    "GraphKnownFigureCheck": {
     "description": "A known figure beside what the proposals give; it informs and blocks nothing.",
     "properties": {
@@ -14550,11 +14909,13 @@
       "title": "Hash"
      },
      "id": {
+      "description": "The entry's id.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Id",
       "type": "string"
      },
      "reason": {
+      "description": "Why it is left out.",
       "maxLength": 300,
       "minLength": 1,
       "title": "Reason",
@@ -14606,11 +14967,13 @@
       "title": "Hash"
      },
      "id": {
+      "description": "The entry's id.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Id",
       "type": "string"
      },
      "reason": {
+      "description": "Why it is left out.",
       "maxLength": 300,
       "minLength": 1,
       "title": "Reason",
@@ -14746,16 +15109,6 @@
      "data_hub": {
       "title": "Data Hub",
       "type": "string"
-     },
-     "draft": {
-      "$ref": "#/components/schemas/GraphDraftHealth",
-      "default": {
-       "gaps": 0,
-       "hidden_parts": false,
-       "nodes": {},
-       "revision": 0
-      },
-      "description": "Always empty: a graph has no draft."
      },
      "live": {
       "anyOf": [
@@ -14944,14 +15297,17 @@
     "additionalProperties": false,
     "properties": {
      "key_column": {
+      "description": "Its column with the key.",
       "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
       "title": "Key Column",
       "type": "string"
      },
      "table": {
-      "$ref": "#/components/schemas/GraphTable"
+      "$ref": "#/components/schemas/GraphTable",
+      "description": "The key-value table, one row per key."
      },
      "value_column": {
+      "description": "Its column with the value.",
       "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
       "title": "Value Column",
       "type": "string"
@@ -15264,6 +15620,18 @@
       "title": "Direction",
       "type": "string"
      },
+     "id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The statement's id, which an edit of it names; null when you can't read the statement in the graph itself, because you reach one of its items only through a metric's grant.",
+      "title": "Id"
+     },
      "note": {
       "anyOf": [
        {
@@ -15290,6 +15658,7 @@
      }
     },
     "required": [
+     "id",
      "relation",
      "direction",
      "other_id",
@@ -15323,14 +15692,17 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "The type to read it as, when the other key has another."
      },
      "column": {
+      "description": "The column compared.",
       "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
       "title": "Column",
       "type": "string"
      },
      "id": {
+      "description": "The rule's id.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Id",
       "type": "string"
@@ -15344,7 +15716,7 @@
         "type": "null"
        }
       ],
-      "description": "Set for a shared attribute."
+      "description": "Set for a shared attribute: what is evened out before comparing."
      },
      "path": {
       "anyOf": [
@@ -15358,6 +15730,7 @@
         "type": "null"
        }
       ],
+      "description": "Where to read in the JSON the column holds.",
       "title": "Path"
      },
      "references": {
@@ -15447,11 +15820,12 @@
         "type": "null"
        }
       ],
-      "description": "The ISO code a sum over parts is in; its values are never converted.",
+      "description": "The ISO code a sum over parts is in: the reporting currency. Its values are never converted.",
       "title": "Currency"
      },
      "filters": {
       "default": [],
+      "description": "Which rows count; all must hold. None on a number.",
       "items": {
        "$ref": "#/components/schemas/MeasureFilter"
       },
@@ -15467,7 +15841,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "How it is shown. Leave it out, unless sql reads an attribute with money: currency."
      },
      "of": {
       "anyOf": [
@@ -15479,6 +15854,7 @@
         "type": "null"
        }
       ],
+      "description": "The entity or event whose rows it computes. Needed, unless parts name the events.",
       "title": "Of"
      },
      "over_time": {
@@ -15490,7 +15866,7 @@
         "type": "null"
        }
       ],
-      "description": "flow: its values add up across periods; stock: they do not, so time cannot group it."
+      "description": "flow: its values add up over periods; stock: a state at a moment, by time only with a history."
      },
      "parts": {
       "anyOf": [
@@ -15506,7 +15882,7 @@
         "type": "null"
        }
       ],
-      "description": "Two to five events, each with its own sql and filters, aggregated as one metric instead of of.",
+      "description": "Two to five events, each with its own sql and filters, computed as one metric.",
       "title": "Parts"
      },
      "sql": {
@@ -15519,10 +15895,12 @@
         "type": "null"
        }
       ],
+      "description": "Names, numbers, + - * / ( ), nullif and coalesce, and nothing else.",
       "title": "Sql"
      },
      "type": {
-      "$ref": "#/components/schemas/MeasureType"
+      "$ref": "#/components/schemas/MeasureType",
+      "description": "count takes no sql, any other type needs it; number computes with other metrics."
      }
     },
     "required": [
@@ -15675,7 +16053,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "How it is computed. Without it the item is only described."
      },
      "check_ids": {
       "description": "The checks that tested it. Kept by the server: a written value is ignored, but on a study's save, where each bound item it changes names the check a preview recorded for it.",
@@ -15697,6 +16076,7 @@
         "type": "null"
        }
       ],
+      "description": "What it means, what belongs in it and what does not.",
       "title": "Description"
      },
      "evidence_tables": {
@@ -15708,6 +16088,7 @@
       "type": "array"
      },
      "gaps": {
+      "description": "Leave it out.",
       "items": {
        "$ref": "#/components/schemas/GraphGap"
       },
@@ -15716,12 +16097,14 @@
       "type": "array"
      },
      "id": {
+      "description": "Small letters, digits and _, a letter first; never used before.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Id",
       "type": "string"
      },
      "kind": {
       "const": "metric",
+      "description": "Fixed.",
       "title": "Kind",
       "type": "string"
      },
@@ -15738,6 +16121,7 @@
       "title": "Learning Id"
      },
      "name": {
+      "description": "What people call it.",
       "maxLength": 100,
       "minLength": 1,
       "title": "Name",
@@ -15802,6 +16186,7 @@
       "title": "Study Run Id"
      },
      "words": {
+      "description": "Other names people use; a word belongs to one item only.",
       "items": {
        "maxLength": 64,
        "minLength": 1,
@@ -15826,6 +16211,7 @@
     "properties": {
      "filters": {
       "default": [],
+      "description": "Which of its rows count; all must hold.",
       "items": {
        "$ref": "#/components/schemas/MeasureFilter"
       },
@@ -15834,6 +16220,7 @@
       "type": "array"
      },
      "of": {
+      "description": "An event.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Of",
       "type": "string"
@@ -15848,6 +16235,7 @@
         "type": "null"
        }
       ],
+      "description": "Arithmetic over that event's roles and values; none for a count.",
       "title": "Sql"
      }
     },
@@ -15861,7 +16249,7 @@
     "additionalProperties": false,
     "properties": {
      "currency": {
-      "description": "The column holding each row's ISO 4217 code, in any case.",
+      "description": "The column with each row's currency code, in any case.",
       "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
       "title": "Currency",
       "type": "string"
@@ -15878,9 +16266,11 @@
       "description": "The column whose day picks the rate; null: the latest rate."
      },
      "unit": {
-      "$ref": "#/components/schemas/GraphMoneyUnit"
+      "$ref": "#/components/schemas/GraphMoneyUnit",
+      "description": "What amounts are stated in: hundredths for cents."
      },
      "unit_by_currency": {
+      "description": "Currencies stated in another unit, by code.",
       "maxProperties": 50,
       "patternProperties": {
        "^[A-Z]{3}$": {
@@ -15910,9 +16300,11 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "The type to read it as."
      },
      "column": {
+      "description": "The date column.",
       "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
       "title": "Column",
       "type": "string"
@@ -16067,6 +16459,7 @@
     "additionalProperties": false,
     "properties": {
      "order": {
+      "description": "The first row in this order is the one kept.",
       "items": {
        "$ref": "#/components/schemas/GraphOrderBy"
       },
@@ -16086,12 +16479,14 @@
     "additionalProperties": false,
     "properties": {
      "column": {
+      "description": "The column to order by.",
       "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
       "title": "Column",
       "type": "string"
      },
      "direction": {
-      "$ref": "#/components/schemas/GraphOrderDirection"
+      "$ref": "#/components/schemas/GraphOrderDirection",
+      "description": "desc keeps the newest or largest."
      }
     },
     "required": [
@@ -16194,17 +16589,20 @@
     "additionalProperties": false,
     "properties": {
      "refers_to": {
+      "description": "The mapping whose key the column holds; its entity is the participant.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Refers To",
       "type": "string"
      },
      "role": {
+      "description": "What it is called in this event; not at, key or key_<n>.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Role",
       "type": "string"
      },
      "value": {
-      "$ref": "#/components/schemas/GraphValue"
+      "$ref": "#/components/schemas/GraphValue",
+      "description": "The column holding the participant's key."
      }
     },
     "required": [
@@ -16660,18 +17058,6 @@
       "title": "Preview Id",
       "type": "string"
      },
-     "revision": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "Always null: a graph has no draft.",
-      "title": "Revision"
-     },
      "started_at": {
       "format": "date-time",
       "title": "Started At",
@@ -16773,18 +17159,6 @@
      "preview_id": {
       "title": "Preview Id",
       "type": "string"
-     },
-     "revision": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "Always null: a graph has no draft.",
-      "title": "Revision"
      },
      "started_at": {
       "format": "date-time",
@@ -20352,6 +20726,7 @@
         "type": "string"
        }
       ],
+      "description": "What it is read as: all text or all numbers.",
       "title": "Then"
      },
      "when": {
@@ -20368,6 +20743,7 @@
         "type": "string"
        }
       ],
+      "description": "A value the column holds.",
       "title": "When"
      }
     },
@@ -20449,25 +20825,30 @@
     "additionalProperties": false,
     "properties": {
      "cardinality": {
-      "$ref": "#/components/schemas/GraphCardinality"
+      "$ref": "#/components/schemas/GraphCardinality",
+      "description": "many_to_one: many of these share one of the other entity; many_to_many needs value.bridge."
      },
      "mapping": {
+      "description": "A mapping of that entity, whose table holds the column.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Mapping",
       "type": "string"
      },
      "of": {
+      "description": "The entity it starts at.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Of",
       "type": "string"
      },
      "refers_to": {
+      "description": "The mapping whose key the column holds; its entity is the other end.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Refers To",
       "type": "string"
      },
      "value": {
-      "$ref": "#/components/schemas/GraphValue"
+      "$ref": "#/components/schemas/GraphValue",
+      "description": "The column holding the other entity's key."
      }
     },
     "required": [
@@ -20503,7 +20884,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "How it is computed. Without it the item is only described."
      },
      "check_ids": {
       "description": "The checks that tested it. Kept by the server: a written value is ignored, but on a study's save, where each bound item it changes names the check a preview recorded for it.",
@@ -20525,6 +20907,7 @@
         "type": "null"
        }
       ],
+      "description": "What it means, what belongs in it and what does not.",
       "title": "Description"
      },
      "evidence_tables": {
@@ -20536,6 +20919,7 @@
       "type": "array"
      },
      "gaps": {
+      "description": "Leave it out.",
       "items": {
        "$ref": "#/components/schemas/GraphGap"
       },
@@ -20544,12 +20928,14 @@
       "type": "array"
      },
      "id": {
+      "description": "Small letters, digits and _, a letter first; never used before.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Id",
       "type": "string"
      },
      "kind": {
       "const": "relationship",
+      "description": "Fixed.",
       "title": "Kind",
       "type": "string"
      },
@@ -20566,6 +20952,7 @@
       "title": "Learning Id"
      },
      "name": {
+      "description": "What people call it.",
       "maxLength": 100,
       "minLength": 1,
       "title": "Name",
@@ -20630,6 +21017,7 @@
       "title": "Study Run Id"
      },
      "words": {
+      "description": "Other names people use; a word belongs to one item only.",
       "items": {
        "maxLength": 64,
        "minLength": 1,
@@ -20716,6 +21104,7 @@
         "type": "null"
        }
       ],
+      "description": "The 1 to 4 columns that together name one row.",
       "title": "Key"
      },
      "left_out": {
@@ -20732,6 +21121,7 @@
         "type": "null"
        }
       ],
+      "description": "Values a match rule never links on, such as a shared inbox.",
       "title": "Left Out"
      },
      "limits": {
@@ -20748,6 +21138,7 @@
         "type": "null"
        }
       ],
+      "description": "How many records one value of a match rule may link.",
       "title": "Limits"
      },
      "match": {
@@ -20764,6 +21155,7 @@
         "type": "null"
        }
       ],
+      "description": "How its rows are recognized as the same record as another mapping's.",
       "title": "Match"
      },
      "one_per": {
@@ -20774,7 +21166,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "Which row to keep when the table holds several for one key."
      },
      "table": {
       "anyOf": [
@@ -20784,7 +21177,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "The table its rows come from."
      },
      "unnest": {
       "anyOf": [
@@ -20794,7 +21188,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "One row for each element of a list a column holds."
      },
      "where": {
       "anyOf": [
@@ -20810,6 +21205,7 @@
         "type": "null"
        }
       ],
+      "description": "Keeps only the rows that meet every condition; each reads a column of the table.",
       "title": "Where"
      }
     },
@@ -20843,6 +21239,7 @@
         "type": "null"
        }
       ],
+      "description": "The 1 to 4 columns that together name one row.",
       "title": "Key"
      },
      "left_out": {
@@ -20859,6 +21256,7 @@
         "type": "null"
        }
       ],
+      "description": "Values a match rule never links on, such as a shared inbox.",
       "title": "Left Out"
      },
      "limits": {
@@ -20875,6 +21273,7 @@
         "type": "null"
        }
       ],
+      "description": "How many records one value of a match rule may link.",
       "title": "Limits"
      },
      "match": {
@@ -20891,6 +21290,7 @@
         "type": "null"
        }
       ],
+      "description": "How its rows are recognized as the same record as another mapping's.",
       "title": "Match"
      },
      "one_per": {
@@ -20901,7 +21301,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "Which row to keep when the table holds several for one key."
      },
      "table": {
       "anyOf": [
@@ -20911,7 +21312,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "The table its rows come from."
      },
      "unnest": {
       "anyOf": [
@@ -20921,7 +21323,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "One row for each element of a list a column holds."
      },
      "where": {
       "anyOf": [
@@ -20937,6 +21340,7 @@
         "type": "null"
        }
       ],
+      "description": "Keeps only the rows that meet every condition; each reads a column of the table.",
       "title": "Where"
      }
     },
@@ -20970,11 +21374,13 @@
     "description": "A named part of every year, from ``start`` to ``end`` (``MM-DD``), which may cross the new year.",
     "properties": {
      "end": {
+      "description": "Its last day, as MM-DD; it may be in the next year.",
       "pattern": "^(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$",
       "title": "End",
       "type": "string"
      },
      "name": {
+      "description": "The season's name.",
       "maxLength": 100,
       "minLength": 1,
       "pattern": "^[A-Za-z0-9 _.:/-]+$",
@@ -20982,6 +21388,7 @@
       "type": "string"
      },
      "start": {
+      "description": "Its first day, as MM-DD.",
       "pattern": "^(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$",
       "title": "Start",
       "type": "string"
@@ -21012,14 +21419,17 @@
         "type": "null"
        }
       ],
+      "description": "Conditions on events; all must hold.",
       "title": "Happened"
      },
      "mapping": {
+      "description": "A mapping of that entity, whose table where reads.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Mapping",
       "type": "string"
      },
      "of": {
+      "description": "The entity it is a group of.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Of",
       "type": "string"
@@ -21038,6 +21448,7 @@
         "type": "null"
        }
       ],
+      "description": "Conditions on the table's columns; all must hold. Give where, happened or both.",
       "title": "Where"
      }
     },
@@ -21071,7 +21482,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "How it is computed. Without it the item is only described."
      },
      "check_ids": {
       "description": "The checks that tested it. Kept by the server: a written value is ignored, but on a study's save, where each bound item it changes names the check a preview recorded for it.",
@@ -21093,6 +21505,7 @@
         "type": "null"
        }
       ],
+      "description": "What it means, what belongs in it and what does not.",
       "title": "Description"
      },
      "evidence_tables": {
@@ -21104,6 +21517,7 @@
       "type": "array"
      },
      "gaps": {
+      "description": "Leave it out.",
       "items": {
        "$ref": "#/components/schemas/GraphGap"
       },
@@ -21112,12 +21526,14 @@
       "type": "array"
      },
      "id": {
+      "description": "Small letters, digits and _, a letter first; never used before.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Id",
       "type": "string"
      },
      "kind": {
       "const": "segment",
+      "description": "Fixed.",
       "title": "Kind",
       "type": "string"
      },
@@ -21134,6 +21550,7 @@
       "title": "Learning Id"
      },
      "name": {
+      "description": "What people call it.",
       "maxLength": 100,
       "minLength": 1,
       "title": "Name",
@@ -21198,6 +21615,7 @@
       "title": "Study Run Id"
      },
      "words": {
+      "description": "Other names people use; a word belongs to one item only.",
       "items": {
        "maxLength": 64,
        "minLength": 1,
@@ -21227,9 +21645,11 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "As in value."
      },
      "column": {
+      "description": "The column to read.",
       "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
       "title": "Column",
       "type": "string"
@@ -21259,6 +21679,7 @@
         "type": "null"
        }
       ],
+      "description": "As in value.",
       "title": "Path"
      },
      "recode": {
@@ -21275,6 +21696,7 @@
         "type": "null"
        }
       ],
+      "description": "As in value.",
       "title": "Recode"
      },
      "scale": {
@@ -21286,6 +21708,7 @@
         "type": "null"
        }
       ],
+      "description": "As in value.",
       "title": "Scale"
      },
      "via": {
@@ -21298,6 +21721,7 @@
         "type": "null"
        }
       ],
+      "description": "As in value.",
       "title": "Via"
      },
      "zone": {
@@ -21310,6 +21734,7 @@
         "type": "null"
        }
       ],
+      "description": "As in value.",
       "title": "Zone"
      }
     },
@@ -21323,17 +21748,20 @@
     "additionalProperties": false,
     "properties": {
      "id": {
+      "description": "The entry's id.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Id",
       "type": "string"
      },
      "reason": {
+      "description": "Why it is set.",
       "maxLength": 300,
       "minLength": 1,
       "title": "Reason",
       "type": "string"
      },
      "records": {
+      "description": "A value shared by more links none.",
       "maximum": 50.0,
       "minimum": 1.0,
       "title": "Records",
@@ -21369,6 +21797,7 @@
         "type": "null"
        }
       ],
+      "description": "Its records; null: dim_<id>.",
       "title": "Dim"
      },
      "key_redirect": {
@@ -21381,6 +21810,7 @@
         "type": "null"
        }
       ],
+      "description": "With match: a record's earlier keys; null: <id>_key_redirect.",
       "title": "Key Redirect"
      },
      "xref": {
@@ -21393,6 +21823,7 @@
         "type": "null"
        }
       ],
+      "description": "With match: which source rows are one record; null: <id>_xref.",
       "title": "Xref"
      }
     },
@@ -21416,9 +21847,11 @@
         "type": "null"
        }
       ],
+      "description": "Conditions on events; all must hold.",
       "title": "Happened"
      },
      "name": {
+      "description": "The stage's name.",
       "maxLength": 100,
       "minLength": 1,
       "pattern": "^[A-Za-z0-9 _.:/-]+$",
@@ -21439,6 +21872,7 @@
         "type": "null"
        }
       ],
+      "description": "Conditions on the table's columns; all must hold.",
       "title": "Where"
      }
     },
@@ -21452,6 +21886,7 @@
     "additionalProperties": false,
     "properties": {
      "otherwise": {
+      "description": "The stage of a record that meets no rule.",
       "maxLength": 100,
       "minLength": 1,
       "pattern": "^[A-Za-z0-9 _.:/-]+$",
@@ -21459,6 +21894,7 @@
       "type": "string"
      },
      "rules": {
+      "description": "In order: the first rule a record meets names its stage.",
       "items": {
        "$ref": "#/components/schemas/GraphStageRule"
       },
@@ -21509,6 +21945,7 @@
       "type": "array"
      },
      "id": {
+      "description": "Small letters, digits and _, a letter first; never used before.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Id",
       "type": "string"
@@ -21536,9 +21973,11 @@
         "type": "null"
        }
       ],
+      "description": "Why, in a sentence.",
       "title": "Note"
      },
      "object": {
+      "description": "The id of the item the subject relates to.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Object",
       "type": "string"
@@ -21597,7 +22036,74 @@
       "title": "Study Run Id"
      },
      "subject": {
+      "description": "The id of the item it is about.",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "title": "Subject",
+      "type": "string"
+     },
+     "valid_from": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The first day it holds.",
+      "title": "Valid From"
+     },
+     "valid_to": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The last day it holds.",
+      "title": "Valid To"
+     }
+    },
+    "required": [
+     "id",
+     "subject",
+     "relation",
+     "object"
+    ],
+    "title": "GraphStatement",
+    "type": "object"
+   },
+   "GraphStatementRead": {
+    "description": "One live statement as an edit of it is written; a field it leaves empty is not in the answer.",
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "object": {
+      "title": "Object",
+      "type": "string"
+     },
+     "relation": {
+      "title": "Relation",
+      "type": "string"
+     },
+     "subject": {
       "title": "Subject",
       "type": "string"
      },
@@ -21632,7 +22138,7 @@
      "relation",
      "object"
     ],
-    "title": "GraphStatement",
+    "title": "GraphStatementRead",
     "type": "object"
    },
    "GraphStudyCancelOut": {
@@ -21999,13 +22505,15 @@
         "type": "null"
        }
       ],
-      "description": "The data hub that holds the table; null is the graph's own.",
+      "description": "The data hub holding it; null is the graph's own.",
       "title": "Data Hub"
      },
      "kind": {
-      "$ref": "#/components/schemas/GraphTableKind"
+      "$ref": "#/components/schemas/GraphTableKind",
+      "description": "landed: by a pipe; built: by a connector's own model."
      },
      "name": {
+      "description": "The table's name.",
       "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,254}$",
       "title": "Name",
       "type": "string"
@@ -22055,11 +22563,13 @@
     "additionalProperties": false,
     "properties": {
      "column": {
+      "description": "The column holding the list.",
       "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
       "title": "Column",
       "type": "string"
      },
      "element": {
+      "description": "The new column's name. Adds <element>_position too; the key names it or <element>_key.",
       "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,99}$",
       "title": "Element",
       "type": "string"
@@ -22076,6 +22586,7 @@
         "type": "null"
        }
       ],
+      "description": "Where the element's own key is in it; adds the column <element>_key.",
       "title": "Key Path"
      },
      "path": {
@@ -22090,6 +22601,7 @@
         "type": "null"
        }
       ],
+      "description": "Where the list is in the JSON the column holds.",
       "title": "Path"
      }
     },
@@ -22159,7 +22671,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "Only in values: an attribute read from history, as it was at the event's time. Nothing stands beside it."
      },
      "bridge": {
       "anyOf": [
@@ -22169,7 +22682,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "For many_to_many: the table with both keys. column is its key of this entity."
      },
      "cast": {
       "anyOf": [
@@ -22179,7 +22693,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "The type to read it as, if not the column's own."
      },
      "column": {
       "anyOf": [
@@ -22191,6 +22706,7 @@
         "type": "null"
        }
       ],
+      "description": "The column to read. Needed, unless first_of, as_of or from_role is there.",
       "title": "Column"
      },
      "first_of": {
@@ -22207,6 +22723,7 @@
         "type": "null"
        }
       ],
+      "description": "The first source that is not empty. Nothing stands beside it.",
       "title": "First Of"
      },
      "from_role": {
@@ -22217,7 +22734,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "Only in at and values: an attribute of a participant. Beside it stands only zone, in at."
      },
      "history": {
       "anyOf": [
@@ -22227,7 +22745,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "Reads the latest row of a table that keeps every change; column is then a column of that table."
      },
      "lookup": {
       "anyOf": [
@@ -22237,7 +22756,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "Reads the value from a key-value table; column holds the key. In an event, only in values."
      },
      "money": {
       "anyOf": [
@@ -22247,7 +22767,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "An amount of money, converted to the reporting currency."
      },
      "path": {
       "anyOf": [
@@ -22261,6 +22782,7 @@
         "type": "null"
        }
       ],
+      "description": "Where in the JSON the column holds: a.b, or [0] for a list's first element.",
       "title": "Path"
      },
      "recode": {
@@ -22277,6 +22799,7 @@
         "type": "null"
        }
       ],
+      "description": "Reads each listed value as another; one not listed becomes empty.",
       "title": "Recode"
      },
      "scale": {
@@ -22288,6 +22811,7 @@
         "type": "null"
        }
       ],
+      "description": "Multiplies the number: 0.01 for cents.",
       "title": "Scale"
      },
      "via": {
@@ -22300,6 +22824,7 @@
         "type": "null"
        }
       ],
+      "description": "Reads through this relationship: the column is on its far side.",
       "title": "Via"
      },
      "zone": {
@@ -22312,6 +22837,7 @@
         "type": "null"
        }
       ],
+      "description": "The time's zone (Europe/Paris), only when it is stored without one.",
       "title": "Zone"
      }
     },
@@ -22465,18 +22991,6 @@
        }
       ],
       "title": "Published By"
-     },
-     "revision": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "Always null: a graph has no draft.",
-      "title": "Revision"
      },
      "run_id": {
       "anyOf": [
@@ -22672,18 +23186,6 @@
       ],
       "title": "Published By"
      },
-     "revision": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "Always null: a graph has no draft.",
-      "title": "Revision"
-     },
      "run_id": {
       "anyOf": [
        {
@@ -22877,12 +23379,14 @@
     "additionalProperties": false,
     "properties": {
      "amount": {
+      "description": "How many units long.",
       "minimum": 1.0,
       "title": "Amount",
       "type": "integer"
      },
      "unit": {
-      "$ref": "#/components/schemas/GraphWindowUnit"
+      "$ref": "#/components/schemas/GraphWindowUnit",
+      "description": "Months and years need the graph's calendar."
      }
     },
     "required": [
@@ -24375,13 +24879,15 @@
     "description": "One condition a measure counts a row under: ``column op value``, ``column in values`` or ``column is_null``.\n\nA measure's filters all hold at once; each renders to one of Cube's measure ``filters``.",
     "properties": {
      "column": {
+      "description": "A column of the table, or in a metric a name its sql may use.",
       "maxLength": 64,
       "pattern": "^[a-z][a-z0-9_]*$",
       "title": "Column",
       "type": "string"
      },
      "op": {
-      "$ref": "#/components/schemas/MeasureFilterOp"
+      "$ref": "#/components/schemas/MeasureFilterOp",
+      "description": "in takes values, is_null and is_not_null nothing, any other value."
      },
      "value": {
       "anyOf": [
@@ -24400,6 +24906,7 @@
         "type": "null"
        }
       ],
+      "description": "Text: only letters a to z, digits, spaces and _ . : / -. An empty row never passes, even !=.",
       "title": "Value"
      },
      "values": {
@@ -24428,6 +24935,7 @@
         "type": "null"
        }
       ],
+      "description": "With in: the values it may be.",
       "title": "Values"
      }
     },
@@ -28390,6 +28898,20 @@
     ],
     "title": "Node",
     "type": "object"
+   },
+   "NodeKind": {
+    "enum": [
+     "entity",
+     "attribute",
+     "relationship",
+     "event",
+     "segment",
+     "metric",
+     "calendar",
+     "concept"
+    ],
+    "title": "NodeKind",
+    "type": "string"
    },
    "NodeKindCatalog": {
     "additionalProperties": false,
@@ -35425,7 +35947,7 @@
       "$ref": "#/components/schemas/Capabilities"
      },
      "graph_agent_limit": {
-      "description": "The highest business graph level an outside agent (Claude, ChatGPT) may use in this project, whatever its user's own level. Only an organization admin raises it to `publish`.",
+      "description": "The highest business graph level an outside agent (Claude, ChatGPT) may use in this project, whatever its user's own level: `read` or `propose`. `publish` is not available yet and is refused.",
       "enum": [
        "read",
        "propose",
@@ -36026,7 +36548,7 @@
         "type": "null"
        }
       ],
-      "description": "The highest business graph level an outside agent (Claude, ChatGPT) may use in this project, whatever its user's own level. Only an organization admin raises it to `publish`.",
+      "description": "The highest business graph level an outside agent (Claude, ChatGPT) may use in this project, whatever its user's own level: `read` or `propose`. `publish` is not available yet and is refused.",
       "title": "Graph Agent Limit"
      },
      "graph_default_level": {
@@ -66991,6 +67513,146 @@
     ]
    }
   },
+  "/api/semantic/projects/{project_id}/graph/items": {
+   "get": {
+    "description": "Show live items of the business graph in full, each as an edit of it is written, with the statements about them.\n\nName them by `id`, or by the `table` they are computed from: one of the two.",
+    "operationId": "graph_items",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "An item's or a statement's id; repeat it for more.",
+      "in": "query",
+      "name": "id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "type": "string"
+         },
+         "maxItems": 100,
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "An item's or a statement's id; repeat it for more.",
+       "title": "Id"
+      }
+     },
+     {
+      "description": "Answer the items computed from this table, `landed:shop_orders` or `built:<name>`; repeat it for more.",
+      "in": "query",
+      "name": "table",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "pattern": "^(landed|built):[A-Za-z_][A-Za-z0-9_]{0,254}$",
+          "type": "string"
+         },
+         "maxItems": 100,
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Answer the items computed from this table, `landed:shop_orders` or `built:<name>`; repeat it for more.",
+       "title": "Table"
+      }
+     },
+     {
+      "description": "The data hub's id; required when the project has several.",
+      "in": "query",
+      "name": "data_hub",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "The data hub's id; required when the project has several.",
+       "title": "Data Hub"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphItemsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "permission_denied (needs, given_by): your level on the business graph is too low; or connector_not_allowed: the project's limit for outside agents, or a step only a person takes"
+     },
+     "404": {
+      "description": "resource_not_visible: no such data hub"
+     },
+     "422": {
+      "description": "request_invalid: name the items by id or by table, one of the two; or ambiguous_data_hub (data_hubs): the project has several data hubs; name one"
+     },
+     "502": {
+      "description": "landed_tables_unreadable (reason): the proposal is a connected source's own, and the data hub can't be read until its connection is fixed"
+     },
+     "503": {
+      "description": "access_check_unavailable: what you may read could not be checked; or catalogue_unavailable (cause): the proposal is a connected source's own, and the sources could not be listed. Nothing was stored, retry"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Items",
+    "tags": [
+     "business graph proposals"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph items <project_id> --id revenue"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "items"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
   "/api/semantic/projects/{project_id}/graph/items/{item_id}/history": {
    "get": {
     "description": "Show every published change of one item of the business graph, newest first.",
@@ -67092,6 +67754,94 @@
      "noun": "graph",
      "project": "path:project_id",
      "verb": "item-history"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/kinds": {
+   "get": {
+    "description": "Show how to write a kind of item, or a statement: its fields, how each is edited, its rules and one example.\n\nIt holds nothing of the project's own graph.",
+    "operationId": "graph_describe_kind",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "1 to 3 kinds of item; statement is one of them.",
+      "in": "query",
+      "name": "kind",
+      "required": true,
+      "schema": {
+       "description": "1 to 3 kinds of item; statement is one of them.",
+       "items": {
+        "$ref": "#/components/schemas/GraphDescribedKind"
+       },
+       "maxItems": 3,
+       "minItems": 1,
+       "title": "Kind",
+       "type": "array"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphKindsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "permission_denied (needs, given_by): your level on the business graph is too low; or project_forbidden: you cannot read the project"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Read how to write a kind of business graph item",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph describe-kind <project_id> --kind metric"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "describe-kind"
     },
     "x-databay-roles": [
      [
