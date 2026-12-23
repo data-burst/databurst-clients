@@ -28,8 +28,6 @@ HANDWRITTEN: dict[str, tuple[str, str, str]] = {
         "pull",
         "Write the live business graph, or a proposal, to a YAML file",
     ),
-    "graph push": ("databurst_cli.cli.graph_file", "push", "Store a draft's file as the draft"),
-    "graph validate": ("databurst_cli.cli.graph_file", "validate", "Check a draft's file, storing nothing"),
     "graph-proposal save": (
         "databurst_cli.cli.graph_proposal",
         "save",
@@ -48,3 +46,7 @@ HANDWRITTEN: dict[str, tuple[str, str, str]] = {
     "graph study": ("databurst_cli.cli.graph_study", "study", "Start the business graph study and follow it"),
     "sql": ("databurst_cli.cli.sql", "sql", "Run one read-only SQL statement"),
 }
+
+#: Commands the contract names that this CLI leaves out: only a run of the project's own study may use what they call,
+#: and it does through the SDK's graph builder.
+SDK_ONLY = frozenset({"graph push", "graph validate"})

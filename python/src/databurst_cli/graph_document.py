@@ -16,8 +16,7 @@ from typing import Any, Literal, Union, get_args, get_origin
 from pydantic import BaseModel
 
 from databurst_cli.model_base import OpenStrEnum
-from databurst_cli.models.graph import GraphDocument
-from databurst_cli.models.shared import GraphStatement
+from databurst_cli.models.graph import GraphDocument, GraphStatement
 
 #: The fields the server keeps on every node and statement. A write's values for them are ignored or stored as
 #: plain text the server set (``author``, ``proposed_by``, ``private_to``, ``learning_id``, ``check_ids``,
@@ -46,8 +45,8 @@ def document_problems(document: Any, model: type[BaseModel]) -> list[str]:  # no
     """
     Every problem of ``document`` against ``model``, each as ``<path>: <reason>``.
 
-    ``model`` is ``GraphDocument`` for a document as a file or the draft read holds it (``schema_version``,
-    ``revision``, ``nodes``, ``edges``), ``GraphDraftPush`` for a write. A path names list items by their ``id``
+    ``model`` is ``GraphDocument`` for a document as a read holds it (``schema_version``,
+    ``revision``, ``nodes``, ``edges``), ``GraphStudyPush`` for a write. A path names list items by their ``id``
     (``nodes[person].binding.mappings[map_users].match[rule_email].normalize``), else by their index. The reasons:
     ``unknown key``, ``unknown kind '<kind>'``, ``unknown value <value>``, ``missing``, ``null where a value is
     required``, ``takes no value`` and ``expected <type>, got <type>``. A value of the document is never echoed

@@ -1,6 +1,6 @@
 """
-The graph's YAML files: ``graph pull`` and what ``graph-proposal save`` sends of one, the draft's ``push`` and
-``validate``, and the graph's publish and revert waits.
+The graph's YAML files: ``graph pull`` and what ``graph-proposal save`` sends of one, and the wait for a version
+that a publish or a rebuild starts.
 """
 
 from __future__ import annotations
@@ -11,21 +11,19 @@ import json
 
 import pytest
 import yaml
-from cli_parse import parse
 from conftest import PROJECT, SERVER, TOKEN, answer
-from graph_proposal_answers import SAVED
+from graph_proposal_answers import ANSWERS, SAVED
 
 from databurst_cli import waits
 from databurst_cli.cli.graph_file import read_file
 from databurst_cli.errors import DataburstWaitError
 from databurst_cli.invoke import Session
-from databurst_cli.operations.graph import GRAPH_PUBLISH, GRAPH_REVERT
+from databurst_cli.operations.graph_proposal import GRAPH_PROPOSAL_PUBLISH
+from databurst_cli.operations.graph_version import GRAPH_VERSION_REBUILD
 from databurst_cli.tokens import StaticToken
 from databurst_cli.transport import Transport
 
 GRAPH = f"/api/semantic/projects/{PROJECT}/graph"
-DRAFT = f"{GRAPH}/draft"
-VALIDATE = f"{DRAFT}/validate"
 FILE = f"{GRAPH}/file"
 PROPOSALS = f"{GRAPH}/proposals"
 
@@ -164,10 +162,6 @@ DOCUMENT = {
 }
 
 
-#: Where the unknown construct the tests add lands, as the paths name it.
-UNKNOWN_KEY = "nodes[person].binding.mappings[map_users].lookup_table"
-
-
 @pytest.fixture(autouse=True)
 def _proposals(server):
     server.client_config["api_version"] = "1.2"
@@ -190,29 +184,9 @@ def _pulled(document: dict | None = None, proposal: str | None = None) -> dict:
     }
 
 
-def _read() -> dict:
-    """The draft read: the document plus the fields the file leaves out."""
-    return {
-        **copy.deepcopy(DOCUMENT),
-        "data_hub": "hub-1",
-        "graph_id": "graph-1",
-        "hidden_parts": False,
-        "left_out": [],
-        "member_names": {"sub-publisher": "A publisher"},
-        "preview": None,
-        "starter": False,
-        "suggestions": [],
-        "updated_at": "2026-11-30T10:00:00Z",
-        "updated_by": "sub-publisher",
-    }
-
-
-def _stored(revision: int) -> dict:
-    """``PUT /graph/draft``'s answer: the document stored at ``revision``."""
-    read = _read()
-    for key in ("member_names", "preview", "suggestions"):
-        read.pop(key)
-    return {**read, "revision": revision}
+def _file() -> dict:
+    """The live graph's file, as a pull writes it."""
+    return {"version": 12, "proposal": None, "data_hub": "hub-1", **_graph(), "token": "dG9rZW4="}
 
 
 def _write(path, document: dict) -> str:
@@ -231,7 +205,7 @@ def test_pull_writes_the_live_graph_as_yaml_with_its_version_and_token(cli, serv
 
     assert run.code == 0, run.stderr
     written = yaml.safe_load((profile_env["work"] / "graph.yaml").read_text(encoding="utf-8"))
-    assert written == {"version": 12, "proposal": None, "data_hub": "hub-1", **_graph(), "token": "dG9rZW4="}
+    assert written == _file()
     assert list(written) == ["version", "proposal", "data_hub", "schema_version", "nodes", "edges", "token"]
     assert run.json()["result"] == {
         "file": "graph.yaml",
@@ -283,22 +257,6 @@ def test_pull_keeps_an_existing_file_unless_replace_is_given(cli, server, profil
     assert len(server.calls("GET", FILE)) == 1
 
 
-@pytest.mark.parametrize("proposal", [None, "gp_7f3a"], ids=["the live graph", "a proposal"])
-@pytest.mark.parametrize("verb", ["push", "validate"])
-def test_a_file_of_the_live_graph_never_reaches_the_draft(cli, server, verb, proposal):
-    server.on("GET", FILE, answer(200, _pulled(proposal=proposal)))
-    assert cli("graph", "pull", "--file", "graph.yaml").code == 0
-
-    run = cli("graph", verb, "--file", "graph.yaml", *(["--force"] if verb == "push" else []))
-
-    assert run.code == 2
-    assert run.error()["code"] == "graph_file_not_draft"
-    command = parse(run.error()["hint"].split(": ", 1)[1])
-    assert command.params["proposal"] == proposal
-    assert (command.params["title"] is None) is (proposal is not None), "a new proposal says what it is"
-    assert [r.url.path for r in server.requests if r.url.path.startswith(DRAFT)] == []
-
-
 @pytest.mark.parametrize(
     ("change", "said"),
     [
@@ -307,10 +265,10 @@ def test_a_file_of_the_live_graph_never_reaches_the_draft(cli, server, verb, pro
         (lambda file: file.update(revision=4), "revision: unknown key"),
         (lambda file: file["nodes"][0].update(name=float("inf")), "nodes[person].name: inf is not a JSON number"),
     ],
-    ids=["no token", "no nodes", "a draft's key", "no JSON value"],
+    ids=["no token", "no nodes", "a key no pull writes", "no JSON value"],
 )
 def test_a_file_that_is_no_pulled_one_is_refused_before_sending(cli, server, profile_env, change, said):
-    file = {"version": 12, "proposal": None, "data_hub": "hub-1", **_graph(), "token": "dG9rZW4="}
+    file = _file()
     change(file)
     _write(profile_env["work"] / "graph.yaml", file)
     if said.endswith("number"):
@@ -325,124 +283,30 @@ def test_a_file_that_is_no_pulled_one_is_refused_before_sending(cli, server, pro
     assert server.calls("POST", PROPOSALS) == []
 
 
-@pytest.mark.parametrize(
-    ("change", "path"),
-    [
-        (lambda doc: doc["nodes"][0]["binding"]["mappings"][0].update(lookup_table="x"), f"{UNKNOWN_KEY}: unknown key"),
-        (lambda doc: doc["nodes"][1].update(kind="widget"), "nodes[email].kind: unknown kind 'widget'"),
-        (lambda doc: doc["nodes"][5]["gaps"][0].update(tag="someday"), "nodes[payment].gaps[0].tag: unknown value"),
-        (lambda doc: doc.update(force=True), "force: unknown key"),
-        (lambda doc: doc.update(data_hub="hub-1"), "data_hub: unknown key"),
-        (lambda doc: doc.update(revision="4"), "revision: expected integer, got string"),
-        (lambda doc: doc.update(revision=4.0), "revision: expected integer, got number"),
-        (lambda doc: doc.update(revision=True), "revision: expected integer, got boolean"),
-        (lambda doc: doc["nodes"][0].pop("name"), "nodes[person].name: missing"),
-    ],
-    ids=[
-        "unknown construct",
-        "unknown kind",
-        "unknown enum value",
-        "force in the file",
-        "a read-only field",
-        "revision as text",
-        "revision as a float",
-        "revision as a boolean",
-        "a required field left out",
-    ],
-)
-@pytest.mark.parametrize("verb", ["push", "validate"])
-def test_a_file_with_what_this_cli_does_not_know_is_refused_before_sending(cli, server, tmp_path, verb, change, path):
-    document = copy.deepcopy(DOCUMENT)
-    change(document)
-
-    run = cli("graph", verb, "--file", _write(tmp_path / "graph.yaml", document))
-
-    assert run.code == 2
-    error = run.error()
-    assert error["code"] == "graph_file_invalid"
-    assert any(problem.startswith(path) for problem in error["details"]["problems"]), error
-    assert [r for r in server.requests if r.url.path.startswith(GRAPH)] == []
-
-
 def test_a_key_given_twice_is_refused_not_overwritten(cli, server, tmp_path):
-    text = yaml.safe_dump(DOCUMENT, sort_keys=False) + "revision: 9\n"
+    text = yaml.safe_dump(_file(), sort_keys=False) + "version: 9\n"
     (tmp_path / "graph.yaml").write_text(text, encoding="utf-8")
 
-    run = cli("graph", "push", "--file", str(tmp_path / "graph.yaml"))
+    run = cli("graph-proposal", "save", "--file", str(tmp_path / "graph.yaml"), *SAID)
 
     assert run.code == 2
     assert run.error()["code"] == "graph_file_invalid"
-    assert server.calls("PUT", DRAFT) == []
+    assert server.calls("POST", PROPOSALS) == []
 
 
 def test_a_date_typed_without_quotes_is_sent_as_written(cli, server, tmp_path):
-    text = yaml.safe_dump(DOCUMENT, sort_keys=False).replace("valid_from: '2026-01-01'", "valid_from: 2026-01-01")
+    text = yaml.safe_dump(_file(), sort_keys=False).replace("valid_from: '2026-01-01'", "valid_from: 2026-01-01")
     assert "valid_from: 2026-01-01" in text
     (tmp_path / "graph.yaml").write_text(text, encoding="utf-8")
-    server.on("PUT", DRAFT, answer(200, _stored(5)))
+    server.on("POST", PROPOSALS, answer(200, SAVED))
 
-    run = cli("graph", "push", "--file", str(tmp_path / "graph.yaml"))
-
-    assert run.code == 0, run.stderr
-    assert json.loads(server.calls("PUT", DRAFT)[0].content)["edges"][0]["valid_from"] == "2026-01-01"
-
-
-def test_push_sends_force_only_when_given(cli, server, tmp_path):
-    path = _write(tmp_path / "graph.yaml", DOCUMENT)
-    server.on("PUT", DRAFT, answer(200, _stored(5)))
-
-    assert cli("graph", "push", "--file", path).code == 0
-    assert cli("graph", "push", "--file", path, "--force").code == 0
-
-    plain, forced = (json.loads(r.content) for r in server.calls("PUT", DRAFT))
-    assert "force" not in plain
-    assert forced == {**DOCUMENT, "force": True}
-
-
-def test_a_stale_revision_is_refused_with_the_servers_code_and_sent_once(cli, server, tmp_path):
-    refusal = {
-        "detail": "the draft changed since revision 4",
-        "code": "draft_changed",
-        "revision": 6,
-        "changed_by": "sub-other",
-        "changed_at": "2026-11-30T11:00:00Z",
-    }
-    server.on("PUT", DRAFT, answer(409, refusal))
-
-    run = cli("graph", "push", "--file", _write(tmp_path / "graph.yaml", DOCUMENT))
-
-    assert run.code == 1
-    error = run.error()
-    assert error["code"] == "draft_changed"
-    assert error["details"]["revision"] == 6
-    assert error["hint"]
-    assert len(server.calls("PUT", DRAFT)) == 1
-
-
-def test_validate_sends_the_document_and_prints_the_answer(cli, server, tmp_path):
-    server.on(
-        "POST", VALIDATE, answer(200, {"data_hub": "hub-1", "nodes": {"person": "bound", "payment": "described"}})
-    )
-
-    run = cli("graph", "validate", "--file", _write(tmp_path / "graph.yaml", DOCUMENT))
+    run = cli("graph-proposal", "save", "--file", str(tmp_path / "graph.yaml"), *SAID)
 
     assert run.code == 0, run.stderr
-    assert json.loads(server.calls("POST", VALIDATE)[0].content) == DOCUMENT
-    assert run.json()["result"]["nodes"]["payment"] == "described"
-    assert server.calls("PUT", DRAFT) == []
-
-
-def test_validate_prints_every_problem_the_server_names(cli, server, tmp_path):
-    errors = [{"item": "email", "path": "binding.of", "reason": "no such entity"}]
-    server.on(
-        "POST", VALIDATE, answer(422, {"detail": "the graph is invalid", "code": "graph_invalid", "errors": errors})
+    assert (
+        json.loads(server.calls("POST", PROPOSALS)[0].content)["file"]["document"]["edges"][0]["valid_from"]
+        == "2026-01-01"
     )
-
-    run = cli("graph", "validate", "--file", _write(tmp_path / "graph.yaml", DOCUMENT))
-
-    assert run.code == 1
-    assert run.error()["code"] == "graph_invalid"
-    assert run.error()["details"]["errors"] == errors
 
 
 VERSION = {
@@ -459,27 +323,29 @@ VERSION = {
     "not_built": [],
     "published_at": "2026-11-30T11:00:00Z",
     "published_by": "sub-publisher",
-    "revision": 5,
     "run_id": None,
     "state": "applying",
     "unserved_cubes": [],
     "version": 3,
 }
+#: What starts a version and waits for it: the command, and the path it posts to.
 STARTS = {
-    "publish": ("--revision", "5", "--preview-id", "pv-1"),
-    "revert": ("--version", "1", "--preview-id", "pv-1"),
+    "publish": (("graph-proposal", "publish", "--count-id", ANSWERS["count"]["id"]), f"{PROPOSALS}/publish"),
+    "rebuild": (("graph-version", "rebuild", PROJECT, "2", "--preview-id", "pv-1"), f"{GRAPH}/versions/2/rebuild"),
 }
 
 
-@pytest.mark.parametrize("verb", ["publish", "revert"])
+@pytest.mark.parametrize("start", ["publish", "rebuild"])
 @pytest.mark.parametrize(("state", "code"), [("failed", 5), ("cancelled", 5), ("live", 0)])
-def test_publish_and_revert_wait_for_the_version_only(cli, server, verb, state, code):
+def test_publish_and_rebuild_wait_for_the_version_only(cli, server, start, state, code):
+    command, path = STARTS[start]
     failure = "graph_build_failed" if state == "failed" else None
     ended = {**VERSION, "member_names": None, "state": state, "failure_code": failure}
-    server.on("POST", f"{GRAPH}/{verb}", answer(202, VERSION))
+    server.on("GET", f"{PROPOSALS}/counts/{ANSWERS['count']['id']}", answer(200, ANSWERS["count"]))
+    server.on("POST", path, answer(202, VERSION))
     server.on("GET", f"{GRAPH}/versions/3", answer(200, ended))
 
-    run = cli("graph", verb, *STARTS[verb], "--wait")
+    run = cli(*command, "--wait")
 
     assert run.code == code, run.stderr
     assert run.json()["wait"]["state"] == state
@@ -581,17 +447,17 @@ def test_a_replaced_file_keeps_its_permissions(cli, server, profile_env):
     ids=["set", "binary", "timestamp", "nan"],
 )
 def test_a_value_json_cannot_carry_is_refused_before_sending(cli, server, tmp_path, written, path):
-    text = yaml.safe_dump(DOCUMENT, sort_keys=False).replace("note: A gift card is not a sale.", f"note: {written}")
+    text = yaml.safe_dump(_file(), sort_keys=False).replace("note: A gift card is not a sale.", f"note: {written}")
     assert written in text
     (tmp_path / "graph.yaml").write_text(text, encoding="utf-8")
 
-    run = cli("graph", "push", "--file", str(tmp_path / "graph.yaml"))
+    run = cli("graph-proposal", "save", "--file", str(tmp_path / "graph.yaml"), *SAID)
 
     assert run.code == 2
     error = run.error()
     assert error["code"] == "graph_file_invalid"
     assert any(problem.startswith(path) for problem in error["details"]["problems"]), error
-    assert server.calls("PUT", DRAFT) == []
+    assert server.calls("POST", PROPOSALS) == []
 
 
 @pytest.mark.parametrize(
@@ -606,40 +472,40 @@ def test_a_value_json_cannot_carry_is_refused_before_sending(cli, server, tmp_pa
     ids=["anchor", "alias", "merge key", "complex key", "key not text"],
 )
 def test_a_file_using_yaml_beyond_json_is_refused_by_name(cli, server, tmp_path, before, after):
-    text = yaml.safe_dump(DOCUMENT, sort_keys=False).replace(before, after, 1)
+    text = yaml.safe_dump(_file(), sort_keys=False).replace(before, after, 1)
     assert after in text
     (tmp_path / "graph.yaml").write_text(text, encoding="utf-8")
 
-    run = cli("graph", "push", "--file", str(tmp_path / "graph.yaml"))
+    run = cli("graph-proposal", "save", "--file", str(tmp_path / "graph.yaml"), *SAID)
 
     assert run.code == 2
     assert run.error()["code"] == "graph_file_invalid"
-    assert server.calls("PUT", DRAFT) == []
+    assert server.calls("POST", PROPOSALS) == []
 
 
-def test_an_interrupted_push_says_the_draft_may_have_changed(cli, server, tmp_path):
+def test_an_interrupted_save_says_the_proposal_may_have_been_saved(cli, server, tmp_path):
     def interrupt(_request):
         raise KeyboardInterrupt
 
-    server.on("PUT", DRAFT, interrupt)
+    server.on("POST", PROPOSALS, interrupt)
 
-    run = cli("graph", "push", "--file", _write(tmp_path / "graph.yaml", DOCUMENT))
+    run = cli("graph-proposal", "save", "--file", _write(tmp_path / "graph.yaml", _file()), *SAID)
 
     assert run.code == 1
     assert run.error()["code"] == "interrupted"
 
 
-def test_a_push_interrupted_before_sending_is_cancelled(cli, server, tmp_path):
+def test_a_save_interrupted_before_sending_is_cancelled(cli, server, tmp_path):
     def interrupt(_request):
         raise KeyboardInterrupt
 
     server.on("GET", "/api/auth/client-config", interrupt)
 
-    run = cli("graph", "push", "--file", _write(tmp_path / "graph.yaml", DOCUMENT))
+    run = cli("graph-proposal", "save", "--file", _write(tmp_path / "graph.yaml", _file()), *SAID)
 
     assert run.code == 1
     assert run.error()["code"] == "cancelled"
-    assert server.calls("PUT", DRAFT) == []
+    assert server.calls("POST", PROPOSALS) == []
 
 
 class Clock:
@@ -670,7 +536,7 @@ def _wait(server, op, timeout: float | None = None) -> tuple[waits.WaitOutcome, 
     return outcome, clock
 
 
-@pytest.mark.parametrize("op", [GRAPH_PUBLISH, GRAPH_REVERT], ids=["publish", "revert"])
+@pytest.mark.parametrize("op", [GRAPH_PROPOSAL_PUBLISH, GRAPH_VERSION_REBUILD], ids=["publish", "rebuild"])
 @pytest.mark.parametrize("final", ["live", "superseded"])
 def test_the_version_wait_polls_through_applying_and_building_to_success(server, op, final):
     server.on("GET", f"{GRAPH}/versions/3", _version("applying"), _version("building"), _version(final))
@@ -682,7 +548,7 @@ def test_the_version_wait_polls_through_applying_and_building_to_success(server,
     assert [r.url.path for r in server.requests if "/metrics" in r.url.path] == []
 
 
-@pytest.mark.parametrize("op", [GRAPH_PUBLISH, GRAPH_REVERT], ids=["publish", "revert"])
+@pytest.mark.parametrize("op", [GRAPH_PROPOSAL_PUBLISH, GRAPH_VERSION_REBUILD], ids=["publish", "rebuild"])
 @pytest.mark.parametrize("final", ["failed", "cancelled"])
 def test_the_version_wait_stops_on_a_failed_or_cancelled_version_after_building(server, op, final):
     server.on("GET", f"{GRAPH}/versions/3", _version("building"), _version(final))
@@ -694,12 +560,14 @@ def test_the_version_wait_stops_on_a_failed_or_cancelled_version_after_building(
     assert caught.value.outcome.state == final
 
 
-@pytest.mark.parametrize("verb", ["publish", "revert"])
-def test_a_version_wait_out_of_time_exits_4_and_names_the_wait_to_resume(cli, server, verb):
-    server.on("POST", f"{GRAPH}/{verb}", answer(202, VERSION))
+@pytest.mark.parametrize("start", ["publish", "rebuild"])
+def test_a_version_wait_out_of_time_exits_4_and_names_the_wait_to_resume(cli, server, start):
+    command, path = STARTS[start]
+    server.on("GET", f"{PROPOSALS}/counts/{ANSWERS['count']['id']}", answer(200, ANSWERS["count"]))
+    server.on("POST", path, answer(202, VERSION))
     server.on("GET", f"{GRAPH}/versions/3", _version("building"))
 
-    run = cli("graph", verb, *STARTS[verb], "--wait", "--timeout", "0.001")
+    run = cli(*command, "--wait", "--timeout", "0.001")
 
     assert run.code == 4
     assert run.error()["code"] == "wait_pending"

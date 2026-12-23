@@ -10838,8 +10838,8 @@ Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 
 | Operation | Command |
 |---|---|
-| `PUT /api/semantic/projects/{project_id}/graph/draft` | `databurst graph push` |
-| `POST /api/semantic/projects/{project_id}/graph/draft/validate` | `databurst graph validate` |
+| `PUT /api/semantic/projects/{project_id}/graph/draft` | none: `client.graph.push` in the SDK |
+| `POST /api/semantic/projects/{project_id}/graph/draft/validate` | none: `client.graph.validate` in the SDK |
 | `GET /api/semantic/projects/{project_id}/graph/file` | `databurst graph pull` |
 | `GET /api/semantic/projects/{project_id}/graph/lookup` | `databurst graph lookup` |
 | `POST /api/semantic/projects/{project_id}/graph/study` | `databurst graph study` |
@@ -10860,9 +10860,7 @@ Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 |---|---|
 | `databurst graph lookup` | Look up what a business word means |
 | `databurst graph pull` | Write the live business graph, or a proposal, to a YAML file |
-| `databurst graph push` | Store a draft's file as the draft |
 | `databurst graph study` | Start the business graph study and follow it |
-| `databurst graph validate` | Check a draft's file, storing nothing |
 | `databurst graph-proposal count` | Count what proposals would change, and wait for the figures |
 | `databurst graph-proposal publish` | Publish the proposals of a finished count as a new version |
 | `databurst graph-proposal save` | Save a changed graph file as a proposal, or as the one it was pulled with |

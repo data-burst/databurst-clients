@@ -59,7 +59,8 @@ databurst graph-proposal publish --count-id <count_id> --wait
 A connected source brings a proposal of its own, such as "Add Stripe", which only publishers see in the list. Nobody wrote
 it, so it has no `author` and is not sent: count and publish it like any other. With nothing live yet, these make the
 first graph; name several to one `count` to publish them together. When the list's `sources_unread` is set, the
-connected sources could not be read, and their proposals are missing from it.
+connected sources could not be read, and their proposals are missing from it. `sources_left_out` names the sources that bring none
+yet, and what each waits for.
 
 ## Look a word up
 
@@ -302,19 +303,13 @@ to a minute; `recording` then means it is not known yet. A server that does not 
 hold the phase (`state`), `recorded`, and `failures`: each failure code with its hint, such as `save_refused`, and an
 empty list when there are none.
 
-## The draft is gone
-
-The graph used to have one shared draft. Proposals replaced it, so the server refuses the draft's commands with
-`endpoint_removed`: `graph push`, `graph discard`, `graph suggest`, `graph-suggestion apply` and `dismiss`,
-`graph publish` and `graph revert`. Save and publish a proposal instead, and undo one or go back to a version.
-
 ## Exit codes
 
 | Exit | Meaning |
 |---|---|
 | 0 | done |
 | 1 | the server refused, and nothing was stored: read `code` and `hint` (`graph_invalid` lists every problem) |
-| 2 | the command line or the file is wrong (`graph_file_invalid`, `graph_file_not_draft`) |
+| 2 | the command line or the file is wrong (`graph_file_invalid` names each path) |
 | 4 | still waiting: run `next` |
 | 5 | the count, version, preview or study ended in failure |
 | 6 | transient: wait `retry_after_s` when given, then run it again |

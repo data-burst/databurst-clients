@@ -9,6 +9,8 @@ import click
 import pytest
 from cli_parse import parse
 
+from databurst_cli.cli.handwritten import SDK_ONLY
+
 SPEC = Path(__file__).resolve().parents[2] / "contract" / "core.json"
 
 
@@ -19,6 +21,8 @@ def _examples(*, curated: bool = False) -> list[tuple[str, str]]:
         for op in methods.values():
             declared = op["x-databay-client"]
             if declared["agent_shape"].startswith("curated:") is not curated:
+                continue
+            if declared["agent_shape"].removeprefix("curated:") in SDK_ONLY:
                 continue
             found += [(op["operationId"], example) for example in declared["examples"]]
     return found

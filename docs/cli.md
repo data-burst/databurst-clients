@@ -102,7 +102,7 @@ with Databurst.from_profile() as client:
   as it is. It is refused with `graph_proposal_changed` when the proposal changed since it was opened, and with
   `graph_proposal_parts_hidden` when it holds parts you can't see and you pass no `sources` and `known_figures`.
 - `save()` checks the whole graph on the server: `graph_invalid` lists every problem in `details["errors"]`, and nothing
-  is stored. `validate`, `preview`, `state` and `restore` are the draft's, and are refused here by name.
+  is stored. `validate`, `preview`, `state` and `restore` are for the project's study, and are refused here by name.
 - After `save()` the builder is spent: open it again with the proposal's id to change more.
 - `client.graph_proposal` has every other step: `count`, `send`, `withdraw`, `dismiss`, `split`, `publish`, `undo`, and
   `save` and `replace` with edits by field in place of a builder. `publish` takes exactly the `proposals` a finished
@@ -113,7 +113,8 @@ with Databurst.from_profile() as client:
 - Each operator (`entity`, `attribute`, `relationship`, `event`, `segment`, `metric`, `calendar`, `concept`,
   `statement`; an entity's `mapping`; a mapping's `match`, `leave_out` and `limit`) adds one item and takes
   the fields of the generated class it writes, by the same names. A nested shape (a value, a table, a
-  condition) is its generated class from `databurst_cli.models`.
+  condition) is its generated class, from `databurst_cli.models.graph`, or from
+  `databurst_cli.models.shared` when other operations use it too (`GraphTable`).
 - An id the builder already holds is refused, since a new item would drop the parts the program did not
   restate (a mapping's match rules and values left out, a node's words and gaps). Change a held item in place:
   `get_node(id)` and `get_statement(id)` answer the generated class, whose fields you set;
@@ -126,8 +127,8 @@ with Databurst.from_profile() as client:
   details.
 - A builder is for one thread.
 
-`GraphBuilder.pull` opens the graph's old draft, which only the project's own study still writes: for anybody else its
-`save()` is refused with `endpoint_removed`. Use `propose`.
+`GraphBuilder.pull` opens the graph a run of the project's study works on, and only such a run may read or save it. Use
+`propose`.
 
 ## Versions
 

@@ -128,13 +128,17 @@ def _command_section(op: Operation, variant: str | None) -> list[str]:
 
 
 def commands_markdown(
-    operations: Iterable[Operation], curated: dict[str, str], handwritten: dict[str, tuple[str, str, str]]
+    operations: Iterable[Operation],
+    curated: dict[str, str],
+    handwritten: dict[str, tuple[str, str, str]],
+    sdk_only: frozenset[str],
 ) -> str:
     """
     ``commands.md``: every generated command, the operations a hand-written command replaces, then those commands.
 
     ``curated`` maps an operation id to the hand-written command that replaces it; ``handwritten``
-    holds the hand-written commands this CLI has, so one it lacks is listed as not available.
+    holds the hand-written commands this CLI has, so one it lacks is listed as not available, and
+    ``sdk_only`` those it leaves out.
     """
     available = set(handwritten)
     by_noun: dict[str, list[Operation]] = {}
@@ -158,6 +162,9 @@ def commands_markdown(
     if replaced:
         lines += ["## Operations with a hand-written command", "", "| Operation | Command |", "|---|---|"]
         for op, command in replaced:
+            if command in sdk_only:
+                lines.append(f"| `{op.method.upper()} {op.path}` | none: `client.{op.noun}.{op.verb}` in the SDK |")
+                continue
             status = "" if command in available else " (not in this CLI version)"
             lines.append(f"| `{op.method.upper()} {op.path}` | `{CLI_COMMAND} {command}`{status} |")
         lines.append("")

@@ -10,7 +10,7 @@ from cli_parse import every_option_name, parse
 from conftest import answer
 
 from databurst_cli.agent_skill import SOURCE, read_installed
-from databurst_cli.cli.handwritten import HANDWRITTEN
+from databurst_cli.cli.handwritten import HANDWRITTEN, SDK_ONLY
 from databurst_cli.version import CLIENT_VERSION
 
 SKILL = SOURCE / "SKILL.md"
@@ -70,6 +70,14 @@ def test_an_operation_with_a_hand_written_command_this_cli_has_is_not_marked_mis
 
     marked = [name for name in HANDWRITTEN if f"`databurst {name}` (not in this CLI version)" in reference]
     assert marked == []
+
+
+def test_a_command_this_cli_leaves_out_is_listed_as_the_sdks():
+    reference = (SOURCE / "references" / "commands.md").read_text(encoding="utf-8")
+
+    assert SDK_ONLY & HANDWRITTEN.keys() == set()
+    assert [name for name in SDK_ONLY if f"`databurst {name}`" in reference] == []
+    assert [name for name in SDK_ONLY if f"none: `client.{name.replace(' ', '.')}` in the SDK" not in reference] == []
 
 
 def test_every_flag_the_skill_names_exists_in_the_cli():

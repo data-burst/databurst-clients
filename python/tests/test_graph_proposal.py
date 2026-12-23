@@ -43,7 +43,6 @@ VERSION = {
     "not_built": [],
     "published_at": "2026-12-22T14:20:00Z",
     "published_by": "u-mina",
-    "revision": None,
     "run_id": None,
     "started_by_you": True,
     "state": "applying",
@@ -449,7 +448,7 @@ def client(server) -> Databurst:
     return Databurst(SERVER, StaticToken(TOKEN), project=PROJECT, http=server.client())
 
 
-def test_a_builder_of_the_live_graph_saves_a_proposal_and_never_touches_the_draft(client, server):
+def test_a_builder_of_the_live_graph_saves_a_proposal_and_never_asks_for_the_studys_graph(client, server):
     server.on("GET", FILE, answer(200, _pulled()))
     server.on("POST", PROPOSALS, answer(200, SAVED))
 
@@ -489,10 +488,10 @@ def test_a_builder_opened_on_a_proposal_replaces_it_and_is_then_spent(client, se
 
 
 @pytest.mark.parametrize("method", ["validate", "preview", "start_preview", "collect_preview", "state", "restore"])
-def test_the_drafts_own_steps_are_refused_on_a_builder_of_a_proposal(client, server, method):
+def test_the_studys_own_steps_are_refused_on_a_builder_of_a_proposal(client, server, method):
     server.on("GET", FILE, answer(200, _pulled()))
 
-    with pytest.raises(DataburstUsageError, match=r"is for a builder of the draft"):
+    with pytest.raises(DataburstUsageError, match=r"is for the project's study"):
         getattr(GraphBuilder.propose(client), method)()
 
 

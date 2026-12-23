@@ -137,7 +137,7 @@ class GraphResource(Resource):
         reasons: Any | Unset = UNSET,
         project: str | None = None,
     ) -> StudyGraphOut:
-        """Save a business graph study. ``databurst graph push``."""
+        """Save a business graph study."""
         return self._call(_ops.GRAPH_PUSH, {'project_id': project_id, 'data_hub': data_hub, 'edges': edges, 'force': force, 'nodes': nodes, 'reasons': reasons, 'revision': revision, 'schema_version': schema_version}, project=project)
 
     def status(
@@ -268,7 +268,7 @@ class GraphResource(Resource):
         data_hub: str | Unset = UNSET,
         project: str | None = None,
     ) -> GraphValidationOut:
-        """Post Validate. ``databurst graph validate``."""
+        """Post Validate."""
         return self._call(_ops.GRAPH_VALIDATE, {'project_id': project_id, 'data_hub': data_hub, 'edges': edges, 'nodes': nodes, 'revision': revision, 'schema_version': schema_version}, project=project)
 
     def versions(

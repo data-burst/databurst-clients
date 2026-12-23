@@ -955,7 +955,9 @@ def _method(op: Any) -> list[str]:  # noqa: ANN401
         call.append("idempotency_key=idempotency_key")
     if op.body is not None and op.body.discriminator is not None:
         call.append(f"body={_variant_argument(op)}")
-    doc = (op.summary or op.verb).strip().rstrip(".") + f". ``{op.command}``."
+    doc = (op.summary or op.verb).strip().rstrip(".") + "."
+    if f"{op.noun} {op.verb}" not in RT.handwritten.SDK_ONLY:
+        doc += f" ``{op.command}``."
     del location
 
     def header(mode: str | None) -> list[str]:
@@ -1207,7 +1209,7 @@ def generate(spec_path: Path, registry_path: Path, released_spec: Path = RELEASE
     files[PACKAGE / "version.py"] = render_version(PYPROJECT)
     references = PACKAGE / "skill" / "references"
     files[references / "commands.md"] = RT.reference.commands_markdown(
-        collected.operations, collected.curated, RT.handwritten.HANDWRITTEN
+        collected.operations, collected.curated, RT.handwritten.HANDWRITTEN, RT.handwritten.SDK_ONLY
     )
     files[references / "errors.md"] = RT.reference.errors_markdown(server_codes, pipe_codes)
     return files
