@@ -20,6 +20,22 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.14.0 (2026-12-23)
+
+### Chores
+
+- **contract**: Sync the contract from databay d54c8126aebf
+  ([`e120936`](https://github.com/data-burst/databurst-clients/commit/e120936ed392ba386bf393bfc9b4bd5ddb8553d1))
+
+### Features
+
+- **cli**: Change the business graph with proposals
+  ([`dd063c3`](https://github.com/data-burst/databurst-clients/commit/dd063c3f4b93d8a6564ab02cf467c4f14e0f98ff))
+
+- **sdk**: Generate a list schema, a discriminator of several values, and a body field named file
+  ([`50dd65e`](https://github.com/data-burst/databurst-clients/commit/50dd65eaec6b9714e016200d85a37e5b44d02dd9))
+
+
 ## v0.13.0 (2026-12-22)
 
 ### Bug Fixes
