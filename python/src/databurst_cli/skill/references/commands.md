@@ -4925,6 +4925,32 @@ Usage: `databurst menu unpin [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
+## meta-ads-account
+
+### databurst meta-ads-account list
+
+List the ad accounts a pasted token reaches, for the manual-credential form.
+
+Lets the user pick an account instead of typing its id. The token is used for one
+Graph call and never stored here.
+
+```
+Examples:
+  databurst meta-ads-account list --access-token-env META_ACCESS_TOKEN
+```
+
+Usage: `databurst meta-ads-account list [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `--access-token-env NAME` |  | name of the environment variable that holds access_token (secret) |
+| `--access-token-stdin` |  | read access_token (secret) from stdin |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ## meta-ads-source
 
 ### databurst meta-ads-source list

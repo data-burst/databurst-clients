@@ -28,6 +28,7 @@ REVENUE = {
     "metrics": [{"name": "net_revenue", "dimensions": []}],
     "metrics_withheld": False,
     "metrics_not_built": [],
+    "proposals": [],
     "data_hub": "hub-1",
 }
 ENTRY = {
@@ -127,7 +128,14 @@ def test_a_term_the_server_would_refuse_is_a_usage_error_before_any_request(cli,
 
 def test_a_table_prints_the_definition_whole_and_says_what_was_left_out(cli, server):
     long = "Product lines of real orders. " * 8
-    match = {**REVENUE, "description": long, "statements_truncated": True, "metrics_withheld": True}
+    mine = {"id": "gp_1", "state": "sent", "created_at": "2026-12-23T10:00:00Z", "sent_at": "2026-12-23T10:05:00Z"}
+    match = {
+        **REVENUE,
+        "description": long,
+        "statements_truncated": True,
+        "metrics_withheld": True,
+        "proposals": [mine],
+    }
     server.on("GET", LOOKUP, answer(200, _answer(matches=[match])))
 
     run = cli("graph", "lookup", "revenue", "--output", "table")
@@ -135,5 +143,6 @@ def test_a_table_prints_the_definition_whole_and_says_what_was_left_out(cli, ser
     assert run.code == 0, run.stderr
     assert long in run.stdout
     assert "gift card excludes revenue" in run.stdout
+    assert "your proposals that wait: gp_1 (sent)" in run.stdout
     assert run.events("statements_truncated")
     assert run.events("metrics_withheld")

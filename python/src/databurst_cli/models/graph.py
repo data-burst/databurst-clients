@@ -11,7 +11,7 @@ from typing import Annotated, Any, Literal
 from pydantic import Field
 
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
-from databurst_cli.models.shared import ChangeKind, GraphAttributeNode, GraphCalendarNode, GraphChannel, GraphConceptNode, GraphEntityFigures, GraphEntityNodeOutput, GraphEventNode, GraphFieldChange, GraphGap, GraphLookupStatement, GraphMatchRule, GraphMatchShare, GraphMetricNode, GraphNodeState, GraphOnePer, GraphOrigin, GraphPreviewStatus, GraphProposalReverses, GraphRefresh, GraphRelationshipNode, GraphSegmentNode, GraphSourceLimit, GraphStableNames, GraphStatement, GraphSuggestionOut, GraphTable, GraphUnnest, GraphVersionNotBuilt, GraphVersionOut, GraphVersionState, MeasureFilter, NotBuiltSubject
+from databurst_cli.models.shared import ChangeKind, GraphAttributeNode, GraphCalendarNode, GraphChannel, GraphConceptNode, GraphEntityFigures, GraphEntityNodeOutput, GraphEventNode, GraphFieldChange, GraphGap, GraphLookupStatement, GraphMatchRule, GraphMatchShare, GraphMetricNode, GraphNodeState, GraphOnePer, GraphOrigin, GraphPreviewStatus, GraphProposalReverses, GraphProposalState, GraphRefresh, GraphRelationshipNode, GraphSegmentNode, GraphSourceLimit, GraphStableNames, GraphStatement, GraphSuggestionOut, GraphTable, GraphUnnest, GraphVersionNotBuilt, GraphVersionOut, GraphVersionState, MeasureFilter, NotBuiltSubject
 
 
 class GraphPieceLeftOutReason(OpenStrEnum):
@@ -424,6 +424,13 @@ class GraphLookupMetricNotBuilt(ResponseModel):
     reason: str
 
 
+class GraphLookupProposal(ResponseModel):
+    created_at: datetime
+    id: str
+    sent_at: datetime | None
+    state: GraphProposalState
+
+
 class GraphLookupMatch(ResponseModel):
     data_hub: str
     description: str | None
@@ -433,6 +440,7 @@ class GraphLookupMatch(ResponseModel):
     metrics_not_built: list[GraphLookupMetricNotBuilt]
     metrics_withheld: bool
     name: str
+    proposals: list[GraphLookupProposal]
     state: GraphNodeState
     statements: list[GraphLookupStatement]
     statements_truncated: bool
@@ -511,6 +519,11 @@ class StudyProgress(ResponseModel):
     working_seconds: int
 
 
+class StudyProposal(ResponseModel):
+    data_hub: str
+    id: str
+
+
 class StudyRunEnd(ResponseModel):
     failure_codes: list[str]
     recorded: StudyRunRecorded
@@ -538,6 +551,7 @@ class GraphStudyRunOut(ResponseModel):
     left_for_background: bool
     phase: SystemRunPhase
     progress: StudyProgress | None
+    proposals: list[StudyProposal]
     run_id: str | None
     slot_holders: list[StudySlotHolder]
     started_at: datetime | None
@@ -607,6 +621,7 @@ class StudyHistoryRun(ResponseModel):
     ended_at: datetime | None
     member: str | None
     outcome: StudyHistoryRunOutcome | None
+    proposals: list[StudyProposal]
     run_id: str
     started_at: datetime
     started_by: StudyHistoryRunStartedBy

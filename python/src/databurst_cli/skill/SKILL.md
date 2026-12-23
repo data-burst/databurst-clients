@@ -174,6 +174,7 @@ databurst graph lookup "<word>" --output json
   `reason` instead of writing SQL for it.
 - Its `statements` relate it to other items: what `excludes` it, what it `requires`, and more. `direction` `out`
   reads "<item> <relation> <other_name>"; `in` reads "<other_name> <relation> <item>".
+- Its `proposals` are the user's own changes of it that still wait: say so before you propose the same change again.
 - With no match, `vocabulary` lists the graph's items: pick the one that means what the user meant and look up
   its `id`.
 - When nothing fits, no entry of `hubs` has a `live_version`, or the plan has no graph (`feature_not_in_plan`),
@@ -347,16 +348,18 @@ not be listed: then say that some may be missing.
 `databurst graph-version go-back <project_id> 9 --output json` make a proposal that takes changes back: count and
 publish it like any other.
 
-A file `graph pull` wrote is not the draft: never give it to `graph push`, which refuses it.
+The graph's shared draft is gone: `graph push`, `graph publish`, `graph revert`, `graph discard` and `graph suggest` are
+refused with `endpoint_removed`. Use the proposals above.
 
 **Study**, once the user asks: `databurst graph study --output json` starts the project's study as
-them; it proposes items in the draft for their review. It follows the study until it ends or waits on
-the user (exit 0, `wait.reason` `waits_on_you`). Exit 0 with `wait.state` `done` means its proposals are in
-the draft, or, with `result.ended.recorded` `nothing`, that it had nothing to propose. Exit 5 means it
+them; what it finds is saved, once they approve it, as a proposal of theirs, sent to the publishers at once. It follows the study until it ends or waits on
+the user (exit 0, `wait.reason` `waits_on_you`). Exit 0 with `wait.state` `done` means it saved its proposal:
+`result.proposals` names it, and `next` reads it. With `result.ended.recorded` `nothing`, it had nothing to propose. Exit 5 means it
 failed, was cancelled, skipped or ended, or did not save: read the error's `details.recorded`.
 `not_approved`: they declined or dismissed its proposals, or did not answer in time; do not start another
 unless they ask. `not_saved`: nothing was saved for its tables; report each of `details.failures`.
-`unrecorded` or `recording`: it may be saved in part, or what it left is not known; tell them to check the draft. The envelope's `follow` is the same command with the
+`unrecorded` or `recording`: it may be saved in part, or what it left is not known; tell them to look at the
+graph's proposals. The envelope's `follow` is the same command with the
 start's `--request-id`: run it to follow the same study again (after a timeout, an approval or an answer), never a plain `graph study`,
 which starts another. Waiting on a question, `next` is `databurst workflow-run wait <workflow_id> <run_id>`:
 show the user each question with its evidence and choices, never pick for them, then send their reply

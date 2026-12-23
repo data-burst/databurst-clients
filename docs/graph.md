@@ -270,8 +270,9 @@ databurst graph study
 databurst graph study --request-id onboarding-1   # sent again, it follows the first start
 ```
 
-The study reads the project's tables as you and proposes items in the draft for your review. The
-command follows it until it ends. When it asks you a question on a terminal, it shows the question
+The study reads the project's tables as you. What it finds is saved, once you approve it, as a proposal of yours, sent to
+the publishers at once: it is counted and published like any other. `result.proposals` names it, or its parts once a
+publisher split it. The command follows it until it ends. When it asks you a question on a terminal, it shows the question
 with its evidence and choices (the study's suggestion is marked, none is chosen for you): type a
 choice's number, your own words (start with `=` for words that are only a number, as `=42`; at most 2000
 characters), or `s` to skip. Time spent answering does not count against `--timeout`; a reply that fails in
@@ -287,26 +288,25 @@ event on stderr says why it waits. An ended study is followed until the server r
 
 | Exit | How it ended | `result.ended.recorded` |
 |---|---|---|
-| 0 | `done`: its proposals are in the draft | `saved` |
+| 0 | `done`: its proposal is saved; `next` reads it | `saved` |
 | 0 | `done`: it had nothing to propose | `nothing` |
 | 0 | it waits on your answer or approval (`wait.reason` is `waits_on_you`): run `next` | - |
 | 4 | `--timeout` ran out first, also while the end is still being recorded: run `next` | `recording` once it ended |
 | 5 | `done`: its proposals were declined or dismissed, or nobody answered in time; nothing was saved | `not_approved` |
 | 5 | `done`: nothing was saved for its tables; `failures` says why | `not_saved` |
-| 5 | `done`: saved in part, or what it saved could not be confirmed; check the draft | `unrecorded` |
-| 5 | `failed`, `cancelled`, `skipped` or `ended_by_admin`; check the draft when `recorded` is `saved`, `unrecorded` or `recording` | any |
+| 5 | `done`: saved in part, or what it saved could not be confirmed; look at the graph's proposals | `unrecorded` |
+| 5 | `failed`, `cancelled`, `skipped` or `ended_by_admin`; look at the graph's proposals when `recorded` is `saved`, `unrecorded` or `recording` | any |
 
 What a `failed`, `cancelled` or `ended_by_admin` study left is recorded after its phase, so the command reads on for up
 to a minute; `recording` then means it is not known yet. A server that does not record the end answers `ended` `null`; `done` is then exit 0. On exit 5 the error's `details`
 hold the phase (`state`), `recorded`, and `failures`: each failure code with its hint, such as `save_refused`, and an
 empty list when there are none.
 
-## The draft
+## The draft is gone
 
-The study still writes its items into the graph's **draft**, and the draft's own commands work on it: `graph push`,
-`graph validate`, `graph preview draft`, `graph publish`, `graph discard` and the suggestions. A file `graph pull`
-wrote is never the draft: `graph push` refuses it with `graph_file_not_draft` and changes nothing. To change the graph
-yourself, use a proposal.
+The graph used to have one shared draft. Proposals replaced it, so the server refuses the draft's commands with
+`endpoint_removed`: `graph push`, `graph discard`, `graph suggest`, `graph-suggestion apply` and `dismiss`,
+`graph publish` and `graph revert`. Save and publish a proposal instead, and undo one or go back to a version.
 
 ## Exit codes
 

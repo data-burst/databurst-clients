@@ -65,6 +65,7 @@ if TYPE_CHECKING:
     from databurst_cli.resources.me import MeResource
     from databurst_cli.resources.member import MemberResource
     from databurst_cli.resources.menu import MenuResource
+    from databurst_cli.resources.meta_ads_account import MetaAdsAccountResource
     from databurst_cli.resources.meta_ads_source import MetaAdsSourceResource
     from databurst_cli.resources.metric_models import MetricModelsResource
     from databurst_cli.resources.metrics import MetricsResource
@@ -457,6 +458,12 @@ class Api:
         from databurst_cli.resources.menu import MenuResource
 
         return MenuResource(self._session)
+
+    @cached_property
+    def meta_ads_account(self) -> MetaAdsAccountResource:
+        from databurst_cli.resources.meta_ads_account import MetaAdsAccountResource
+
+        return MetaAdsAccountResource(self._session)
 
     @cached_property
     def meta_ads_source(self) -> MetaAdsSourceResource:

@@ -319,6 +319,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_identity_source_empty` | 1 | fix_and_retry | none |  | Check that the named source still lands its records, then publish or rebuild again. |
 | `graph_invalid` | 1 | fix_and_retry | none |  | Fix each listed problem in the graph, then send it again. |
 | `graph_item_in_use` | 1 | ask_human | none |  | Keep the item, or have what still uses it removed first. |
+| `graph_learning_known` | 1 | ask_human | none |  | Nothing more to do: read the item or the proposal the answer names. |
 | `graph_learning_tables_unknown` | 1 | ask_human | none |  | Ask a person to make this change to the shared items, or save it as new items of your own. |
 | `graph_no_role_reads` | 1 | ask_human | none |  | Ask an admin to choose a default access role, or let a role read the listed tables, then publish again. |
 | `graph_person_full` | 1 | fix_and_retry | none |  | Leave out some of the listed sources, then count the rest. |
