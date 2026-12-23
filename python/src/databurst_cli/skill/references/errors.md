@@ -321,6 +321,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_item_in_use` | 1 | ask_human | none |  | Keep the item, or have what still uses it removed first. |
 | `graph_learning_known` | 1 | ask_human | none |  | Nothing more to do: read the item or the proposal the answer names. |
 | `graph_learning_tables_unknown` | 1 | ask_human | none |  | Ask a person to make this change to the shared items, or save it as new items of your own. |
+| `graph_metric_not_calculated` | 1 | fix_and_retry | none |  | Change each listed metric as its count's not_built says, then count again. |
 | `graph_no_role_reads` | 1 | ask_human | none |  | Ask an admin to choose a default access role, or let a role read the listed tables, then publish again. |
 | `graph_person_full` | 1 | fix_and_retry | none |  | Leave out some of the listed sources, then count the rest. |
 | `graph_preview_needed` | 1 | do_first | none |  | Preview the listed items before an agent saves them; a person's own save needs no check. |
@@ -339,7 +340,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_proposals_overlap` | 1 | fix_and_retry | none |  | Publish one of the two first, then look at the other. |
 | `graph_publish_blocked` | 1 | fix_and_retry | none |  | Give each listed mapping an order that picks one row per key, then preview and publish again. |
 | `graph_publish_needs_review` | 1 | ask_human | none |  | Open the proposal in the app, where a publisher can publish it. |
-| `graph_rebuild_drops_items` | 1 | fix_and_retry | none |  | Bring back what each listed item reads, or publish a draft that changes them, then build again. |
+| `graph_rebuild_drops_items` | 1 | fix_and_retry | none |  | Bring back what each listed item reads, or publish proposals that change them, then build again. |
 | `graph_rebuild_nothing_to_build` | 1 | fix_and_retry | none |  | Fix what the items not built need, such as a source's sync or a setting, then build again. |
 | `graph_source_missing` | 1 | fix_and_retry | none |  | Say where each listed item comes from, then send the proposal again. |
 | `graph_stock_metric_over_time` | 1 | fix_and_retry | none |  | Query this metric without a time dimension. |
@@ -352,14 +353,11 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_study_nothing_studied` | 1 | ask_human | partial |  | A member can run the study again; it read none of its tables. |
 | `graph_study_run_stale` | 1 | ask_human | none |  | Stop this attempt; a newer attempt of the same study run carries on. |
 | `graph_study_save_not_built` | 1 | ask_human | none |  | Run the study as a member, who saves its proposals with their approval. |
-| `graph_study_workflow_unknown` | 1 | ask_human | none |  | Start the study from the project's own study, not from another workflow. |
-| `graph_suggestion_decided` | 1 | fix_and_retry | none |  | Read the draft's suggestions again; this one was already applied or dismissed. |
-| `graph_suggestion_item_changed` | 1 | fix_and_retry | none |  | Read the item as it is now, then make the change yourself or dismiss the suggestion. |
-| `graph_suggestion_not_applicable` | 1 | fix_and_retry | none |  | Make the change in the draft yourself, or dismiss the suggestion. |
+| `graph_study_workflow_unknown` | 1 | ask_human | none |  | Save the change as a proposal; only a run of the project's own study makes this call. |
 | `graph_tables_not_readable` | 1 | ask_human | none |  | Ask an admin for access to the listed tables. |
 | `graph_version_building` | 1 | do_first | none |  | Wait for the building version to finish, or cancel it, then publish again. |
 | `graph_version_models_changed` | 1 | fix_and_retry | none |  | Send the models first sent for this version, and give a changed model a new name. |
-| `graph_version_not_revertable` | 1 | fix_and_retry | none |  | List the versions and revert to one that was live before the live one. |
+| `graph_version_not_revertable` | 1 | fix_and_retry | none |  | List the versions and go back to one that was live before the live one. |
 | `graph_version_state_invalid` | 1 | fix_and_retry | none |  | Read the state and the live version, then send the step that fits them. |
 | `graph_version_zone_missing` | 1 | ask_human | none |  | Ask a publisher of the business graph to publish it again. |
 | `home_board_not_deletable` | 1 | do_first | none |  | Set another dashboard as the project's Overview, then delete this one. |

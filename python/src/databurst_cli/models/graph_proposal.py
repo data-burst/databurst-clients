@@ -11,7 +11,7 @@ from typing import Annotated, Any, Literal
 from pydantic import Field
 
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
-from databurst_cli.models.shared import ChangeKind, DocumentSource, ErrorCode, GraphChannel, GraphConflictChoice, GraphKnownFigureOut, GraphProposalBuild, GraphProposalConflict, GraphProposalCountMark, GraphProposalCountOut, GraphProposalItem, GraphProposalNeed, GraphProposalOut, GraphProposalOverlap, GraphProposalProblem, GraphProposalReaders, GraphProposalRef, GraphProposalReverses, GraphProposalState, GraphProposalVerb, GraphTable, ItemHeadline, LearningSource, ManyItemsHeadline, MetricHeadline, MetricNotCountedHeadline, PersonSourceKept, PlainHeadline, RecordsJoinHeadline, ReverseHeadline, TablesSourceOut, WordsHeadline, ZoneHeadline
+from databurst_cli.models.shared import ChangeKind, DocumentSource, ErrorCode, GraphChannel, GraphConflictChoice, GraphKnownFigureOut, GraphPieceLeftOut, GraphProposalBuild, GraphProposalConflict, GraphProposalCountMark, GraphProposalCountOut, GraphProposalItem, GraphProposalNeed, GraphProposalOut, GraphProposalOverlap, GraphProposalProblem, GraphProposalReaders, GraphProposalRef, GraphProposalReverses, GraphProposalState, GraphProposalVerb, GraphTable, ItemHeadline, LearningSource, ManyItemsHeadline, MetricHeadline, MetricNotCountedHeadline, PersonSourceKept, PlainHeadline, RecordsJoinHeadline, ReverseHeadline, TablesSourceOut, WordsHeadline, ZoneHeadline
 
 
 class GraphProposalsOutView(OpenStrEnum):
@@ -268,6 +268,7 @@ class GraphProposalsOut(ResponseModel):
     live_version: int | None
     member_names: dict[str, str | None] | None
     proposals: list[GraphProposalSummary]
+    sources_left_out: list[GraphPieceLeftOut]
     sources_unread: ErrorCode | None = None
     totals: GraphProposalTotals
     view: GraphProposalsOutView
