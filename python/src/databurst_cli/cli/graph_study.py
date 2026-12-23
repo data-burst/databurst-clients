@@ -69,7 +69,7 @@ _FAILURE_HINTS = {
     "warehouse_unavailable": "The data hub did not answer. Start the study again later.",
     "model_unavailable": "The AI model did not answer. Start the study again later.",
     "executor_unavailable": "The study could not run its checks. Start it again later.",
-    "draft_changed": "The graph's draft changed while the study worked. Start it again.",
+    "draft_changed": "Somebody changed the same items while the study worked. Start it again.",
     "cancelled": "The study was stopped before it finished.",
     "unanswered": "Its question was not answered. Start the study again and answer it.",
 }
@@ -82,15 +82,16 @@ OWN_WORDS = "="
 GRAPH_STUDY_HELP = """Start the project's business graph study as you, and follow it.
 
 \b
-The study reads the project's tables and proposes items in the business
-graph's draft for your review. While it asks you a question on a terminal,
-answer each with a choice's number, your own words (start with = for
-words that are only a number, as =42), or s to skip it.
+The study reads the project's tables. What it finds is saved, once you
+approve it, as a proposal of yours, sent to the publishers at once. While
+it asks you a question on a terminal, answer each with a choice's number,
+your own words (start with = for words that are only a number, as =42), or
+s to skip it.
 Without a terminal, or when it waits on your approval in the web chat, the
 command ends with outcome success, reason waits_on_you, and `next`.
 \b
-Exit 0 with wait.state done: its proposals are in the draft, or it had
-nothing to propose. Exit 5: it failed, was cancelled or ended, its
+Exit 0 with wait.state done: its proposal is saved, and `next` reads it, or
+it had nothing to propose. Exit 5: it failed, was cancelled or ended, its
 proposals were not approved or not saved, or they may be saved in part;
 the error says which, and names its failure codes. Running out
 of time exits 4, and `next` follows the same study again: its request id
@@ -227,8 +228,10 @@ def _not_a_success(status: dict[str, Any], said: str, hint: str | None = None) -
     )
 
 
-#: What a study may have saved before it stopped, or saved in part: only the draft says.
-_CHECK_THE_DRAFT = "Check the draft for what it saved, then start the study again if something is missing."
+#: What a study may have saved before it stopped, or saved in part: only the proposals say.
+_CHECK_THE_PROPOSALS = (
+    "Look at the graph's proposals for what it saved, then start the study again if something is missing."
+)
 #: A ``done`` study that is no success, by ``ended.recorded``: what is said, and the hint without failure codes.
 _DONE_NOT_SAVED = {
     "not_saved": ("the study ended without saving its proposals", None),
@@ -238,7 +241,7 @@ _DONE_NOT_SAVED = {
     ),
     "unrecorded": (
         "the study ended, but its proposals may be saved in part, or what it saved could not be confirmed",
-        _CHECK_THE_DRAFT,
+        _CHECK_THE_PROPOSALS,
     ),
 }
 
@@ -254,7 +257,7 @@ def _read_end(reading: Reading) -> Reading:
     if recorded == "recording" and phase in {"done", *STOPPED}:
         return replace(reading, outcome="pending", state=state, stop=None)
     if phase in STUDY_WAIT.failure:
-        hint = _CHECK_THE_DRAFT if recorded in {"saved", "unrecorded"} else None
+        hint = _CHECK_THE_PROPOSALS if recorded in {"saved", "unrecorded"} else None
         return replace(reading, stop=_not_a_success(status, f"ended {phase}", hint))
     if reading.stop is not None:
         # A phase this CLI does not know: its error has the same fields as any other end.
@@ -318,7 +321,7 @@ def follow(
         reading = _read_end(waits.read_status(STUDY_WAIT, status, COMMAND))
         if phase in STOPPED and reading.outcome == "pending":
             if stopped is None:
-                stop = _not_a_success(status, f"ended {phase}, and what it left is not known yet", _CHECK_THE_DRAFT)
+                stop = _not_a_success(status, f"ended {phase}, and what it left is not known yet", _CHECK_THE_PROPOSALS)
                 stopped, stopped_at = replace(reading, outcome="failure", state=phase, stop=stop), clock()
             return stopped if clock() - stopped_at >= STOPPED_END_WAIT_S else reading
         if reading.outcome != "pending" or not status["waits_on_member"]:
@@ -358,7 +361,7 @@ def follow(
 
 
 def next_step(outcome: WaitOutcome, resume: str, profile_words: list[str]) -> str:
-    """After the follow: read the question it could not ask, follow again after an approval, or read the graph."""
+    """After the follow: read the question it could not ask, follow on after an approval, or read its proposal."""
     status = outcome.status
     if outcome.reason == WAITS_ON_YOU and status["phase"] == "waiting_answer":
         return shlex.join(
@@ -366,6 +369,10 @@ def next_step(outcome: WaitOutcome, resume: str, profile_words: list[str]) -> st
         )
     if outcome.reason == WAITS_ON_YOU:
         return resume
+    if status["proposals"]:
+        saved = status["proposals"][0]
+        words = ["graph-proposal", "get", outcome.bound["project_id"], saved["id"], "--data-hub", saved["data_hub"]]
+        return shlex.join([CLI_COMMAND, *words, *profile_words])
     return shlex.join([CLI_COMMAND, "graph", "status", "--project", outcome.bound["project_id"], *profile_words])
 
 

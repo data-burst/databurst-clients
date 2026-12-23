@@ -64,6 +64,8 @@ def _block(match: GraphLookupMatch) -> str:
     lines += [f"  - {statement}" for statement in _statements(match)]
     lines += [f"  metrics: {', '.join(metric.name for metric in match.metrics) or 'none'}"]
     lines += [f"  not built: {_not_built(match)}"] if match.metrics_not_built else []
+    waiting = ", ".join(f"{each.id} ({each.state})" for each in match.proposals)
+    lines += [f"  your proposals that wait: {waiting}"] if waiting else []
     return "\n".join(lines) + "\n"
 
 
