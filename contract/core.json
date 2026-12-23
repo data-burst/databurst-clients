@@ -10449,6 +10449,7 @@
      "graph_preview_needed",
      "graph_change_not_checkable",
      "graph_learning_tables_unknown",
+     "graph_learning_known",
      "graph_item_in_use",
      "graph_data_hub_mismatch",
      "graph_version_building",
@@ -15543,6 +15544,14 @@
       "title": "Name",
       "type": "string"
      },
+     "proposals": {
+      "description": "At most five, newest first: your own waiting proposals that change this item or a statement about it. Nothing of them is live.",
+      "items": {
+       "$ref": "#/components/schemas/GraphLookupProposal"
+      },
+      "title": "Proposals",
+      "type": "array"
+     },
      "state": {
       "$ref": "#/components/schemas/GraphNodeState"
      },
@@ -15578,6 +15587,7 @@
      "metrics",
      "metrics_not_built",
      "metrics_withheld",
+     "proposals",
      "data_hub"
     ],
     "title": "GraphLookupMatch",
@@ -15683,6 +15693,43 @@
      "hubs"
     ],
     "title": "GraphLookupOut",
+    "type": "object"
+   },
+   "GraphLookupProposal": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "sent_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sent At"
+     },
+     "state": {
+      "$ref": "#/components/schemas/GraphProposalState",
+      "description": "`open`: not sent yet; `sent`: a publisher decides."
+     }
+    },
+    "required": [
+     "id",
+     "state",
+     "created_at",
+     "sent_at"
+    ],
+    "title": "GraphLookupProposal",
     "type": "object"
    },
    "GraphLookupStatement": {
@@ -22248,6 +22295,13 @@
        }
       ]
      },
+     "proposals": {
+      "items": {
+       "$ref": "#/components/schemas/StudyProposal"
+      },
+      "title": "Proposals",
+      "type": "array"
+     },
      "run_id": {
       "anyOf": [
        {
@@ -22297,7 +22351,8 @@
      "joined_tables",
      "left_for_background",
      "progress",
-     "ended"
+     "ended",
+     "proposals"
     ],
     "title": "GraphStudyRunOut",
     "type": "object"
@@ -41385,6 +41440,13 @@
       ],
       "title": "Outcome"
      },
+     "proposals": {
+      "items": {
+       "$ref": "#/components/schemas/StudyProposal"
+      },
+      "title": "Proposals",
+      "type": "array"
+     },
      "run_id": {
       "title": "Run Id",
       "type": "string"
@@ -41436,7 +41498,8 @@
      "ended_at",
      "workflow_id",
      "waits_on_question",
-     "tables"
+     "tables",
+     "proposals"
     ],
     "title": "StudyHistoryRun",
     "type": "object"
@@ -41516,6 +41579,25 @@
      "working_seconds"
     ],
     "title": "StudyProgress",
+    "type": "object"
+   },
+   "StudyProposal": {
+    "description": "A proposal a study's run saved.",
+    "properties": {
+     "data_hub": {
+      "title": "Data Hub",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "data_hub"
+    ],
+    "title": "StudyProposal",
     "type": "object"
    },
    "StudyRunAgainOut": {
@@ -52173,6 +52255,71 @@
     "x-databay-roles": [
      [
       "reader"
+     ]
+    ]
+   }
+  },
+  "/api/configstore/meta-ads/list-accounts": {
+   "post": {
+    "description": "List the ad accounts a pasted token reaches, for the manual-credential form.\n\nLets the user pick an account instead of typing its id. The token is used for one\nGraph call and never stored here.",
+    "operationId": "meta_ads_account_list",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AdAccountsForTokenRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AdAccountsResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Accounts For Token",
+    "tags": [
+     "meta-ads"
+    ],
+    "x-databay-client": {
+     "agent": "denied",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst meta-ads-account list --access-token-env META_ACCESS_TOKEN"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "meta-ads-account",
+     "verb": "list"
+    },
+    "x-databay-roles": [
+     [
+      "editor"
      ]
     ]
    }
@@ -66938,6 +67085,9 @@
      "409": {
       "description": "draft_changed: the draft changed since the named revision (changed_by, changed_at)"
      },
+     "410": {
+      "description": "endpoint_removed: the draft is gone; save and publish proposals instead"
+     },
      "422": {
       "description": "personal_data_refused (fields): the reason holds personal data"
      },
@@ -67129,6 +67279,9 @@
      "409": {
       "description": "draft_changed: the draft changed since the named revision (changed_by, changed_at); or graph_item_in_use (items): a member's write removes their own proposals another item names"
      },
+     "410": {
+      "description": "endpoint_removed: the draft is gone; save and publish proposals instead"
+     },
      "422": {
       "description": "graph_invalid (errors), graph_construct_unknown (constructs, errors), graph_data_hub_mismatch (items), personal_data_refused (fields), or ambiguous_data_hub"
      },
@@ -67232,6 +67385,9 @@
      },
      "409": {
       "description": "draft_changed: the draft changed since the named revision (changed_by, changed_at)"
+     },
+     "410": {
+      "description": "endpoint_removed: the draft is gone; save and publish proposals instead"
      },
      "422": {
       "description": "graph_preview_needed (items): a preview must check these bound items first; graph_change_not_checkable (items): these entities change in a way no preview checks; or graph_invalid (errors), graph_construct_unknown (constructs, errors), graph_data_hub_mismatch (items), personal_data_refused (fields), ambiguous_data_hub"
@@ -67431,6 +67587,9 @@
      "409": {
       "description": "draft_changed: the draft changed since the named revision (changed_by, changed_at); or graph_item_in_use (items): a member's write removes their own proposals another item names"
      },
+     "410": {
+      "description": "endpoint_removed: the draft is gone; save and publish proposals instead"
+     },
      "422": {
       "description": "graph_invalid (errors), personal_data_refused (fields), graph_check_missing, or ambiguous_data_hub"
      },
@@ -67546,6 +67705,9 @@
      "409": {
       "description": "graph_suggestion_decided (state): it was already applied or dismissed; graph_suggestion_not_applicable: it holds no changed item; or draft_changed: the draft changed since the named revision (changed_by, changed_at)"
      },
+     "410": {
+      "description": "endpoint_removed: the draft is gone; save and publish proposals instead"
+     },
      "422": {
       "description": "ambiguous_data_hub (data_hubs): the project has several data hubs; name one"
      },
@@ -67660,6 +67822,9 @@
      },
      "409": {
       "description": "graph_suggestion_decided (state): it was already applied or dismissed"
+     },
+     "410": {
+      "description": "endpoint_removed: the draft is gone; save and publish proposals instead"
      },
      "422": {
       "description": "personal_data_refused (fields): the reason holds personal data"
@@ -69946,6 +70111,9 @@
      "409": {
       "description": "draft_changed; graph_version_building (version, started_at, deadline_at); graph_preview_running (preview_id, started_at); graph_preview_unavailable (cause: missing, expired, failed, incomplete, not_a_draft); graph_preview_outdated (preview_revision, revision); graph_publish_blocked (mappings); model_name_taken (names); graph_confirmation_required (change_kind, largest_group, largest_group_counted_at, revision); idempotency_key_reused"
      },
+     "410": {
+      "description": "endpoint_removed: the draft is gone; save and publish proposals instead"
+     },
      "422": {
       "description": "graph_invalid (errors), graph_construct_unknown (constructs, errors), graph_data_hub_mismatch (items), personal_data_refused (fields), or ambiguous_data_hub"
      },
@@ -70093,6 +70261,9 @@
      "409": {
       "description": "graph_version_not_revertable (version, state): it was never live, or is live; graph_version_building (version, started_at, deadline_at); graph_preview_running (preview_id, started_at); graph_preview_unavailable (cause: missing, expired, failed, incomplete); graph_preview_outdated (preview_version, version): the preview is of another version or another live one; graph_publish_blocked (mappings); model_name_taken (names); graph_confirmation_required (change_kind, largest_group, largest_group_counted_at, version); idempotency_key_reused"
      },
+     "410": {
+      "description": "endpoint_removed: the draft is gone; save and publish proposals instead"
+     },
      "422": {
       "description": "graph_invalid (errors): the body is outside its schema; or graph_invalid (version, errors): the version does not fit the current grammar, so it cannot be reverted to"
      },
@@ -70237,7 +70408,7 @@
     ]
    },
    "post": {
-    "description": "Start studying the project's tables for its business graph, as you.\n\nThe study proposes items in the draft for your approval. Read where it stands with its `start_id`.",
+    "description": "Start studying the project's tables for its business graph, as you.\n\nWhat it finds is saved, once you approve it, as a proposal of yours for the graph's publishers. Read where it\nstands with its `start_id`.",
     "operationId": "graph_study",
     "parameters": [
      {

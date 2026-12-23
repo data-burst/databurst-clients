@@ -2156,6 +2156,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "graph_learning_known": {
+   "hint": "Nothing more to do: read the item or the proposal the answer names.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "graph_learning_tables_unknown": {
    "hint": "Ask a person to make this change to the shared items, or save it as new items of your own.",
    "action": "ask_human",

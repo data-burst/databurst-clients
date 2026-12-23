@@ -246,6 +246,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'graph_identity_source_empty': ErrorInfo('Check that the named source still lands its records, then publish or rebuild again.', 'fix_and_retry', 'none', None),
     'graph_invalid': ErrorInfo('Fix each listed problem in the graph, then send it again.', 'fix_and_retry', 'none', None),
     'graph_item_in_use': ErrorInfo('Keep the item, or have what still uses it removed first.', 'ask_human', 'none', None),
+    'graph_learning_known': ErrorInfo('Nothing more to do: read the item or the proposal the answer names.', 'ask_human', 'none', None),
     'graph_learning_tables_unknown': ErrorInfo('Ask a person to make this change to the shared items, or save it as new items of your own.', 'ask_human', 'none', None),
     'graph_no_role_reads': ErrorInfo('Ask an admin to choose a default access role, or let a role read the listed tables, then publish again.', 'ask_human', 'none', None),
     'graph_person_full': ErrorInfo('Leave out some of the listed sources, then count the rest.', 'fix_and_retry', 'none', None),
@@ -1736,6 +1737,10 @@ class GraphInvalidError(DataburstApiError):
 
 class GraphItemInUseError(DataburstApiError):
     code = 'graph_item_in_use'
+
+
+class GraphLearningKnownError(DataburstApiError):
+    code = 'graph_learning_known'
 
 
 class GraphLearningTablesUnknownError(DataburstApiError):
@@ -4095,6 +4100,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'graph_identity_source_empty': GraphIdentitySourceEmptyError,
     'graph_invalid': GraphInvalidError,
     'graph_item_in_use': GraphItemInUseError,
+    'graph_learning_known': GraphLearningKnownError,
     'graph_learning_tables_unknown': GraphLearningTablesUnknownError,
     'graph_no_role_reads': GraphNoRoleReadsError,
     'graph_person_full': GraphPersonFullError,

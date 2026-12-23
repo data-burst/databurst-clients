@@ -828,6 +828,7 @@ class ErrorCode(OpenStrEnum):
     GRAPH_PREVIEW_NEEDED = 'graph_preview_needed'
     GRAPH_CHANGE_NOT_CHECKABLE = 'graph_change_not_checkable'
     GRAPH_LEARNING_TABLES_UNKNOWN = 'graph_learning_tables_unknown'
+    GRAPH_LEARNING_KNOWN = 'graph_learning_known'
     GRAPH_ITEM_IN_USE = 'graph_item_in_use'
     GRAPH_DATA_HUB_MISMATCH = 'graph_data_hub_mismatch'
     GRAPH_VERSION_BUILDING = 'graph_version_building'
