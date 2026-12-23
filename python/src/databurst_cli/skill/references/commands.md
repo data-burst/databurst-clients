@@ -3576,6 +3576,31 @@ Usage: `databurst graph check-push [PROJECT_ID] [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
+### databurst graph describe-kind
+
+Show how to write a kind of item, or a statement: its fields, how each is edited, its rules and one example.
+
+It holds nothing of the project's own graph.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph describe-kind <project_id> --kind metric
+```
+
+Usage: `databurst graph describe-kind [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--kind LIST` (repeat) | yes | 1 to 3 kinds of item; statement is one of them. One of: entity, attribute, relationship, event, segment, metric, calendar, concept, statement. |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ### databurst graph history
 
 Show the business graph's history: each version, who published it, and the proposals it carried.
@@ -3616,6 +3641,33 @@ Usage: `databurst graph item-history PROJECT_ID ITEM_ID [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `ITEM_ID` | yes | A node's or a statement's id. |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph items
+
+Show live items of the business graph in full, each as an edit of it is written, with the statements about them.
+
+Name them by `id`, or by the `table` they are computed from: one of the two.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph items <project_id> --id revenue
+```
+
+Usage: `databurst graph items [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--id LIST` (repeat) |  | An item's or a statement's id; repeat it for more. |
+| `--table LIST` (repeat) |  | Answer the items computed from this table, `landed:shop_orders` or `built:<name>`; repeat it for more. |
 | `--data-hub STRING` |  | The data hub's id; required when the project has several. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
@@ -7348,7 +7400,7 @@ Usage: `databurst project update [PROJECT_ID] [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
 | `--access STRING` |  | Access. One of: restricted, organization. |
-| `--graph-agent-limit STRING` |  | The highest business graph level an outside agent (Claude, ChatGPT) may use in this project, whatever its user's own level. Only an organization admin raises it to `publish`. One of: read, propose, publish. |
+| `--graph-agent-limit STRING` |  | The highest business graph level an outside agent (Claude, ChatGPT) may use in this project, whatever its user's own level: `read` or `propose`. `publish` is not available yet and is refused. One of: read, propose, publish. |
 | `--graph-default-level STRING` |  | What a member with no level of their own may do with the business graph: nothing (`none`), read it (`read`), also propose changes (`propose`), or also publish them (`publish`). Publishing needs the organization's Editor role; without it `publish` counts as `propose`. One of: none, read, propose, publish. |
 | `--name STRING` |  | Name |
 | `--new-columns-default STRING` |  | What a new pipe in this project does with a new source column: add it automatically (`add`) or wait for a decision (`ask`). Each pipe takes it when it is created and can override it. One of: add, ask. |

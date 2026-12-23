@@ -95,6 +95,57 @@ GRAPH_CHECK_PUSH = Operation(
     ),
 )
 
+GRAPH_DESCRIBE_KIND = Operation(
+    operation_id='graph_describe_kind',
+    noun='graph',
+    verb='describe-kind',
+    method='get',
+    path='/api/semantic/projects/{project_id}/graph/kinds',
+    summary='Read how to write a kind of business graph item',
+    description="Show how to write a kind of item, or a statement: its fields, how each is edited, its rules and one example.\n\nIt holds nothing of the project's own graph.",
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.3',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='kind',
+            location='query',
+            kind='list',
+            required=True,
+            description='1 to 3 kinds of item; statement is one of them.',
+            choices=(
+                'entity',
+                'attribute',
+                'relationship',
+                'event',
+                'segment',
+                'metric',
+                'calendar',
+                'concept',
+                'statement',
+            ),
+            item_kind='string',
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:GraphKindsOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph describe-kind <project_id> --kind metric',
+    ),
+)
+
 GRAPH_HISTORY = Operation(
     operation_id='graph_history',
     noun='graph',
@@ -179,6 +230,64 @@ GRAPH_ITEM_HISTORY = Operation(
     ),
     examples=(
         'databurst graph item-history <project_id> revenue',
+    ),
+)
+
+GRAPH_ITEMS = Operation(
+    operation_id='graph_items',
+    noun='graph',
+    verb='items',
+    method='get',
+    path='/api/semantic/projects/{project_id}/graph/items',
+    summary='Get Items',
+    description='Show live items of the business graph in full, each as an edit of it is written, with the statements about them.\n\nName them by `id`, or by the `table` they are computed from: one of the two.',
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.3',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='id',
+            location='query',
+            kind='list',
+            required=False,
+            description="An item's or a statement's id; repeat it for more.",
+            item_kind='string',
+            nullable=True,
+        ),
+        Param(
+            name='table',
+            location='query',
+            kind='list',
+            required=False,
+            description='Answer the items computed from this table, `landed:shop_orders` or `built:<name>`; repeat it for more.',
+            item_kind='string',
+            nullable=True,
+        ),
+        Param(
+            name='data_hub',
+            location='query',
+            kind='string',
+            required=False,
+            description="The data hub's id; required when the project has several.",
+            nullable=True,
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:GraphItemsOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph items <project_id> --id revenue',
     ),
 )
 
@@ -1092,8 +1201,10 @@ GRAPH_VERSIONS = Operation(
 
 OPERATIONS = (
     GRAPH_CHECK_PUSH,
+    GRAPH_DESCRIBE_KIND,
     GRAPH_HISTORY,
     GRAPH_ITEM_HISTORY,
+    GRAPH_ITEMS,
     GRAPH_LOOKUP,
     GRAPH_PIECES,
     GRAPH_PREVIEW,

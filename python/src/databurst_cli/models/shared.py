@@ -399,6 +399,7 @@ class ErrorCode(OpenStrEnum):
     SCHEMA_STATE_STUCK_FINISHING = 'schema_state_stuck_finishing'
     SCHEMA_STATE_UNKNOWN_COMBINATION = 'schema_state_unknown_combination'
     NEW_COLUMNS_UNSUPPORTED = 'new_columns_unsupported'
+    GRAPH_AGENT_LIMIT_UNSUPPORTED = 'graph_agent_limit_unsupported'
     COLUMN_DECISION_UNAVAILABLE = 'column_decision_unavailable'
     COLUMN_DECISION_STALE = 'column_decision_stale'
     NO_SUBSCRIPTION = 'no_subscription'
@@ -2214,6 +2215,7 @@ class GraphKnownFigureOut(ResponseModel):
 
 class GraphLookupStatement(ResponseModel):
     direction: GraphLookupStatementDirection
+    id: str | None
     note: str | None
     other_id: str
     other_name: str
@@ -2343,7 +2345,6 @@ class GraphPreviewOut(ResponseModel):
     hidden_parts: bool
     of: GraphPreviewOutOf
     preview_id: str
-    revision: int | None = None
     started_at: datetime
     started_by_you: bool
     status: GraphPreviewStatus
@@ -2673,7 +2674,6 @@ class GraphVersionOut(ResponseModel):
     not_built_hidden: bool = False
     published_at: datetime
     published_by: str | None
-    revision: int | None = None
     run_id: str | None
     state: GraphVersionState
     unserved: list[GraphUnservedCube] = []

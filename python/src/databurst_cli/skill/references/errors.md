@@ -304,6 +304,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `github_app_not_configured` | 1 | fix_and_retry | none |  | Connect with a deploy key or a token; this server has no GitHub App. |
 | `github_app_permission_refused` | 1 | do_first | none |  | Grant the server's GitHub App the permissions the server lists, then retry. |
 | `github_unavailable` | 6 | retry | none | 3 | Retry in a moment; GitHub did not answer. |
+| `graph_agent_limit_unsupported` | 1 | fix_and_retry | none |  | Set the limit to read or propose; outside agents cannot publish the business graph yet. |
 | `graph_build_failed` | 1 | fix_and_retry | none |  | Read the version's failure, fix the graph, then publish again. |
 | `graph_build_timed_out` | 1 | ask_human | none |  | Publish again; if it keeps timing out, ask support. |
 | `graph_change_not_checkable` | 1 | fix_and_retry | none |  | Only a person can make this change; an agent leaves the mappings, stable names and refresh as they are. |
