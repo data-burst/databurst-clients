@@ -350,6 +350,8 @@ class ModelPlan:
     inline_enums: dict[str, list[tuple[str, tuple[str, ...]]]] = field(default_factory=dict)
     #: module -> [(alias name, type expression)] for answers that are not one schema.
     aliases: dict[str, list[tuple[str, str]]] = field(default_factory=dict)
+    #: ``(schema, property)`` that tells a union's variants apart: pydantic takes only a ``Literal`` there.
+    discriminators: set[tuple[str, str]] = field(default_factory=set)
 
 
 class TypeWriter:
@@ -392,6 +394,9 @@ class TypeWriter:
             self.typing.add("Literal")
             return f"Literal[{schema['const']!r}]"
         if "enum" in schema:
+            if (owner, prop) in self.plan.discriminators:
+                self.typing.add("Literal")
+                return f"Literal[{', '.join(map(repr, schema['enum']))}]"
             return self.inline_enum(schema, owner, prop)
         kind = schema.get("type")
         if isinstance(kind, list):
@@ -519,6 +524,9 @@ def render_model_module(spec: Spec, plan: ModelPlan, module: str, names: list[st
             if schema.get("type") != "string":
                 raise SpecError(f"{name}: a non-string enum is not handled")
             enums += render_enum(name, tuple(schema["enum"]))
+            continue
+        if schema.get("type") == "array":
+            blocks += [f"{name} = {writer.type_of(schema, name, '')}", "", ""]
             continue
         base = "RequestModel" if name in plan.request_only else "ResponseModel"
         bases.add(base)
@@ -651,6 +659,19 @@ def _alias_expression(spec: Spec, schema: dict[str, Any]) -> str:
     raise SpecError(f"an answer schema {json.dumps(schema)[:80]} is not handled")
 
 
+def discriminators_of(node: Any) -> set[tuple[str, str]]:  # noqa: ANN401
+    """Every ``(schema, property)`` a union under ``node`` tells its variants apart by."""
+    if isinstance(node, list):
+        return set().union(*map(discriminators_of, node))
+    if not isinstance(node, dict):
+        return set()
+    found = set().union(*map(discriminators_of, node.values()))
+    held = node.get("discriminator")
+    if isinstance(held, dict) and "propertyName" in held:
+        found |= {(ref.rsplit("/", 1)[1], held["propertyName"]) for ref in held.get("mapping", {}).values()}
+    return found
+
+
 def collect(spec: Spec, since: dict[str, str]) -> tuple[Collected, ModelPlan]:
     plan = ModelPlan()
     raw_ops: list[tuple[str, str, dict[str, Any]]] = []
@@ -675,6 +696,7 @@ def collect(spec: Spec, since: dict[str, str]) -> tuple[Collected, ModelPlan]:
     for name, nouns in users.items():
         plan.home[name] = module_name(next(iter(nouns))) if len(nouns) == 1 else "shared"
     plan.request_only = request_schemas - response_schemas
+    plan.discriminators = discriminators_of(spec.document)
 
     operations: list[Any] = []
     curated: dict[str, str] = {}
@@ -723,7 +745,7 @@ def collect(spec: Spec, since: dict[str, str]) -> tuple[Collected, ModelPlan]:
             )
         )
     operations = attach_resumes(operations)
-    check_flags(operations)
+    check_flags(operations, curated)
     return Collected(operations, curated, reached, request_schemas, response_schemas), plan
 
 
@@ -753,10 +775,18 @@ def flag_words(param: Any) -> list[str]:  # noqa: ANN401
     return [param.flag, f"no-{param.flag}"] if param.kind == "boolean" else [param.flag]
 
 
-def check_flags(operations: list[Any]) -> None:
-    """Every command's flags are distinct, a body's beside its variant's included, and none is one the CLI reserves."""
-    reserved = RT.flags.RESERVED_FLAGS
+#: The names a method of the SDK adds to its operation's own.
+METHOD_WORDS = frozenset({"project", "wait", "timeout", "idempotency-key"})
+
+
+def check_flags(operations: list[Any], curated: dict[str, str]) -> None:
+    """
+    Every command's flags are distinct, a body's beside its variant's included, and none is one the CLI reserves.
+
+    An operation with a hand-written command has no generated flags: only its SDK method's own words are reserved.
+    """
     for op in operations:
+        reserved = METHOD_WORDS if op.operation_id in curated else RT.flags.RESERVED_FLAGS
         variants = [None] if op.body is None or op.body.discriminator is None else [k for k, _, _ in op.body.variants]
         for variant in variants:
             fields_ = list(op.params) + list(op.body.fields_of(variant) if op.body else [])

@@ -2,9 +2,10 @@
 Printing a command's result.
 
 JSON is one envelope: ``{"result": <the server's answer>}``, plus ``project`` when the command
-acted in one, ``wait`` after ``--wait``, ``idempotency_key`` on a create and ``next`` when there is
-an obvious next command. A table or CSV prints the answer alone: a list of objects as rows (the
-operation's declared columns, else every key), an object as one row per field.
+acted in one, ``wait`` after ``--wait``, ``idempotency_key`` on a create, ``next`` when there is an
+obvious next command and ``hint`` when a person decides what comes next. A table or CSV prints the
+answer alone: a list of objects as rows (the operation's declared columns, else every key), an
+object as one row per field.
 """
 
 from __future__ import annotations
@@ -60,10 +61,10 @@ def emit(console: Console, envelope: dict[str, Any], columns: tuple[str, ...], r
     Print ``envelope`` in the console's format.
 
     ``rows`` is the JSON pointer of the list a table or CSV shows when the answer is an object
-    holding it (``/keys``); a table or CSV reports ``idempotency_key`` and ``next`` on stderr.
+    holding it (``/keys``); a table or CSV reports ``idempotency_key``, ``hint`` and ``next`` on stderr.
     """
     _write(console, envelope, columns, rows)
-    for name in ("idempotency_key", "next"):
+    for name in ("idempotency_key", "hint", "next"):
         if envelope.get(name):
             console.notice(name, envelope[name], only_on_terminal=console.output == "json")
 

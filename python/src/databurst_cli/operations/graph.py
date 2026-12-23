@@ -154,6 +154,142 @@ GRAPH_DISCARD = Operation(
     ),
 )
 
+GRAPH_FILE = Operation(
+    operation_id='graph_file',
+    noun='graph',
+    verb='file',
+    method='get',
+    path='/api/semantic/projects/{project_id}/graph/file',
+    summary='Get File',
+    description='Pull the live business graph as a file, or with a proposal on it: change it and save it with its `token`.',
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.2',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='proposal',
+            location='query',
+            kind='string',
+            required=False,
+            description='Lay this proposal on the live graph.',
+            nullable=True,
+        ),
+        Param(
+            name='data_hub',
+            location='query',
+            kind='string',
+            required=False,
+            description="The data hub's id; required when the project has several.",
+            nullable=True,
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:GraphFileOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph pull --file graph.yaml',
+        'databurst graph pull --file graph.yaml --proposal <proposal_id>',
+    ),
+)
+
+GRAPH_HISTORY = Operation(
+    operation_id='graph_history',
+    noun='graph',
+    verb='history',
+    method='get',
+    path='/api/semantic/projects/{project_id}/graph/history',
+    summary='Get History',
+    description="Show the business graph's history: each version, who published it, and the proposals it carried.",
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.2',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='data_hub',
+            location='query',
+            kind='string',
+            required=False,
+            description="The data hub's id; required when the project has several.",
+            nullable=True,
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:GraphHistoryOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph history <project_id>',
+    ),
+)
+
+GRAPH_ITEM_HISTORY = Operation(
+    operation_id='graph_item_history',
+    noun='graph',
+    verb='item-history',
+    method='get',
+    path='/api/semantic/projects/{project_id}/graph/items/{item_id}/history',
+    summary='Get Item History',
+    description='Show every published change of one item of the business graph, newest first.',
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.2',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='item_id',
+            location='path',
+            kind='string',
+            required=True,
+            description="A node's or a statement's id.",
+        ),
+        Param(
+            name='data_hub',
+            location='query',
+            kind='string',
+            required=False,
+            description="The data hub's id; required when the project has several.",
+            nullable=True,
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:GraphItemHistoryOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph item-history <project_id> revenue',
+    ),
+)
+
 GRAPH_LOOKUP = Operation(
     operation_id='graph_lookup',
     noun='graph',
@@ -1320,6 +1456,9 @@ GRAPH_VERSIONS = Operation(
 OPERATIONS = (
     GRAPH_CHECK_PUSH,
     GRAPH_DISCARD,
+    GRAPH_FILE,
+    GRAPH_HISTORY,
+    GRAPH_ITEM_HISTORY,
     GRAPH_LOOKUP,
     GRAPH_PIECES,
     GRAPH_PREVIEW,

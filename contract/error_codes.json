@@ -2114,6 +2114,18 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "graph_entity_partly_hidden": {
+   "hint": "Ask a publisher who can see the whole entity to make this change.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_history_mismatch": {
+   "hint": "Contact support to repair the graph; you can still make proposals meanwhile.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "graph_identity_group_cap": {
    "hint": "Narrow the match rule on the named attribute or leave its shared values out, then publish again.",
    "action": "fix_and_retry",
@@ -2139,7 +2151,7 @@
    "max_retries": null
   },
   "graph_item_in_use": {
-   "hint": "Keep the item, or ask a publisher to remove what uses it first.",
+   "hint": "Keep the item, or have what still uses it removed first.",
    "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
@@ -2147,6 +2159,18 @@
   "graph_learning_tables_unknown": {
    "hint": "Ask a person to make this change to the shared items, or save it as new items of your own.",
    "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_no_role_reads": {
+   "hint": "Ask an admin to choose a default access role, or let a role read the listed tables, then publish again.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_person_full": {
+   "hint": "Leave out some of the listed sources, then count the rest.",
+   "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
   },
@@ -2174,9 +2198,75 @@
    "side_effects": "none",
    "max_retries": 1
   },
+  "graph_proposal_building": {
+   "hint": "Wait until the version has finished building, then try again.",
+   "action": "retry",
+   "side_effects": "none",
+   "max_retries": 3
+  },
+  "graph_proposal_changed": {
+   "hint": "Read the proposal again, then make your change on what it holds now.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_proposal_conflict": {
+   "hint": "Choose which value is right for each listed field, then save the proposal again.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_proposal_ended": {
+   "hint": "See how the proposal ended and why; make a new one if the change is still wanted.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_proposal_needs_other": {
+   "hint": "See why the other proposal ended, then ask a publisher whether this change still makes sense.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_proposal_not_counted": {
+   "hint": "Count the proposal, or wait for its running count, then try again.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_proposal_outdated": {
+   "hint": "Look at the listed items as they are now, then change the proposal to fit them.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_proposal_sent": {
+   "hint": "Take the sent proposal back first, then save your change as a new one.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_proposal_too_many_open": {
+   "hint": "Take back one of your waiting proposals, or wait until a publisher decides one.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_proposals_overlap": {
+   "hint": "Publish one of the two first, then look at the other.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "graph_publish_blocked": {
    "hint": "Give each listed mapping an order that picks one row per key, then preview and publish again.",
    "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_publish_needs_review": {
+   "hint": "Open the proposal in the app, where a publisher can publish it.",
+   "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
   },
@@ -2188,6 +2278,12 @@
   },
   "graph_rebuild_nothing_to_build": {
    "hint": "Fix what the items not built need, such as a source's sync or a setting, then build again.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_source_missing": {
+   "hint": "Say where each listed item comes from, then send the proposal again.",
    "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
@@ -2273,6 +2369,12 @@
   "graph_suggestion_not_applicable": {
    "hint": "Make the change in the draft yourself, or dismiss the suggestion.",
    "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_tables_not_readable": {
+   "hint": "Ask an admin for access to the listed tables.",
+   "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
   },

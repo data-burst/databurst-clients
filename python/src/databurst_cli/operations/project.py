@@ -240,7 +240,7 @@ PROJECT_MY_ACCESS = Operation(
     method='get',
     path='/api/workspace/projects/{project_id}/my-access',
     summary='Get My Access',
-    description='Your own role in the project and what it lets you do, the privileges granted to you included.',
+    description='Your own role in the project and what it lets you do, with your privileges and your business graph level.',
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -302,6 +302,33 @@ PROJECT_UPDATE = Operation(
                 nullable=True,
             ),
             Param(
+                name='graph_agent_limit',
+                location='body',
+                kind='string',
+                required=False,
+                description="The highest business graph level an outside agent (Claude, ChatGPT) may use in this project, whatever its user's own level. Only an organization admin raises it to `publish`.",
+                choices=(
+                    'read',
+                    'propose',
+                    'publish',
+                ),
+                nullable=True,
+            ),
+            Param(
+                name='graph_default_level',
+                location='body',
+                kind='string',
+                required=False,
+                description="What a member with no level of their own may do with the business graph: nothing (`none`), read it (`read`), also propose changes (`propose`), or also publish them (`publish`). Publishing needs the organization's Editor role; without it `publish` counts as `propose`.",
+                choices=(
+                    'none',
+                    'read',
+                    'propose',
+                    'publish',
+                ),
+                nullable=True,
+            ),
+            Param(
                 name='name',
                 location='body',
                 kind='string',
@@ -331,6 +358,7 @@ PROJECT_UPDATE = Operation(
     examples=(
         'databurst project update <project_id> --name "Marketing analytics" --access organization',
         'databurst project update <project_id> --new-columns-default ask',
+        'databurst project update <project_id> --graph-default-level read --graph-agent-limit read',
     ),
 )
 

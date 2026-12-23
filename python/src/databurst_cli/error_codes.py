@@ -239,19 +239,35 @@ REGISTRY: dict[str, ErrorInfo] = {
     'graph_confirmation_required': ErrorInfo('Ask the person to confirm the listed changes, then publish again with the confirmation.', 'ask_human', 'none', None),
     'graph_construct_unknown': ErrorInfo('Leave the listed constructs out, or describe those items without a binding.', 'fix_and_retry', 'none', None),
     'graph_data_hub_mismatch': ErrorInfo("Map the listed items to tables of the graph's own data hub.", 'fix_and_retry', 'none', None),
+    'graph_entity_partly_hidden': ErrorInfo('Ask a publisher who can see the whole entity to make this change.', 'ask_human', 'none', None),
+    'graph_history_mismatch': ErrorInfo('Contact support to repair the graph; you can still make proposals meanwhile.', 'ask_human', 'none', None),
     'graph_identity_group_cap': ErrorInfo('Narrow the match rule on the named attribute or leave its shared values out, then publish again.', 'fix_and_retry', 'none', None),
     'graph_identity_not_converged': ErrorInfo('Narrow the match rules so fewer records chain together, then publish again.', 'fix_and_retry', 'none', None),
     'graph_identity_source_empty': ErrorInfo('Check that the named source still lands its records, then publish or rebuild again.', 'fix_and_retry', 'none', None),
     'graph_invalid': ErrorInfo('Fix each listed problem in the graph, then send it again.', 'fix_and_retry', 'none', None),
-    'graph_item_in_use': ErrorInfo('Keep the item, or ask a publisher to remove what uses it first.', 'ask_human', 'none', None),
+    'graph_item_in_use': ErrorInfo('Keep the item, or have what still uses it removed first.', 'ask_human', 'none', None),
     'graph_learning_tables_unknown': ErrorInfo('Ask a person to make this change to the shared items, or save it as new items of your own.', 'ask_human', 'none', None),
+    'graph_no_role_reads': ErrorInfo('Ask an admin to choose a default access role, or let a role read the listed tables, then publish again.', 'ask_human', 'none', None),
+    'graph_person_full': ErrorInfo('Leave out some of the listed sources, then count the rest.', 'fix_and_retry', 'none', None),
     'graph_preview_needed': ErrorInfo("Preview the listed items before an agent saves them; a person's own save needs no check.", 'do_first', 'none', None),
     'graph_preview_outdated': ErrorInfo('Preview what you publish as it is now, then publish that preview.', 'do_first', 'none', None),
     'graph_preview_running': ErrorInfo('Wait for the running preview to finish, then start yours.', 'do_first', 'none', None),
     'graph_preview_unavailable': ErrorInfo('Start a new preview of the graph.', 'retry', 'none', 1),
+    'graph_proposal_building': ErrorInfo('Wait until the version has finished building, then try again.', 'retry', 'none', 3),
+    'graph_proposal_changed': ErrorInfo('Read the proposal again, then make your change on what it holds now.', 'fix_and_retry', 'none', None),
+    'graph_proposal_conflict': ErrorInfo('Choose which value is right for each listed field, then save the proposal again.', 'fix_and_retry', 'none', None),
+    'graph_proposal_ended': ErrorInfo('See how the proposal ended and why; make a new one if the change is still wanted.', 'ask_human', 'none', None),
+    'graph_proposal_needs_other': ErrorInfo('See why the other proposal ended, then ask a publisher whether this change still makes sense.', 'ask_human', 'none', None),
+    'graph_proposal_not_counted': ErrorInfo('Count the proposal, or wait for its running count, then try again.', 'do_first', 'none', None),
+    'graph_proposal_outdated': ErrorInfo('Look at the listed items as they are now, then change the proposal to fit them.', 'fix_and_retry', 'none', None),
+    'graph_proposal_sent': ErrorInfo('Take the sent proposal back first, then save your change as a new one.', 'do_first', 'none', None),
+    'graph_proposal_too_many_open': ErrorInfo('Take back one of your waiting proposals, or wait until a publisher decides one.', 'do_first', 'none', None),
+    'graph_proposals_overlap': ErrorInfo('Publish one of the two first, then look at the other.', 'fix_and_retry', 'none', None),
     'graph_publish_blocked': ErrorInfo('Give each listed mapping an order that picks one row per key, then preview and publish again.', 'fix_and_retry', 'none', None),
+    'graph_publish_needs_review': ErrorInfo('Open the proposal in the app, where a publisher can publish it.', 'ask_human', 'none', None),
     'graph_rebuild_drops_items': ErrorInfo('Bring back what each listed item reads, or publish a draft that changes them, then build again.', 'fix_and_retry', 'none', None),
     'graph_rebuild_nothing_to_build': ErrorInfo("Fix what the items not built need, such as a source's sync or a setting, then build again.", 'fix_and_retry', 'none', None),
+    'graph_source_missing': ErrorInfo('Say where each listed item comes from, then send the proposal again.', 'fix_and_retry', 'none', None),
     'graph_stock_metric_over_time': ErrorInfo('Query this metric without a time dimension.', 'fix_and_retry', 'none', None),
     'graph_study_document_unfit': ErrorInfo('A member can run the study again; its proposal was not kept.', 'ask_human', 'none', None),
     'graph_study_needs_agent': ErrorInfo('Ask an organization admin to add the agent to the plan.', 'ask_human', 'none', None),
@@ -266,6 +282,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'graph_suggestion_decided': ErrorInfo("Read the draft's suggestions again; this one was already applied or dismissed.", 'fix_and_retry', 'none', None),
     'graph_suggestion_item_changed': ErrorInfo('Read the item as it is now, then make the change yourself or dismiss the suggestion.', 'fix_and_retry', 'none', None),
     'graph_suggestion_not_applicable': ErrorInfo('Make the change in the draft yourself, or dismiss the suggestion.', 'fix_and_retry', 'none', None),
+    'graph_tables_not_readable': ErrorInfo('Ask an admin for access to the listed tables.', 'ask_human', 'none', None),
     'graph_version_building': ErrorInfo('Wait for the building version to finish, or cancel it, then publish again.', 'do_first', 'none', None),
     'graph_version_models_changed': ErrorInfo('Send the models first sent for this version, and give a changed model a new name.', 'fix_and_retry', 'none', None),
     'graph_version_not_revertable': ErrorInfo('List the versions and revert to one that was live before the live one.', 'fix_and_retry', 'none', None),
@@ -1693,6 +1710,14 @@ class GraphDataHubMismatchError(DataburstApiError):
     code = 'graph_data_hub_mismatch'
 
 
+class GraphEntityPartlyHiddenError(DataburstApiError):
+    code = 'graph_entity_partly_hidden'
+
+
+class GraphHistoryMismatchError(DataburstApiError):
+    code = 'graph_history_mismatch'
+
+
 class GraphIdentityGroupCapError(DataburstApiError):
     code = 'graph_identity_group_cap'
 
@@ -1717,6 +1742,14 @@ class GraphLearningTablesUnknownError(DataburstApiError):
     code = 'graph_learning_tables_unknown'
 
 
+class GraphNoRoleReadsError(DataburstApiError):
+    code = 'graph_no_role_reads'
+
+
+class GraphPersonFullError(DataburstApiError):
+    code = 'graph_person_full'
+
+
 class GraphPreviewNeededError(DataburstApiError):
     code = 'graph_preview_needed'
 
@@ -1733,8 +1766,52 @@ class GraphPreviewUnavailableError(DataburstApiError):
     code = 'graph_preview_unavailable'
 
 
+class GraphProposalBuildingError(DataburstApiError):
+    code = 'graph_proposal_building'
+
+
+class GraphProposalChangedError(DataburstApiError):
+    code = 'graph_proposal_changed'
+
+
+class GraphProposalConflictError(DataburstApiError):
+    code = 'graph_proposal_conflict'
+
+
+class GraphProposalEndedError(DataburstApiError):
+    code = 'graph_proposal_ended'
+
+
+class GraphProposalNeedsOtherError(DataburstApiError):
+    code = 'graph_proposal_needs_other'
+
+
+class GraphProposalNotCountedError(DataburstApiError):
+    code = 'graph_proposal_not_counted'
+
+
+class GraphProposalOutdatedError(DataburstApiError):
+    code = 'graph_proposal_outdated'
+
+
+class GraphProposalSentError(DataburstApiError):
+    code = 'graph_proposal_sent'
+
+
+class GraphProposalTooManyOpenError(DataburstApiError):
+    code = 'graph_proposal_too_many_open'
+
+
+class GraphProposalsOverlapError(DataburstApiError):
+    code = 'graph_proposals_overlap'
+
+
 class GraphPublishBlockedError(DataburstApiError):
     code = 'graph_publish_blocked'
+
+
+class GraphPublishNeedsReviewError(DataburstApiError):
+    code = 'graph_publish_needs_review'
 
 
 class GraphRebuildDropsItemsError(DataburstApiError):
@@ -1743,6 +1820,10 @@ class GraphRebuildDropsItemsError(DataburstApiError):
 
 class GraphRebuildNothingToBuildError(DataburstApiError):
     code = 'graph_rebuild_nothing_to_build'
+
+
+class GraphSourceMissingError(DataburstApiError):
+    code = 'graph_source_missing'
 
 
 class GraphStockMetricOverTimeError(DataburstApiError):
@@ -1799,6 +1880,10 @@ class GraphSuggestionItemChangedError(DataburstApiError):
 
 class GraphSuggestionNotApplicableError(DataburstApiError):
     code = 'graph_suggestion_not_applicable'
+
+
+class GraphTablesNotReadableError(DataburstApiError):
+    code = 'graph_tables_not_readable'
 
 
 class GraphVersionBuildingError(DataburstApiError):
@@ -4003,19 +4088,35 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'graph_confirmation_required': GraphConfirmationRequiredError,
     'graph_construct_unknown': GraphConstructUnknownError,
     'graph_data_hub_mismatch': GraphDataHubMismatchError,
+    'graph_entity_partly_hidden': GraphEntityPartlyHiddenError,
+    'graph_history_mismatch': GraphHistoryMismatchError,
     'graph_identity_group_cap': GraphIdentityGroupCapError,
     'graph_identity_not_converged': GraphIdentityNotConvergedError,
     'graph_identity_source_empty': GraphIdentitySourceEmptyError,
     'graph_invalid': GraphInvalidError,
     'graph_item_in_use': GraphItemInUseError,
     'graph_learning_tables_unknown': GraphLearningTablesUnknownError,
+    'graph_no_role_reads': GraphNoRoleReadsError,
+    'graph_person_full': GraphPersonFullError,
     'graph_preview_needed': GraphPreviewNeededError,
     'graph_preview_outdated': GraphPreviewOutdatedError,
     'graph_preview_running': GraphPreviewRunningError,
     'graph_preview_unavailable': GraphPreviewUnavailableError,
+    'graph_proposal_building': GraphProposalBuildingError,
+    'graph_proposal_changed': GraphProposalChangedError,
+    'graph_proposal_conflict': GraphProposalConflictError,
+    'graph_proposal_ended': GraphProposalEndedError,
+    'graph_proposal_needs_other': GraphProposalNeedsOtherError,
+    'graph_proposal_not_counted': GraphProposalNotCountedError,
+    'graph_proposal_outdated': GraphProposalOutdatedError,
+    'graph_proposal_sent': GraphProposalSentError,
+    'graph_proposal_too_many_open': GraphProposalTooManyOpenError,
+    'graph_proposals_overlap': GraphProposalsOverlapError,
     'graph_publish_blocked': GraphPublishBlockedError,
+    'graph_publish_needs_review': GraphPublishNeedsReviewError,
     'graph_rebuild_drops_items': GraphRebuildDropsItemsError,
     'graph_rebuild_nothing_to_build': GraphRebuildNothingToBuildError,
+    'graph_source_missing': GraphSourceMissingError,
     'graph_stock_metric_over_time': GraphStockMetricOverTimeError,
     'graph_study_document_unfit': GraphStudyDocumentUnfitError,
     'graph_study_needs_agent': GraphStudyNeedsAgentError,
@@ -4030,6 +4131,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'graph_suggestion_decided': GraphSuggestionDecidedError,
     'graph_suggestion_item_changed': GraphSuggestionItemChangedError,
     'graph_suggestion_not_applicable': GraphSuggestionNotApplicableError,
+    'graph_tables_not_readable': GraphTablesNotReadableError,
     'graph_version_building': GraphVersionBuildingError,
     'graph_version_models_changed': GraphVersionModelsChangedError,
     'graph_version_not_revertable': GraphVersionNotRevertableError,

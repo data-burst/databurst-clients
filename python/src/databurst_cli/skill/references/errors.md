@@ -32,6 +32,8 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `expired_token` | 3 | retry | none | The sign-in code expired before it was approved. Run databurst login again. |
 | `feature_disabled` | 1 | ask_human | none | This feature is off for you or on this server; `details` names it and why. Ask whoever runs the server. |
 | `graph_file_invalid` | 2 | fix_and_retry | none | Nothing was sent. Fix each path the message names in the graph file; a field a newer server added needs a newer databurst. |
+| `graph_file_not_draft` | 2 | do_first | none | Save the file with databurst graph-proposal save. The draft was not touched. |
+| `graph_proposal_parts_hidden` | 1 | ask_human | none | Ask an admin for access to the tables behind it, or take the proposal back and make a new one. |
 | `graph_state_mismatch` | 7 | do_first | none | This builder state was saved by another client or graph schema version, or is damaged: pull the draft again and redo its changes. |
 | `internal_error` | 8 | ask_human | unknown | The CLI failed unexpectedly. Report it with the crash log it names. |
 | `interrupted` | 1 | ask_human | unknown | Stopped after the request was sent: check its result before running it again. A create is safe to repeat only with the --idempotency-key it printed. |
@@ -310,19 +312,35 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_confirmation_required` | 1 | ask_human | none |  | Ask the person to confirm the listed changes, then publish again with the confirmation. |
 | `graph_construct_unknown` | 1 | fix_and_retry | none |  | Leave the listed constructs out, or describe those items without a binding. |
 | `graph_data_hub_mismatch` | 1 | fix_and_retry | none |  | Map the listed items to tables of the graph's own data hub. |
+| `graph_entity_partly_hidden` | 1 | ask_human | none |  | Ask a publisher who can see the whole entity to make this change. |
+| `graph_history_mismatch` | 1 | ask_human | none |  | Contact support to repair the graph; you can still make proposals meanwhile. |
 | `graph_identity_group_cap` | 1 | fix_and_retry | none |  | Narrow the match rule on the named attribute or leave its shared values out, then publish again. |
 | `graph_identity_not_converged` | 1 | fix_and_retry | none |  | Narrow the match rules so fewer records chain together, then publish again. |
 | `graph_identity_source_empty` | 1 | fix_and_retry | none |  | Check that the named source still lands its records, then publish or rebuild again. |
 | `graph_invalid` | 1 | fix_and_retry | none |  | Fix each listed problem in the graph, then send it again. |
-| `graph_item_in_use` | 1 | ask_human | none |  | Keep the item, or ask a publisher to remove what uses it first. |
+| `graph_item_in_use` | 1 | ask_human | none |  | Keep the item, or have what still uses it removed first. |
 | `graph_learning_tables_unknown` | 1 | ask_human | none |  | Ask a person to make this change to the shared items, or save it as new items of your own. |
+| `graph_no_role_reads` | 1 | ask_human | none |  | Ask an admin to choose a default access role, or let a role read the listed tables, then publish again. |
+| `graph_person_full` | 1 | fix_and_retry | none |  | Leave out some of the listed sources, then count the rest. |
 | `graph_preview_needed` | 1 | do_first | none |  | Preview the listed items before an agent saves them; a person's own save needs no check. |
 | `graph_preview_outdated` | 1 | do_first | none |  | Preview what you publish as it is now, then publish that preview. |
 | `graph_preview_running` | 1 | do_first | none |  | Wait for the running preview to finish, then start yours. |
 | `graph_preview_unavailable` | 6 | retry | none | 1 | Start a new preview of the graph. |
+| `graph_proposal_building` | 6 | retry | none | 3 | Wait until the version has finished building, then try again. |
+| `graph_proposal_changed` | 1 | fix_and_retry | none |  | Read the proposal again, then make your change on what it holds now. |
+| `graph_proposal_conflict` | 1 | fix_and_retry | none |  | Choose which value is right for each listed field, then save the proposal again. |
+| `graph_proposal_ended` | 1 | ask_human | none |  | See how the proposal ended and why; make a new one if the change is still wanted. |
+| `graph_proposal_needs_other` | 1 | ask_human | none |  | See why the other proposal ended, then ask a publisher whether this change still makes sense. |
+| `graph_proposal_not_counted` | 1 | do_first | none |  | Count the proposal, or wait for its running count, then try again. |
+| `graph_proposal_outdated` | 1 | fix_and_retry | none |  | Look at the listed items as they are now, then change the proposal to fit them. |
+| `graph_proposal_sent` | 1 | do_first | none |  | Take the sent proposal back first, then save your change as a new one. |
+| `graph_proposal_too_many_open` | 1 | do_first | none |  | Take back one of your waiting proposals, or wait until a publisher decides one. |
+| `graph_proposals_overlap` | 1 | fix_and_retry | none |  | Publish one of the two first, then look at the other. |
 | `graph_publish_blocked` | 1 | fix_and_retry | none |  | Give each listed mapping an order that picks one row per key, then preview and publish again. |
+| `graph_publish_needs_review` | 1 | ask_human | none |  | Open the proposal in the app, where a publisher can publish it. |
 | `graph_rebuild_drops_items` | 1 | fix_and_retry | none |  | Bring back what each listed item reads, or publish a draft that changes them, then build again. |
 | `graph_rebuild_nothing_to_build` | 1 | fix_and_retry | none |  | Fix what the items not built need, such as a source's sync or a setting, then build again. |
+| `graph_source_missing` | 1 | fix_and_retry | none |  | Say where each listed item comes from, then send the proposal again. |
 | `graph_stock_metric_over_time` | 1 | fix_and_retry | none |  | Query this metric without a time dimension. |
 | `graph_study_document_unfit` | 1 | ask_human | none |  | A member can run the study again; its proposal was not kept. |
 | `graph_study_needs_agent` | 1 | ask_human | none |  | Ask an organization admin to add the agent to the plan. |
@@ -337,6 +355,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_suggestion_decided` | 1 | fix_and_retry | none |  | Read the draft's suggestions again; this one was already applied or dismissed. |
 | `graph_suggestion_item_changed` | 1 | fix_and_retry | none |  | Read the item as it is now, then make the change yourself or dismiss the suggestion. |
 | `graph_suggestion_not_applicable` | 1 | fix_and_retry | none |  | Make the change in the draft yourself, or dismiss the suggestion. |
+| `graph_tables_not_readable` | 1 | ask_human | none |  | Ask an admin for access to the listed tables. |
 | `graph_version_building` | 1 | do_first | none |  | Wait for the building version to finish, or cancel it, then publish again. |
 | `graph_version_models_changed` | 1 | fix_and_retry | none |  | Send the models first sent for this version, and give a changed model a new name. |
 | `graph_version_not_revertable` | 1 | fix_and_retry | none |  | List the versions and revert to one that was live before the live one. |

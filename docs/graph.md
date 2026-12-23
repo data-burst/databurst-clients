@@ -2,13 +2,64 @@
 
 A project's business graph says what its data means: the things the business deals with (a person, an
 order), where each one is in the landed tables, how the same person is matched across sources, and the
-segments, events and metrics built on them. The graph has one **draft**, which anyone allowed can edit, and
-**versions**: publishing the draft builds it as a new version, which goes live when its tables are built.
-Metrics read only the live version.
+segments, events and metrics built on them. Metrics read the graph's **live** version.
 
-This walkthrough pulls the draft into a file, edits it, checks it, stores it, publishes it and reverts it.
+You change it with a **proposal**: a set of edits to the live graph, with where they come from. You save it,
+count what it would change on real data, and send it. A publisher publishes it, alone or together with others,
+as a new version. Everybody's proposals are apart, so nobody's unfinished work goes live with yours.
+
 Every command acts in the profile's active project (`databurst project use <project_id>`), or in the one
-`--project` names. Add `--data-hub <id>` to each command when the project has more than one data hub.
+`--project` names. Add `--data-hub <id>` when the project has more than one data hub.
+
+## One change, start to end
+
+Sales says "turnover" for revenue. This makes the graph know the word:
+
+```bash
+databurst graph lookup revenue                  # what is there now, and its id
+databurst graph pull --file graph.yaml          # the live graph
+```
+
+In `graph.yaml`, find the item with `id: revenue` and add the word to its `words`:
+
+```yaml
+- id: revenue
+  kind: metric
+  name: revenue
+  words: [sales, turnover]
+```
+
+```bash
+databurst graph-proposal save --file graph.yaml \
+  --title "Turnover means revenue" \
+  --source '{"kind": "person", "words": "In sales we call it turnover"}'
+databurst graph-proposal count <proposal_id>
+databurst graph-proposal send <project_id> <proposal_id> --digest <digest>
+```
+
+The answers of the save and the count name the next command in `next`. Before a `send` or a `publish`, ask the person
+the change is for. The save's answer holds the proposal's `id`, a `link` to
+its page, and `dropped`: everything the change takes away. Read `dropped` back to whoever asked for the
+change; when it holds something you did not mean to remove, fix the file before you send.
+
+`--digest` names the proposal as you saw it, from the save's answer or `next`. When it was changed since, the send is
+refused with `graph_proposal_changed`: read it again first.
+
+Every step answers the proposal in short. `databurst graph-proposal get <project_id> <proposal_id>` prints it whole:
+each item before and after, its sources and its count.
+
+A publisher counts what was sent and publishes that count:
+
+```bash
+databurst graph-proposal list --view review
+databurst graph-proposal count <proposal_id>
+databurst graph-proposal publish --count-id <count_id> --wait
+```
+
+A connected source brings a proposal of its own, such as "Add Stripe", which only publishers see in the list. Nobody wrote
+it, so it has no `author` and is not sent: count and publish it like any other. With nothing live yet, these make the
+first graph; name several to one `count` to publish them together. When the list's `sources_unread` is set, the
+connected sources could not be read, and their proposals are missing from it.
 
 ## Look a word up
 
@@ -23,17 +74,15 @@ what it excludes and requires, and the metrics that answer it. A term is matched
 so, it lists the graph's vocabulary instead and exits 0: pick the item you mean and look up its id. Without
 `--data-hub` it reads every data hub of the project.
 
-## 1. Pull the draft into a file
+## The file
 
-```bash
-databurst graph pull --file graph.yaml
-```
-
-The file holds four keys:
+`graph pull` writes the live graph, as you may read it:
 
 ```yaml
+version: 12          # the live version it holds
+proposal: null       # the proposal on it, when pulled with --proposal
+data_hub: 7c1e...
 schema_version: 1
-revision: 4          # the draft revision you pulled; a push names it
 nodes:               # entities, attributes, relationships, segments, events, metrics, concepts
 - id: person
   kind: entity
@@ -48,16 +97,20 @@ edges:               # statements between nodes: subject, relation, object
   subject: customer
   relation: is_a
   object: person
+token: ...              # says what was pulled; leave it as it is
 ```
 
-Every node and statement carries its `id`. Keep the ids: a push matches items by id, so an item whose id
-changes is removed and added again. A project with no draft yet answers its starter: a `person` entity and
-the pieces of the project's connected sources. `pull` keeps a file that already exists; pass `--replace`
-to overwrite it.
+Change, add or remove items, and save the file. The server compares it with what the token says you were given,
+and keeps only what differs. So a file you pulled last week is safe to save: what others published since is
+neither dropped nor undone, and items you were not shown are left alone. A file you did not change is refused:
+there is nothing to propose.
 
-Fields such as `author`, `origin` and `state` are kept by the server: a value you write there is ignored.
+Every node and statement carries its `id`. Keep the ids: an item whose id changes is removed and added again.
+Fields such as `author`, `origin` and `evidence_tables` are kept by the server. `pull` keeps a file that already
+exists; pass `--replace` to overwrite it. With nothing live yet, the file holds the bare `person` entity, and
+everything you add is new.
 
-## 2. Edit it
+### Editing it
 
 Add a segment of people, for example:
 
@@ -107,78 +160,110 @@ states none:
     - {of: refund_issued, sql: -refund_amount}
 ```
 
-## 3. Validate it
+## Say where a change comes from
+
+A new proposal needs at least one `--source`, as a JSON object. Repeat the flag for more:
+
+| Source | JSON |
+|---|---|
+| what a person said, in their words | `{"kind": "person", "words": "Gift cards are not revenue"}` |
+| tables | `{"kind": "tables", "tables": [{"kind": "landed", "name": "orders"}]}` |
+| a document | `{"kind": "document", "title": "Metrics handbook", "url": "https://..."}` |
+
+A source is of every item the file changes, unless it names some: `"items": ["revenue"]`. One that names an item the
+file does not change is refused, also when a later save of the proposal no longer changes it: pass `--source` again then. `--note` adds your own
+words for the publisher; without a file, a note alone proposes a change in words.
+
+## Change a proposal
+
+Pull it, edit that file and save it over the proposal. Only a file pulled with a proposal can replace it:
 
 ```bash
-databurst graph validate --file graph.yaml
+databurst graph pull --file graph.yaml --proposal <proposal_id> --replace
+databurst graph-proposal save --file graph.yaml --proposal <proposal_id>
 ```
 
-This stores nothing. The CLI first checks the file against its own models: a field, a kind or a value it
-does not know stops it with `graph_file_invalid` (exit 2) and the path of each one, and nothing is sent.
-The server then checks it as a push would and answers every problem at once (`graph_invalid`, with
-`errors[]`), or each node's state (`concept`, `described` or `bound`).
+The title, note and sources you do not pass stay as they are. A proposal you had sent is yours again until you send
+it again. When it was changed since you pulled it, the save is refused with `graph_proposal_changed`: pull it again.
 
-## 4. Store it and preview what publishing would do
+## Read a count
 
-Push first, so the draft holds your edit, then count it:
+`graph-proposal count` starts the count, or joins the one already running, and waits for it. Several proposals are
+counted together, as they would be published. Its `result` holds:
+
+- `metrics`: each metric the change touches, `now` and `after`, for the last full month and the one before;
+- `records`: the entities, events and segments whose number changes;
+- `not_built` and `warnings`: what would not work once published, and why;
+- `left_out` and `records_not_counted`, and a metric's `now_not_counted` or `after_not_counted`: what was not counted, and
+  why. Not counted is not "no change";
+- `known_figures`: a figure somebody gave, beside what the change gives;
+- `complete`: whether everything behind it was read. Only a complete count can be published; a partial one (exit 9) is
+  enough to send.
+
+A count changes nothing. When it can be published its answer says so in `hint`, and leaves the decision to a person.
+
+## When somebody changed the same thing
+
+A conflict is a field that was changed since your file was pulled. The save's answer lists each one under
+`conflicts`, with `yours` and `live` side by side, and a count is refused with `graph_proposal_conflict`, which lists
+them too. A proposal is sent only without a conflict, so its author asks which value is right and settles it in a file:
+
+- **the live one:** pull the proposal again, put the live value in the file, and save it over the proposal;
+- **yours:** pull the live graph, make the change again in that file, save it as a new proposal with the same title and
+  source, and take the old one back if it is still there (`databurst graph-proposal withdraw <project_id>
+  <proposal_id>`).
+
+Whoever publishes the proposal can settle it at the count instead, one `--choice` for each field, and publish that
+count. For them the refusal's `details.choices` holds the choices ready to fill in:
 
 ```bash
-databurst graph push --file graph.yaml
-databurst graph preview draft --revision <revision the push answered> --wait
+databurst graph-proposal count <proposal_id> \
+  --choice '{"proposal": "<proposal_id>", "item": "revenue", "path": "description", "use": "live"}'
 ```
 
-`push` answers the new `revision`. If someone wrote the draft since your pull, it is refused with
-`draft_changed`, which names the revision, who changed it and when: pull again and redo your edit.
-`--force` overwrites the draft whatever its revision, losing their change; it is never the default.
-
-An item you delete from the file is removed from the draft, and if someone else wrote it they are told. A
-file cannot carry the reason, so they are told without one.
-
-The preview builds the draft on the side and answers its `preview_id` and `figures`: the change kind
-(`additive`, `definition` or `breaking`), how many records each entity has and how they matched, and what
-would not be built and why.
-
-## 5. Publish
+## Publish
 
 ```bash
-databurst graph publish --revision <revision> --preview-id <preview_id> --wait
+databurst graph-proposal publish --count-id <count_id> --wait
 ```
 
-A `breaking` change (a removed table or column, a changed match rule) is refused with
-`graph_confirmation_required` until you echo what it changes. That error names the values:
+This publishes exactly what was counted. A **breaking** change (a removed table or column, a changed match rule) is
+refused with `graph_confirmation_required` until a person has seen the count and agreed; then add
+`--confirm-breaking`. When an answer is lost on the way, run the same command again: the same version is answered,
+and nothing is published twice.
 
-```bash
-databurst graph publish --revision <revision> --preview-id <preview_id> \
-  --confirmation '{"change_kind": "breaking", "largest_group": <largest_group>, "revision": <revision>}' --wait
-```
+`--wait` exits 0 once the version is live, and 5 when it ends `failed` or `cancelled` (the error carries its
+`failure_code`); the proposals are then as they were. Exit 4 means `--timeout` ran out first: run `next`.
 
-`--wait` exits 0 once the version is live, and 5 when it ends `failed` or `cancelled` (the error carries
-its `failure_code`). Exit 4 means `--timeout` ran out first: run the `next` command it prints, which waits
-on the same version.
-
-Live means the version's tables are built. The metric model then takes a few seconds to serve it: a
-metric query in those seconds can answer `model_version_unavailable` (exit 6) with `retry_after_s`. Wait
-that many seconds and run the same query again; the CLI never asks again on its own:
+Live means the version's tables are built. The metric model then takes a few seconds to serve it: a metric query in
+those seconds can answer `model_version_unavailable` (exit 6) with `retry_after_s`. Wait that many seconds and run the
+same query again; the CLI never asks again on its own:
 
 ```bash
 databurst metrics query <metric> --grain day --last 30d
 ```
 
-## 6. Revert
-
-To put back a version that was live before, preview it against the live one, then revert to it:
+A publisher can also turn a proposal down, or part of it:
 
 ```bash
-databurst graph versions
-databurst graph preview version --version 2 --wait
-databurst graph revert --version 2 --preview-id <preview_id> --wait
+databurst graph-proposal dismiss <project_id> <proposal_id> --reason "We say gift card"
+databurst graph-proposal dismiss <project_id> <proposal_id> --reason "Not yet" --items gift_card
+databurst graph-proposal split <project_id> <proposal_id> --items revenue
 ```
 
-A revert publishes that version again as a new version; the draft is not touched. A breaking revert takes
-`--confirmation '{"change_kind": "breaking", "largest_group": <largest_group>, "version": 2}'`.
-`databurst graph status` shows the live version and the draft's health.
+## Undo, and the history
 
-## 7. Let the study propose items
+```bash
+databurst graph history
+databurst graph item-history <project_id> revenue
+databurst graph-proposal undo <project_id> <proposal_id>
+databurst graph-version go-back <project_id> 9
+```
+
+`undo` takes back one published proposal, and `go-back` the whole graph to an earlier version. Both answer a new
+proposal: count it and publish it like any other. The history keeps everything, so an undo can be undone.
+
+## Let the study propose items
 
 ```bash
 databurst graph study
@@ -216,17 +301,25 @@ to a minute; `recording` then means it is not known yet. A server that does not 
 hold the phase (`state`), `recorded`, and `failures`: each failure code with its hint, such as `save_refused`, and an
 empty list when there are none.
 
+## The draft
+
+The study still writes its items into the graph's **draft**, and the draft's own commands work on it: `graph push`,
+`graph validate`, `graph preview draft`, `graph publish`, `graph discard` and the suggestions. A file `graph pull`
+wrote is never the draft: `graph push` refuses it with `graph_file_not_draft` and changes nothing. To change the graph
+yourself, use a proposal.
+
 ## Exit codes
 
 | Exit | Meaning |
 |---|---|
 | 0 | done |
-| 1 | the server refused: read `code` and `hint` (`draft_changed`, `graph_invalid`, …) |
-| 2 | the command line or the file is wrong (`graph_file_invalid` names each path) |
+| 1 | the server refused, and nothing was stored: read `code` and `hint` (`graph_invalid` lists every problem) |
+| 2 | the command line or the file is wrong (`graph_file_invalid`, `graph_file_not_draft`) |
 | 4 | still waiting: run `next` |
-| 5 | the version, preview or study ended in failure |
+| 5 | the count, version, preview or study ended in failure |
 | 6 | transient: wait `retry_after_s` when given, then run it again |
 | 8 | the server answered something this CLI does not know: upgrade `databurst-cli` |
+| 9 | counted, but only on the data you may read (`details.reach`): enough to send, not to publish |
 
 Every error is one JSON object on stderr when the output is captured: `{"error": {"code", "message",
 "hint", "details", ...}}`.

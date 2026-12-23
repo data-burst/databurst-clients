@@ -8,13 +8,60 @@ from __future__ import annotations
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
 
 
+class GraphLevelRequestLevel(OpenStrEnum):
+    NONE = 'none'
+    READ = 'read'
+    PROPOSE = 'propose'
+    PUBLISH = 'publish'
+
+
 class MemberRole(OpenStrEnum):
     VIEWER = 'viewer'
     EDITOR = 'editor'
     ADMIN = 'admin'
 
 
+class MemberGraphLevelGraphLevel(OpenStrEnum):
+    NONE = 'none'
+    READ = 'read'
+    PROPOSE = 'propose'
+    PUBLISH = 'publish'
+
+
 class MemberWriteRole(OpenStrEnum):
+    VIEWER = 'viewer'
+    EDITOR = 'editor'
+    ADMIN = 'admin'
+
+
+class ProjectMemberEffectiveGraphLevel(OpenStrEnum):
+    NONE = 'none'
+    READ = 'read'
+    PROPOSE = 'propose'
+    PUBLISH = 'publish'
+
+
+class ProjectMemberGraphLevel(OpenStrEnum):
+    NONE = 'none'
+    READ = 'read'
+    PROPOSE = 'propose'
+    PUBLISH = 'publish'
+
+
+class ProjectMemberGraphLevelSource(OpenStrEnum):
+    ADMIN = 'admin'
+    MEMBER = 'member'
+    PROJECT = 'project'
+    EDITOR_ROLE_MISSING = 'editor_role_missing'
+    FIXED = 'fixed'
+
+
+class ProjectMemberKind(OpenStrEnum):
+    PERSON = 'person'
+    API_KEY = 'api_key'
+
+
+class ProjectMemberRole(OpenStrEnum):
     VIEWER = 'viewer'
     EDITOR = 'editor'
     ADMIN = 'admin'
@@ -32,6 +79,10 @@ class ProjectPersonRole(OpenStrEnum):
     ADMIN = 'admin'
 
 
+class GraphLevelRequest(RequestModel):
+    level: GraphLevelRequestLevel | None
+
+
 class Member(ResponseModel):
     role: MemberRole
     user_id: str
@@ -41,6 +92,11 @@ class MemberCandidate(ResponseModel):
     email: str | None
     id: str
     name: str | None
+
+
+class MemberGraphLevel(ResponseModel):
+    graph_level: MemberGraphLevelGraphLevel | None
+    user_id: str
 
 
 class MemberSearchOut(ResponseModel):
@@ -56,6 +112,17 @@ class ProjectContactsOut(ResponseModel):
     org_admins: list[str]
 
 
+class ProjectMember(ResponseModel):
+    effective_graph_level: ProjectMemberEffectiveGraphLevel | None
+    graph_level: ProjectMemberGraphLevel | None
+    graph_level_source: ProjectMemberGraphLevelSource | None
+    graph_publish_allowed: bool | None
+    kind: ProjectMemberKind | None
+    name: str | None
+    role: ProjectMemberRole
+    user_id: str
+
+
 class ProjectPerson(ResponseModel):
     email: str | None
     membership: ProjectPersonMembership | None
@@ -69,4 +136,4 @@ class ProjectPeopleOut(ResponseModel):
     people: list[ProjectPerson]
 
 
-ProjectMemberListResponse = list[Member]
+ProjectMemberListResponse = list[ProjectMember]

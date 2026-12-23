@@ -23,9 +23,28 @@ HANDWRITTEN: dict[str, tuple[str, str, str]] = {
     "metrics describe": ("databurst_cli.cli.metrics", "describe", "Describe one metric you can query"),
     "metrics query": ("databurst_cli.cli.metrics", "query", "Query one metric by dimensions and time grain"),
     "graph lookup": ("databurst_cli.cli.graph_lookup", "lookup", "Look up what a business word means"),
-    "graph pull": ("databurst_cli.cli.graph_file", "pull", "Write the draft business graph to a YAML file"),
-    "graph push": ("databurst_cli.cli.graph_file", "push", "Store a graph file as the draft"),
-    "graph validate": ("databurst_cli.cli.graph_file", "validate", "Check a graph file, storing nothing"),
+    "graph pull": (
+        "databurst_cli.cli.graph_file",
+        "pull",
+        "Write the live business graph, or a proposal, to a YAML file",
+    ),
+    "graph push": ("databurst_cli.cli.graph_file", "push", "Store a draft's file as the draft"),
+    "graph validate": ("databurst_cli.cli.graph_file", "validate", "Check a draft's file, storing nothing"),
+    "graph-proposal save": (
+        "databurst_cli.cli.graph_proposal",
+        "save",
+        "Save a changed graph file as a proposal, or as the one it was pulled with",
+    ),
+    "graph-proposal count": (
+        "databurst_cli.cli.graph_proposal",
+        "count",
+        "Count what proposals would change, and wait for the figures",
+    ),
+    "graph-proposal publish": (
+        "databurst_cli.cli.graph_proposal",
+        "publish",
+        "Publish the proposals of a finished count as a new version",
+    ),
     "graph study": ("databurst_cli.cli.graph_study", "study", "Start the business graph study and follow it"),
     "sql": ("databurst_cli.cli.sql", "sql", "Run one read-only SQL statement"),
 }

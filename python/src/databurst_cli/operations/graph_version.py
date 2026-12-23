@@ -131,6 +131,65 @@ GRAPH_VERSION_GET = Operation(
     ),
 )
 
+GRAPH_VERSION_GO_BACK = Operation(
+    operation_id='graph_version_go_back',
+    noun='graph-version',
+    verb='go-back',
+    method='post',
+    path='/api/semantic/projects/{project_id}/graph/versions/{version}/go-back',
+    summary='Propose going back to a business graph version',
+    description='Propose the whole business graph as it was at a version; the answer is the new proposal, to count and publish.\n\nIt is worked out again whenever another version goes live, so what is published is that version and nothing else.\nIt is published alone. Tables are built from the data as it is now.',
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.2',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='version',
+            location='path',
+            kind='integer',
+            required=True,
+            description="The version's number.",
+        ),
+        Param(
+            name='data_hub',
+            location='query',
+            kind='string',
+            required=False,
+            description="The data hub's id; required when the project has several.",
+            nullable=True,
+        ),
+    ),
+    body=Body(
+        schema='GraphProposalReverse',
+        fields=(
+            Param(
+                name='note',
+                location='body',
+                kind='string',
+                required=False,
+                description='Why; shown in the history. Screened.',
+                nullable=True,
+            ),
+        ),
+    ),
+    response=Response(
+        kind='json',
+        model='shared:GraphProposalOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph-version go-back <project_id> 9',
+    ),
+)
+
 GRAPH_VERSION_REBUILD = Operation(
     operation_id='graph_version_rebuild',
     noun='graph-version',
@@ -138,7 +197,7 @@ GRAPH_VERSION_REBUILD = Operation(
     method='post',
     path='/api/semantic/projects/{project_id}/graph/versions/{version}/rebuild',
     summary='Rebuild a business graph version',
-    description='Build the live version again, unchanged, as a new version, resting on your preview of it (`of: live`).\n\nUse it once something outside the graph that kept items from being built is fixed: the reporting currency set,\na missing table or column landed again. The preview counts what would now be built; the draft is not touched.\nA repeated `Idempotency-Key` answers the first.',
+    description='Build the live version again, unchanged, as a new version, resting on your preview of it (`of: live`).\n\nUse it once something outside the graph that kept items from being built is fixed: the reporting currency set,\na missing table or column landed again. The preview counts what would now be built; the draft is not touched.\nA graph that moved here from another project has no live version: name the last one that was live, and it is\npublished here as it was.\nA repeated `Idempotency-Key` answers the first.',
     project='path:project_id',
     destructive=False,
     idempotent=True,
@@ -223,5 +282,6 @@ GRAPH_VERSION_REBUILD = Operation(
 OPERATIONS = (
     GRAPH_VERSION_CANCEL,
     GRAPH_VERSION_GET,
+    GRAPH_VERSION_GO_BACK,
     GRAPH_VERSION_REBUILD,
 )
