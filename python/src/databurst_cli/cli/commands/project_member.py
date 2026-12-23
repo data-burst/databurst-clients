@@ -15,5 +15,6 @@ group = noun_group(
         _ops.PROJECT_MEMBER_REMOVE,
         _ops.PROJECT_MEMBER_SEARCH,
         _ops.PROJECT_MEMBER_SET,
+        _ops.PROJECT_MEMBER_SET_GRAPH_LEVEL,
     ),
 )

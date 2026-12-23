@@ -45,7 +45,7 @@ PROJECT_MEMBER_LIST = Operation(
     method='get',
     path='/api/workspace/projects/{project_id}/members',
     summary='List Members',
-    description='',
+    description='Project admins: the explicit members, each with their role and business graph level.',
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -57,6 +57,13 @@ PROJECT_MEMBER_LIST = Operation(
             kind='string',
             required=True,
             description='Project Id',
+        ),
+        Param(
+            name='with_people',
+            location='query',
+            kind='boolean',
+            required=False,
+            description='Also name each member and say what they may do; false reads the memberships alone',
         ),
     ),
     body=None,
@@ -249,6 +256,63 @@ PROJECT_MEMBER_SET = Operation(
     ),
 )
 
+PROJECT_MEMBER_SET_GRAPH_LEVEL = Operation(
+    operation_id='project_member_set_graph_level',
+    noun='project-member',
+    verb='set-graph-level',
+    method='put',
+    path='/api/workspace/projects/{project_id}/members/{user_id}/graph-level',
+    summary="Set a project member's business graph level",
+    description="Project admins: what an explicit member may do with the business graph; null follows the project's default.\n\nAn admin's level is always `publish`, and `publish` counts as `propose` without the organization's Editor role.",
+    project='path:project_id',
+    destructive=True,
+    idempotent=False,
+    since='1.2',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='user_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='User Id',
+        ),
+    ),
+    body=Body(
+        schema='GraphLevelRequest',
+        fields=(
+            Param(
+                name='level',
+                location='body',
+                kind='string',
+                required=True,
+                description="The member's own level; null follows the project's default",
+                choices=(
+                    'none',
+                    'read',
+                    'propose',
+                    'publish',
+                ),
+                nullable=True,
+            ),
+        ),
+    ),
+    response=Response(
+        kind='json',
+        model='project_member:MemberGraphLevel',
+        shape='object',
+    ),
+    examples=(
+        'databurst project-member set-graph-level <project_id> <user_id> --level propose',
+    ),
+)
+
 OPERATIONS = (
     PROJECT_MEMBER_CONTACTS,
     PROJECT_MEMBER_LIST,
@@ -256,4 +320,5 @@ OPERATIONS = (
     PROJECT_MEMBER_REMOVE,
     PROJECT_MEMBER_SEARCH,
     PROJECT_MEMBER_SET,
+    PROJECT_MEMBER_SET_GRAPH_LEVEL,
 )

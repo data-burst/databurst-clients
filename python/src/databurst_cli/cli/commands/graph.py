@@ -11,6 +11,8 @@ group = noun_group(
     (
         _ops.GRAPH_CHECK_PUSH,
         _ops.GRAPH_DISCARD,
+        _ops.GRAPH_HISTORY,
+        _ops.GRAPH_ITEM_HISTORY,
         _ops.GRAPH_PIECES,
         _ops.GRAPH_PREVIEW,
         _ops.GRAPH_PUBLISH,

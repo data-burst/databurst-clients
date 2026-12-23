@@ -21,6 +21,27 @@ class OwnedResourceType(OpenStrEnum):
     SOURCE = 'source'
 
 
+class MyGraphAccessAgentLimit(OpenStrEnum):
+    READ = 'read'
+    PROPOSE = 'propose'
+    PUBLISH = 'publish'
+
+
+class MyGraphAccessLevel(OpenStrEnum):
+    NONE = 'none'
+    READ = 'read'
+    PROPOSE = 'propose'
+    PUBLISH = 'publish'
+
+
+class MyGraphAccessSource(OpenStrEnum):
+    ADMIN = 'admin'
+    MEMBER = 'member'
+    PROJECT = 'project'
+    EDITOR_ROLE_MISSING = 'editor_role_missing'
+    FIXED = 'fixed'
+
+
 class MyAccessRole(OpenStrEnum):
     VIEWER = 'viewer'
     EDITOR = 'editor'
@@ -30,6 +51,19 @@ class MyAccessRole(OpenStrEnum):
 class ProjectAccess(OpenStrEnum):
     RESTRICTED = 'restricted'
     ORGANIZATION = 'organization'
+
+
+class ProjectGraphAgentLimit(OpenStrEnum):
+    READ = 'read'
+    PROPOSE = 'propose'
+    PUBLISH = 'publish'
+
+
+class ProjectGraphDefaultLevel(OpenStrEnum):
+    NONE = 'none'
+    READ = 'read'
+    PROPOSE = 'propose'
+    PUBLISH = 'publish'
 
 
 class ProjectNewColumnsDefault(OpenStrEnum):
@@ -58,6 +92,19 @@ class ProjectUpdateAccess(OpenStrEnum):
     ORGANIZATION = 'organization'
 
 
+class ProjectUpdateGraphAgentLimit(OpenStrEnum):
+    READ = 'read'
+    PROPOSE = 'propose'
+    PUBLISH = 'publish'
+
+
+class ProjectUpdateGraphDefaultLevel(OpenStrEnum):
+    NONE = 'none'
+    READ = 'read'
+    PROPOSE = 'propose'
+    PUBLISH = 'publish'
+
+
 class ProjectUpdateNewColumnsDefault(OpenStrEnum):
     ADD = 'add'
     ASK = 'ask'
@@ -66,6 +113,9 @@ class ProjectUpdateNewColumnsDefault(OpenStrEnum):
 class AccessCapabilities(ResponseModel):
     admin: bool
     edit: bool
+    graph_propose: bool
+    graph_publish: bool
+    graph_read: bool
     model_publish_: bool = Field(alias='model_publish')
     model_write_: bool = Field(alias='model_write')
     view: bool
@@ -120,8 +170,15 @@ class DeleteRetry(ResponseModel):
     project_id: str
 
 
+class MyGraphAccess(ResponseModel):
+    agent_limit: MyGraphAccessAgentLimit
+    level: MyGraphAccessLevel
+    source: MyGraphAccessSource
+
+
 class MyAccess(ResponseModel):
     capabilities: AccessCapabilities
+    graph: MyGraphAccess
     project_id: str
     role: MyAccessRole
 
@@ -129,6 +186,8 @@ class MyAccess(ResponseModel):
 class Project(ResponseModel):
     access: ProjectAccess
     capabilities: Capabilities
+    graph_agent_limit: ProjectGraphAgentLimit
+    graph_default_level: ProjectGraphDefaultLevel
     id: str
     is_general: bool
     name: str
@@ -146,6 +205,8 @@ class ProjectCreate(RequestModel):
 
 class ProjectUpdate(RequestModel):
     access: ProjectUpdateAccess | None = None
+    graph_agent_limit: ProjectUpdateGraphAgentLimit | None = None
+    graph_default_level: ProjectUpdateGraphDefaultLevel | None = None
     name: str | None = None
     new_columns_default: ProjectUpdateNewColumnsDefault | None = None
 

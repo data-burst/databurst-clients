@@ -11,7 +11,7 @@ from databurst_cli.operations import project_member as _ops
 from databurst_cli.resource import Resource, UNSET, Unset
 
 if TYPE_CHECKING:
-    from databurst_cli.models.project_member import Member, MemberSearchOut, ProjectContactsOut, ProjectMemberListResponse, ProjectPeopleOut
+    from databurst_cli.models.project_member import Member, MemberGraphLevel, MemberSearchOut, ProjectContactsOut, ProjectMemberListResponse, ProjectPeopleOut
 
 
 class ProjectMemberResource(Resource):
@@ -29,10 +29,11 @@ class ProjectMemberResource(Resource):
         self,
         *,
         project_id: str | Unset = UNSET,
+        with_people: bool | Unset = UNSET,
         project: str | None = None,
     ) -> ProjectMemberListResponse:
         """List Members. ``databurst project-member list``."""
-        return self._call(_ops.PROJECT_MEMBER_LIST, {'project_id': project_id}, project=project)
+        return self._call(_ops.PROJECT_MEMBER_LIST, {'project_id': project_id, 'with_people': with_people}, project=project)
 
     def people(
         self,
@@ -75,3 +76,14 @@ class ProjectMemberResource(Resource):
     ) -> Member:
         """Add or change a project member. ``databurst project-member set``."""
         return self._call(_ops.PROJECT_MEMBER_SET, {'project_id': project_id, 'user_id': user_id, 'role': role}, project=project)
+
+    def set_graph_level(
+        self,
+        *,
+        user_id: str,
+        level: str,
+        project_id: str | Unset = UNSET,
+        project: str | None = None,
+    ) -> MemberGraphLevel:
+        """Set a project member's business graph level. ``databurst project-member set-graph-level``."""
+        return self._call(_ops.PROJECT_MEMBER_SET_GRAPH_LEVEL, {'project_id': project_id, 'user_id': user_id, 'level': level}, project=project)

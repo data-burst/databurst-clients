@@ -12,7 +12,7 @@ from databurst_cli.resource import Resource, UNSET, Unset, Waited
 
 if TYPE_CHECKING:
     from databurst_cli.models.graph_version import GraphVersionRead
-    from databurst_cli.models.shared import GraphVersionOut
+    from databurst_cli.models.shared import GraphProposalOut, GraphVersionOut
 
 
 class GraphVersionResource(Resource):
@@ -65,6 +65,18 @@ class GraphVersionResource(Resource):
     ) -> GraphVersionRead | Waited[GraphVersionRead]:
         """Get Version. ``databurst graph-version get``."""
         return self._call(_ops.GRAPH_VERSION_GET, {'project_id': project_id, 'version': version, 'data_hub': data_hub}, project=project, wait=wait, timeout=timeout)
+
+    def go_back(
+        self,
+        *,
+        version: int,
+        project_id: str | Unset = UNSET,
+        data_hub: str | Unset = UNSET,
+        note: str | None | Unset = UNSET,
+        project: str | None = None,
+    ) -> GraphProposalOut:
+        """Propose going back to a business graph version. ``databurst graph-version go-back``."""
+        return self._call(_ops.GRAPH_VERSION_GO_BACK, {'project_id': project_id, 'version': version, 'data_hub': data_hub, 'note': note}, project=project)
 
     @overload
     def rebuild(

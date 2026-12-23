@@ -3605,6 +3605,53 @@ Usage: `databurst graph discard [PROJECT_ID] [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
+### databurst graph history
+
+Show the business graph's history: each version, who published it, and the proposals it carried.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph history <project_id>
+```
+
+Usage: `databurst graph history [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph item-history
+
+Show every published change of one item of the business graph, newest first.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph item-history <project_id> revenue
+```
+
+Usage: `databurst graph item-history PROJECT_ID ITEM_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `ITEM_ID` | yes | A node's or a statement's id. |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ### databurst graph pieces
 
 Show the connector pieces of the project's connected sources that the draft does not hold yet.
@@ -4150,6 +4197,218 @@ Usage: `databurst graph-preview get PROJECT_ID PREVIEW_ID [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
+## graph-proposal
+
+### databurst graph-proposal count-get
+
+Show a count of proposals: its status and, once done, the figures your tables reach.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+--wait polls graph_proposal_count_get until status is done; it fails on failed, needed.
+
+```
+Examples:
+  databurst graph-proposal count-get <project_id> <count_id>
+```
+
+Usage: `databurst graph-proposal count-get PROJECT_ID COUNT_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `COUNT_ID` | yes | Count Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--wait` |  | wait until it is done, polling its status |
+| `--timeout S` |  | seconds --wait may take before exit 4 (resumable) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph-proposal dismiss
+
+Dismiss a proposal with a reason its author is told, or leave only `items` of it out and keep the rest.
+
+What uses an item left out goes with it (`also_left_out`). The rest keeps the proposal's id.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph-proposal dismiss <project_id> <proposal_id> --reason 'We say gift card'
+```
+
+Usage: `databurst graph-proposal dismiss PROJECT_ID PROPOSAL_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `PROPOSAL_ID` | yes | Proposal Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--items LIST` (repeat) |  | Leave out only these and keep the rest; null dismisses the whole proposal. |
+| `--reason STRING` | yes | Why; its author reads it. Screened for personal data. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph-proposal get
+
+Show one proposal: what it changes now and after, its sources, who will read it, and what you may do with it.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph-proposal get <project_id> <proposal_id>
+```
+
+Usage: `databurst graph-proposal get PROJECT_ID PROPOSAL_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `PROPOSAL_ID` | yes | Proposal Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph-proposal list
+
+List the proposals to the business graph you may read: yours and, for a publisher, every one that was sent.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph-proposal list <project_id> --view mine
+```
+
+Usage: `databurst graph-proposal list [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--view STRING` |  | `review`: sent and waiting for you; `mine`: yours; `all`: every one you may read. One of: review, mine, all. |
+| `--channel STRING` |  | Only those made through this channel. One of: claude, chatgpt, other_agent, our_chat, app, cli, api_key, study, workflow, learning, databurst. |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph-proposal send
+
+Send your proposal, as you read it (`digest`), to the project's publishers, with your own open ones it needs.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph-proposal send <project_id> <proposal_id> --digest <digest>
+```
+
+Usage: `databurst graph-proposal send PROJECT_ID PROPOSAL_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `PROPOSAL_ID` | yes | Proposal Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--digest STRING` | yes | The `digest` of the proposal you read. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph-proposal split
+
+Move items of a proposal, with what they use of it, into a new one by the same author, to decide each alone.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph-proposal split <project_id> <proposal_id> --items revenue
+```
+
+Usage: `databurst graph-proposal split PROJECT_ID PROPOSAL_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `PROPOSAL_ID` | yes | Proposal Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--items LIST` (repeat) | yes | Items |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph-proposal undo
+
+Propose the opposite of a published proposal; the answer is the new proposal, to count and publish like any other.
+
+A field changed again since is a conflict to choose about. Safe to repeat: your waiting undo of it is answered.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph-proposal undo <project_id> <proposal_id>
+```
+
+Usage: `databurst graph-proposal undo PROJECT_ID PROPOSAL_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `PROPOSAL_ID` | yes | Proposal Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--note STRING` |  | Why; shown in the history. Screened. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph-proposal withdraw
+
+Take your proposal back; it stays readable for 30 days. Safe to repeat.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph-proposal withdraw <project_id> <proposal_id>
+```
+
+Usage: `databurst graph-proposal withdraw PROJECT_ID PROPOSAL_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `PROPOSAL_ID` | yes | Proposal Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ## graph-suggestion
 
 ### databurst graph-suggestion apply
@@ -4264,12 +4523,43 @@ Usage: `databurst graph-version get PROJECT_ID VERSION [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
+### databurst graph-version go-back
+
+Propose the whole business graph as it was at a version; the answer is the new proposal, to count and publish.
+
+It is worked out again whenever another version goes live, so what is published is that version and nothing else.
+It is published alone. Tables are built from the data as it is now.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph-version go-back <project_id> 9
+```
+
+Usage: `databurst graph-version go-back PROJECT_ID VERSION [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `VERSION` | yes | The version's number. |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--note STRING` |  | Why; shown in the history. Screened. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ### databurst graph-version rebuild
 
 Build the live version again, unchanged, as a new version, resting on your preview of it (`of: live`).
 
 Use it once something outside the graph that kept items from being built is fixed: the reporting currency set,
 a missing table or column landed again. The preview counts what would now be built; the draft is not touched.
+A graph that moved here from another project has no live version: name the last one that was live, and it is
+published here as it was.
 A repeated `Idempotency-Key` answers the first.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
@@ -7216,7 +7506,7 @@ Usage: `databurst project list [OPTIONS]`
 
 ### databurst project my-access
 
-Your own role in the project and what it lets you do, the privileges granted to you included.
+Your own role in the project and what it lets you do, with your privileges and your business graph level.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -7246,6 +7536,7 @@ Acts in a project, sent as path project_id: --project, else the profile's active
 Examples:
   databurst project update <project_id> --name "Marketing analytics" --access organization
   databurst project update <project_id> --new-columns-default ask
+  databurst project update <project_id> --graph-default-level read --graph-agent-limit read
 ```
 
 Usage: `databurst project update [PROJECT_ID] [OPTIONS]`
@@ -7254,6 +7545,8 @@ Usage: `databurst project update [PROJECT_ID] [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
 | `--access STRING` |  | Access. One of: restricted, organization. |
+| `--graph-agent-limit STRING` |  | The highest business graph level an outside agent (Claude, ChatGPT) may use in this project, whatever its user's own level. Only an organization admin raises it to `publish`. One of: read, propose, publish. |
+| `--graph-default-level STRING` |  | What a member with no level of their own may do with the business graph: nothing (`none`), read it (`read`), also propose changes (`propose`), or also publish them (`publish`). Publishing needs the organization's Editor role; without it `publish` counts as `propose`. One of: none, read, propose, publish. |
 | `--name STRING` |  | Name |
 | `--new-columns-default STRING` |  | What a new pipe in this project does with a new source column: add it automatically (`add`) or wait for a decision (`ask`). Each pipe takes it when it is created and can override it. One of: add, ask. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
@@ -7339,7 +7632,7 @@ Usage: `databurst project-member contacts [PROJECT_ID] [OPTIONS]`
 
 ### databurst project-member list
 
-List Members
+Project admins: the explicit members, each with their role and business graph level.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -7353,6 +7646,7 @@ Usage: `databurst project-member list [PROJECT_ID] [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
+| `--with-people` / `--no-with-people` |  | Also name each member and say what they may do; false reads the memberships alone |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -7452,6 +7746,36 @@ Usage: `databurst project-member set PROJECT_ID USER_ID [OPTIONS]`
 | `PROJECT_ID` | yes | Project Id |
 | `USER_ID` | yes | User Id |
 | `--role STRING` | yes | Role. One of: viewer, editor, admin. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--yes` |  | confirm: this removes or overwrites state |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst project-member set-graph-level
+
+Project admins: what an explicit member may do with the business graph; null follows the project's default.
+
+An admin's level is always `publish`, and `publish` counts as `propose` without the organization's Editor role.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
+
+```
+Examples:
+  databurst project-member set-graph-level <project_id> <user_id> --level propose
+```
+
+Usage: `databurst project-member set-graph-level PROJECT_ID USER_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `USER_ID` | yes | User Id |
+| `--level STRING` | yes | The member's own level; null follows the project's default. One of: none, read, propose, publish. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--yes` |  | confirm: this removes or overwrites state |
@@ -10714,8 +11038,13 @@ Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 | `GET /api/semantic/projects/{project_id}/graph/draft` | `databurst graph pull` |
 | `PUT /api/semantic/projects/{project_id}/graph/draft` | `databurst graph push` |
 | `POST /api/semantic/projects/{project_id}/graph/draft/validate` | `databurst graph validate` |
+| `GET /api/semantic/projects/{project_id}/graph/file` | `databurst graph pull` |
 | `GET /api/semantic/projects/{project_id}/graph/lookup` | `databurst graph lookup` |
 | `POST /api/semantic/projects/{project_id}/graph/study` | `databurst graph study` |
+| `POST /api/semantic/projects/{project_id}/graph/proposals` | `databurst graph-proposal save` (not in this CLI version) |
+| `POST /api/semantic/projects/{project_id}/graph/proposals/count` | `databurst graph-proposal count` (not in this CLI version) |
+| `POST /api/semantic/projects/{project_id}/graph/proposals/publish` | `databurst graph-proposal publish` (not in this CLI version) |
+| `PUT /api/semantic/projects/{project_id}/graph/proposals/{proposal_id}` | `databurst graph-proposal save` (not in this CLI version) |
 | `POST /api/semantic/projects/{project_id}/metrics/query` | `databurst metrics query` |
 | `GET /api/semantic/projects/{project_id}/metrics/{metric}` | `databurst metrics describe` |
 | `PUT /api/auth/me/active-org` | `databurst org switch` |

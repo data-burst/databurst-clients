@@ -852,6 +852,23 @@ class ErrorCode(OpenStrEnum):
     GRAPH_SUGGESTION_DECIDED = 'graph_suggestion_decided'
     GRAPH_SUGGESTION_NOT_APPLICABLE = 'graph_suggestion_not_applicable'
     GRAPH_SUGGESTION_ITEM_CHANGED = 'graph_suggestion_item_changed'
+    GRAPH_SOURCE_MISSING = 'graph_source_missing'
+    GRAPH_PROPOSAL_NEEDS_OTHER = 'graph_proposal_needs_other'
+    GRAPH_PROPOSALS_OVERLAP = 'graph_proposals_overlap'
+    GRAPH_HISTORY_MISMATCH = 'graph_history_mismatch'
+    GRAPH_ENTITY_PARTLY_HIDDEN = 'graph_entity_partly_hidden'
+    GRAPH_TABLES_NOT_READABLE = 'graph_tables_not_readable'
+    GRAPH_PROPOSAL_TOO_MANY_OPEN = 'graph_proposal_too_many_open'
+    GRAPH_PROPOSAL_NOT_COUNTED = 'graph_proposal_not_counted'
+    GRAPH_PROPOSAL_CHANGED = 'graph_proposal_changed'
+    GRAPH_PROPOSAL_SENT = 'graph_proposal_sent'
+    GRAPH_PROPOSAL_CONFLICT = 'graph_proposal_conflict'
+    GRAPH_PROPOSAL_OUTDATED = 'graph_proposal_outdated'
+    GRAPH_PROPOSAL_BUILDING = 'graph_proposal_building'
+    GRAPH_PROPOSAL_ENDED = 'graph_proposal_ended'
+    GRAPH_NO_ROLE_READS = 'graph_no_role_reads'
+    GRAPH_PERSON_FULL = 'graph_person_full'
+    GRAPH_PUBLISH_NEEDS_REVIEW = 'graph_publish_needs_review'
     GRAPH_STUDY_RUN_STALE = 'graph_study_run_stale'
     GRAPH_STUDY_WORKFLOW_UNKNOWN = 'graph_study_workflow_unknown'
     GRAPH_STUDY_SAVE_NOT_BUILT = 'graph_study_save_not_built'
@@ -922,6 +939,20 @@ class GraphCast(OpenStrEnum):
     UNIX_SECONDS = 'unix_seconds'
 
 
+class GraphChannel(OpenStrEnum):
+    CLAUDE = 'claude'
+    CHATGPT = 'chatgpt'
+    OTHER_AGENT = 'other_agent'
+    OUR_CHAT = 'our_chat'
+    APP = 'app'
+    CLI = 'cli'
+    API_KEY = 'api_key'
+    STUDY = 'study'
+    WORKFLOW = 'workflow'
+    LEARNING = 'learning'
+    DATABURST = 'databurst'
+
+
 class GraphCountOp(OpenStrEnum):
     EQ = '='
     NE = '!='
@@ -929,6 +960,13 @@ class GraphCountOp(OpenStrEnum):
     GE = '>='
     LT = '<'
     LE = '<='
+
+
+class GraphCountStatus(OpenStrEnum):
+    NEEDED = 'needed'
+    RUNNING = 'running'
+    FAILED = 'failed'
+    DONE = 'done'
 
 
 class GraphEventAggregate(OpenStrEnum):
@@ -964,6 +1002,15 @@ class GraphNormalization(OpenStrEnum):
     EXACT = 'exact'
 
 
+class GraphNotCountedReason(OpenStrEnum):
+    STOCK = 'stock'
+    COMPUTED = 'computed'
+    CURRENCY_CONVERTED = 'currency_converted'
+    MEASURE = 'measure'
+    NOT_BUILT = 'not_built'
+    OUT_OF_TIME = 'out_of_time'
+
+
 class GraphOrderDirection(OpenStrEnum):
     ASC = 'asc'
     DESC = 'desc'
@@ -993,6 +1040,28 @@ class GraphPreviewStatus(OpenStrEnum):
     RUNNING = 'running'
     DONE = 'done'
     FAILED = 'failed'
+
+
+class GraphProposalState(OpenStrEnum):
+    OPEN = 'open'
+    SENT = 'sent'
+    PUBLISHED = 'published'
+    TAKEN_BACK = 'taken_back'
+    DISMISSED = 'dismissed'
+
+
+class GraphProposalVerb(OpenStrEnum):
+    EDIT = 'edit'
+    COUNT = 'count'
+    SEND = 'send'
+    WITHDRAW = 'withdraw'
+    CHOOSE = 'choose'
+    PUBLISH = 'publish'
+    LEAVE_OUT = 'leave_out'
+    SPLIT = 'split'
+    DISMISS = 'dismiss'
+    CANCEL_VERSION = 'cancel_version'
+    UNDO = 'undo'
 
 
 class GraphRefresh(OpenStrEnum):
@@ -1508,9 +1577,48 @@ class NumberVariableFormat(OpenStrEnum):
     PERCENT = 'percent'
 
 
+class GraphConflictChoiceUse(OpenStrEnum):
+    LIVE = 'live'
+    PROPOSAL = 'proposal'
+
+
+class GraphCountFailureAction(OpenStrEnum):
+    RETRY = 'retry'
+    FIX_AND_RETRY = 'fix_and_retry'
+    DO_FIRST = 'do_first'
+    ASK_HUMAN = 'ask_human'
+
+
+class GraphCountFailureSideEffects(OpenStrEnum):
+    NONE = 'none'
+    PARTIAL = 'partial'
+    COMPLETE = 'complete'
+    UNKNOWN = 'unknown'
+
+
+class GraphFieldChangeChange(OpenStrEnum):
+    ADDED = 'added'
+    CHANGED = 'changed'
+    REMOVED = 'removed'
+
+
+class GraphKnownFigureCheckResult(OpenStrEnum):
+    MATCHES = 'matches'
+    DIFFERS = 'differs'
+    NO_DATA = 'no_data'
+    NOT_COUNTED = 'not_counted'
+
+
 class GraphLookupStatementDirection(OpenStrEnum):
     OUT = 'out'
     IN = 'in'
+
+
+class GraphMetricFiguresChange(OpenStrEnum):
+    ADDED = 'added'
+    CHANGED = 'changed'
+    REMOVED = 'removed'
+    READS_CHANGE = 'reads_change'
 
 
 class GraphNameTakenTakenBy(OpenStrEnum):
@@ -1528,6 +1636,89 @@ class GraphPreviewOutOf(OpenStrEnum):
     CANDIDATES = 'candidates'
     VERSION = 'version'
     LIVE = 'live'
+    PROPOSALS = 'proposals'
+
+
+class GraphProposalConflictKind(OpenStrEnum):
+    ENTITY = 'entity'
+    ATTRIBUTE = 'attribute'
+    RELATIONSHIP = 'relationship'
+    EVENT = 'event'
+    SEGMENT = 'segment'
+    METRIC = 'metric'
+    CALENDAR = 'calendar'
+    CONCEPT = 'concept'
+    STATEMENT = 'statement'
+
+
+class GraphProposalConflictUse(OpenStrEnum):
+    LIVE = 'live'
+    PROPOSAL = 'proposal'
+
+
+class GraphRecordFiguresFigure(OpenStrEnum):
+    RECORDS = 'records'
+    ENTITIES = 'entities'
+    LARGEST_GROUP = 'largest_group'
+
+
+class GraphProposalItemChange(OpenStrEnum):
+    ADDED = 'added'
+    CHANGED = 'changed'
+    REMOVED = 'removed'
+
+
+class GraphProposalItemKind(OpenStrEnum):
+    ENTITY = 'entity'
+    ATTRIBUTE = 'attribute'
+    RELATIONSHIP = 'relationship'
+    EVENT = 'event'
+    SEGMENT = 'segment'
+    METRIC = 'metric'
+    CALENDAR = 'calendar'
+    CONCEPT = 'concept'
+    STATEMENT = 'statement'
+
+
+class GraphProposalReadersWho(OpenStrEnum):
+    PROJECT = 'project'
+    ROLES = 'roles'
+    ONE_MEMBER = 'one_member'
+
+
+class GraphProposalReversesKind(OpenStrEnum):
+    UNDO = 'undo'
+    GO_BACK = 'go_back'
+
+
+class ItemHeadlineItemKind(OpenStrEnum):
+    ENTITY = 'entity'
+    ATTRIBUTE = 'attribute'
+    RELATIONSHIP = 'relationship'
+    EVENT = 'event'
+    SEGMENT = 'segment'
+    METRIC = 'metric'
+    CALENDAR = 'calendar'
+    CONCEPT = 'concept'
+    STATEMENT = 'statement'
+
+
+class ManyItemsHeadlineChange(OpenStrEnum):
+    ADDED = 'added'
+    CHANGED = 'changed'
+    REMOVED = 'removed'
+
+
+class ManyItemsHeadlineItemKind(OpenStrEnum):
+    ENTITY = 'entity'
+    ATTRIBUTE = 'attribute'
+    RELATIONSHIP = 'relationship'
+    EVENT = 'event'
+    SEGMENT = 'segment'
+    METRIC = 'metric'
+    CALENDAR = 'calendar'
+    CONCEPT = 'concept'
+    STATEMENT = 'statement'
 
 
 class PipeV2ResponseNewColumns(OpenStrEnum):
@@ -2013,6 +2204,13 @@ class DependentPipeView(ResponseModel):
     table_name: str = ''
 
 
+class DocumentSource(ResponseModel):
+    items: list[str]
+    kind: Literal['document']
+    title: str
+    url: str
+
+
 class EventTrigger(ResponseModel):
     cooldown_s: int = 0
     event_type: str
@@ -2244,6 +2442,27 @@ class GraphConceptNode(ResponseModel):
     words: list[str] | None = None
 
 
+class GraphConflictChoice(ResponseModel):
+    item: str
+    path: str | None
+    proposal: str
+    use: GraphConflictChoiceUse
+
+
+class GraphCountFailure(ResponseModel):
+    action: GraphCountFailureAction
+    cause: str | None
+    code: ErrorCode
+    max_retries: int | None
+    side_effects: GraphCountFailureSideEffects
+    trace_id: str | None
+
+
+class GraphCountReach(ResponseModel):
+    counted: int
+    total: int
+
+
 class GraphCubeRoleLoss(ResponseModel):
     cube: str
     role_ids: list[str]
@@ -2325,6 +2544,7 @@ class GraphGroupSize(ResponseModel):
 
 
 class GraphEntityFigures(ResponseModel):
+    counted_at: datetime | None = None
     entities: int
     entity: str
     largest_groups: list[GraphGroupSize]
@@ -2391,6 +2611,36 @@ class GraphEventNode(ResponseModel):
     words: list[str] | None = None
 
 
+class GraphFieldChange(ResponseModel):
+    after: Any
+    before: Any
+    change: GraphFieldChangeChange
+    path: str
+
+
+class GraphKnownFigureCheck(ResponseModel):
+    difference: float | None
+    difference_percent: float | None
+    gives: float | None
+    metric: str
+    month: str | None
+    proposal: str
+    result: GraphKnownFigureCheckResult
+    value: float
+
+
+class GraphKnownFigureOut(ResponseModel):
+    after_count: bool
+    currency: str | None
+    metric: str
+    month: str | None = None
+    name: str | None
+    rounded_to: float | None = None
+    said_by: str | None
+    value: float
+    words: str | None
+
+
 class GraphLookupStatement(ResponseModel):
     direction: GraphLookupStatementDirection
     note: str | None
@@ -2400,6 +2650,7 @@ class GraphLookupStatement(ResponseModel):
 
 
 class GraphMatchShare(ResponseModel):
+    counted_at: datetime | None = None
     entities: int
     entity: str
     mapping: str
@@ -2423,6 +2674,22 @@ class GraphMetricBinding(ResponseModel):
     parts: list[GraphMetricPart] | None = None
     sql: str | None = None
     type: MeasureType
+
+
+class GraphMetricMonth(ResponseModel):
+    after: float | None
+    month: str | None
+    now: float | None
+
+
+class GraphMetricFigures(ResponseModel):
+    after_not_counted: GraphNotCountedReason | None
+    change: GraphMetricFiguresChange
+    currency: str | None
+    metric: str
+    months: list[GraphMetricMonth]
+    name: str
+    now_not_counted: GraphNotCountedReason | None
 
 
 class GraphMetricNode(ResponseModel):
@@ -2452,11 +2719,19 @@ class GraphNameTaken(ResponseModel):
 
 class GraphOutlier(ResponseModel):
     attribute: str
+    counted_at: datetime | None = None
     entity: str
     hash: str
     mapping: str
     over: GraphOutlierKind
     records: int
+
+
+class GraphPreviewReference(ResponseModel):
+    name: str
+    role: str | None
+    source: str
+    target: str
 
 
 class NotBuiltSubject(ResponseModel):
@@ -2479,6 +2754,7 @@ class GraphPreviewItem(ResponseModel):
     item: str
     node: str
     reason: NotBuiltReason | None
+    references: list[GraphPreviewReference] = []
 
 
 class GraphUnservedCube(ResponseModel):
@@ -2515,6 +2791,315 @@ class GraphPreviewOut(ResponseModel):
     started_by_you: bool
     status: GraphPreviewStatus
     version: int | None
+
+
+class GraphProposalBuild(ResponseModel):
+    cause: str | None
+    deadline_at: datetime
+    failure_code: str | None
+    live_at: datetime | None
+    published_at: datetime
+    published_by: str | None
+    state: GraphVersionState
+    usual_seconds: int | None
+    version: int
+
+
+class GraphPublishedBy(ResponseModel):
+    author: str | None
+    channel: GraphChannel
+    proposal: str | None
+    version: int
+
+
+class GraphProposalConflict(ResponseModel):
+    found: Any
+    item: str
+    kind: GraphProposalConflictKind
+    live: Any
+    live_from: GraphPublishedBy | None
+    name: str | None
+    path: str | None
+    use: GraphProposalConflictUse | None
+    yours: Any
+
+
+class GraphProposalCountMark(ResponseModel):
+    complete: bool
+    figures_change: bool | None
+    is_current: bool
+    live_version: int | None
+    status: GraphCountStatus
+
+
+class GraphProposalRef(ResponseModel):
+    digest: str
+    id: str
+
+
+class GraphRecordFigures(ResponseModel):
+    after: int | None
+    figure: GraphRecordFiguresFigure
+    item: str
+    name: str
+    now: int | None
+
+
+class GraphTablesMoved(ResponseModel):
+    items: list[str]
+    metrics: list[GraphMetricFigures]
+
+
+class GraphVersionNotBuilt(ResponseModel):
+    about: NotBuiltSubject | None = None
+    detail: str
+    item: str
+    reason: NotBuiltReason
+
+
+class GraphProposalCountOut(ResponseModel):
+    builds: bool | None
+    change_kind: ChangeKind | None
+    choices: list[GraphConflictChoice]
+    complete: bool
+    deadline_at: datetime | None
+    expires_at: datetime | None
+    failure: GraphCountFailure | None
+    finished_at: datetime | None
+    hidden_parts: bool
+    id: str | None
+    is_current: bool
+    known_figures: list[GraphKnownFigureCheck]
+    largest_group: int | None = None
+    left_out: list[str]
+    live_version: int | None
+    metrics: list[GraphMetricFigures]
+    not_built: list[GraphVersionNotBuilt]
+    preview: GraphPreviewFigures | None
+    proposals: list[GraphProposalRef]
+    reach: GraphCountReach | None
+    records: list[GraphRecordFigures]
+    records_not_counted: list[str]
+    slot_taken_since: datetime | None
+    started_at: datetime | None
+    started_by: str | None
+    status: GraphCountStatus
+    tables_moved: GraphTablesMoved | None
+    unchanged: list[str]
+    usual_seconds: int | None
+
+
+class GraphProposalItem(ResponseModel):
+    after: dict[str, Any] | None
+    change: GraphProposalItemChange
+    fields_: list[GraphFieldChange] = Field(alias='fields')
+    item: str
+    kind: GraphProposalItemKind
+    name: str | None
+    now: dict[str, Any] | None
+
+
+class GraphProposalNeed(ResponseModel):
+    author: str | None
+    changed: bool
+    channel: GraphChannel
+    id: str
+    items: list[str]
+    state: GraphProposalState
+    title: str | None
+
+
+class GraphProposalOverlap(ResponseModel):
+    id: str
+    item: str
+    name: str | None
+    path: str | None
+    title: str
+
+
+class GraphProposalProblem(ResponseModel):
+    fix: str | None
+    item: str | None
+    path: str | None
+    reason: str
+
+
+class GraphProposalReaders(ResponseModel):
+    member: str | None
+    restricted_tables_named: list[GraphTable]
+    roles_losing: list[str]
+    roles_reading: int
+    roles_total: int
+    tables: list[GraphTable]
+    who: GraphProposalReadersWho
+
+
+class GraphReversedProposal(ResponseModel):
+    already_undone_in: int | None
+    id: str
+    title: str | None
+    version: int
+
+
+class GraphProposalReverses(ResponseModel):
+    kind: GraphProposalReversesKind
+    proposals: list[GraphReversedProposal]
+    version: int
+
+
+class ItemHeadline(ResponseModel):
+    item: str
+    item_kind: ItemHeadlineItemKind
+    kind: Literal['item_added', 'item_changed', 'item_removed']
+    lost: list[str]
+    name: str
+    others: int
+    records: int | None
+    records_of: str | None
+
+
+class LearningSource(ResponseModel):
+    items: list[str]
+    kind: Literal['learning']
+    learning_id: str
+
+
+class ManyItemsHeadline(ResponseModel):
+    change: ManyItemsHeadlineChange | None
+    connector: str | None
+    count: int
+    item_kind: ManyItemsHeadlineItemKind | None
+    kind: Literal['many_items']
+    lost: list[str]
+    others: int
+
+
+class MetricHeadline(ResponseModel):
+    after: float | None
+    currency: str | None
+    kind: Literal['metric_changed', 'metric_added']
+    lost: list[str]
+    metric: str
+    month: str | None
+    name: str
+    not_counted: int
+    now: float | None
+    others: int
+
+
+class MetricNotCountedHeadline(ResponseModel):
+    kind: Literal['metric_not_counted']
+    lost: list[str]
+    metric: str
+    name: str
+    others: int
+    reason: GraphNotCountedReason
+
+
+class PersonSourceKept(ResponseModel):
+    items: list[str]
+    kind: Literal['person']
+    said_by: str | None
+    words: str | None
+
+
+class PlainHeadline(ResponseModel):
+    kind: Literal['no_figure_changes', 'note', 'hidden']
+    lost: list[str]
+    others: int
+
+
+class RecordsJoinHeadline(ResponseModel):
+    connector: str | None
+    item: str
+    kind: Literal['records_join']
+    lost: list[str]
+    name: str
+    others: int
+    table: GraphTable
+
+
+class ReverseHeadline(ResponseModel):
+    kind: Literal['undo', 'go_back']
+    lost: list[str]
+    others: int
+    titles: list[str]
+    version: int
+
+
+class TablesSourceOut(ResponseModel):
+    connector: str | None
+    items: list[str]
+    kind: Literal['tables']
+    tables: list[GraphTable]
+
+
+class WordsHeadline(ResponseModel):
+    added: list[str]
+    item: str
+    kind: Literal['words_changed']
+    lost: list[str]
+    name: str
+    others: int
+    removed: list[str]
+
+
+class ZoneHeadline(ResponseModel):
+    kind: Literal['zone_changed']
+    lost: list[str]
+    others: int
+    zone: str
+
+
+class GraphProposalOut(ResponseModel):
+    author: str | None
+    author_count: GraphProposalCountOut | None
+    base_version: int | None
+    build: GraphProposalBuild | None
+    can: list[GraphProposalVerb]
+    change_kind: ChangeKind | None
+    channel: GraphChannel
+    conflict_fields: list[GraphProposalConflict]
+    conflicts: int
+    content: list[dict[str, Any]] | None
+    count: GraphProposalCountOut
+    counted: GraphProposalCountMark
+    created_at: datetime
+    data_hub: str
+    decided_at: datetime | None
+    decided_by: str | None
+    digest: str
+    edit_digest: str
+    expires_at: datetime | None
+    fits: bool
+    headline: Annotated[MetricHeadline | MetricNotCountedHeadline | ItemHeadline | WordsHeadline | RecordsJoinHeadline | ManyItemsHeadline | ZoneHeadline | ReverseHeadline | PlainHeadline, Field(discriminator='kind')]
+    hidden_parts: bool
+    id: str
+    item_count: int
+    items: list[GraphProposalItem]
+    known_figures: list[GraphKnownFigureOut]
+    live_version: int | None
+    member_names: dict[str, str | None] | None
+    needs: list[GraphProposalNeed]
+    note: str | None
+    overlaps: list[GraphProposalOverlap]
+    problems: list[GraphProposalProblem]
+    publishers: list[str] | None
+    readers: GraphProposalReaders
+    reason: str | None
+    reverses: GraphProposalReverses | None
+    sent_at: datetime | None
+    sources: list[Annotated[PersonSourceKept | TablesSourceOut | LearningSource | DocumentSource, Field(discriminator='kind')]]
+    state: GraphProposalState
+    still_live: bool | None
+    study_run_id: str | None
+    title: str
+    undone_in: int | None
+    updated_at: datetime
+
+
+class GraphProposalReverse(RequestModel):
+    note: str | None = None
 
 
 class GraphRelationshipBinding(ResponseModel):
@@ -2603,13 +3188,6 @@ class GraphSuggestionOut(ResponseModel):
     suggested_at: datetime
     suggested_by: str
     text: str | None
-
-
-class GraphVersionNotBuilt(ResponseModel):
-    about: NotBuiltSubject | None = None
-    detail: str
-    item: str
-    reason: NotBuiltReason
 
 
 class GraphVersionOut(ResponseModel):
