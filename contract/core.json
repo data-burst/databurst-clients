@@ -10000,7 +10000,7 @@
      "schema_state_stuck_finishing",
      "schema_state_unknown_combination",
      "new_columns_unsupported",
-     "graph_agent_limit_unsupported",
+     "graph_agent_limit_unconfirmed",
      "column_decision_unavailable",
      "column_decision_stale",
      "no_subscription",
@@ -10406,6 +10406,7 @@
      "turn_in_progress",
      "turn_not_retryable",
      "block_not_open",
+     "question_not_open",
      "external_sharing_disabled",
      "share_scope_unconfirmed",
      "share_link_copy_unavailable",
@@ -10468,6 +10469,7 @@
      "graph_proposal_ended",
      "graph_no_role_reads",
      "graph_metric_not_calculated",
+     "graph_match_test_failed",
      "graph_person_full",
      "graph_publish_needs_review",
      "graph_study_run_stale",
@@ -10504,6 +10506,7 @@
      "agent_node_in_progress",
      "agent_node_answers_invalid",
      "agent_model_rate_limited",
+     "agent_model_refused",
      "action_refused",
      "agent_node_interrupted",
      "agent_node_deadline",
@@ -14132,6 +14135,17 @@
       ],
       "title": "Published By"
      },
+     "published_channel": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphChannel"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Where it was published, beside `published_by`: `claude` or `chatgpt` when that person's own agent did it. Null when it is not known: a version from before versions kept it, or a staff session's."
+     },
      "state": {
       "$ref": "#/components/schemas/GraphVersionState"
      },
@@ -14145,6 +14159,7 @@
      "state",
      "in_history",
      "published_by",
+     "published_channel",
      "published_at",
      "live_at",
      "ended_at",
@@ -15807,6 +15822,378 @@
     "title": "GraphMatchShare",
     "type": "object"
    },
+   "GraphMatchTestOut": {
+    "properties": {
+     "left": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphMatchTestSideOut"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null when timed_out."
+     },
+     "right": {
+      "description": "The right sides counted; empty when timed_out.",
+      "items": {
+       "$ref": "#/components/schemas/GraphMatchTestRightOut"
+      },
+      "title": "Right",
+      "type": "array"
+     },
+     "sides_not_seen": {
+      "description": "Right sides left out: not a landed table of the data hub, or not one you read whole. A left rule whose only counterpart was left out matches nobody here.",
+      "title": "Sides Not Seen",
+      "type": "integer"
+     },
+     "timed_out": {
+      "description": "True when the test ran out of time and counted nothing. It may still be running in the data hub, so do not send it again as it is: send a smaller one, with a where or fewer sides.",
+      "title": "Timed Out",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "timed_out",
+     "sides_not_seen",
+     "left",
+     "right"
+    ],
+    "title": "GraphMatchTestOut",
+    "type": "object"
+   },
+   "GraphMatchTestRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "left": {
+      "$ref": "#/components/schemas/GraphMatchTestSide",
+      "description": "The table whose records are matched with every right side."
+     },
+     "right": {
+      "description": "The tables the left one is matched with.",
+      "items": {
+       "$ref": "#/components/schemas/GraphMatchTestSide"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Right",
+      "type": "array"
+     }
+    },
+    "required": [
+     "left",
+     "right"
+    ],
+    "title": "GraphMatchTestRequest",
+    "type": "object"
+   },
+   "GraphMatchTestRightOut": {
+    "properties": {
+     "blank": {
+      "description": "Records none of whose rules has a value that can match.",
+      "title": "Blank",
+      "type": "integer"
+     },
+     "capped": {
+      "description": "Of unmatched: records with a value more than 50 records of all sides hold, which a graph links to nobody.",
+      "title": "Capped",
+      "type": "integer"
+     },
+     "left_matched": {
+      "description": "Records of left that match a record of this side.",
+      "title": "Left Matched",
+      "type": "integer"
+     },
+     "matched": {
+      "description": "Records that match a record of the other side by at least one rule.",
+      "title": "Matched",
+      "type": "integer"
+     },
+     "records": {
+      "description": "The records counted.",
+      "title": "Records",
+      "type": "integer"
+     },
+     "rules": {
+      "description": "Each rule by itself, in the order asked.",
+      "items": {
+       "$ref": "#/components/schemas/GraphMatchTestRuleOut"
+      },
+      "title": "Rules",
+      "type": "array"
+     },
+     "side": {
+      "description": "Its place in right as asked, from 0.",
+      "title": "Side",
+      "type": "integer"
+     },
+     "table": {
+      "title": "Table",
+      "type": "string"
+     },
+     "unmatched": {
+      "description": "Records with a value to match by, and no match.",
+      "title": "Unmatched",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "records",
+     "blank",
+     "matched",
+     "unmatched",
+     "capped",
+     "rules",
+     "side",
+     "table",
+     "left_matched"
+    ],
+    "title": "GraphMatchTestRightOut",
+    "type": "object"
+   },
+   "GraphMatchTestRule": {
+    "additionalProperties": false,
+    "properties": {
+     "attribute": {
+      "description": "A name you choose. Left and right rules of the same attribute are compared with each other.",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "title": "Attribute",
+      "type": "string"
+     },
+     "column": {
+      "description": "The column compared.",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
+      "title": "Column",
+      "type": "string"
+     },
+     "normalize": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphNormalization"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "For the same thing in two sources, recognized by a value both hold (an email): what is evened out before comparing, as in a match rule that shares an attribute. Set exactly one of normalize, reads_key and refers_to_key, the same in every rule of the attribute."
+     },
+     "path": {
+      "anyOf": [
+       {
+        "description": "Keys joined by dots; [n] picks a list's element, from 0.",
+        "maxLength": 200,
+        "pattern": "^(?:[A-Za-z_][A-Za-z0-9_-]{0,63}|\\[\\d{1,4}\\])(?:\\.[A-Za-z_][A-Za-z0-9_-]{0,63}|\\[\\d{1,4}\\])*$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Where to read in the JSON the column holds.",
+      "title": "Path"
+     },
+     "reads_key": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphReadsKey"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "For the same thing in two sources, when one holds the other's key: compare as a match rule with references does. Both sides are read the same way, and only an empty value matches nothing. integer reads whole numbers, so 00042 is 42 and 42x is empty."
+     },
+     "refers_to_key": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphRefersToKey"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "For an id that points at another record (an order's product), many of which may point at one: compare as a relationship does. left holds the id, and the right rule's column is the key it points at. Only the left value is read as text or integer; the key is compared as it is written."
+     }
+    },
+    "required": [
+     "attribute",
+     "column"
+    ],
+    "title": "GraphMatchTestRule",
+    "type": "object"
+   },
+   "GraphMatchTestRuleOut": {
+    "description": "One rule alone, on its side's records: ``blank + matched + unmatched`` is the side's ``records``.",
+    "properties": {
+     "attribute": {
+      "title": "Attribute",
+      "type": "string"
+     },
+     "blank": {
+      "description": "Records whose value matches nobody: empty, or with normalize a placeholder such as null, n/a, unknown or test. With refers_to_key: an id that is null or cannot be read, or an empty key.",
+      "title": "Blank",
+      "type": "integer"
+     },
+     "capped": {
+      "description": "Of unmatched: records whose value more than 50 records of all sides hold. 0 with refers_to_key.",
+      "title": "Capped",
+      "type": "integer"
+     },
+     "column": {
+      "title": "Column",
+      "type": "string"
+     },
+     "matched": {
+      "description": "Records this rule alone matches with a record of the other side.",
+      "title": "Matched",
+      "type": "integer"
+     },
+     "path": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Path"
+     },
+     "shared": {
+      "description": "Values of this rule that more than one record of this side holds: duplicates inside the table.",
+      "title": "Shared",
+      "type": "integer"
+     },
+     "unmatched": {
+      "description": "Records with a value that this rule matches with no record.",
+      "title": "Unmatched",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "attribute",
+     "column",
+     "path",
+     "blank",
+     "matched",
+     "unmatched",
+     "capped",
+     "shared"
+    ],
+    "title": "GraphMatchTestRuleOut",
+    "type": "object"
+   },
+   "GraphMatchTestSide": {
+    "additionalProperties": false,
+    "properties": {
+     "key": {
+      "anyOf": [
+       {
+        "items": {
+         "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
+         "type": "string"
+        },
+        "maxItems": 4,
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The 1 to 4 columns that name a record. Of rows with the same key one is counted, the one a graph keeps; a row with an empty key is left out. Without a key, every row is a record.",
+      "title": "Key"
+     },
+     "rules": {
+      "description": "A record matches when any one of its rules does.",
+      "items": {
+       "$ref": "#/components/schemas/GraphMatchTestRule"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Rules",
+      "type": "array"
+     },
+     "table": {
+      "description": "A table a pipe landed in the data hub, by its name there.",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,254}$",
+      "title": "Table",
+      "type": "string"
+     },
+     "where": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/MeasureFilter"
+        },
+        "maxItems": 20,
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Only the rows that meet every condition are tested.",
+      "title": "Where"
+     }
+    },
+    "required": [
+     "table",
+     "rules"
+    ],
+    "title": "GraphMatchTestSide",
+    "type": "object"
+   },
+   "GraphMatchTestSideOut": {
+    "description": "One side's records: ``blank + matched + unmatched`` is ``records``.",
+    "properties": {
+     "blank": {
+      "description": "Records none of whose rules has a value that can match.",
+      "title": "Blank",
+      "type": "integer"
+     },
+     "capped": {
+      "description": "Of unmatched: records with a value more than 50 records of all sides hold, which a graph links to nobody.",
+      "title": "Capped",
+      "type": "integer"
+     },
+     "matched": {
+      "description": "Records that match a record of the other side by at least one rule.",
+      "title": "Matched",
+      "type": "integer"
+     },
+     "records": {
+      "description": "The records counted.",
+      "title": "Records",
+      "type": "integer"
+     },
+     "rules": {
+      "description": "Each rule by itself, in the order asked.",
+      "items": {
+       "$ref": "#/components/schemas/GraphMatchTestRuleOut"
+      },
+      "title": "Rules",
+      "type": "array"
+     },
+     "unmatched": {
+      "description": "Records with a value to match by, and no match.",
+      "title": "Unmatched",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "records",
+     "blank",
+     "matched",
+     "unmatched",
+     "capped",
+     "rules"
+    ],
+    "title": "GraphMatchTestSideOut",
+    "type": "object"
+   },
    "GraphMetricBinding": {
     "additionalProperties": false,
     "properties": {
@@ -17310,6 +17697,17 @@
       ],
       "title": "Published By"
      },
+     "published_channel": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphChannel"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Where it was published, beside `published_by`: `claude` or `chatgpt` when that person's own agent did it. Null when it is not known: a version from before versions kept it, or a staff session's."
+     },
      "state": {
       "$ref": "#/components/schemas/GraphVersionState"
      },
@@ -17334,6 +17732,7 @@
      "version",
      "state",
      "published_by",
+     "published_channel",
      "published_at",
      "deadline_at",
      "usual_seconds",
@@ -17651,6 +18050,14 @@
       "title": "Not Built",
       "type": "array"
      },
+     "nothing_left": {
+      "description": "Ids of the proposals it counts that would change nothing once published: the live graph has their edits already, or keeps its own values by `choices`. When that is all of them, a publish is refused.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Nothing Left",
+      "type": "array"
+     },
      "preview": {
       "anyOf": [
        {
@@ -17792,6 +18199,7 @@
      "known_figures",
      "tables_moved",
      "not_built",
+     "nothing_left",
      "failure",
      "preview",
      "hidden_parts"
@@ -18094,6 +18502,18 @@
       "title": "Known Figures",
       "type": "array"
      },
+     "live_in": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Set for one that ended because another proposal made the same change live: a version that has it. No publisher turned it down. Null for any other.",
+      "title": "Live In"
+     },
      "live_version": {
       "anyOf": [
        {
@@ -18318,6 +18738,7 @@
      "decided_by",
      "decided_at",
      "reason",
+     "live_in",
      "can",
      "data_hub",
      "live_version",
@@ -18766,6 +19187,18 @@
       "title": "Known Figures",
       "type": "array"
      },
+     "live_in": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Set for one that ended because another proposal made the same change live: a version that has it. No publisher turned it down. Null for any other.",
+      "title": "Live In"
+     },
      "live_version": {
       "anyOf": [
        {
@@ -18990,6 +19423,7 @@
      "decided_by",
      "decided_at",
      "reason",
+     "live_in",
      "can",
      "data_hub",
      "live_version",
@@ -19707,6 +20141,11 @@
       ],
       "title": "Headline"
      },
+     "hidden_kept": {
+      "description": "True when you sent an item whole, in a file or as a replacement, that has parts you can't see: they stay as they are.",
+      "title": "Hidden Kept",
+      "type": "boolean"
+     },
      "hidden_parts": {
       "description": "True when it holds parts you can't see; none is named.",
       "title": "Hidden Parts",
@@ -19733,6 +20172,18 @@
       },
       "title": "Known Figures",
       "type": "array"
+     },
+     "live_in": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Set for one that ended because another proposal made the same change live: a version that has it. No publisher turned it down. Null for any other.",
+      "title": "Live In"
      },
      "live_version": {
       "anyOf": [
@@ -19958,6 +20409,7 @@
      "decided_by",
      "decided_at",
      "reason",
+     "live_in",
      "can",
      "data_hub",
      "live_version",
@@ -19977,7 +20429,8 @@
      "publishers",
      "hidden_parts",
      "member_names",
-     "dropped"
+     "dropped",
+     "hidden_kept"
     ],
     "title": "GraphProposalSavedOut",
     "type": "object"
@@ -20221,6 +20674,18 @@
       "title": "Item Count",
       "type": "integer"
      },
+     "live_in": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Set for one that ended because another proposal made the same change live: a version that has it. No publisher turned it down. Null for any other.",
+      "title": "Live In"
+     },
      "needs": {
       "items": {
        "$ref": "#/components/schemas/GraphProposalNeed"
@@ -20345,6 +20810,7 @@
      "decided_by",
      "decided_at",
      "reason",
+     "live_in",
      "can"
     ],
     "title": "GraphProposalSummary",
@@ -20644,6 +21110,199 @@
     "title": "GraphPublishedBy",
     "type": "object"
    },
+   "GraphPublishedOut": {
+    "description": "The version a publish of proposals made.",
+    "properties": {
+     "cause": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "elt's run error code or refusal code, or what ended it; never the engine's text.",
+      "title": "Cause"
+     },
+     "change_kind": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ChangeKind"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "data_hub": {
+      "title": "Data Hub",
+      "type": "string"
+     },
+     "deadline_at": {
+      "description": "When a version still applying or building fails as timed out.",
+      "format": "date-time",
+      "title": "Deadline At",
+      "type": "string"
+     },
+     "ended_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "When it failed, was cancelled or was superseded.",
+      "title": "Ended At"
+     },
+     "failed_items": {
+      "description": "When it failed, the items whose tables were not built, of those you can see.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Failed Items",
+      "type": "array"
+     },
+     "failure_code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "When it failed: graph_build_failed, graph_build_timed_out, or an identity failure (graph_identity_group_cap, graph_identity_not_converged, graph_identity_source_empty).",
+      "title": "Failure Code"
+     },
+     "hidden_parts": {
+      "description": "True when the version changes a part you can't see: only its number, state and times are shown.",
+      "title": "Hidden Parts",
+      "type": "boolean"
+     },
+     "live_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Live At"
+     },
+     "not_built": {
+      "description": "Every bound item this version builds no table for, with the compile's reason: a mapped table or column that does not exist, a construct not built yet, an item it reads that is not built.",
+      "items": {
+       "$ref": "#/components/schemas/GraphVersionNotBuilt"
+      },
+      "title": "Not Built",
+      "type": "array"
+     },
+     "not_built_hidden": {
+      "default": false,
+      "description": "True when items are left out of not_built, failed_items or unserved_cubes, since you can't see them or nobody can say who does (a version that ended before it went live); none is named. In the versions list an earlier version may leave out more: read the version for the ones you may see.",
+      "title": "Not Built Hidden",
+      "type": "boolean"
+     },
+     "nothing_left": {
+      "description": "Ids of the proposals named that change nothing: the live graph had their edits already, or kept its own values. They have no part in the version, and are dismissed when it goes live.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Nothing Left",
+      "type": "array"
+     },
+     "published_at": {
+      "format": "date-time",
+      "title": "Published At",
+      "type": "string"
+     },
+     "published_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Published By"
+     },
+     "published_channel": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphChannel"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Where it was published, beside `published_by`: `claude` or `chatgpt` when that person's own agent did it. Null when it is not known: a version from before versions kept it, or a staff session's."
+     },
+     "run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "elt's build of its tables; null when nothing needed building.",
+      "title": "Run Id"
+     },
+     "state": {
+      "$ref": "#/components/schemas/GraphVersionState"
+     },
+     "unserved": {
+      "default": [],
+      "description": "Why each of unserved_cubes is not served, for whoever may publish; empty for anyone else. A table built for a mapping you can't see is not named.",
+      "items": {
+       "$ref": "#/components/schemas/GraphUnservedCube"
+      },
+      "title": "Unserved",
+      "type": "array"
+     },
+     "unserved_cubes": {
+      "description": "The entities you can see whose cube the metric model serves to nobody (no role reads its table, or its table is not listed). A built version waits for them, but not for a cube nobody reaches in the live version.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Unserved Cubes",
+      "type": "array"
+     },
+     "version": {
+      "title": "Version",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "version",
+     "data_hub",
+     "state",
+     "published_at",
+     "deadline_at",
+     "live_at",
+     "ended_at",
+     "run_id",
+     "hidden_parts",
+     "change_kind",
+     "published_by",
+     "failure_code",
+     "cause",
+     "failed_items",
+     "unserved_cubes",
+     "not_built",
+     "nothing_left"
+    ],
+    "title": "GraphPublishedOut",
+    "type": "object"
+   },
    "GraphPushCheck": {
     "properties": {
      "valid": {
@@ -20655,6 +21314,14 @@
     },
     "title": "GraphPushCheck",
     "type": "object"
+   },
+   "GraphReadsKey": {
+    "enum": [
+     "text",
+     "integer"
+    ],
+    "title": "GraphReadsKey",
+    "type": "string"
    },
    "GraphRebuildFailing": {
     "properties": {
@@ -20809,6 +21476,14 @@
     ],
     "title": "GraphRecordFigures",
     "type": "object"
+   },
+   "GraphRefersToKey": {
+    "enum": [
+     "text",
+     "integer"
+    ],
+    "title": "GraphRefersToKey",
+    "type": "string"
    },
    "GraphRefresh": {
     "description": "How often an entity's tables are rebuilt; a graph table never rebuilds when its data lands.",
@@ -22926,7 +23601,7 @@
       "title": "Ended At"
      },
      "failed_items": {
-      "description": "When it failed, the items whose tables were not built.",
+      "description": "When it failed, the items whose tables were not built, of those you can see.",
       "items": {
        "type": "string"
       },
@@ -22972,7 +23647,7 @@
      },
      "not_built_hidden": {
       "default": false,
-      "description": "True when not-built items are left out of not_built; none is named. Those you can't see, and in the versions list every one unless you may publish: read the version for the ones you may see.",
+      "description": "True when items are left out of not_built, failed_items or unserved_cubes, since you can't see them or nobody can say who does (a version that ended before it went live); none is named. In the versions list an earlier version may leave out more: read the version for the ones you may see.",
       "title": "Not Built Hidden",
       "type": "boolean"
      },
@@ -22992,6 +23667,17 @@
       ],
       "title": "Published By"
      },
+     "published_channel": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphChannel"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Where it was published, beside `published_by`: `claude` or `chatgpt` when that person's own agent did it. Null when it is not known: a version from before versions kept it, or a staff session's."
+     },
      "run_id": {
       "anyOf": [
        {
@@ -23009,7 +23695,7 @@
      },
      "unserved": {
       "default": [],
-      "description": "Why each of unserved_cubes is not served, for whoever may publish; empty for anyone else.",
+      "description": "Why each of unserved_cubes is not served, for whoever may publish; empty for anyone else. A table built for a mapping you can't see is not named.",
       "items": {
        "$ref": "#/components/schemas/GraphUnservedCube"
       },
@@ -23017,7 +23703,7 @@
       "type": "array"
      },
      "unserved_cubes": {
-      "description": "The entities whose cube the metric model serves to nobody (no role reads its table, or its table is not listed). A built version waits for them, but not for a cube nobody reaches in the live version.",
+      "description": "The entities you can see whose cube the metric model serves to nobody (no role reads its table, or its table is not listed). A built version waits for them, but not for a cube nobody reaches in the live version.",
       "items": {
        "type": "string"
       },
@@ -23098,7 +23784,7 @@
       "title": "Ended At"
      },
      "failed_items": {
-      "description": "When it failed, the items whose tables were not built.",
+      "description": "When it failed, the items whose tables were not built, of those you can see.",
       "items": {
        "type": "string"
       },
@@ -23166,7 +23852,7 @@
      },
      "not_built_hidden": {
       "default": false,
-      "description": "True when not-built items are left out of not_built; none is named. Those you can't see, and in the versions list every one unless you may publish: read the version for the ones you may see.",
+      "description": "True when items are left out of not_built, failed_items or unserved_cubes, since you can't see them or nobody can say who does (a version that ended before it went live); none is named. In the versions list an earlier version may leave out more: read the version for the ones you may see.",
       "title": "Not Built Hidden",
       "type": "boolean"
      },
@@ -23186,6 +23872,17 @@
       ],
       "title": "Published By"
      },
+     "published_channel": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphChannel"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Where it was published, beside `published_by`: `claude` or `chatgpt` when that person's own agent did it. Null when it is not known: a version from before versions kept it, or a staff session's."
+     },
      "run_id": {
       "anyOf": [
        {
@@ -23203,7 +23900,7 @@
      },
      "unserved": {
       "default": [],
-      "description": "Why each of unserved_cubes is not served, for whoever may publish; empty for anyone else.",
+      "description": "Why each of unserved_cubes is not served, for whoever may publish; empty for anyone else. A table built for a mapping you can't see is not named.",
       "items": {
        "$ref": "#/components/schemas/GraphUnservedCube"
       },
@@ -23211,7 +23908,7 @@
       "type": "array"
      },
      "unserved_cubes": {
-      "description": "The entities whose cube the metric model serves to nobody (no role reads its table, or its table is not listed). A built version waits for them, but not for a cube nobody reaches in the live version.",
+      "description": "The entities you can see whose cube the metric model serves to nobody (no role reads its table, or its table is not listed). A built version waits for them, but not for a cube nobody reaches in the live version.",
       "items": {
        "type": "string"
       },
@@ -35947,7 +36644,7 @@
       "$ref": "#/components/schemas/Capabilities"
      },
      "graph_agent_limit": {
-      "description": "The highest business graph level an outside agent (Claude, ChatGPT) may use in this project, whatever its user's own level: `read` or `propose`. `publish` is not available yet and is refused.",
+      "description": "The highest business graph level an outside agent (Claude, ChatGPT) may use in this project, whatever its user's own level. At `publish` it may publish its own user's proposals, when nothing in them needs a person. Only an organization admin raises it to `publish`, in the web app, with `confirm`.",
       "enum": [
        "read",
        "propose",
@@ -36534,6 +37231,12 @@
       ],
       "title": "Access"
      },
+     "confirm": {
+      "default": false,
+      "description": "Raising `graph_agent_limit` to `publish` needs true: the admin agreed that an agent a member always allows can publish without asking them. No other change reads it.",
+      "title": "Confirm",
+      "type": "boolean"
+     },
      "graph_agent_limit": {
       "anyOf": [
        {
@@ -36548,7 +37251,7 @@
         "type": "null"
        }
       ],
-      "description": "The highest business graph level an outside agent (Claude, ChatGPT) may use in this project, whatever its user's own level: `read` or `propose`. `publish` is not available yet and is refused.",
+      "description": "The highest business graph level an outside agent (Claude, ChatGPT) may use in this project, whatever its user's own level. At `publish` it may publish its own user's proposals, when nothing in them needs a person. Only an organization admin raises it to `publish`, in the web app, with `confirm`.",
       "title": "Graph Agent Limit"
      },
      "graph_default_level": {
@@ -67959,6 +68662,116 @@
     ]
    }
   },
+  "/api/semantic/projects/{project_id}/graph/match-test": {
+   "post": {
+    "description": "Count how the records of one table meet those of up to ten others, as a graph would link them.\n\nUse it before you propose a match rule or a relationship, in place of a query of your own. Each rule says how it\ncompares: normalize for the same thing in two sources by a value both hold; reads_key for a match rule whose column\nholds another mapping's key; refers_to_key for an id that points at another record, with the id on the left.\n\nOnly direct matches count, without a mapping's limits and values left out. With one table on both sides a record\nmeets itself: read shared for its duplicates. After timed_out never send the same test again, as it may still be\nrunning: send a smaller one, with a where or fewer sides. It reads as you and stores nothing.",
+    "operationId": "graph_match_test",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "The data hub's id; required when the project has several.",
+      "in": "query",
+      "name": "data_hub",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "The data hub's id; required when the project has several.",
+       "title": "Data Hub"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GraphMatchTestRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphMatchTestOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "graph_tables_not_readable (tables): the left table, or every right one, is not a landed table you read whole; project_forbidden: you lost access to the project; or permission_denied (needs, given_by): your level on the business graph is too low"
+     },
+     "404": {
+      "description": "resource_not_visible: the data hub is not the project's, or the project has none"
+     },
+     "409": {
+      "description": "console_not_scoped: the organization's SQL console does not use projects yet; or data_hub_not_queryable: the data hub cannot be queried"
+     },
+     "422": {
+      "description": "request_invalid: an attribute only one side names or that is compared in two ways, a column the table lacks or that holds no value to compare, or a test too large to run; graph_invalid (errors): the body is outside its schema; graph_match_test_failed: the data hub refused to run it; or ambiguous_data_hub (data_hubs)"
+     },
+     "429": {
+      "description": "quota_exceeded: your hourly query limit is reached"
+     },
+     "502": {
+      "description": "landed_tables_unreadable (reason): the data hub's landed tables cannot be read until its connection is fixed"
+     },
+     "503": {
+      "description": "console_unavailable, data_hub_unavailable, access_pending, catalogue_unavailable or access_check_unavailable: nothing was counted; retry"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Test how records match before a graph links them",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph match-test <project_id> --file test.json"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "match-test"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
   "/api/semantic/projects/{project_id}/graph/preview": {
    "post": {
     "description": "Start counting what candidate items on the live graph would do, or what Build again would.\n\nIt publishes nothing. Candidate items (`of: candidates`) are counted on the live graph as it is now; the live\nversion (`of: live`) over the tables as they are now, before Build again. Count proposals to publish them.",
@@ -68485,7 +69298,7 @@
       "description": "graph_proposal_changed (edit_digest): it changed since you read it; graph_proposal_conflict (conflicts): choose for each in `choices`; graph_proposal_outdated (errors); graph_item_in_use; graph_proposals_overlap (proposals, items); graph_proposal_needs_other (proposals, reason); graph_person_full (proposals, count, limit): leave some connected sources out; graph_proposal_building (version): a version that carries it is building; graph_proposal_ended (state, reason): it was published, taken back or dismissed"
      },
      "422": {
-      "description": "graph_invalid (errors): a choice names a field that is not in conflict; request_invalid (count, limit): the graph would pass its limits; or ambiguous_data_hub"
+      "description": "graph_invalid (errors): a choice names a field that is not in conflict, or takes away parts you can't see; request_invalid (count, limit): the graph would pass its limits; or ambiguous_data_hub"
      },
      "502": {
       "description": "landed_tables_unreadable (reason): the proposal is a connected source's own, and the data hub can't be read until its connection is fixed"
@@ -68651,7 +69464,7 @@
   },
   "/api/semantic/projects/{project_id}/graph/proposals/publish": {
    "post": {
-    "description": "Publish exactly the proposals a done count counted, as one new version of the business graph.\n\nName every proposal the count lists, with its digest. A breaking count needs `confirmation`, echoing its change\nkind, largest group and live version. Safe to repeat: the version that has them is answered while it builds or is\nlive. The proposals end when it goes live; a failed or cancelled version leaves them as they were.",
+    "description": "Publish exactly the proposals a done count counted, as one new version of the business graph.\n\nName every proposal the count lists, with its digest. A breaking count needs `confirmation`, echoing its change\nkind, largest group and live version. Safe to repeat: the version that has them is answered while it builds or is\nlive. The proposals end when it goes live; a failed or cancelled version leaves them as they were. `nothing_left`\nnames those that change nothing; when that is all of them, nothing is published.",
     "operationId": "graph_proposal_publish",
     "parameters": [
      {
@@ -68701,14 +69514,14 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/GraphVersionOut"
+         "$ref": "#/components/schemas/GraphPublishedOut"
         }
        }
       },
       "description": "Successful Response"
      },
      "403": {
-      "description": "permission_denied (needs, given_by): your level on the business graph is too low; or connector_not_allowed: the project's limit for outside agents, or a step only a person takes"
+      "description": "graph_publish_needs_review (cause): an outside agent publishes only its person's own proposals, on a whole count of theirs, and nothing that breaks, conflicts or takes a role's access away; permission_denied; or connector_not_allowed: the project's limit for outside agents is not Publish"
      },
      "404": {
       "description": "resource_not_visible: no such data hub, or no such proposal you may read"
@@ -68717,7 +69530,7 @@
       "description": "graph_proposal_not_counted (status, count_id): the count named is not a done, complete and current one of exactly these; graph_confirmation_required (change_kind, largest_group, largest_group_counted_at, live_version); graph_version_building (version, started_at, deadline_at); graph_proposal_changed (edit_digest); graph_proposal_conflict (conflicts); graph_proposal_outdated (errors); graph_item_in_use; graph_proposals_overlap (proposals, items); graph_proposal_needs_other (proposals, reason); graph_person_full (proposals, count, limit); graph_history_mismatch; graph_no_role_reads (cubes, hidden); graph_metric_not_calculated (metrics, hidden); graph_publish_blocked (mappings, hidden); model_name_taken (names, hidden); graph_preview_unavailable (cause); graph_proposal_building (version): a version that carries it is building; graph_proposal_ended (state, reason): it was published, taken back or dismissed"
      },
      "422": {
-      "description": "graph_invalid (errors): one holds words and no edits; request_invalid; or ambiguous_data_hub"
+      "description": "graph_invalid (errors): one holds words and no edits, or nothing of them is left to publish; request_invalid; or ambiguous_data_hub"
      },
      "502": {
       "description": "landed_tables_unreadable (reason): the proposal is a connected source's own, and the data hub can't be read until its connection is fixed"
@@ -69882,7 +70695,7 @@
   },
   "/api/semantic/projects/{project_id}/graph/study-runs/{run_id}/again": {
    "post": {
-    "description": "Make the run's tables that are still parked or given up unstudied again, as a project publisher.\n\nThe next study, yours or the background one, studies them. Any other table, and a table of the run that is not\nparked or given up now, is left alone.",
+    "description": "Make the run's tables that are still parked or given up unstudied again, as a project publisher.\n\nThe next study someone starts studies them. Any other table, and a table of the run that is not parked or given up\nnow, is left alone.",
     "operationId": "graph_study_run_again",
     "parameters": [
      {
@@ -70046,7 +70859,7 @@
   },
   "/api/semantic/projects/{project_id}/graph/study/pause": {
    "post": {
-    "description": "Pause the project's business graph study, as an org admin.\n\nNo study starts in the project, by a member or in the background, until an org admin resumes it; a study running\nnow is stopped.",
+    "description": "Pause the project's business graph study, as an org admin.\n\nNobody can start a study in the project until an org admin resumes it; a study running now is stopped.",
     "operationId": "graph_study_pause",
     "parameters": [
      {
@@ -70987,7 +71800,7 @@
       "description": "resource_not_visible (version): the graph has no such version"
      },
      "409": {
-      "description": "graph_version_state_invalid (version, state): it is not the live version; graph_version_building (version, started_at, deadline_at); graph_preview_running (preview_id, started_at); graph_preview_unavailable (cause: missing, expired, failed, incomplete); graph_preview_outdated (preview_version, version, cause: other_version, not_built_changed); graph_rebuild_nothing_to_build; graph_rebuild_drops_items (items); graph_publish_blocked (mappings); model_name_taken (names); idempotency_key_reused"
+      "description": "graph_version_state_invalid (version, state): it is not the live version; graph_version_building (version, started_at, deadline_at); graph_preview_running (preview_id, started_at); graph_preview_unavailable (cause: missing, expired, failed, incomplete); graph_preview_outdated (preview_version, version, cause: other_version, not_built_changed); graph_rebuild_nothing_to_build; graph_rebuild_drops_items (items, hidden); graph_publish_blocked (mappings, hidden); model_name_taken (names, hidden); idempotency_key_reused"
      },
      "422": {
       "description": "graph_invalid (errors): the body is outside its schema; or graph_invalid (version, errors): the live version does not fit the current grammar, so it cannot be built again"

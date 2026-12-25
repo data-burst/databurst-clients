@@ -14,6 +14,7 @@ group = noun_group(
         _ops.GRAPH_HISTORY,
         _ops.GRAPH_ITEM_HISTORY,
         _ops.GRAPH_ITEMS,
+        _ops.GRAPH_MATCH_TEST,
         _ops.GRAPH_PIECES,
         _ops.GRAPH_PREVIEW,
         _ops.GRAPH_STATUS,

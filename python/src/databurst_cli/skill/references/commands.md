@@ -3675,6 +3675,40 @@ Usage: `databurst graph items [PROJECT_ID] [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
+### databurst graph match-test
+
+Count how the records of one table meet those of up to ten others, as a graph would link them.
+
+Use it before you propose a match rule or a relationship, in place of a query of your own. Each rule says how it
+compares: normalize for the same thing in two sources by a value both hold; reads_key for a match rule whose column
+holds another mapping's key; refers_to_key for an id that points at another record, with the id on the left.
+
+Only direct matches count, without a mapping's limits and values left out. With one table on both sides a record
+meets itself: read shared for its duplicates. After timed_out never send the same test again, as it may still be
+running: send a smaller one, with a where or fewer sides. It reads as you and stores nothing.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph match-test <project_id> --file test.json
+```
+
+Usage: `databurst graph match-test [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--left JSON` | yes | The table whose records are matched with every right side. (JSON) |
+| `--right JSON` | yes | The tables the left one is matched with. (JSON) |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ### databurst graph pieces
 
 Show the connector pieces of the project's connected sources that the graph a study works on does not hold yet.
@@ -3839,8 +3873,7 @@ Usage: `databurst graph study-list [PROJECT_ID] [OPTIONS]`
 
 Pause the project's business graph study, as an org admin.
 
-No study starts in the project, by a member or in the background, until an org admin resumes it; a study running
-now is stopped.
+Nobody can start a study in the project until an org admin resumes it; a study running now is stopped.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -3911,8 +3944,8 @@ Usage: `databurst graph study-resume [PROJECT_ID] [OPTIONS]`
 
 Make the run's tables that are still parked or given up unstudied again, as a project publisher.
 
-The next study, yours or the background one, studies them. Any other table, and a table of the run that is not
-parked or given up now, is left alone.
+The next study someone starts studies them. Any other table, and a table of the run that is not parked or given up
+now, is left alone.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -7400,7 +7433,8 @@ Usage: `databurst project update [PROJECT_ID] [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
 | `--access STRING` |  | Access. One of: restricted, organization. |
-| `--graph-agent-limit STRING` |  | The highest business graph level an outside agent (Claude, ChatGPT) may use in this project, whatever its user's own level: `read` or `propose`. `publish` is not available yet and is refused. One of: read, propose, publish. |
+| `--confirm` / `--no-confirm` |  | Raising `graph_agent_limit` to `publish` needs true: the admin agreed that an agent a member always allows can publish without asking them. No other change reads it. |
+| `--graph-agent-limit STRING` |  | The highest business graph level an outside agent (Claude, ChatGPT) may use in this project, whatever its user's own level. At `publish` it may publish its own user's proposals, when nothing in them needs a person. Only an organization admin raises it to `publish`, in the web app, with `confirm`. One of: read, propose, publish. |
 | `--graph-default-level STRING` |  | What a member with no level of their own may do with the business graph: nothing (`none`), read it (`read`), also propose changes (`propose`), or also publish them (`publish`). Publishing needs the organization's Editor role; without it `publish` counts as `propose`. One of: none, read, propose, publish. |
 | `--name STRING` |  | Name |
 | `--new-columns-default STRING` |  | What a new pipe in this project does with a new source column: add it automatically (`add`) or wait for a decision (`ask`). Each pipe takes it when it is created and can override it. One of: add, ask. |

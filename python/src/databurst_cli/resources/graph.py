@@ -11,7 +11,7 @@ from databurst_cli.operations import graph as _ops
 from databurst_cli.resource import Resource, UNSET, Unset, Waited
 
 if TYPE_CHECKING:
-    from databurst_cli.models.graph import CandidatesPreview, GraphFileOut, GraphHistoryOut, GraphItemHistoryOut, GraphItemsOut, GraphKindsOut, GraphLiveOut, GraphLookupOut, GraphPiecesOut, GraphPushCheck, GraphStudyCancelOut, GraphStudyRunOut, GraphStudyStartOut, GraphStudyStartsOut, GraphStudySwitchOut, GraphValidationOut, GraphVersionsOut, LivePreview, StudyGraphOut, StudyHistoryOut, StudyRunAgainOut, UnstudiedCountOut
+    from databurst_cli.models.graph import CandidatesPreview, GraphFileOut, GraphHistoryOut, GraphItemHistoryOut, GraphItemsOut, GraphKindsOut, GraphLiveOut, GraphLookupOut, GraphMatchTestOut, GraphPiecesOut, GraphPushCheck, GraphStudyCancelOut, GraphStudyRunOut, GraphStudyStartOut, GraphStudyStartsOut, GraphStudySwitchOut, GraphValidationOut, GraphVersionsOut, LivePreview, StudyGraphOut, StudyHistoryOut, StudyRunAgainOut, UnstudiedCountOut
     from databurst_cli.models.shared import GraphPreviewOut
 
 
@@ -86,6 +86,18 @@ class GraphResource(Resource):
     ) -> GraphLookupOut:
         """Get Lookup. ``databurst graph lookup``."""
         return self._call(_ops.GRAPH_LOOKUP, {'project_id': project_id, 'term': term, 'data_hub': data_hub}, project=project)
+
+    def match_test(
+        self,
+        *,
+        left: Any,
+        right: Any,
+        project_id: str | Unset = UNSET,
+        data_hub: str | Unset = UNSET,
+        project: str | None = None,
+    ) -> GraphMatchTestOut:
+        """Test how records match before a graph links them. ``databurst graph match-test``."""
+        return self._call(_ops.GRAPH_MATCH_TEST, {'project_id': project_id, 'data_hub': data_hub, 'left': left, 'right': right}, project=project)
 
     def pieces(
         self,

@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from databurst_cli.model_base import RequestModel, ResponseModel
-from databurst_cli.models.shared import ChangeKind, GraphUnservedCube, GraphVersionNotBuilt, GraphVersionState
+from databurst_cli.models.shared import ChangeKind, GraphChannel, GraphUnservedCube, GraphVersionNotBuilt, GraphVersionState
 
 
 class GraphRebuildRequest(RequestModel):
@@ -30,6 +30,7 @@ class GraphVersionRead(ResponseModel):
     not_built_hidden: bool = False
     published_at: datetime
     published_by: str | None
+    published_channel: GraphChannel | None = None
     run_id: str | None
     state: GraphVersionState
     unserved: list[GraphUnservedCube] = []
