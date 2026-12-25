@@ -801,10 +801,16 @@
    "max_retries": null
   },
   "agent_model_rate_limited": {
-   "hint": "The AI model is busy; run the workflow again in a few minutes.",
+   "hint": "The AI model is busy; try again in a few minutes.",
    "action": "retry",
    "side_effects": "unknown",
    "max_retries": 5
+  },
+  "agent_model_refused": {
+   "hint": "Waiting does not cure this; the message says what to do.",
+   "action": "ask_human",
+   "side_effects": "unknown",
+   "max_retries": null
   },
   "agent_node_answers_invalid": {
    "hint": "Send one answer for each question the agent step asked, in the order it asked them.",
@@ -2072,9 +2078,9 @@
    "side_effects": "none",
    "max_retries": 3
   },
-  "graph_agent_limit_unsupported": {
-   "hint": "Set the limit to read or propose; outside agents cannot publish the business graph yet.",
-   "action": "fix_and_retry",
+  "graph_agent_limit_unconfirmed": {
+   "hint": "An organization admin confirms this in the project's access settings.",
+   "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
   },
@@ -2171,6 +2177,12 @@
   "graph_learning_tables_unknown": {
    "hint": "Ask a person to make this change to the shared items, or save it as new items of your own.",
    "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_match_test_failed": {
+   "hint": "Check that each condition fits its column, and test fewer sides or rows at a time.",
+   "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
   },
@@ -3811,6 +3823,12 @@
    "action": "retry",
    "side_effects": "none",
    "max_retries": 2
+  },
+  "question_not_open": {
+   "hint": "Open the conversation again to see the answer, then write a message to change it.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
   },
   "quota_exceeded": {
    "hint": "Wait until the hourly query limit resets, then try again.",

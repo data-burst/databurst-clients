@@ -11,7 +11,7 @@ from typing import Annotated, Any, Literal
 from pydantic import Field
 
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
-from databurst_cli.models.shared import ChangeKind, DocumentSource, ErrorCode, GraphChannel, GraphConflictChoice, GraphKnownFigureOut, GraphPieceLeftOut, GraphProposalBuild, GraphProposalConflict, GraphProposalCountMark, GraphProposalCountOut, GraphProposalItem, GraphProposalNeed, GraphProposalOut, GraphProposalOverlap, GraphProposalProblem, GraphProposalReaders, GraphProposalRef, GraphProposalReverses, GraphProposalState, GraphProposalVerb, GraphTable, ItemHeadline, LearningSource, ManyItemsHeadline, MetricHeadline, MetricNotCountedHeadline, PersonSourceKept, PlainHeadline, RecordsJoinHeadline, ReverseHeadline, TablesSourceOut, WordsHeadline, ZoneHeadline
+from databurst_cli.models.shared import ChangeKind, DocumentSource, ErrorCode, GraphChannel, GraphConflictChoice, GraphKnownFigureOut, GraphPieceLeftOut, GraphProposalBuild, GraphProposalConflict, GraphProposalCountMark, GraphProposalCountOut, GraphProposalItem, GraphProposalNeed, GraphProposalOut, GraphProposalOverlap, GraphProposalProblem, GraphProposalReaders, GraphProposalRef, GraphProposalReverses, GraphProposalState, GraphProposalVerb, GraphTable, GraphUnservedCube, GraphVersionNotBuilt, GraphVersionState, ItemHeadline, LearningSource, ManyItemsHeadline, MetricHeadline, MetricNotCountedHeadline, PersonSourceKept, PlainHeadline, RecordsJoinHeadline, ReverseHeadline, TablesSourceOut, WordsHeadline, ZoneHeadline
 
 
 class GraphProposalsOutView(OpenStrEnum):
@@ -74,6 +74,7 @@ class GraphProposalDismissedOut(ResponseModel):
     item_count: int
     items: list[GraphProposalItem]
     known_figures: list[GraphKnownFigureOut]
+    live_in: int | None
     live_version: int | None
     member_names: dict[str, str | None] | None
     needs: list[GraphProposalNeed]
@@ -175,11 +176,13 @@ class GraphProposalSavedOut(ResponseModel):
     expires_at: datetime | None
     fits: bool
     headline: Annotated[MetricHeadline | MetricNotCountedHeadline | ItemHeadline | WordsHeadline | RecordsJoinHeadline | ManyItemsHeadline | ZoneHeadline | ReverseHeadline | PlainHeadline, Field(discriminator='kind')]
+    hidden_kept: bool
     hidden_parts: bool
     id: str
     item_count: int
     items: list[GraphProposalItem]
     known_figures: list[GraphKnownFigureOut]
+    live_in: int | None
     live_version: int | None
     member_names: dict[str, str | None] | None
     needs: list[GraphProposalNeed]
@@ -231,6 +234,7 @@ class GraphProposalSummary(ResponseModel):
     headline: Annotated[MetricHeadline | MetricNotCountedHeadline | ItemHeadline | WordsHeadline | RecordsJoinHeadline | ManyItemsHeadline | ZoneHeadline | ReverseHeadline | PlainHeadline, Field(discriminator='kind')]
     id: str
     item_count: int
+    live_in: int | None
     needs: list[GraphProposalNeed]
     overlaps: list[GraphProposalOverlap]
     reason: str | None
@@ -278,3 +282,26 @@ class GraphProposalsPublish(RequestModel):
     confirmation: GraphProposalsConfirmation | None = None
     count_id: str
     proposals: list[GraphProposalRef]
+
+
+class GraphPublishedOut(ResponseModel):
+    cause: str | None
+    change_kind: ChangeKind | None
+    data_hub: str
+    deadline_at: datetime
+    ended_at: datetime | None
+    failed_items: list[str]
+    failure_code: str | None
+    hidden_parts: bool
+    live_at: datetime | None
+    not_built: list[GraphVersionNotBuilt]
+    not_built_hidden: bool = False
+    nothing_left: list[str]
+    published_at: datetime
+    published_by: str | None
+    published_channel: GraphChannel | None = None
+    run_id: str | None
+    state: GraphVersionState
+    unserved: list[GraphUnservedCube] = []
+    unserved_cubes: list[str]
+    version: int

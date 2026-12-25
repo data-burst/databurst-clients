@@ -84,6 +84,7 @@ class ProjectResource(Resource):
         *,
         project_id: str | Unset = UNSET,
         access: str | None | Unset = UNSET,
+        confirm: bool | Unset = UNSET,
         graph_agent_limit: str | None | Unset = UNSET,
         graph_default_level: str | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
@@ -91,4 +92,4 @@ class ProjectResource(Resource):
         project: str | None = None,
     ) -> Project:
         """Change a project. ``databurst project update``."""
-        return self._call(_ops.PROJECT_UPDATE, {'project_id': project_id, 'access': access, 'graph_agent_limit': graph_agent_limit, 'graph_default_level': graph_default_level, 'name': name, 'new_columns_default': new_columns_default}, project=project)
+        return self._call(_ops.PROJECT_UPDATE, {'project_id': project_id, 'access': access, 'confirm': confirm, 'graph_agent_limit': graph_agent_limit, 'graph_default_level': graph_default_level, 'name': name, 'new_columns_default': new_columns_default}, project=project)

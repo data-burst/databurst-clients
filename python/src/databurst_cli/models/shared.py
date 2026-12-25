@@ -399,7 +399,7 @@ class ErrorCode(OpenStrEnum):
     SCHEMA_STATE_STUCK_FINISHING = 'schema_state_stuck_finishing'
     SCHEMA_STATE_UNKNOWN_COMBINATION = 'schema_state_unknown_combination'
     NEW_COLUMNS_UNSUPPORTED = 'new_columns_unsupported'
-    GRAPH_AGENT_LIMIT_UNSUPPORTED = 'graph_agent_limit_unsupported'
+    GRAPH_AGENT_LIMIT_UNCONFIRMED = 'graph_agent_limit_unconfirmed'
     COLUMN_DECISION_UNAVAILABLE = 'column_decision_unavailable'
     COLUMN_DECISION_STALE = 'column_decision_stale'
     NO_SUBSCRIPTION = 'no_subscription'
@@ -805,6 +805,7 @@ class ErrorCode(OpenStrEnum):
     TURN_IN_PROGRESS = 'turn_in_progress'
     TURN_NOT_RETRYABLE = 'turn_not_retryable'
     BLOCK_NOT_OPEN = 'block_not_open'
+    QUESTION_NOT_OPEN = 'question_not_open'
     EXTERNAL_SHARING_DISABLED = 'external_sharing_disabled'
     SHARE_SCOPE_UNCONFIRMED = 'share_scope_unconfirmed'
     SHARE_LINK_COPY_UNAVAILABLE = 'share_link_copy_unavailable'
@@ -867,6 +868,7 @@ class ErrorCode(OpenStrEnum):
     GRAPH_PROPOSAL_ENDED = 'graph_proposal_ended'
     GRAPH_NO_ROLE_READS = 'graph_no_role_reads'
     GRAPH_METRIC_NOT_CALCULATED = 'graph_metric_not_calculated'
+    GRAPH_MATCH_TEST_FAILED = 'graph_match_test_failed'
     GRAPH_PERSON_FULL = 'graph_person_full'
     GRAPH_PUBLISH_NEEDS_REVIEW = 'graph_publish_needs_review'
     GRAPH_STUDY_RUN_STALE = 'graph_study_run_stale'
@@ -903,6 +905,7 @@ class ErrorCode(OpenStrEnum):
     AGENT_NODE_IN_PROGRESS = 'agent_node_in_progress'
     AGENT_NODE_ANSWERS_INVALID = 'agent_node_answers_invalid'
     AGENT_MODEL_RATE_LIMITED = 'agent_model_rate_limited'
+    AGENT_MODEL_REFUSED = 'agent_model_refused'
     ACTION_REFUSED = 'action_refused'
     AGENT_NODE_INTERRUPTED = 'agent_node_interrupted'
     AGENT_NODE_DEADLINE = 'agent_node_deadline'
@@ -2358,6 +2361,7 @@ class GraphProposalBuild(ResponseModel):
     live_at: datetime | None
     published_at: datetime
     published_by: str | None
+    published_channel: GraphChannel | None
     state: GraphVersionState
     usual_seconds: int | None
     version: int
@@ -2433,6 +2437,7 @@ class GraphProposalCountOut(ResponseModel):
     live_version: int | None
     metrics: list[GraphMetricFigures]
     not_built: list[GraphVersionNotBuilt]
+    nothing_left: list[str]
     preview: GraphPreviewFigures | None
     proposals: list[GraphProposalRef]
     reach: GraphCountReach | None
@@ -2636,6 +2641,7 @@ class GraphProposalOut(ResponseModel):
     item_count: int
     items: list[GraphProposalItem]
     known_figures: list[GraphKnownFigureOut]
+    live_in: int | None
     live_version: int | None
     member_names: dict[str, str | None] | None
     needs: list[GraphProposalNeed]
@@ -2674,6 +2680,7 @@ class GraphVersionOut(ResponseModel):
     not_built_hidden: bool = False
     published_at: datetime
     published_by: str | None
+    published_channel: GraphChannel | None = None
     run_id: str | None
     state: GraphVersionState
     unserved: list[GraphUnservedCube] = []

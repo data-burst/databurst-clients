@@ -339,6 +339,64 @@ GRAPH_LOOKUP = Operation(
     ),
 )
 
+GRAPH_MATCH_TEST = Operation(
+    operation_id='graph_match_test',
+    noun='graph',
+    verb='match-test',
+    method='post',
+    path='/api/semantic/projects/{project_id}/graph/match-test',
+    summary='Test how records match before a graph links them',
+    description="Count how the records of one table meet those of up to ten others, as a graph would link them.\n\nUse it before you propose a match rule or a relationship, in place of a query of your own. Each rule says how it\ncompares: normalize for the same thing in two sources by a value both hold; reads_key for a match rule whose column\nholds another mapping's key; refers_to_key for an id that points at another record, with the id on the left.\n\nOnly direct matches count, without a mapping's limits and values left out. With one table on both sides a record\nmeets itself: read shared for its duplicates. After timed_out never send the same test again, as it may still be\nrunning: send a smaller one, with a where or fewer sides. It reads as you and stores nothing.",
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.3',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='data_hub',
+            location='query',
+            kind='string',
+            required=False,
+            description="The data hub's id; required when the project has several.",
+            nullable=True,
+        ),
+    ),
+    body=Body(
+        schema='GraphMatchTestRequest',
+        fields=(
+            Param(
+                name='left',
+                location='body',
+                kind='json',
+                required=True,
+                description='The table whose records are matched with every right side.',
+            ),
+            Param(
+                name='right',
+                location='body',
+                kind='json',
+                required=True,
+                description='The tables the left one is matched with.',
+            ),
+        ),
+    ),
+    response=Response(
+        kind='json',
+        model='graph:GraphMatchTestOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph match-test <project_id> --file test.json',
+    ),
+)
+
 GRAPH_PIECES = Operation(
     operation_id='graph_pieces',
     noun='graph',
@@ -789,7 +847,7 @@ GRAPH_STUDY_PAUSE = Operation(
     method='post',
     path='/api/semantic/projects/{project_id}/graph/study/pause',
     summary='Post Study Pause',
-    description="Pause the project's business graph study, as an org admin.\n\nNo study starts in the project, by a member or in the background, until an org admin resumes it; a study running\nnow is stopped.",
+    description="Pause the project's business graph study, as an org admin.\n\nNobody can start a study in the project until an org admin resumes it; a study running now is stopped.",
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -893,7 +951,7 @@ GRAPH_STUDY_RUN_AGAIN = Operation(
     method='post',
     path='/api/semantic/projects/{project_id}/graph/study-runs/{run_id}/again',
     summary='Post Study Run Again',
-    description="Make the run's tables that are still parked or given up unstudied again, as a project publisher.\n\nThe next study, yours or the background one, studies them. Any other table, and a table of the run that is not\nparked or given up now, is left alone.",
+    description="Make the run's tables that are still parked or given up unstudied again, as a project publisher.\n\nThe next study someone starts studies them. Any other table, and a table of the run that is not parked or given up\nnow, is left alone.",
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -1206,6 +1264,7 @@ OPERATIONS = (
     GRAPH_ITEM_HISTORY,
     GRAPH_ITEMS,
     GRAPH_LOOKUP,
+    GRAPH_MATCH_TEST,
     GRAPH_PIECES,
     GRAPH_PREVIEW,
     GRAPH_PULL,

@@ -302,11 +302,18 @@ PROJECT_UPDATE = Operation(
                 nullable=True,
             ),
             Param(
+                name='confirm',
+                location='body',
+                kind='boolean',
+                required=False,
+                description='Raising `graph_agent_limit` to `publish` needs true: the admin agreed that an agent a member always allows can publish without asking them. No other change reads it.',
+            ),
+            Param(
                 name='graph_agent_limit',
                 location='body',
                 kind='string',
                 required=False,
-                description="The highest business graph level an outside agent (Claude, ChatGPT) may use in this project, whatever its user's own level: `read` or `propose`. `publish` is not available yet and is refused.",
+                description="The highest business graph level an outside agent (Claude, ChatGPT) may use in this project, whatever its user's own level. At `publish` it may publish its own user's proposals, when nothing in them needs a person. Only an organization admin raises it to `publish`, in the web app, with `confirm`.",
                 choices=(
                     'read',
                     'propose',

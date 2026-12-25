@@ -355,7 +355,7 @@ GRAPH_PROPOSAL_PUBLISH = Operation(
     method='post',
     path='/api/semantic/projects/{project_id}/graph/proposals/publish',
     summary='Publish business graph proposals',
-    description='Publish exactly the proposals a done count counted, as one new version of the business graph.\n\nName every proposal the count lists, with its digest. A breaking count needs `confirmation`, echoing its change\nkind, largest group and live version. Safe to repeat: the version that has them is answered while it builds or is\nlive. The proposals end when it goes live; a failed or cancelled version leaves them as they were.',
+    description='Publish exactly the proposals a done count counted, as one new version of the business graph.\n\nName every proposal the count lists, with its digest. A breaking count needs `confirmation`, echoing its change\nkind, largest group and live version. Safe to repeat: the version that has them is answered while it builds or is\nlive. The proposals end when it goes live; a failed or cancelled version leaves them as they were. `nothing_left`\nnames those that change nothing; when that is all of them, nothing is published.',
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -406,7 +406,7 @@ GRAPH_PROPOSAL_PUBLISH = Operation(
     ),
     response=Response(
         kind='json',
-        model='shared:GraphVersionOut',
+        model='graph_proposal:GraphPublishedOut',
         shape='object',
     ),
     examples=(

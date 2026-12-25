@@ -20,7 +20,8 @@ REGISTRY: dict[str, ErrorInfo] = {
     'activation_unavailable': ErrorInfo('Retry the activation; contact support if it keeps failing.', 'retry', 'unknown', 3),
     'active_org_not_stored': ErrorInfo('Contact support; your organization choice could not be saved.', 'ask_human', 'none', None),
     'actor_required': ErrorInfo('Name an acting user who belongs to an organization.', 'fix_and_retry', 'none', None),
-    'agent_model_rate_limited': ErrorInfo('The AI model is busy; run the workflow again in a few minutes.', 'retry', 'unknown', 5),
+    'agent_model_rate_limited': ErrorInfo('The AI model is busy; try again in a few minutes.', 'retry', 'unknown', 5),
+    'agent_model_refused': ErrorInfo('Waiting does not cure this; the message says what to do.', 'ask_human', 'unknown', None),
     'agent_node_answers_invalid': ErrorInfo('Send one answer for each question the agent step asked, in the order it asked them.', 'fix_and_retry', 'none', None),
     'agent_node_deadline': ErrorInfo("The AI step ran out of time; run it again, give it a smaller task, or raise the step's deadline.", 'fix_and_retry', 'unknown', None),
     'agent_node_in_progress': ErrorInfo('Wait for the running agent step to finish.', 'do_first', 'none', None),
@@ -232,7 +233,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'github_app_not_configured': ErrorInfo('Connect with a deploy key or a token; this server has no GitHub App.', 'fix_and_retry', 'none', None),
     'github_app_permission_refused': ErrorInfo("Grant the server's GitHub App the permissions the server lists, then retry.", 'do_first', 'none', None),
     'github_unavailable': ErrorInfo('Retry in a moment; GitHub did not answer.', 'retry', 'none', 3),
-    'graph_agent_limit_unsupported': ErrorInfo('Set the limit to read or propose; outside agents cannot publish the business graph yet.', 'fix_and_retry', 'none', None),
+    'graph_agent_limit_unconfirmed': ErrorInfo("An organization admin confirms this in the project's access settings.", 'ask_human', 'none', None),
     'graph_build_failed': ErrorInfo("Read the version's failure, fix the graph, then publish again.", 'fix_and_retry', 'none', None),
     'graph_build_timed_out': ErrorInfo('Publish again; if it keeps timing out, ask support.', 'ask_human', 'none', None),
     'graph_change_not_checkable': ErrorInfo('Only a person can make this change; an agent leaves the mappings, stable names and refresh as they are.', 'fix_and_retry', 'none', None),
@@ -249,6 +250,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'graph_item_in_use': ErrorInfo('Keep the item, or have what still uses it removed first.', 'ask_human', 'none', None),
     'graph_learning_known': ErrorInfo('Nothing more to do: read the item or the proposal the answer names.', 'ask_human', 'none', None),
     'graph_learning_tables_unknown': ErrorInfo('Ask a person to make this change to the shared items, or save it as new items of your own.', 'ask_human', 'none', None),
+    'graph_match_test_failed': ErrorInfo('Check that each condition fits its column, and test fewer sides or rows at a time.', 'fix_and_retry', 'none', None),
     'graph_metric_not_calculated': ErrorInfo("Change each listed metric as its count's not_built says, then count again.", 'fix_and_retry', 'none', None),
     'graph_no_role_reads': ErrorInfo('Ask an admin to choose a default access role, or let a role read the listed tables, then publish again.', 'ask_human', 'none', None),
     'graph_person_full': ErrorInfo('Leave out some of the listed sources, then count the rest.', 'fix_and_retry', 'none', None),
@@ -522,6 +524,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'query_rejected': ErrorInfo('Fix the query as detail says.', 'fix_and_retry', 'none', None),
     'query_timeout': ErrorInfo('Narrow the query or add filters so it finishes in time.', 'fix_and_retry', 'none', None),
     'question_failed': ErrorInfo('Ask again, or write the query in the SQL editor.', 'retry', 'none', 2),
+    'question_not_open': ErrorInfo('Open the conversation again to see the answer, then write a message to change it.', 'fix_and_retry', 'none', None),
     'quota_exceeded': ErrorInfo('Wait until the hourly query limit resets, then try again.', 'do_first', 'none', None),
     'quota_reached': ErrorInfo('Delete one to make room, or ask whoever lift_by names to raise the limit in quota.', 'ask_human', 'none', None),
     'read_mode_required': ErrorInfo('Send read_mode as one of the modes the error lists.', 'fix_and_retry', 'none', None),
@@ -836,6 +839,10 @@ class ActorRequiredError(DataburstApiError):
 
 class AgentModelRateLimitedError(DataburstApiError):
     code = 'agent_model_rate_limited'
+
+
+class AgentModelRefusedError(DataburstApiError):
+    code = 'agent_model_refused'
 
 
 class AgentNodeAnswersInvalidError(DataburstApiError):
@@ -1682,8 +1689,8 @@ class GithubUnavailableError(DataburstApiError):
     code = 'github_unavailable'
 
 
-class GraphAgentLimitUnsupportedError(DataburstApiError):
-    code = 'graph_agent_limit_unsupported'
+class GraphAgentLimitUnconfirmedError(DataburstApiError):
+    code = 'graph_agent_limit_unconfirmed'
 
 
 class GraphBuildFailedError(DataburstApiError):
@@ -1748,6 +1755,10 @@ class GraphLearningKnownError(DataburstApiError):
 
 class GraphLearningTablesUnknownError(DataburstApiError):
     code = 'graph_learning_tables_unknown'
+
+
+class GraphMatchTestFailedError(DataburstApiError):
+    code = 'graph_match_test_failed'
 
 
 class GraphMetricNotCalculatedError(DataburstApiError):
@@ -2842,6 +2853,10 @@ class QuestionFailedError(DataburstApiError):
     code = 'question_failed'
 
 
+class QuestionNotOpenError(DataburstApiError):
+    code = 'question_not_open'
+
+
 class QuotaExceededError(DataburstApiError):
     code = 'quota_exceeded'
 
@@ -3870,6 +3885,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'active_org_not_stored': ActiveOrgNotStoredError,
     'actor_required': ActorRequiredError,
     'agent_model_rate_limited': AgentModelRateLimitedError,
+    'agent_model_refused': AgentModelRefusedError,
     'agent_node_answers_invalid': AgentNodeAnswersInvalidError,
     'agent_node_deadline': AgentNodeDeadlineError,
     'agent_node_in_progress': AgentNodeInProgressError,
@@ -4081,7 +4097,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'github_app_not_configured': GithubAppNotConfiguredError,
     'github_app_permission_refused': GithubAppPermissionRefusedError,
     'github_unavailable': GithubUnavailableError,
-    'graph_agent_limit_unsupported': GraphAgentLimitUnsupportedError,
+    'graph_agent_limit_unconfirmed': GraphAgentLimitUnconfirmedError,
     'graph_build_failed': GraphBuildFailedError,
     'graph_build_timed_out': GraphBuildTimedOutError,
     'graph_change_not_checkable': GraphChangeNotCheckableError,
@@ -4098,6 +4114,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'graph_item_in_use': GraphItemInUseError,
     'graph_learning_known': GraphLearningKnownError,
     'graph_learning_tables_unknown': GraphLearningTablesUnknownError,
+    'graph_match_test_failed': GraphMatchTestFailedError,
     'graph_metric_not_calculated': GraphMetricNotCalculatedError,
     'graph_no_role_reads': GraphNoRoleReadsError,
     'graph_person_full': GraphPersonFullError,
@@ -4371,6 +4388,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'query_rejected': QueryRejectedError,
     'query_timeout': QueryTimeoutError,
     'question_failed': QuestionFailedError,
+    'question_not_open': QuestionNotOpenError,
     'quota_exceeded': QuotaExceededError,
     'quota_reached': QuotaReachedError,
     'read_mode_required': ReadModeRequiredError,

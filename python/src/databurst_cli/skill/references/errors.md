@@ -92,7 +92,8 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `activation_unavailable` | 6 | retry | unknown | 3 | Retry the activation; contact support if it keeps failing. |
 | `active_org_not_stored` | 1 | ask_human | none |  | Contact support; your organization choice could not be saved. |
 | `actor_required` | 1 | fix_and_retry | none |  | Name an acting user who belongs to an organization. |
-| `agent_model_rate_limited` | 6 | retry | unknown | 5 | The AI model is busy; run the workflow again in a few minutes. |
+| `agent_model_rate_limited` | 6 | retry | unknown | 5 | The AI model is busy; try again in a few minutes. |
+| `agent_model_refused` | 1 | ask_human | unknown |  | Waiting does not cure this; the message says what to do. |
 | `agent_node_answers_invalid` | 1 | fix_and_retry | none |  | Send one answer for each question the agent step asked, in the order it asked them. |
 | `agent_node_deadline` | 1 | fix_and_retry | unknown |  | The AI step ran out of time; run it again, give it a smaller task, or raise the step's deadline. |
 | `agent_node_in_progress` | 1 | do_first | none |  | Wait for the running agent step to finish. |
@@ -304,7 +305,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `github_app_not_configured` | 1 | fix_and_retry | none |  | Connect with a deploy key or a token; this server has no GitHub App. |
 | `github_app_permission_refused` | 1 | do_first | none |  | Grant the server's GitHub App the permissions the server lists, then retry. |
 | `github_unavailable` | 6 | retry | none | 3 | Retry in a moment; GitHub did not answer. |
-| `graph_agent_limit_unsupported` | 1 | fix_and_retry | none |  | Set the limit to read or propose; outside agents cannot publish the business graph yet. |
+| `graph_agent_limit_unconfirmed` | 1 | ask_human | none |  | An organization admin confirms this in the project's access settings. |
 | `graph_build_failed` | 1 | fix_and_retry | none |  | Read the version's failure, fix the graph, then publish again. |
 | `graph_build_timed_out` | 1 | ask_human | none |  | Publish again; if it keeps timing out, ask support. |
 | `graph_change_not_checkable` | 1 | fix_and_retry | none |  | Only a person can make this change; an agent leaves the mappings, stable names and refresh as they are. |
@@ -321,6 +322,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_item_in_use` | 1 | ask_human | none |  | Keep the item, or have what still uses it removed first. |
 | `graph_learning_known` | 1 | ask_human | none |  | Nothing more to do: read the item or the proposal the answer names. |
 | `graph_learning_tables_unknown` | 1 | ask_human | none |  | Ask a person to make this change to the shared items, or save it as new items of your own. |
+| `graph_match_test_failed` | 1 | fix_and_retry | none |  | Check that each condition fits its column, and test fewer sides or rows at a time. |
 | `graph_metric_not_calculated` | 1 | fix_and_retry | none |  | Change each listed metric as its count's not_built says, then count again. |
 | `graph_no_role_reads` | 1 | ask_human | none |  | Ask an admin to choose a default access role, or let a role read the listed tables, then publish again. |
 | `graph_person_full` | 1 | fix_and_retry | none |  | Leave out some of the listed sources, then count the rest. |
@@ -594,6 +596,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `query_rejected` | 1 | fix_and_retry | none |  | Fix the query as detail says. |
 | `query_timeout` | 1 | fix_and_retry | none |  | Narrow the query or add filters so it finishes in time. |
 | `question_failed` | 6 | retry | none | 2 | Ask again, or write the query in the SQL editor. |
+| `question_not_open` | 1 | fix_and_retry | none |  | Open the conversation again to see the answer, then write a message to change it. |
 | `quota_exceeded` | 1 | do_first | none |  | Wait until the hourly query limit resets, then try again. |
 | `quota_reached` | 1 | ask_human | none |  | Delete one to make room, or ask whoever lift_by names to raise the limit in quota. |
 | `read_mode_required` | 1 | fix_and_retry | none |  | Send read_mode as one of the modes the error lists. |

@@ -205,6 +205,7 @@ class ProjectCreate(RequestModel):
 
 class ProjectUpdate(RequestModel):
     access: ProjectUpdateAccess | None = None
+    confirm: bool = False
     graph_agent_limit: ProjectUpdateGraphAgentLimit | None = None
     graph_default_level: ProjectUpdateGraphDefaultLevel | None = None
     name: str | None = None

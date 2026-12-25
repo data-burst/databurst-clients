@@ -104,6 +104,16 @@ class GraphOverTime(OpenStrEnum):
     STOCK = 'stock'
 
 
+class GraphReadsKey(OpenStrEnum):
+    TEXT = 'text'
+    INTEGER = 'integer'
+
+
+class GraphRefersToKey(OpenStrEnum):
+    TEXT = 'text'
+    INTEGER = 'integer'
+
+
 class GraphRefresh(OpenStrEnum):
     MANUAL = 'manual'
     EVERY_15M = 'every_15m'
@@ -767,6 +777,7 @@ class GraphHistoryVersion(ResponseModel):
     not_built: list[GraphVersionNotBuilt]
     published_at: datetime
     published_by: str | None
+    published_channel: GraphChannel | None
     state: GraphVersionState
     version: int
 
@@ -975,6 +986,66 @@ class GraphLookupOut(ResponseModel):
     vocabulary: list[GraphVocabularyEntry] | None
     vocabulary_total: int | None
     vocabulary_truncated: bool
+
+
+class GraphMatchTestRuleOut(ResponseModel):
+    attribute: str
+    blank: int
+    capped: int
+    column: str
+    matched: int
+    path: str | None
+    shared: int
+    unmatched: int
+
+
+class GraphMatchTestRightOut(ResponseModel):
+    blank: int
+    capped: int
+    left_matched: int
+    matched: int
+    records: int
+    rules: list[GraphMatchTestRuleOut]
+    side: int
+    table: str
+    unmatched: int
+
+
+class GraphMatchTestSideOut(ResponseModel):
+    blank: int
+    capped: int
+    matched: int
+    records: int
+    rules: list[GraphMatchTestRuleOut]
+    unmatched: int
+
+
+class GraphMatchTestOut(ResponseModel):
+    left: GraphMatchTestSideOut | None
+    right: list[GraphMatchTestRightOut]
+    sides_not_seen: int
+    timed_out: bool
+
+
+class GraphMatchTestRule(RequestModel):
+    attribute: str
+    column: str
+    normalize: GraphNormalization | None = None
+    path: str | None = None
+    reads_key: GraphReadsKey | None = None
+    refers_to_key: GraphRefersToKey | None = None
+
+
+class GraphMatchTestSide(RequestModel):
+    key: list[str] | None = None
+    rules: list[GraphMatchTestRule]
+    table: str
+    where: list[MeasureFilter] | None = None
+
+
+class GraphMatchTestRequest(RequestModel):
+    left: GraphMatchTestSide
+    right: list[GraphMatchTestSide]
 
 
 class GraphPiece(ResponseModel):

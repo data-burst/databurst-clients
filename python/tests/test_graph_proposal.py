@@ -41,6 +41,7 @@ VERSION = {
     "hidden_parts": False,
     "live_at": None,
     "not_built": [],
+    "nothing_left": [],
     "published_at": "2026-12-22T14:20:00Z",
     "published_by": "u-mina",
     "run_id": None,

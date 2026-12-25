@@ -11,8 +11,8 @@ from databurst_cli.operations import graph_proposal as _ops
 from databurst_cli.resource import Resource, UNSET, Unset, Waited
 
 if TYPE_CHECKING:
-    from databurst_cli.models.graph_proposal import GraphProposalDismissedOut, GraphProposalSavedOut, GraphProposalSplitOut, GraphProposalsOut
-    from databurst_cli.models.shared import GraphProposalCountOut, GraphProposalOut, GraphVersionOut
+    from databurst_cli.models.graph_proposal import GraphProposalDismissedOut, GraphProposalSavedOut, GraphProposalSplitOut, GraphProposalsOut, GraphPublishedOut
+    from databurst_cli.models.shared import GraphProposalCountOut, GraphProposalOut
 
 
 class GraphProposalResource(Resource):
@@ -144,7 +144,7 @@ class GraphProposalResource(Resource):
         project: str | None = None,
         wait: Literal[False] = False,
         timeout: None = None,
-    ) -> GraphVersionOut: ...
+    ) -> GraphPublishedOut: ...
 
 
     @overload
@@ -159,7 +159,7 @@ class GraphProposalResource(Resource):
         project: str | None = None,
         wait: Literal[True],
         timeout: float | None = None,
-    ) -> Waited[GraphVersionOut]: ...
+    ) -> Waited[GraphPublishedOut]: ...
 
     def publish(
         self,
@@ -172,7 +172,7 @@ class GraphProposalResource(Resource):
         project: str | None = None,
         wait: bool = False,
         timeout: float | None = None,
-    ) -> GraphVersionOut | Waited[GraphVersionOut]:
+    ) -> GraphPublishedOut | Waited[GraphPublishedOut]:
         """Publish business graph proposals. ``databurst graph-proposal publish``."""
         return self._call(_ops.GRAPH_PROPOSAL_PUBLISH, {'project_id': project_id, 'data_hub': data_hub, 'confirmation': confirmation, 'count_id': count_id, 'proposals': proposals}, project=project, wait=wait, timeout=timeout)
 

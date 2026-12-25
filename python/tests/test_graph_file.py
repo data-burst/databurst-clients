@@ -321,6 +321,7 @@ VERSION = {
     "hidden_parts": False,
     "live_at": None,
     "not_built": [],
+    "nothing_left": [],
     "published_at": "2026-11-30T11:00:00Z",
     "published_by": "sub-publisher",
     "run_id": None,
