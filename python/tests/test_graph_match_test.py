@@ -18,7 +18,7 @@ RIGHT = {"table": "book_accounts", "key": ["id"], "rules": [{**RULE, "column": "
 
 @pytest.fixture
 def client(server) -> Databurst:
-    server.client_config["api_version"] = "1.1"
+    server.client_config["api_version"] = "1.3"
     return Databurst(SERVER, StaticToken(TOKEN), project=PROJECT, http=server.client())
 
 
