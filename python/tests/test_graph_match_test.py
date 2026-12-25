@@ -41,4 +41,4 @@ def test_a_test_that_ran_out_of_time_holds_no_figure(client, server):
 
     told = client.graph.match_test(left=LEFT, right=[RIGHT])
 
-    assert told.timed_out and told.left is None and told.right == []
+    assert (told.timed_out, told.left, told.right) == (True, None, [])

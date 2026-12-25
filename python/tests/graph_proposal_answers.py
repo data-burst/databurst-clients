@@ -11,5 +11,6 @@ ANSWERS: dict[str, Any] = json.loads(Path(__file__).with_suffix(".json").read_te
 SAVED = {
     **ANSWERS["proposal"],
     "can": ["count", "edit", "withdraw"],
+    "hidden_kept": False,
     "dropped": [{"item": "revenue", "path": "binding.filters", "entries": [{"column": "status"}]}],
 }
