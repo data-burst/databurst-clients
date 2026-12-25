@@ -20,6 +20,27 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.18.0 (2026-12-25)
+
+### Chores
+
+- **contract**: Sync the contract from databay 4f596e6ab155
+  ([`3dff548`](https://github.com/data-burst/databurst-clients/commit/3dff5480caee23ac41cf4229729cb0ba2c5524c4))
+
+### Features
+
+- **cli**: Test how records match before the business graph links them
+  ([`c7af357`](https://github.com/data-burst/databurst-clients/commit/c7af357c4c4a6c849e623d9f939e7c282a32553d))
+
+### Testing
+
+- **cli**: A publish's example answer, and the version the match test needs
+  ([`ca75a26`](https://github.com/data-burst/databurst-clients/commit/ca75a26cd0533ad02f5b4fe4c391b99bb8dbdb93))
+
+- **cli**: The example answers hold what the server answers now
+  ([`f2e6c65`](https://github.com/data-burst/databurst-clients/commit/f2e6c6561c649a32c978a04a1cf3d50bf899ca01))
+
+
 ## v0.17.0 (2026-12-23)
 
 ### Chores
