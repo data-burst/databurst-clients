@@ -358,7 +358,7 @@ class GraphBuilder:
     def get_node(self, id: str) -> Node:
         """The node held under ``id``, as its generated class: set its fields to change it."""
         if id not in self._nodes:
-            raise DataburstUsageError(f"the graph holds no node {id!r}; pull again if another writer added it")
+            raise self._not_here(id)
         return self._nodes[id]
 
     def get_entity(self, id: str) -> Entity:
@@ -369,8 +369,23 @@ class GraphBuilder:
 
     def get_statement(self, id: str) -> GraphStatement:
         if id not in self._edges:
-            raise DataburstUsageError(f"the graph holds no statement {id!r}; pull again if another writer added it")
+            raise self._not_here(id, is_statement=True)
         return self._edges[id]
+
+    def _not_here(self, id: str, *, is_statement: bool = False) -> DataburstUsageError:
+        where = "" if self.project is None else f", project={self.project!r}"
+        told = (
+            f"this copy of the graph has no item {id!r}. If an open proposal of your study adds it, open that one: "
+            f'GraphBuilder.propose(client, proposal="gp_..."{where}). client.graph.study_progress({where[2:]}) '
+            "names each part's proposals and what each holds. "
+        )
+        if not is_statement:
+            told += (
+                "To add only a table to an entity that another part's proposal adds, save an edit: "
+                f'client.graph_proposal.save(content=[{{"id": "{id}", "add": {{"binding.mappings": [...]}}}}], '
+                "live_version=..., study_part=..., title=..., sources=...). "
+            )
+        return DataburstUsageError(told + "If nothing adds it yet, add it as new.")
 
     def remove(self, id: str) -> None:
         """
@@ -793,9 +808,14 @@ class GraphBuilder:
     def _put_node(self, node: Node) -> None:
         self.writable()
         if node.id in self._nodes:
-            raise DataburstUsageError(
-                f"the graph already holds node {node.id!r}: change it through get_node (get_entity for an entity)"
-            )
+            held = self._nodes[node.id]
+            told = f"this copy of the graph already has {node.id!r}"
+            if held.kind != "entity":
+                raise DataburstUsageError(f'{told}. Change it: graph.get_node("{node.id}")')
+            if held.binding is None or not held.binding.mappings:
+                told += ", with no table yet"
+            add = f'graph.get_entity("{node.id}").mapping(id, table=..., key=[...])'
+            raise DataburstUsageError(f"{told}. Add to it: {add}")
         self._nodes[node.id] = node
 
     def _node(
