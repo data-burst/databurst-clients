@@ -161,7 +161,8 @@ def test_a_terminal_reads_a_refused_settle_in_short():
     stderr = io.StringIO()
     stderr.isatty = lambda: True  # type: ignore[method-assign]
 
-    Console(output="table", stderr=stderr).error({"code": MISSING["code"], "message": "Fill it in.", "details": MISSING})
+    body = {"code": MISSING["code"], "message": "Fill it in.", "details": MISSING}
+    Console(output="table", stderr=stderr).error(body)
 
     assert stderr.getvalue().splitlines()[1:] == [
         "  overlaps.0.with: no source of this study",

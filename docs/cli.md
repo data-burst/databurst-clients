@@ -106,6 +106,8 @@ with Databurst.from_profile() as client:
 - `study_part` ties the proposal to a part of your own open study, as `"<study id>/<part id>"`. Left out, a proposal of a
   part stays with it. The study's own calls are `client.graph.study_start`, `study_progress`, `study_test`,
   `study_settle` and `study_end`; see [Study your data](graph.md#study-your-data).
+- `remove(id)` takes out an item that the program added, or that the proposal it was opened on adds. It is refused while
+  other items use it, naming them, and for an item of the live graph.
 - After `save()` the builder is spent: open it again with the proposal's id to change more.
 - `client.graph_proposal` has every other step: `count`, `send_together`, `withdraw`, `dismiss`, `split`,
   `publish`, `undo`, and `save` and `replace` with edits by field in place of a builder. `publish` takes exactly the

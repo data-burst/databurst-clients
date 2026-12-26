@@ -47,7 +47,7 @@ BRIEF_OPERATIONS = frozenset(
 )
 _BRIEF_FIELDS = (
     "id", "state", "title", "digest", "headline", "live_version", "reason", "reverses", "can", "dropped", "problems",
-    "study_part",
+    "study_part", "same_column",
     "also_left_out", "also_hidden", "hidden_parts",
 )  # fmt: skip
 
@@ -344,6 +344,10 @@ def _saved_lines(saved: dict[str, Any]) -> list[str]:
     if saved["conflicts"]:
         lines.append("changed by somebody else since:")
         lines += [f"  {line}" for each in saved["conflicts"] for line in conflict_lines(each)]
+    lines += [
+        f"{', '.join(each['items'])} read one column: {each['column']} of {each['table']}; is each one right?"
+        for each in saved.get("same_column") or []
+    ]
     lines += [f"no longer fits: {each['item'] or ''} {each['reason']}" for each in saved["problems"]]
     lines += [f"needs {need['id']} ({need['state']}): {need['title']}" for need in saved["needs"]]
     return [*lines, f"link: {saved['link']}"]

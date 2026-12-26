@@ -34,6 +34,7 @@ A builder is for one thread. ``state()`` keeps what it holds as JSON, and ``rest
 from __future__ import annotations
 
 import dataclasses
+import re
 from typing import TYPE_CHECKING, Any, Protocol, get_args
 
 from pydantic import BaseModel, ValidationError
@@ -48,7 +49,7 @@ from databurst_cli.errors import (
     api_error,
 )
 from databurst_cli.graph_document import document_problems
-from databurst_cli.graph_proposals import replacement, sourced
+from databurst_cli.graph_proposals import replacement, sourced, without
 from databurst_cli.models.graph import (
     CandidatesPreview,
     GraphAttributeBinding,
@@ -370,6 +371,39 @@ class GraphBuilder:
         if id not in self._edges:
             raise DataburstUsageError(f"the graph holds no statement {id!r}; pull again if another writer added it")
         return self._edges[id]
+
+    def remove(self, id: str) -> None:
+        """
+        Take an item out that this program added, or that the proposal the builder was opened on adds.
+
+        It is refused while another item held here uses it; take that one out first.
+        """
+        self.writable()
+        item = self._nodes.get(id) or self._edges.get(id)
+        if item is None:
+            raise DataburstUsageError(f"the graph holds no item {id!r}")
+        if not self._adds(id):
+            raise DataburstUsageError(
+                f"{id!r} is in the live graph, and remove() takes out only what this draft adds. To propose that it "
+                f'goes, save a proposal whose content holds {{"id": "{id}", "delete": true}}'
+            )
+        if users := self._users(item):
+            raise DataburstUsageError(f"{id!r} is used by {', '.join(users)}: change or remove those first")
+        self._nodes.pop(id, None)
+        self._edges.pop(id, None)
+        self._previewed.pop(id, None)
+
+    def _adds(self, id: str) -> bool:
+        return id not in self._read
+
+    def _users(self, item: Node | GraphStatement) -> list[str]:
+        """The other items that name ``item``, or a mapping of it."""
+        held = _dump(item)
+        mappings = ((held.get("binding") or {}).get("mappings") or []) if held.get("kind") == "entity" else []
+        names = {item.id, *(each["id"] for each in mappings)}
+        events = {node.id for node in self._nodes.values() if node.kind == "event"}
+        others = [each for each in [*self._nodes.values(), *self._edges.values()] if each.id != item.id]
+        return [each.id for each in others if names & _named(_dump(each), events)]
 
     def entity(
         self,
@@ -872,6 +906,10 @@ class ProposalBuilder(GraphBuilder):
         result = client.graph._session.call(_RAW_FILE, values)  # noqa: SLF001 — the file's JSON, before it parses
         return cls(client, file=result.raw, project=result.project, opened=opened)
 
+    def _adds(self, id: str) -> bool:
+        items = self._opened["items"] if self._opened is not None else []
+        return super()._adds(id) or any(each["item"] == id and each["change"] == "added" for each in items)
+
     def document(self) -> dict[str, Any]:  # type: ignore[override]
         """The whole graph as a save sends it: the items as they were read, with the program's changes."""
         return {
@@ -911,9 +949,8 @@ class ProposalBuilder(GraphBuilder):
                 raise DataburstUsageError("a new proposal needs a title and sources: say what changes, and who said so")
             saved = proposals.save(file=file, **given, **where)
         else:
-            saved = proposals.replace(
-                proposal_id=self._opened["id"], file=file, **replacement(self._opened, given), **where
-            )
+            stays = without(self._opened, {*self._read} - {*self._nodes, *self._edges})
+            saved = proposals.replace(proposal_id=stays["id"], file=file, **replacement(stays, given), **where)
         self._saved = True
         self.proposal = saved.id
         return saved
@@ -954,6 +991,36 @@ def _parsed(document: dict[str, Any], problems: list[str], op: Operation, what: 
 
 def _dump(item: BaseModel) -> dict[str, Any]:
     return item.model_dump(mode="json", by_alias=True, exclude_unset=True)
+
+
+#: The binding keys that name another node or a mapping.
+_REFERENCES = frozenset({"of", "mapping", "refers_to", "via", "references", "event", "attribute"})
+
+
+def _named(item: dict[str, Any], events: set[str]) -> set[str]:
+    """What an item names: a statement its two ends, a node what its binding points at and what its formula reads."""
+    if "subject" in item:
+        return {item["subject"], item["object"]}
+    binding = item.get("binding") or {}
+    if item["kind"] == "entity":
+        # A match rule's ``attribute`` is a name of its own, and no item.
+        rules = [rule for mapping in binding.get("mappings") or [] for rule in mapping.get("match") or []]
+        return {rule["references"] for rule in rules if rule.get("references")}
+    named = _referred(binding)
+    if item["kind"] == "metric" and (binding.get("of") not in events or binding.get("type") == "number"):
+        # Text in quotes is a value.
+        named |= set(re.findall(r"[a-z_]\w*", re.sub(r"'[^']*'", " ", binding.get("sql") or "")))
+        named |= {each["column"] for each in binding.get("filters") or []}
+    return named
+
+
+def _referred(value: Any) -> set[str]:  # noqa: ANN401 — any JSON value
+    if isinstance(value, list):
+        return set().union(*(_referred(each) for each in value))
+    if not isinstance(value, dict):
+        return set()
+    here = {each for key, each in value.items() if key in _REFERENCES and isinstance(each, str)}
+    return here.union(*(_referred(each) for each in value.values()))
 
 
 def _rule(node: BaseModel) -> dict[str, Any]:

@@ -53,6 +53,7 @@ def _study_lines(study: dict[str, Any]) -> list[str]:
     for part in parts:
         left = f": {', '.join(part['to_settle'])}" if part["to_settle"] else ""
         lines.append(f"  {part['id']}  {part['name']}  {_STATES.get(part['state'], part['state'])}{left}")
+        lines += [f"    {p['id']} ({p['state']}): {p.get('holds', p['title'])}" for p in part["proposals"]]
     lines.append(f"Continue in your chat: {study['link']}")
     lines.append(f"Or ask your coding agent to continue the study; it runs `{CLI_COMMAND} graph study --output json`.")
     return lines

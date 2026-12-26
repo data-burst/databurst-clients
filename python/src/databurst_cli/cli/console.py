@@ -133,6 +133,18 @@ def _listed(details: dict[str, Any]) -> list[str]:
             lines.append(f"{where}: {each['reason']}{fix}" if where else f"{each['reason']}{fix}")
     for each in details.get("conflicts") or []:
         lines += conflict_lines(each)
+    return lines + _settle_lines(details)
+
+
+def _settle_lines(details: dict[str, Any]) -> list[str]:
+    """What a refused settle of a study's part asks for; its next call is too long for a terminal."""
+    lines = [f"{each['argument']}: {each['reason']}" for each in details.get("wrong") or []]
+    lines += [f"test first: {each['value']['table']}" for each in details.get("tests") or []]
+    for each in details.get("open") or []:
+        where = ".".join(str(step) for step in each["at"]) or "the answer"
+        lines.append(f"fill in {where}: {', '.join(each['fill'])} ({each['why']})")
+    if details.get("answer"):
+        lines.append("the next call is in `answer` of the JSON error, which captured output prints")
     return lines
 
 

@@ -315,11 +315,19 @@ With JSON output the command never asks anything. An agent then does the work wi
 | `graph study-progress <project_id> [--part src_2/1]` | where the study stands; a part's tables, columns and tests |
 | `graph study-test <project_id> <study_id> --file test.json` | counts how a table of a part matches other sources |
 | `graph-proposal save ... --study-part <study_id>/src_2/1` | saves the proposal of a part |
-| `graph study-settle <project_id> <study_id> --file settle.json` | settles a part; a refusal names everything that is missing |
+| `graph study-test-missing <project_id> <study_id> --part src_2/1` | makes every test a part's proposals still miss, and answers the settle filled in |
+| `graph study-settle <project_id> <study_id> --file settle.json` | settles a part; a refusal hands back the next call |
 | `graph-proposal count --study <study_id> [--without src_2/1]` | counts the proposals of all settled parts together; `next` sends them |
 | `graph study-end <project_id> <study_id>` | says what would be lost and exits 2; `--yes` ends the study |
 
-`--file -` reads the JSON from stdin. A count of a study names in `left_out_parts` each part it did not count, and in
+`--file -` reads the JSON from stdin.
+
+A part is rarely settled at the first try, and a refused settle prepares the next one. The `details` of its JSON error
+hold `answer`, the whole next call; `open`, each place of it to fill in, with the way there (`at`), the fields to choose
+from (`fill`) and what is asked (`why`); and `tests`, the tests to make first. Make the tests, write `answer` to a file, fill
+in the open places and settle with that file. On a terminal the error lists the tests and the places in short.
+
+A count of a study names in `left_out_parts` each part it did not count, and in
 `failed_parts` each one that cannot go with the rest. While one of them is there that nobody asked to leave out, `hint`
 names it and there is no `next`. When a part does not fit at all, nothing is counted and the command exits 5.
 

@@ -666,7 +666,7 @@ def _clients(proposal: str | None) -> dict:
         {"id": "plan", "kind": "attribute", "name": "plan",
          "binding": {"of": "client", "mapping": "map_clients", "value": {"column": "plan"}}},
         {"id": "plans", "kind": "metric", "name": "plans",
-         "binding": {"of": "client", "type": "count_distinct", "sql": "{plan}"}},
+         "binding": {"of": "client", "type": "count_distinct", "sql": "plan"}},
     ]  # fmt: skip
     return file
 

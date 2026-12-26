@@ -386,7 +386,19 @@ JSON
 
 `"assumed": []` says that nothing was assumed, which only the file can say: `--assumed` needs a value.
 
-A refused settle changed nothing, and its `details` hold everything that is missing, each with the entry to fill in. When
+**A refused settle hands you the next call.** It changed nothing. In its `details`, `tests` holds each test to make first:
+send each with `study-test`, or make all of them with `graph study-test-missing <project_id> <study_id> --part src_2/1`,
+whose answer has `answer` and `open` too. `answer` is the whole body of the next settle, and `open` names each place of it
+to fill in: `at` is the way there (`["explained", 0]` is the first entry of `explained`), `fill` the fields to choose from,
+`why` what is asked. Ask the user what only they can say, for all places together. Write `answer` to a file, fill in those
+places, change nothing else, and settle with `--file`. `wrong` lists what did not fit in the call you sent.
+
+A save or a count may name `same_column`: attributes that read one column, so one of them is probably wrong. Correct it,
+or take it out of the proposal with `graph-proposal save --proposal <proposal_id> --edits -` and
+`{"live_version": null, "content": [{"id": "country", "delete": true}]}`: content of nothing but deletes of items that the
+proposal adds keeps the rest of it as it is.
+
+When
 an earlier part's unsent proposal adds an entity, the live graph's file does not hold it: add only your table to it with
 `graph-proposal save --edits -`, which reads `{"live_version": <n or null>, "content": [{"id": "client", "add":
 {"binding.mappings": [<mapping>]}}]}`. With `--proposal`, `content` is the whole new content: send every edit the
