@@ -384,11 +384,14 @@ databurst graph study-settle <project_id> <study_id> --file - --output json <<'J
 JSON
 ```
 
+`"assumed": []` says that nothing was assumed, which only the file can say: `--assumed` needs a value.
+
 A refused settle changed nothing, and its `details` hold everything that is missing, each with the entry to fill in. When
 an earlier part's unsent proposal adds an entity, the live graph's file does not hold it: add only your table to it with
 `graph-proposal save --edits -`, which reads `{"live_version": <n or null>, "content": [{"id": "client", "add":
-{"binding.mappings": [<mapping>]}}]}`. A count's `failed_parts` cannot go with the rest: correct and settle each, then count
-again.
+{"binding.mappings": [<mapping>]}}]}`. With `--proposal`, `content` is the whole new content: send every edit the
+proposal should hold, not only the new ones. A count's `failed_parts` cannot go with the rest, and its `left_out_parts`
+were not counted: correct and settle each, then count again. Leave one out only when the user says so.
 
 What the user did not say is never a `said`: ask them. A study is theirs, so end it only when they ask:
 `databurst graph study-end <project_id> <study_id> --output json` ends nothing and says what would be lost (exit 2); show

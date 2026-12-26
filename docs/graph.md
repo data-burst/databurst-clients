@@ -194,7 +194,8 @@ words for the publisher; without a file, a note alone proposes a change in words
 
 `--edits PATH` takes edits by field in place of a whole file, as JSON (`-` reads stdin): `content`, the list of edits,
 and `live_version`, the version you read them at, null when none was live. An edit may name an item that only another
-proposal of yours adds:
+proposal of yours adds. With `--proposal`, `content` is the whole new content: send every edit the proposal should hold,
+not only the new ones.
 
 ```bash
 databurst graph-proposal save --title "Add the books" --edits - \
@@ -319,8 +320,8 @@ With JSON output the command never asks anything. An agent then does the work wi
 | `graph study-end <project_id> <study_id>` | says what would be lost and exits 2; `--yes` ends the study |
 
 `--file -` reads the JSON from stdin. A count of a study names in `left_out_parts` each part it did not count, and in
-`failed_parts` each one that cannot go with the rest; when a part does not fit at all, nothing is counted and the command
-exits 5.
+`failed_parts` each one that cannot go with the rest. While one of them is there that nobody asked to leave out, `hint`
+names it and there is no `next`. When a part does not fit at all, nothing is counted and the command exits 5.
 
 An ended study is kept for a while with its unsent proposals (`kept_until`), and `databurst graph study` before then opens it
 as it was. `databurst graph studied <project_id>` reads what people's studies left out or found nothing to add from, by

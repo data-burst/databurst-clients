@@ -1209,7 +1209,11 @@ def generate(spec_path: Path, registry_path: Path, released_spec: Path = RELEASE
     files[PACKAGE / "version.py"] = render_version(PYPROJECT)
     references = PACKAGE / "skill" / "references"
     files[references / "commands.md"] = RT.reference.commands_markdown(
-        collected.operations, collected.curated, RT.handwritten.HANDWRITTEN, RT.handwritten.SDK_ONLY
+        collected.operations,
+        collected.curated,
+        RT.handwritten.HANDWRITTEN,
+        RT.handwritten.SDK_ONLY,
+        RT.handwritten.NO_COMMAND,
     )
     files[references / "errors.md"] = RT.reference.errors_markdown(server_codes, pipe_codes)
     return files

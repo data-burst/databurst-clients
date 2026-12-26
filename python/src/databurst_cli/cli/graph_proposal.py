@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import shlex
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlencode
 
@@ -83,6 +83,15 @@ class _Acting:
             path=path or {}, query=self.query, body=body, has_body=body is not None, project_flag=self.project
         )
         return self.session.call(op, call)
+
+    def of_study(self, study: str) -> _Acting:
+        """The same in the data hub ``study`` is of, which a project with several hubs has to be told."""
+        from databurst_cli.invoke import CallValues  # noqa: PLC0415
+        from databurst_cli.operations.graph import GRAPH_STUDY_PROGRESS  # noqa: PLC0415
+
+        self.state["reading"] = True
+        found = self.session.call(GRAPH_STUDY_PROGRESS, CallValues(query={"study": study}, project_flag=self.project))
+        return replace(self, data_hub=found.raw["data_hub"])
 
     def proposal(self, proposal_id: str) -> dict[str, Any]:
         from databurst_cli.operations.graph_proposal import GRAPH_PROPOSAL_GET  # noqa: PLC0415
@@ -173,6 +182,8 @@ entity that another proposal of yours adds: a JSON file, or - for stdin, with
 `content`, the list of edits, and `live_version`, the version you read:
   {"live_version": 12, "content": [{"id": "revenue", "add":
     {"words": ["turnover"]}}]}
+With --proposal, `content` is the whole new content: send every edit the
+proposal should hold, not only the new ones.
 --study-part ties the proposal to a part of your open study.
 
 \b
@@ -413,6 +424,8 @@ def count(
         raise DataburstUsageError("--without leaves out parts of a study: pass --study")
     chosen = _json_objects("--choice", choices)
     with _acting(ctx, values, GRAPH_PROPOSAL_COUNT, project, data_hub) as acting:
+        if study is not None and data_hub is None:
+            acting = acting.of_study(study)  # noqa: PLW2901 — the same session
         held = [acting.proposal(each) for each in proposals]
         body: dict[str, Any] = {"choices": chosen}
         if study is None:
@@ -498,17 +511,23 @@ def _shown_count(raw: dict[str, Any]) -> dict[str, Any]:
     return {**{key: value for key, value in raw.items() if key != "preview"}, "warnings": warnings}
 
 
-def _read_count(raw: dict[str, Any]) -> Reading:
+def _part(named: dict[str, Any]) -> str:
+    """A part's id as --without takes it: an answer names it with its study before it."""
+    return named["part"].partition("/")[2]
+
+
+def _read_count(raw: dict[str, Any], *, of_study: bool) -> Reading:
     from databurst_cli.error_codes import REGISTRY  # noqa: PLC0415
     from databurst_cli.errors import DataburstWaitError  # noqa: PLC0415
     from databurst_cli.waits import Reading  # noqa: PLC0415
 
     status, shown = raw["status"], _shown_count(raw)
     if status == "needed" and raw["failed_parts"]:
-        names = ", ".join(each["part"] for each in raw["failed_parts"])
+        names = [_part(each) for each in raw["failed_parts"]]
         stop = DataburstWaitError(
-            f"{COUNT_COMMAND}: nothing was counted, these parts of the study cannot go with the rest: {names}",
-            hint="Correct each part as its `problems` say, settle it and count again, or leave it out with --without.",
+            f"{COUNT_COMMAND}: nothing was counted, these parts of the study cannot go with the rest: {', '.join(names)}",
+            hint="Correct each part as its `problems` say, settle it and count again. To leave one out, ask the person, "
+            + (f"then add `--without {names[0]}`." if of_study else "then count without its proposal."),
             details={"state": status, "error": None, "failed_parts": raw["failed_parts"]},
         )
         return Reading("failure", status, shown, "graph_proposal_count_get", stop)
@@ -565,7 +584,7 @@ def _follow_count(
             latest = {**read_again, "left_out_parts": latest.get("left_out_parts", [])}
         else:
             latest = fetch(GRAPH_PROPOSAL_COUNT, start)
-        return _read_count(latest)
+        return _read_count(latest, of_study="study" in body)
 
     return waits.poll(
         acting.session,
@@ -584,11 +603,24 @@ def _after_count(
     """
     The one send of the proposals, those of ``study`` or the ``named`` ones, when all of them can be sent.
 
+    None while a part is not whole in the count and nobody asked to leave it out: its author would send less than they
+    think.
+
     A publish changes what everybody reads, so it is never ``next``: ``hint`` says that it can be, and that a person
     decides.
     """
     from databurst_cli.errors import DataburstError  # noqa: PLC0415
 
+    lost = [*counted["failed_parts"], *(p for p in counted.get("left_out_parts", []) if p["why"] != "asked")]
+    if lost:
+        names = list(dict.fromkeys(_part(each) for each in lost))
+        without = " ".join(f"--without {each}" for each in names)
+        envelope["hint"] = (
+            f"These parts are not whole in this count: {', '.join(names)}. Correct and settle them, then count again, "
+            "or ask the person whether to go without them and "
+            + (f"add {without}." if study is not None else "count without their proposals.")
+        )
+        return None
     digests = {each["id"]: each["digest"] for each in counted["proposals"]}
     try:
         held = [acting.proposal(each) for each in (named if study is None else digests)]

@@ -8,6 +8,7 @@ on its own: ``study-end`` first says what would be lost.
 
 from __future__ import annotations
 
+import shlex
 import sys
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlencode
@@ -74,14 +75,24 @@ def study(
 ) -> None:
     from databurst_cli.cli.console import output_format  # noqa: PLC0415
     from databurst_cli.cli.output import emit  # noqa: PLC0415
+    from databurst_cli.errors import DataburstError  # noqa: PLC0415
     from databurst_cli.invoke import CallValues  # noqa: PLC0415
     from databurst_cli.operations.graph import GRAPH_STUDY_START  # noqa: PLC0415
 
     is_for_agent = output_format(values.get("output"), sys.stdout) == "json"
-    body = {"sources": list(sources), "tables": list(tables), "with_skill": is_for_agent}
+    body: dict[str, Any] = {"sources": list(sources), "tables": list(tables)}
+    if is_for_agent:
+        body["with_skill"] = True
     query = {} if data_hub is None else {"data_hub": data_hub}
     call = CallValues(query=query, body=body, has_body=True, project_flag=project)
-    console, result = call_once(ctx, values, GRAPH_STUDY_START, call, writes=True)
+    try:
+        console, result = call_once(ctx, values, GRAPH_STUDY_START, call, writes=True)
+    except DataburstError as exc:
+        if exc.code == "request_invalid" and "with_skill" in str(exc.details):
+            raise DataburstError(
+                "This server does not answer how to study yet; upgrade the server", code="server_too_old"
+            ) from None
+        raise
     where = {"hub": result.raw["data_hub"], "project": result.project}
     server = ctx.obj["context"]["server"]
     envelope = result_envelope(result)
@@ -107,7 +118,8 @@ Examples:
 
 
 def _would_lose(told: dict[str, Any]) -> str:
-    lines = [f"Study {told['study']}: {told['unsettled_parts']} parts are not settled."]
+    unsettled = told["unsettled_parts"]
+    lines = [f"Study {told['study']}: {unsettled} {'part is' if unsettled == 1 else 'parts are'} not settled."]
     if told["unsent_proposals"]:
         lines.append("Proposals that were not sent:")
         lines += [f"  {each['id']}  {each['title']}" for each in told["unsent_proposals"]]
@@ -143,7 +155,11 @@ def study_end(
         emit(console, result_envelope(result), ())
         return
     if not (sys.stdin.isatty() and console.stdout.isatty()):
-        emit(console, result_envelope(result), ())
+        ending = shlex.join([CLI_COMMAND, "graph", "study-end", project_id, study_id, "--yes"])
+        envelope = result_envelope(result)
+        said = f"Tell the user what would be lost, and run `{ending}` only when they say so."
+        envelope["result"] = {**result.raw, "next": said}
+        emit(console, envelope, ())
         raise DataburstUsageError(
             f"`{CLI_COMMAND} graph study-end` ended nothing: tell the person what would be lost, and pass --yes once "
             "they agree",

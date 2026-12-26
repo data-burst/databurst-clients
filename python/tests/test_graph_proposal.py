@@ -285,7 +285,11 @@ def test_a_study_is_counted_by_its_id_and_its_own_proposals_are_sent_next(cli, s
 @pytest.mark.usefixtures("_study_of_the_hub")
 @pytest.mark.parametrize(
     ("failed", "left_out"),
-    [([("src_2/1", "not_built")], []), ([], [("src_2/1", "unsettled")]), ([], [("src_3/1", "asked"), ("src_2/1", "needs")])],
+    [
+        ([("src_2/1", "not_built")], []),
+        ([], [("src_2/1", "unsettled")]),
+        ([], [("src_3/1", "asked"), ("src_2/1", "needs")]),
+    ],
     ids=["one that cannot be built", "one not settled", "one that uses a part left out"],
 )
 def test_a_count_without_a_whole_part_nobody_left_out_names_it_and_no_send(cli, server, failed, left_out):
