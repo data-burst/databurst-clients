@@ -20,6 +20,81 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.20.0 (2026-12-26)
+
+### Bug Fixes
+
+- **cli**: A source of a proposal's edits is one of every item they change
+  ([`d00897a`](https://github.com/data-burst/databurst-clients/commit/d00897a5eb496b8a31836c8f2f870e606089df7b))
+
+- **cli**: The commands reference shows no generated flags of a command written by hand
+  ([`d2a8182`](https://github.com/data-burst/databurst-clients/commit/d2a8182c1c2fff22b8d7da0f2d91be8d7a5eead4))
+
+### Chores
+
+- The commands reference of the synced contract
+  ([`fcb54c0`](https://github.com/data-burst/databurst-clients/commit/fcb54c0cfbf5526c2b2b22a9ba18198852c67bc5))
+
+- **contract**: Sync the contract from databay 0aa2d17e71e0
+  ([`f6fd144`](https://github.com/data-burst/databurst-clients/commit/f6fd1445079a30409d7e1121ab92ad8c934feeb7))
+
+### Documentation
+
+- **cli**: How to take an item out of a proposal
+  ([`e7bcd1e`](https://github.com/data-burst/databurst-clients/commit/e7bcd1eb7bb088ae1b36ad21105182ff7a56efc9))
+
+- **cli**: The commands reference
+  ([`898fb64`](https://github.com/data-burst/databurst-clients/commit/898fb64b75f2b5192ae7b6b5e7418971eabb6434))
+
+- **cli**: The commands reference as the hand-written commands stand
+  ([`4e664d9`](https://github.com/data-burst/databurst-clients/commit/4e664d98c21d0de98e2db4b5d664736bb8da29b8))
+
+- **cli**: The commands reference without a command for the old start
+  ([`e07b649`](https://github.com/data-burst/databurst-clients/commit/e07b64941d15e1eaaf54784fc1fe83e8624c3416))
+
+- **cli**: The study's commands stand for the tools its skill names
+  ([`b834bcb`](https://github.com/data-burst/databurst-clients/commit/b834bcbc72739287c20fb6a5942ad93d2de0f31b))
+
+### Features
+
+- Take an item out of a graph draft with `remove`, and settle a part with the answer a refusal hands
+  back
+  ([`64b8fee`](https://github.com/data-burst/databurst-clients/commit/64b8feecb9e967486fcccb817ac5a9a674347ec9))
+
+- **cli**: `graph study` takes the place of `graph study-start` and of its own --request-id and
+  --timeout
+  ([`a7d4f3a`](https://github.com/data-burst/databurst-clients/commit/a7d4f3af1962e1fa8695aaae35aa2a7acb10ab5c))
+
+- **cli**: Study your data from the terminal with your own agent
+  ([`502a13c`](https://github.com/data-burst/databurst-clients/commit/502a13c42e813df9c49b81a93434c1bbc5606c3a))
+
+- **cli**: Tell a count in the server's own sentences, and all that a refused settle hands back
+  ([`97e8596`](https://github.com/data-burst/databurst-clients/commit/97e8596a4ef1049d151fc5f590d1943ad5ad170d))
+
+### Testing
+
+- **cli**: A count's sentences and all that a refused settle holds
+  ([`bf953df`](https://github.com/data-burst/databurst-clients/commit/bf953df06bc45ae41bf62fe353c0ab786f57bdaf))
+
+- **cli**: A settle's answer with the parts settled along
+  ([`97e8bb7`](https://github.com/data-burst/databurst-clients/commit/97e8bb7b590159828b0d5a544e3943042245c73a))
+
+- **cli**: An item taken out of a draft, and a refused settle's answer
+  ([`691ea8c`](https://github.com/data-burst/databurst-clients/commit/691ea8ccf9c0c21095ec37e524f238441ab9fe85))
+
+- **cli**: Example answers as the merged contract has them
+  ([`4dc3e3c`](https://github.com/data-burst/databurst-clients/commit/4dc3e3c6ceb7f0452168d3298358c58a92bdc311))
+
+- **cli**: Example answers with the fields the next contract adds
+  ([`d58eb6c`](https://github.com/data-burst/databurst-clients/commit/d58eb6cb7857172caaaf23c46cfad468f5b5c3ba))
+
+- **cli**: The source of all that is left in a proposal names no items
+  ([`6624df6`](https://github.com/data-burst/databurst-clients/commit/6624df63fb19a7e41f2bde624d357a42ed735cd8))
+
+- **cli**: What the review of the study's commands asks for
+  ([`078d055`](https://github.com/data-burst/databurst-clients/commit/078d055210c3358a08250a0398b72ae539570803))
+
+
 ## v0.19.0 (2026-12-26)
 
 ### Chores
