@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Literal, overload
 
+from databurst_cli.graph_proposals import makes_a_new_one
 from databurst_cli.operations import graph_proposal as _ops
 from databurst_cli.resource import Resource, UNSET, Unset, Waited
 
@@ -218,6 +219,7 @@ class GraphProposalResource(Resource):
         """Change a business graph proposal. ``databurst graph-proposal replace``."""
         return self._call(_ops.GRAPH_PROPOSAL_REPLACE, {'project_id': project_id, 'proposal_id': proposal_id, 'data_hub': data_hub, 'content': content, 'edit_digest': edit_digest, 'file': file, 'known_figures': known_figures, 'live_version': live_version, 'note': note, 'sources': sources, 'study_part': study_part, 'title': title}, project=project)
 
+    @makes_a_new_one
     def save(
         self,
         *,

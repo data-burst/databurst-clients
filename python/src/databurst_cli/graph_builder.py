@@ -336,7 +336,7 @@ class GraphBuilder:
 
     def remove(self, id: str) -> None:
         """
-        Take an item out that this program added, or that the proposal the builder was opened on adds.
+        Take an item out: the save proposes that a live one goes, and leaves out one that only the draft adds.
 
         It is refused while another item held here uses it; take that one out first.
         """
@@ -344,19 +344,10 @@ class GraphBuilder:
         item = self._nodes.get(id) or self._edges.get(id)
         if item is None:
             raise DataburstUsageError(f"the graph holds no item {id!r}")
-        if not self._adds(id):
-            raise DataburstUsageError(
-                f"{id!r} is in the live graph, and remove() takes out only what this draft adds. To propose that it "
-                f'goes, save a proposal whose content holds {{"id": "{id}", "delete": true}}'
-            )
         if users := self._users(item):
             raise DataburstUsageError(f"{id!r} is used by {', '.join(users)}: change or remove those first")
         self._nodes.pop(id, None)
         self._edges.pop(id, None)
-
-    def _adds(self, id: str) -> bool:
-        items = self._opened["items"] if self._opened is not None else []
-        return id not in self._read or any(each["item"] == id and each["change"] == "added" for each in items)
 
     def _users(self, item: Node | GraphStatement) -> list[str]:
         """The other items that name ``item``, or a mapping of it."""
