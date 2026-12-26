@@ -383,7 +383,7 @@ class GraphBuilder:
             told += (
                 "To add only a table to an entity that another part's proposal adds, save an edit: "
                 f'client.graph_proposal.save(content=[{{"id": "{id}", "add": {{"binding.mappings": [...]}}}}], '
-                "live_version=..., study_part=..., title=..., sources=...). "
+                f"live_version=..., study_part=..., title=..., sources=...{where}). "
             )
         return DataburstUsageError(told + "If nothing adds it yet, add it as new.")
 

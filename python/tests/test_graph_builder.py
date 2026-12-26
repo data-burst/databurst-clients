@@ -804,7 +804,7 @@ class TestAnItemIsAddedOnceAndChangedInPlace:
             g = GraphBuilder.pull(client)
             before = g.document().model_dump(mode="json", exclude_unset=True)
 
-            with pytest.raises(DataburstUsageError, match="already (has|holds)"):
+            with pytest.raises(DataburstUsageError, match=r"already (has|holds)"):
                 write(g)
 
         assert g.document().model_dump(mode="json", exclude_unset=True) == before
