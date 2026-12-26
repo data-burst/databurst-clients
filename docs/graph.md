@@ -53,6 +53,8 @@ databurst graph-proposal send-together <project_id> --count-id <count_id> \
   --proposals '[{"id": "<proposal_id>", "digest": "<digest>"}, {"id": "<proposal_id>", "digest": "<digest>"}]'
 ```
 
+Proposals that change only words have no count: send each with `graph-proposal send`.
+
 Every step answers the proposal in short. `databurst graph-proposal get <project_id> <proposal_id>` prints it whole:
 each item before and after, its sources and its count.
 
@@ -328,7 +330,7 @@ empty list when there are none.
 
 In the web app's chat a person goes through their own sources with the agent, part by part. That study is theirs alone.
 Its commands (`graph study-start`, `study-progress`, `study-test`, `study-settle`, `study-end`) are refused with
-`graph_study_not_ready` outside the web app for now. `databurst graph studied <project_id>` reads what such studies left
+`graph_study_not_ready` outside the web app for now, and with `graph_study_needs_person` for an API key. `databurst graph studied <project_id>` reads what such studies left
 out or found nothing to add from, by source: who said so, when and why.
 
 ## Exit codes

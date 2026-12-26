@@ -104,7 +104,7 @@ with Databurst.from_profile() as client:
 - `save()` checks the whole graph on the server: `graph_invalid` lists every problem in `details["errors"]`, and nothing
   is stored. `validate`, `preview`, `state` and `restore` are for the project's study, and are refused here by name.
 - `study_part` ties the proposal to a part of your own open study, as `"<study id>/<part id>"`. Left out, a proposal of a
-  part stays with it.
+  part stays with it. Outside the web app's chat it is refused for now, with `graph_study_not_ready`.
 - After `save()` the builder is spent: open it again with the proposal's id to change more.
 - `client.graph_proposal` has every other step: `count`, `send`, `send_together`, `withdraw`, `dismiss`, `split`,
   `publish`, `undo`, and `save` and `replace` with edits by field in place of a builder. `publish` takes exactly the
