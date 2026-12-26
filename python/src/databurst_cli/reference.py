@@ -148,8 +148,11 @@ def commands_markdown(
     lines += ["Every command also takes the flags `--output`, `--profile`, `--verbose` and `--no-retry`.", ""]
     replaced: list[tuple[Operation, str]] = []
     for noun in sorted(by_noun):
-        generated = [op for op in sorted(by_noun[noun], key=lambda o: o.verb) if op.operation_id not in curated]
-        replaced += [(op, curated[op.operation_id]) for op in by_noun[noun] if op.operation_id in curated]
+        # The CLI adds a hand-written command over the generated one of its name, so the contract need not say so.
+        own = {op.operation_id: f"{op.noun} {op.verb}" for op in by_noun[noun] if f"{op.noun} {op.verb}" in available}
+        instead = own | curated
+        generated = [op for op in sorted(by_noun[noun], key=lambda o: o.verb) if op.operation_id not in instead]
+        replaced += [(op, instead[op.operation_id]) for op in by_noun[noun] if op.operation_id in instead]
         if not generated:
             continue
         lines += [f"## {noun}", ""]
