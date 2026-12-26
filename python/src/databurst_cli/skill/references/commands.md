@@ -2243,7 +2243,7 @@ Usage: `databurst data-hub-access-settings set-default-role [PROJECT_ID] [OPTION
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
 | `--revision INTEGER` | yes | Revision |
-| `--role-id STRING` | yes | Role Id |
+| `--role-id STRING` | yes | Role Id (`null` for none) |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
@@ -4511,7 +4511,7 @@ Usage: `databurst graph-proposal send-together [PROJECT_ID] [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
 | `--data-hub STRING` |  | The data hub's id; required when the project has several. |
-| `--count-id STRING` | yes | The done count of exactly these, with the ones they need. Null only when none of them has edits. |
+| `--count-id STRING` | yes | The done count of exactly these, with the ones they need. Null only when none of them has edits. (`null` for none) |
 | `--proposals JSON` | yes | Each with the `digest` you read; one alone is a list of one. (JSON) |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
@@ -5964,7 +5964,7 @@ Usage: `databurst org-view set-home VIEW_ID [PROJECT_ID] [OPTIONS]`
 |---|---|---|
 | `VIEW_ID` | yes | The org view's id: the uuid of its view id `org:<uuid>`. |
 | `PROJECT_ID` |  | The project whose Home to pick. |
-| `--page-id STRING` | yes | A live page of the project shared with it, the project's Home on this view; null: the base persona's Home. |
+| `--page-id STRING` | yes | A live page of the project shared with it, the project's Home on this view; null: the base persona's Home. (`null` for none) |
 | `--revision INTEGER` | yes | The view's revision read; 409 layout_revision_conflict when it has moved on. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
@@ -6632,7 +6632,7 @@ Usage: `databurst page save PROJECT_ID PAGE_ID [OPTIONS]`
 | `--consent STRING` |  | An AI connector's yes: the `consent` value of the 409 `shared_externally` or 422 `share_scope_unconfirmed` whose `warning` the person agreed to. A connector's `acknowledge_external` or `confirmed_pages` applies only with it; the web app sends none. |
 | `--filters JSON` |  | Deprecated: a mirror of the `range` variable's `default`; sent with `variables`, it must agree. (JSON) |
 | `--layer JSON` | yes | The project layer: blocks it adds (`p_` keys) with their positions, Databay blocks it hides, and the positions of Databay blocks it moved or resized. (JSON) |
-| `--name STRING` | yes | The page's name, 1 to 60 characters; null for a Home or a tool page. |
+| `--name STRING` | yes | The page's name, 1 to 60 characters; null for a Home or a tool page. (`null` for none) |
 | `--revision INTEGER` | yes | The page's revision the caller read. |
 | `--subject JSON` | yes | The data hub the page is about, or null; it must be one the project sees. (JSON) |
 | `--variables JSON` |  | The page's whole variable list, in order: its `range` date range (no `default`: all time), then any board variable but a data hub. Absent keeps the page's own, with `filters` setting `range`. A variable deleted or retyped clears its key from everyone's picks. (JSON) |
@@ -7934,7 +7934,7 @@ Usage: `databurst project-member set-graph-level PROJECT_ID USER_ID [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `USER_ID` | yes | User Id |
-| `--level STRING` | yes | The member's own level; null follows the project's default. One of: none, read, propose, publish. |
+| `--level STRING` | yes | The member's own level; null follows the project's default (`null` for none). One of: none, read, propose, publish. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--yes` |  | confirm: this removes or overwrites state |
@@ -11216,7 +11216,8 @@ Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 |---|---|
 | `databurst graph lookup` | Look up what a business word means |
 | `databurst graph pull` | Write the live business graph, or a proposal, to a YAML file |
-| `databurst graph study` | Start the business graph study and follow it |
+| `databurst graph study` | Open your study of your data, or start one |
+| `databurst graph study-end` | Say what ending your study loses, then end it |
 | `databurst graph-proposal count` | Count what proposals would change, and wait for the figures |
 | `databurst graph-proposal publish` | Publish the proposals of a finished count as a new version |
 | `databurst graph-proposal save` | Save a changed graph file as a proposal, or as the one it was pulled with |
