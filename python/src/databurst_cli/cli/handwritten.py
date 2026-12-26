@@ -44,7 +44,7 @@ HANDWRITTEN: dict[str, tuple[str, str, str]] = {
         "Publish the proposals of a finished count as a new version",
     ),
     "graph study": ("databurst_cli.cli.graph_study", "study", "Open your study of your data, or start one"),
-    "graph study-end": ("databurst_cli.cli.graph_study", "study_end", "End your study, after saying what would be lost"),
+    "graph study-end": ("databurst_cli.cli.graph_study", "study_end", "Say what ending your study loses, then end it"),
     "sql": ("databurst_cli.cli.sql", "sql", "Run one read-only SQL statement"),
 }
 

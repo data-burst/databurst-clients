@@ -357,7 +357,7 @@ publish it like any other.
 **Study** the user's data with them, when they ask what their data means, how their sources fit together, or to add whole
 sources to the graph: `databurst graph study --output json` starts their study, or answers the one they have open, also
 one begun in their web chat. `--source <source_id>` names what to study. `result.skill.text` says how to study: read it
-whole and do as it says, with these commands. Run `graph study` again to read it again.
+whole and do as it says, with these commands in place of the tools it names. Run `graph study` again to read it again.
 
 | Step | Command |
 |---|---|
