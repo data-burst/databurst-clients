@@ -2379,13 +2379,13 @@
    "max_retries": null
   },
   "graph_study_not_provisioned": {
-   "hint": "The study is still being set up for this project; try again later.",
-   "action": "retry",
+   "hint": "This project has no such study; ask the user to study their data in the web app's own chat.",
+   "action": "ask_human",
    "side_effects": "none",
-   "max_retries": 3
+   "max_retries": null
   },
   "graph_study_not_ready": {
-   "hint": "The study cannot start here yet; tell the user what the message says.",
+   "hint": "Update databurst-cli and run `databurst graph study`, or study in the web app's own chat.",
    "action": "ask_human",
    "side_effects": "none",
    "max_retries": null

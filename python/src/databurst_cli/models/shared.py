@@ -2498,6 +2498,20 @@ class GraphRecordFigures(ResponseModel):
     now: int | None
 
 
+class GraphSameColumn(ResponseModel):
+    column: str
+    entity: str
+    items: list[str]
+    mapping: str
+    path: str | None
+    table: str | None
+
+
+class GraphSourcesJoined(ResponseModel):
+    joined: bool | None
+    sources: list[str]
+
+
 class GraphProposalProblem(ResponseModel):
     fix: str | None
     item: str | None
@@ -2565,10 +2579,13 @@ class GraphProposalCountOut(ResponseModel):
     reach: GraphCountReach | None
     records: list[GraphRecordFigures]
     records_not_counted: list[str]
+    same_column: list[GraphSameColumn] | None = None
+    same_sources: list[GraphSourcesJoined] | None = None
     slot_taken_since: datetime | None
     started_at: datetime | None
     started_by: str | None
     status: GraphCountStatus
+    summary: list[str] | None = None
     tables_moved: GraphTablesMoved | None
     unchanged: list[str]
     usual_seconds: int | None
@@ -2685,6 +2702,7 @@ class GraphStudySettledSource(ResponseModel):
 
 class GraphProposalStudy(ResponseModel):
     assumed: list[str]
+    channel: GraphChannel | None
     connections: list[GraphStudyConnection]
     hidden_parts: bool
     is_current: bool

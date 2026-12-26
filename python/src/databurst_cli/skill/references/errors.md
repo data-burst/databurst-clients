@@ -355,8 +355,8 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_study_needs_person` | 1 | do_first | none |  | Send a plain proposal instead; a study belongs to a signed-in person. |
 | `graph_study_no_data_hub` | 1 | do_first | none |  | Add a data hub to this project, or connect a source to one, before starting a study. |
 | `graph_study_no_report` | 1 | ask_human | none |  | A member can run the study again; it ended without reporting a result, and nothing was saved. |
-| `graph_study_not_provisioned` | 6 | retry | none | 3 | The study is still being set up for this project; try again later. |
-| `graph_study_not_ready` | 1 | ask_human | none |  | The study cannot start here yet; tell the user what the message says. |
+| `graph_study_not_provisioned` | 1 | ask_human | none |  | This project has no such study; ask the user to study their data in the web app's own chat. |
+| `graph_study_not_ready` | 1 | ask_human | none |  | Update databurst-cli and run `databurst graph study`, or study in the web app's own chat. |
 | `graph_study_nothing_studied` | 1 | ask_human | partial |  | A member can run the study again; it read none of its tables. |
 | `graph_study_nothing_to_study` | 1 | do_first | none |  | Do what `why` asks: wait for a sync, get access to the tables, or name a source to study again. |
 | `graph_study_part_gone` | 1 | do_first | none |  | Read the study's status and go on with its other parts. |

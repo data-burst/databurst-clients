@@ -203,8 +203,6 @@ class GraphProposalResource(Resource):
         *,
         proposal_id: str,
         edit_digest: str,
-        sources: Any,
-        title: str,
         project_id: str | Unset = UNSET,
         data_hub: str | Unset = UNSET,
         content: Any | None | Unset = UNSET,
@@ -212,7 +210,9 @@ class GraphProposalResource(Resource):
         known_figures: Any | Unset = UNSET,
         live_version: int | None | Unset = UNSET,
         note: str | None | Unset = UNSET,
+        sources: Any | Unset = UNSET,
         study_part: str | None | Unset = UNSET,
+        title: str | None | Unset = UNSET,
         project: str | None = None,
     ) -> GraphProposalSavedOut:
         """Change a business graph proposal. ``databurst graph-proposal replace``."""
