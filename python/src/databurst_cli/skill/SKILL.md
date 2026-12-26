@@ -398,9 +398,8 @@ or take it out of the proposal with `graph-proposal save --proposal <proposal_id
 `{"live_version": null, "content": [{"id": "country", "delete": true}]}`: content of nothing but deletes of items that the
 proposal adds keeps the rest of it as it is.
 
-When
-an earlier part's unsent proposal adds an entity, the live graph's file does not hold it: add only your table to it with
-`graph-proposal save --edits -`, which reads `{"live_version": <n or null>, "content": [{"id": "client", "add":
+When an earlier part's unsent proposal adds an entity, the live graph's file does not hold it: add only your table to it
+with `graph-proposal save --edits -`, which reads `{"live_version": <n or null>, "content": [{"id": "client", "add":
 {"binding.mappings": [<mapping>]}}]}`. With `--proposal`, `content` is the whole new content: send every edit the
 proposal should hold, not only the new ones. A count's `failed_parts` cannot go with the rest, and its `left_out_parts`
 were not counted: correct and settle each, then count again. Leave one out only when the user says so.

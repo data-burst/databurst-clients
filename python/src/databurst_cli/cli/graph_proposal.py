@@ -183,7 +183,8 @@ entity that another proposal of yours adds: a JSON file, or - for stdin, with
   {"live_version": 12, "content": [{"id": "revenue", "add":
     {"words": ["turnover"]}}]}
 With --proposal, `content` is the whole new content: send every edit the
-proposal should hold, not only the new ones.
+proposal should hold, not only the new ones. Content of nothing but
+{"id": "...", "delete": true} takes items the proposal adds out of it.
 --study-part ties the proposal to a part of your open study.
 
 \b
