@@ -321,7 +321,10 @@ Example: the user says "Turnover means revenue here".
 5. **Send** it once the user says yes:
    `databurst graph-proposal send <project_id> <proposal_id> --digest <digest> --output json`, with the `digest` of the
    save the user was shown; the count's `next` has it. Give them the save's `link`. `graph_proposal_changed` means it
-   was changed since: show the user what it holds now, and ask again.
+   was changed since: show the user what it holds now, and ask again. Send several that go together in one call, all or
+   none, with the count that counted them all:
+   `databurst graph-proposal send-together <project_id> --count-id <count_id> --proposals '[{"id": "<proposal_id>", "digest": "<digest>"}]' --output json`.
+   Proposals that change only words have no count: send each with `graph-proposal send`.
 6. **Publish**, only when the user asks for it to go live. The count's `hint` says when they can. Count again when what is live or the proposal changed, then
    `databurst graph-proposal publish --count-id <count_id> --wait --timeout 540 --output json`. On
    `graph_confirmation_required`, show the user what breaks and add `--confirm-breaking` only after they agree. If the
@@ -367,6 +370,13 @@ which starts another. Waiting on a question, `next` is `databurst workflow-run w
 show the user each question with its evidence and choices, never pick for them, then send their reply
 with the `workflow-run answer` or `workflow-run skip` command, and run `follow`. An approval is given in
 their web chat.
+
+**A person's own study** is another thing: somebody goes through their sources with the agent in the web app's chat. It is
+theirs alone, and `study-start`, `study-progress`, `study-test`, `study-settle` and `study-end` answer
+`graph_study_not_ready` here (`graph_study_needs_person` with an API key): tell the user to study there, and don't start the project's study in its place.
+`databurst graph studied <project_id> --output json` reads what those studies left out or found nothing to add from. It is
+what somebody reported: say it as reported, with its `reason`, `said` and `settled_at`, never as a fact you checked. In
+`pairs`, an answer whose `rests_on` is `assumed` is an assumption: say so.
 
 ## Dashboards
 

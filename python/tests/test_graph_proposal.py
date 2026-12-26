@@ -488,6 +488,25 @@ def test_a_builder_opened_on_a_proposal_replaces_it_and_is_then_spent(client, se
         g.concept("late", name="late")
 
 
+def test_a_builder_ties_its_proposal_to_a_part_of_a_study_and_a_later_save_leaves_the_tie_alone(client, server):
+    part = f"gs_{'0' * 32}/src_2/1"
+    server.on("POST", PROPOSALS, answer(200, SAVED))
+    server.on("PUT", ONE, answer(200, SAVED))
+    server.on("GET", ONE, answer(200, {**OPEN, "study_part": part}))
+
+    def save(proposal: str | None = None, **given) -> dict:
+        server.on("GET", FILE, answer(200, _pulled(proposal)))
+        g = GraphBuilder.propose(client, proposal=proposal)
+        g.get_node("revenue").name = "Turnover"
+        g.save(**given)
+        return _sent(server, "PUT" if proposal else "POST", ONE if proposal else PROPOSALS)
+
+    source = {"kind": "person", "words": "We call it turnover"}
+    assert save(title="Turnover", sources=[source], study_part=part)["study_part"] == part
+    assert save("gp_7f3a", study_part=part)["study_part"] == part
+    assert "study_part" not in save("gp_7f3a", note="After the call"), "left out, the server keeps the tie"
+
+
 @pytest.mark.parametrize("method", ["validate", "preview", "start_preview", "collect_preview", "state", "restore"])
 def test_the_studys_own_steps_are_refused_on_a_builder_of_a_proposal(client, server, method):
     server.on("GET", FILE, answer(200, _pulled()))
