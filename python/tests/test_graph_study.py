@@ -179,7 +179,7 @@ def test_a_terminal_reads_a_refused_settle_in_short():
 def test_a_terminal_names_what_each_proposal_of_the_study_holds(cli, server):
     held = {"id": "gp_1", "title": "Add clients", "state": "open", "holds": "client, plan"}
     part = {**OPEN["parts"][0], "proposals": [held]}
-    server.on("POST", STUDIES, answer(200, {**OPEN, "parts": [part]}))
+    server.on("POST", STUDIES, answer(200, {**OPEN, "parts": [part], "skill": None}))
 
     assert "    gp_1 (open): client, plan" in cli("graph", "study", "--output", "table").stdout
 

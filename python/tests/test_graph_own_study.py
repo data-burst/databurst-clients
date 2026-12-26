@@ -30,7 +30,7 @@ def test_a_part_is_settled_with_nothing_assumed_said_as_an_empty_list(client, se
     path = f"{GRAPH}/studies/{STUDY}/settle"
     settled = {
         "study": STUDY, "part": "src_2/1", "state": "saved", "connections": [], "also_settled": [], "left": 0,
-        "next": "Count it.",
+        "unsent": 1, "next": "Count it.",
     }  # fmt: skip
     server.on("POST", path, answer(200, settled))
 
