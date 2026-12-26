@@ -2243,7 +2243,7 @@ Usage: `databurst data-hub-access-settings set-default-role [PROJECT_ID] [OPTION
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
 | `--revision INTEGER` | yes | Revision |
-| `--role-id STRING` | yes | Role Id |
+| `--role-id STRING` | yes | Role Id (`null` for none) |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
@@ -3873,37 +3873,6 @@ Usage: `databurst graph study-cancel PROJECT_ID START_ID [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
-### databurst graph study-end
-
-End your study. Without `confirm` nothing changes and the answer says what would be lost.
-
-It is kept with its unsent proposals until `kept_until`, and starting again before then opens it as it was. What
-you sent stays with the publishers.
-
-Acts in a project, sent as path project_id: --project, else the profile's active project.
-
-Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
-
-```
-Examples:
-  databurst graph study-end <project_id> <study_id>
-```
-
-Usage: `databurst graph study-end PROJECT_ID STUDY_ID [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PROJECT_ID` | yes | Project Id |
-| `STUDY_ID` | yes | Study Id |
-| `--confirm` / `--no-confirm` |  | False changes nothing and says what would be lost. |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--yes` |  | confirm: this removes or overwrites state |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
 ### databurst graph study-list
 
 List your starts of the project's study that have not ended, oldest first.
@@ -3928,9 +3897,9 @@ Usage: `databurst graph study-list [PROJECT_ID] [OPTIONS]`
 
 ### databurst graph study-pause
 
-Pause the project's business graph study, as an org admin.
+Not available for now: every pause is refused.
 
-Nobody can start a study in the project until an org admin resumes it; a study running now is stopped.
+A member studies with the agent in the web app's own chat, one study each, and ends it there.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -4004,7 +3973,7 @@ Usage: `databurst graph study-pull [PROJECT_ID] [OPTIONS]`
 
 ### databurst graph study-resume
 
-Resume the project's business graph study after an org admin paused it.
+Not available for now: every resume is refused, as a pause is.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -4028,8 +3997,7 @@ Usage: `databurst graph study-resume [PROJECT_ID] [OPTIONS]`
 
 Make the run's tables that are still parked or given up unstudied again, as a project publisher.
 
-The next study someone starts studies them. Any other table, and a table of the run that is not parked or given up
-now, is left alone.
+It starts nothing. Any other table, and a table of the run that is not parked or given up now, is left alone.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -4083,8 +4051,10 @@ Usage: `databurst graph study-runs [PROJECT_ID] [OPTIONS]`
 Settle a part of your study as its proposals stand: `proposed`, `nothing_to_add` with a reason, or `later`.
 
 A part is done once each link its proposals bring has a test, the records that match nothing have a reason, its
-source and every other one are answered for, and every column is used or left out. A refusal names all that is
-missing at once and changes nothing. Changing a proposal of the part opens it again; settling again replaces what
+source and every other one are answered for, and every column is used or left out. It settles with it every part
+whose tables its proposals read and that has nothing else waiting (`also_settled`). A refusal names all that is
+missing at once, hands back the next call filled in with what is known (`answer`, `open`), and changes nothing.
+Changing a proposal of the part opens it again; settling again replaces what
 was settled, until its proposals are sent.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
@@ -4106,7 +4076,7 @@ Usage: `databurst graph study-settle PROJECT_ID STUDY_ID [OPTIONS]`
 | `--outcome STRING` | yes | proposed: its items stand in the proposals saved with its `study_part`; nothing_to_add: with `reason`; later: put off, with nothing asked. One of: proposed, nothing_to_add, later. |
 | `--overlaps JSON` |  | Whether this part's source and each other settled or live source hold the same people and money. (JSON) |
 | `--part STRING` | yes | The part to settle, such as src_2/1. |
-| `--reason STRING` |  | Why nothing is added, in your words; for nothing_to_add only. Quote nobody in it. |
+| `--reason STRING` |  | Why nothing is added, or why it is put off, in your words. Quote nobody in it. |
 | `--said STRING` |  | The person's words the reason rests on. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
@@ -4135,35 +4105,6 @@ Usage: `databurst graph study-source-again PROJECT_ID SOURCE_ID [OPTIONS]`
 | `PROJECT_ID` | yes | Project Id |
 | `SOURCE_ID` | yes | Source Id |
 | `--data-hub STRING` |  | The data hub's id; required when the project has several. |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-### databurst graph study-start
-
-Start studying a data hub with the business graph's agent, or go on with the study you have open.
-
-You have one open study for each data hub, so this is safe to repeat; `sources` and `tables` add to it. A study
-you ended opens as it was while it is kept. It changes nothing in the graph: what a study finds is proposed.
-
-Acts in a project, sent as path project_id: --project, else the profile's active project.
-
-```
-Examples:
-  databurst graph study-start <project_id>
-```
-
-Usage: `databurst graph study-start [PROJECT_ID] [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PROJECT_ID` |  | Project Id |
-| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
-| `--sources LIST` (repeat) |  | The ids of the sources to study, also one that was settled. With neither sources nor tables, a new study takes everything left to settle, and an open one the tables that landed since in its sources. |
-| `--tables LIST` (repeat) |  | Landed tables to study, by their name in the data hub. |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -4250,9 +4191,38 @@ Usage: `databurst graph study-test PROJECT_ID STUDY_ID [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
+### databurst graph study-test-missing
+
+Make each test that the links of a part's proposals still need, and keep it with the part.
+
+Answers the body of the settle that is next, filled in with what is known. It settles nothing.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph study-test-missing <project_id> <study_id> --part src_2/1
+```
+
+Usage: `databurst graph study-test-missing PROJECT_ID STUDY_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `STUDY_ID` | yes | Study Id |
+| `--part STRING` | yes | The part whose proposals still miss tests, such as src_2/1. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ### databurst graph unstudied
 
-Count the project's tables no study has studied yet, of those you read whole.
+Count the project's tables no past study run studied, of those you read whole.
+
+A study in the web app's own chat is not counted.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -4511,7 +4481,7 @@ Usage: `databurst graph-proposal send-together [PROJECT_ID] [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
 | `--data-hub STRING` |  | The data hub's id; required when the project has several. |
-| `--count-id STRING` | yes | The done count of exactly these, with the ones they need. Null only when none of them has edits. |
+| `--count-id STRING` | yes | The done count of exactly these, with the ones they need. Null only when none of them has edits. (`null` for none) |
 | `--proposals JSON` | yes | Each with the `digest` you read; one alone is a list of one. (JSON) |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
@@ -5964,7 +5934,7 @@ Usage: `databurst org-view set-home VIEW_ID [PROJECT_ID] [OPTIONS]`
 |---|---|---|
 | `VIEW_ID` | yes | The org view's id: the uuid of its view id `org:<uuid>`. |
 | `PROJECT_ID` |  | The project whose Home to pick. |
-| `--page-id STRING` | yes | A live page of the project shared with it, the project's Home on this view; null: the base persona's Home. |
+| `--page-id STRING` | yes | A live page of the project shared with it, the project's Home on this view; null: the base persona's Home. (`null` for none) |
 | `--revision INTEGER` | yes | The view's revision read; 409 layout_revision_conflict when it has moved on. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
@@ -6632,7 +6602,7 @@ Usage: `databurst page save PROJECT_ID PAGE_ID [OPTIONS]`
 | `--consent STRING` |  | An AI connector's yes: the `consent` value of the 409 `shared_externally` or 422 `share_scope_unconfirmed` whose `warning` the person agreed to. A connector's `acknowledge_external` or `confirmed_pages` applies only with it; the web app sends none. |
 | `--filters JSON` |  | Deprecated: a mirror of the `range` variable's `default`; sent with `variables`, it must agree. (JSON) |
 | `--layer JSON` | yes | The project layer: blocks it adds (`p_` keys) with their positions, Databay blocks it hides, and the positions of Databay blocks it moved or resized. (JSON) |
-| `--name STRING` | yes | The page's name, 1 to 60 characters; null for a Home or a tool page. |
+| `--name STRING` | yes | The page's name, 1 to 60 characters; null for a Home or a tool page. (`null` for none) |
 | `--revision INTEGER` | yes | The page's revision the caller read. |
 | `--subject JSON` | yes | The data hub the page is about, or null; it must be one the project sees. (JSON) |
 | `--variables JSON` |  | The page's whole variable list, in order: its `range` date range (no `default`: all time), then any board variable but a data hub. Absent keeps the page's own, with `filters` setting `range`. A variable deleted or retyped clears its key from everyone's picks. (JSON) |
@@ -7934,7 +7904,7 @@ Usage: `databurst project-member set-graph-level PROJECT_ID USER_ID [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `USER_ID` | yes | User Id |
-| `--level STRING` | yes | The member's own level; null follows the project's default. One of: none, read, propose, publish. |
+| `--level STRING` | yes | The member's own level; null follows the project's default (`null` for none). One of: none, read, propose, publish. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--yes` |  | confirm: this removes or overwrites state |
@@ -11198,7 +11168,9 @@ Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 | `POST /api/semantic/projects/{project_id}/graph/draft/validate` | none: `client.graph.validate` in the SDK |
 | `GET /api/semantic/projects/{project_id}/graph/file` | `databurst graph pull` |
 | `GET /api/semantic/projects/{project_id}/graph/lookup` | `databurst graph lookup` |
-| `POST /api/semantic/projects/{project_id}/graph/study` | `databurst graph study` |
+| `POST /api/semantic/projects/{project_id}/graph/studies` | `databurst graph study` |
+| `POST /api/semantic/projects/{project_id}/graph/studies/{study_id}/end` | `databurst graph study-end` |
+| `POST /api/semantic/projects/{project_id}/graph/study` | none: `client.graph.study` in the SDK |
 | `POST /api/semantic/projects/{project_id}/graph/proposals` | `databurst graph-proposal save` |
 | `POST /api/semantic/projects/{project_id}/graph/proposals/count` | `databurst graph-proposal count` |
 | `POST /api/semantic/projects/{project_id}/graph/proposals/publish` | `databurst graph-proposal publish` |
@@ -11216,7 +11188,8 @@ Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 |---|---|
 | `databurst graph lookup` | Look up what a business word means |
 | `databurst graph pull` | Write the live business graph, or a proposal, to a YAML file |
-| `databurst graph study` | Start the business graph study and follow it |
+| `databurst graph study` | Open your study of your data, or start one |
+| `databurst graph study-end` | Say what ending your study loses, then end it |
 | `databurst graph-proposal count` | Count what proposals would change, and wait for the figures |
 | `databurst graph-proposal publish` | Publish the proposals of a finished count as a new version |
 | `databurst graph-proposal save` | Save a changed graph file as a proposal, or as the one it was pulled with |

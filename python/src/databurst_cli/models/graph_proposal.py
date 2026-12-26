@@ -11,7 +11,7 @@ from typing import Annotated, Any, Literal
 from pydantic import Field
 
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
-from databurst_cli.models.shared import ChangeKind, DocumentSource, ErrorCode, GraphChannel, GraphConflictChoice, GraphKnownFigureOut, GraphPieceLeftOut, GraphProposalAlsoRead, GraphProposalBuild, GraphProposalConflict, GraphProposalCountMark, GraphProposalCountOut, GraphProposalItem, GraphProposalNeed, GraphProposalOut, GraphProposalOverlap, GraphProposalProblem, GraphProposalReaders, GraphProposalRef, GraphProposalReverses, GraphProposalState, GraphProposalStudy, GraphProposalVerb, GraphTable, GraphUnservedCube, GraphVersionNotBuilt, GraphVersionState, ItemHeadline, LearningSource, ManyItemsHeadline, MetricHeadline, MetricNotCountedHeadline, PersonSourceKept, PlainHeadline, RecordsJoinHeadline, ReverseHeadline, TablesSourceOut, WordsHeadline, ZoneHeadline
+from databurst_cli.models.shared import ChangeKind, DocumentSource, ErrorCode, GraphChannel, GraphConflictChoice, GraphKnownFigureOut, GraphPieceLeftOut, GraphProposalAlsoRead, GraphProposalBuild, GraphProposalConflict, GraphProposalCountMark, GraphProposalCountOut, GraphProposalItem, GraphProposalNeed, GraphProposalOut, GraphProposalOverlap, GraphProposalProblem, GraphProposalReaders, GraphProposalRef, GraphProposalReverses, GraphProposalState, GraphProposalStudy, GraphProposalVerb, GraphSameColumn, GraphTable, GraphUnservedCube, GraphVersionNotBuilt, GraphVersionState, ItemHeadline, LearningSource, ManyItemsHeadline, MetricHeadline, MetricNotCountedHeadline, PersonSourceKept, PlainHeadline, RecordsJoinHeadline, ReverseHeadline, TablesSourceOut, WordsHeadline, ZoneHeadline
 
 
 class GraphProposalsOutView(OpenStrEnum):
@@ -147,9 +147,9 @@ class GraphProposalReplace(RequestModel):
     known_figures: list[KnownFigure] | None = None
     live_version: int | None = None
     note: str | None = None
-    sources: list[Annotated[PersonSource | TablesSource | LearningSource | DocumentSource, Field(discriminator='kind')]]
+    sources: list[Annotated[PersonSource | TablesSource | LearningSource | DocumentSource, Field(discriminator='kind')]] | None = None
     study_part: str | None = None
-    title: str
+    title: str | None = None
 
 
 class GraphProposalSave(RequestModel):
@@ -204,6 +204,7 @@ class GraphProposalSavedOut(ResponseModel):
     readers: GraphProposalReaders
     reason: str | None
     reverses: GraphProposalReverses | None
+    same_column: list[GraphSameColumn]
     sent_at: datetime | None
     sources: list[Annotated[PersonSourceKept | TablesSourceOut | LearningSource | DocumentSource, Field(discriminator='kind')]]
     state: GraphProposalState
@@ -255,6 +256,7 @@ class GraphProposalSummary(ResponseModel):
     sent_at: datetime | None
     state: GraphProposalState
     still_live: bool | None
+    study_part: str | None
     study_run_id: str | None
     title: str
     undone_in: int | None

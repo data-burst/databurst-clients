@@ -771,7 +771,7 @@ GRAPH_STUDY = Operation(
     method='post',
     path='/api/semantic/projects/{project_id}/graph/study',
     summary='Start the business graph study',
-    description="Start studying the project's tables for its business graph, as you.\n\nWhat it finds is saved, once you approve it, as a proposal of yours for the graph's publishers. Read where it\nstands with its `start_id`.",
+    description="Not available here for now: every start is refused.\n\nA person studies their own data with an agent: `databurst graph study`, or the web app's own chat.",
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -805,7 +805,6 @@ GRAPH_STUDY = Operation(
     ),
     examples=(
         'databurst graph study',
-        'databurst graph study --request-id onboarding-1',
     ),
 )
 
@@ -894,7 +893,7 @@ GRAPH_STUDY_END = Operation(
         shape='object',
     ),
     examples=(
-        'databurst graph study-end <project_id> <study_id>',
+        'databurst graph study-end <project_id> <study_id> --yes',
     ),
 )
 
@@ -937,7 +936,7 @@ GRAPH_STUDY_PAUSE = Operation(
     method='post',
     path='/api/semantic/projects/{project_id}/graph/study/pause',
     summary='Post Study Pause',
-    description="Pause the project's business graph study, as an org admin.\n\nNobody can start a study in the project until an org admin resumes it; a study running now is stopped.",
+    description="Not available for now: every pause is refused.\n\nA member studies with the agent in the web app's own chat, one study each, and ends it there.",
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -1065,7 +1064,7 @@ GRAPH_STUDY_RESUME = Operation(
     method='post',
     path='/api/semantic/projects/{project_id}/graph/study/resume',
     summary='Post Study Resume',
-    description="Resume the project's business graph study after an org admin paused it.",
+    description='Not available for now: every resume is refused, as a pause is.',
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -1097,7 +1096,7 @@ GRAPH_STUDY_RUN_AGAIN = Operation(
     method='post',
     path='/api/semantic/projects/{project_id}/graph/study-runs/{run_id}/again',
     summary='Post Study Run Again',
-    description="Make the run's tables that are still parked or given up unstudied again, as a project publisher.\n\nThe next study someone starts studies them. Any other table, and a table of the run that is not parked or given up\nnow, is left alone.",
+    description="Make the run's tables that are still parked or given up unstudied again, as a project publisher.\n\nIt starts nothing. Any other table, and a table of the run that is not parked or given up now, is left alone.",
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -1192,7 +1191,7 @@ GRAPH_STUDY_SETTLE = Operation(
     method='post',
     path='/api/semantic/projects/{project_id}/graph/studies/{study_id}/settle',
     summary='Settle a part of your study',
-    description='Settle a part of your study as its proposals stand: `proposed`, `nothing_to_add` with a reason, or `later`.\n\nA part is done once each link its proposals bring has a test, the records that match nothing have a reason, its\nsource and every other one are answered for, and every column is used or left out. A refusal names all that is\nmissing at once and changes nothing. Changing a proposal of the part opens it again; settling again replaces what\nwas settled, until its proposals are sent.',
+    description='Settle a part of your study as its proposals stand: `proposed`, `nothing_to_add` with a reason, or `later`.\n\nA part is done once each link its proposals bring has a test, the records that match nothing have a reason, its\nsource and every other one are answered for, and every column is used or left out. It settles with it every part\nwhose tables its proposals read and that has nothing else waiting (`also_settled`). A refusal names all that is\nmissing at once, hands back the next call filled in with what is known (`answer`, `open`), and changes nothing.\nChanging a proposal of the part opens it again; settling again replaces what\nwas settled, until its proposals are sent.',
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -1269,7 +1268,7 @@ GRAPH_STUDY_SETTLE = Operation(
                 location='body',
                 kind='string',
                 required=False,
-                description='Why nothing is added, in your words; for nothing_to_add only. Quote nobody in it.',
+                description='Why nothing is added, or why it is put off, in your words. Quote nobody in it.',
                 nullable=True,
             ),
             Param(
@@ -1387,15 +1386,23 @@ GRAPH_STUDY_START = Operation(
                 description='Landed tables to study, by their name in the data hub.',
                 item_kind='string',
             ),
+            Param(
+                name='with_skill',
+                location='body',
+                kind='boolean',
+                required=False,
+                description='Answer in `skill` how to study, for the agent that does it: a few thousand tokens.',
+            ),
         ),
     ),
     response=Response(
         kind='json',
-        model='graph:GraphStudyOut',
+        model='graph:GraphStudyStartedOut',
         shape='object',
     ),
     examples=(
-        'databurst graph study-start <project_id>',
+        'databurst graph study',
+        'databurst graph study --source <source_id>',
     ),
 )
 
@@ -1543,6 +1550,56 @@ GRAPH_STUDY_TEST = Operation(
     ),
 )
 
+GRAPH_STUDY_TEST_MISSING = Operation(
+    operation_id='graph_study_test_missing',
+    noun='graph',
+    verb='study-test-missing',
+    method='post',
+    path='/api/semantic/projects/{project_id}/graph/studies/{study_id}/tests/missing',
+    summary='Make every test a part of your study misses',
+    description="Make each test that the links of a part's proposals still need, and keep it with the part.\n\nAnswers the body of the settle that is next, filled in with what is known. It settles nothing.",
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.3',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='study_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Study Id',
+        ),
+    ),
+    body=Body(
+        schema='GraphStudyMissingTestsBody',
+        fields=(
+            Param(
+                name='part',
+                location='body',
+                kind='string',
+                required=True,
+                description='The part whose proposals still miss tests, such as src_2/1.',
+            ),
+        ),
+    ),
+    response=Response(
+        kind='json',
+        model='graph:GraphStudyMissingTestsOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph study-test-missing <project_id> <study_id> --part src_2/1',
+    ),
+)
+
 GRAPH_UNSTUDIED = Operation(
     operation_id='graph_unstudied',
     noun='graph',
@@ -1550,7 +1607,7 @@ GRAPH_UNSTUDIED = Operation(
     method='get',
     path='/api/semantic/projects/{project_id}/graph/unstudied-tables',
     summary='Unstudied Tables',
-    description="Count the project's tables no study has studied yet, of those you read whole.",
+    description="Count the project's tables no past study run studied, of those you read whole.\n\nA study in the web app's own chat is not counted.",
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -1720,6 +1777,7 @@ OPERATIONS = (
     GRAPH_STUDY_STATUS,
     GRAPH_STUDY_SWITCH,
     GRAPH_STUDY_TEST,
+    GRAPH_STUDY_TEST_MISSING,
     GRAPH_UNSTUDIED,
     GRAPH_VALIDATE,
     GRAPH_VERSIONS,

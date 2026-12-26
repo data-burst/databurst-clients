@@ -11,7 +11,7 @@ from typing import Annotated, Any, Literal
 from pydantic import Field
 
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
-from databurst_cli.models.shared import ChangeKind, GraphChannel, GraphEntityFigures, GraphFieldChange, GraphLookupStatement, GraphMatchRuleFigures, GraphMatchShare, GraphPieceLeftOut, GraphPreviewStatus, GraphProposalReverses, GraphProposalState, GraphStudyConnection, GraphStudyLeftOut, GraphTable, GraphVersionNotBuilt, GraphVersionOut, GraphVersionState, MeasureFilter, MeasureType, MetricFormat, NotBuiltSubject, SourcesAnswer, SourcesAnswerBasis
+from databurst_cli.models.shared import ChangeKind, GraphChannel, GraphEntityFigures, GraphFieldChange, GraphLookupStatement, GraphMatchRuleFigures, GraphMatchShare, GraphPieceLeftOut, GraphPreviewStatus, GraphProposalReverses, GraphProposalState, GraphStudyConnection, GraphStudyLeftOut, GraphStudySettledSource, GraphTable, GraphVersionNotBuilt, GraphVersionOut, GraphVersionState, MeasureFilter, MeasureType, MetricFormat, NotBuiltSubject, SourcesAnswer, SourcesAnswerBasis
 
 
 class GraphCardinality(OpenStrEnum):
@@ -1148,6 +1148,7 @@ class GraphStudyEndBody(RequestModel):
 
 
 class GraphStudyProposalRef(ResponseModel):
+    holds: str
     id: str
     state: GraphProposalState
     title: str
@@ -1180,23 +1181,14 @@ class GraphStudyLiveStart(ResponseModel):
     start_id: str
 
 
-class GraphStudyOther(ResponseModel):
-    member: str
-    name: str
-    since: datetime
-    source_id: str
+class GraphStudyMissingTestsBody(RequestModel):
+    part: str
 
 
-class GraphStudyPartCounts(ResponseModel):
-    later: int
-    nothing_to_add: int
-    saved: int
-    to_do: int
-
-
-class GraphStudyTable(ResponseModel):
-    columns: list[GraphStudyColumn]
-    name: str
+class GraphStudyOpen(ResponseModel):
+    at: list[str | int]
+    fill: list[str]
+    why: str
 
 
 class GraphStudyTestedRule(ResponseModel):
@@ -1240,6 +1232,33 @@ class GraphStudyTestHeld(ResponseModel):
     value: GraphMatchTestSide
 
 
+class GraphStudyMissingTestsOut(ResponseModel):
+    answer: dict[str, Any]
+    next: str
+    open: list[GraphStudyOpen]
+    tests: list[GraphStudyTestHeld]
+    tests_left: int
+
+
+class GraphStudyOther(ResponseModel):
+    member: str
+    name: str
+    since: datetime
+    source_id: str
+
+
+class GraphStudyPartCounts(ResponseModel):
+    later: int
+    nothing_to_add: int
+    saved: int
+    to_do: int
+
+
+class GraphStudyTable(ResponseModel):
+    columns: list[GraphStudyColumn]
+    name: str
+
+
 class GraphStudyPartDetail(ResponseModel):
     id: str
     tables: list[GraphStudyTable]
@@ -1253,11 +1272,21 @@ class GraphStudyPartGone(ResponseModel):
     proposals: list[GraphStudyProposalRef]
 
 
+class GraphStudyPartWords(ResponseModel):
+    assumed: list[str]
+    channel: GraphChannel | None
+    hidden_parts: bool
+    reason: str | None
+    said: str | None
+    sources: list[GraphStudySettledSource]
+
+
 class GraphStudyPartOut(ResponseModel):
     id: str
     known_app: bool
     name: str
     proposals: list[GraphStudyProposalRef]
+    settled: GraphStudyPartWords | None
     source_id: str
     source_type: str
     state: GraphStudyPartState
@@ -1281,24 +1310,27 @@ class GraphStudyOut(ResponseModel):
     needs_someone_else: list[GraphStudySourceRef]
     new_tables: int
     next: str
+    old_tests: list[str]
     others: list[GraphStudyOther]
     part: GraphStudyPartDetail | None
     parts: list[GraphStudyPartOut]
     started_at: datetime
     state: GraphStudyState
     study: str
+    tests_not_shown: int
 
 
 class GraphStudyOverlapAnswer(RequestModel):
     assumed: str | None = None
-    is_: SourcesAnswer = Field(alias='is')
+    is_: SourcesAnswer | None = Field(default=None, alias='is')
     match: str | None = None
     said: str | None = None
 
 
 class GraphStudyOverlap(RequestModel):
-    money: GraphStudyOverlapAnswer
-    people: GraphStudyOverlapAnswer
+    money: GraphStudyOverlapAnswer | None = None
+    people: GraphStudyOverlapAnswer | None = None
+    source: str | None = None
     with_: list[str] = Field(alias='with')
 
 
@@ -1370,12 +1402,20 @@ class GraphStudySettleBody(RequestModel):
 
 
 class GraphStudySettleOut(ResponseModel):
+    also_settled: list[str]
     connections: list[GraphStudyConnection]
     left: int
     next: str
     part: str
     state: GraphStudyPartState
     study: str
+    unsent: int
+
+
+class GraphStudySkill(ResponseModel):
+    name: str
+    text: str
+    version: str
 
 
 class GraphStudyStart(RequestModel):
@@ -1385,6 +1425,7 @@ class GraphStudyStart(RequestModel):
 class GraphStudyStartBody(RequestModel):
     sources: list[str] | None = None
     tables: list[str] | None = None
+    with_skill: bool = False
 
 
 class GraphStudyStartOut(ResponseModel):
@@ -1392,6 +1433,28 @@ class GraphStudyStartOut(ResponseModel):
     run_id: str | None
     start_id: str
     workflow_id: str
+
+
+class GraphStudyStartedOut(ResponseModel):
+    counts: GraphStudyPartCounts
+    data_hub: str
+    ended_at: datetime | None
+    ended_how: GraphStudyEndedHow | None
+    gone: list[GraphStudyPartGone]
+    kept_until: datetime | None
+    member_names: dict[str, str | None] | None
+    needs_someone_else: list[GraphStudySourceRef]
+    new_tables: int
+    next: str
+    old_tests: list[str]
+    others: list[GraphStudyOther]
+    part: GraphStudyPartDetail | None
+    parts: list[GraphStudyPartOut]
+    skill: GraphStudySkill | None
+    started_at: datetime
+    state: GraphStudyState
+    study: str
+    tests_not_shown: int
 
 
 class GraphStudyStartsOut(ResponseModel):
@@ -1451,6 +1514,7 @@ class LivePreview(RequestModel):
 class SaidBy(ResponseModel):
     answer: SourcesAnswer
     author: str | None
+    channel: GraphChannel | None
     rests_on: SourcesAnswerBasis | None
     said_at: datetime
     test: str | None
@@ -1465,6 +1529,7 @@ class StudiedPairOut(ResponseModel):
 
 class StudiedTableOut(ResponseModel):
     author: str | None
+    channel: GraphChannel | None
     columns_left_out: list[LeftOutColumns]
     outcome: StudiedOutcome
     reason: str | None

@@ -18338,6 +18338,36 @@
       "title": "Records Not Counted",
       "type": "array"
      },
+     "same_column": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/GraphSameColumn"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Attributes these proposals add or change that read a column another attribute of the same entity reads too: one of them may show a wrong value. Null where `same_sources` is, but for unlisted tables.",
+      "title": "Same Column"
+     },
+     "same_sources": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/GraphSourcesJoined"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Of the sources you read whole that the study of these proposals says hold the same people or the same money: whether the counted graph joins them. Null while the count is not done or no longer holds, when it could not be told, and on a proposal, where its count is asked for by its id.",
+      "title": "Same Sources"
+     },
      "slot_taken_since": {
       "anyOf": [
        {
@@ -18376,6 +18406,14 @@
      },
      "status": {
       "$ref": "#/components/schemas/GraphCountStatus"
+     },
+     "summary": {
+      "description": "What it says, a sentence each: what changes, what each link matched and who is left over, what was assumed, and which parts of your study are not in it. Empty while the count is not done or no longer holds, and on a proposal, where its count is asked for by its id.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Summary",
+      "type": "array"
      },
      "tables_moved": {
       "anyOf": [
@@ -18946,7 +18984,7 @@
         "type": "null"
        }
       ],
-      "description": "The part of its author's study it settles; null when there is none.",
+      "description": "The part of its author's study it settles: the study's id, a slash and the part's. Null for none.",
       "title": "Study Part"
      },
      "study_run_id": {
@@ -19002,6 +19040,7 @@
      "still_live",
      "undone_in",
      "study_run_id",
+     "study_part",
      "reverses",
      "created_at",
      "updated_at",
@@ -19026,7 +19065,6 @@
      "count",
      "author_count",
      "expires_at",
-     "study_part",
      "study",
      "also_read",
      "publishers",
@@ -19668,7 +19706,7 @@
         "type": "null"
        }
       ],
-      "description": "The part of its author's study it settles; null when there is none.",
+      "description": "The part of its author's study it settles: the study's id, a slash and the part's. Null for none.",
       "title": "Study Part"
      },
      "study_run_id": {
@@ -19724,6 +19762,7 @@
      "still_live",
      "undone_in",
      "study_run_id",
+     "study_part",
      "reverses",
      "created_at",
      "updated_at",
@@ -19748,7 +19787,6 @@
      "count",
      "author_count",
      "expires_at",
-     "study_part",
      "study",
      "also_read",
      "publishers",
@@ -19952,7 +19990,7 @@
    },
    "GraphProposalReplace": {
     "additionalProperties": false,
-    "description": "The whole new content of a proposal, in place of the one the caller read.\n\nAn edit sent back as it is stored, or a field left as it was, keeps the value it first found: what somebody\npublished there since stays a conflict.",
+    "description": "The whole new content of a proposal, in place of the one the caller read, or the items it no longer holds.\n\nAn edit sent back as it is stored, or a field left as it was, keeps the value it first found: what somebody\npublished there since stays a conflict. Content that is nothing but a `delete` of items this proposal itself adds\ntakes those out: its other edits, title, note, sources and figures stay as they are stored, whatever is sent.",
     "properties": {
      "content": {
       "anyOf": [
@@ -20018,6 +20056,7 @@
       "title": "Note"
      },
      "sources": {
+      "description": "At least one. Left out only to take items out.",
       "items": {
        "discriminator": {
         "mapping": {
@@ -20044,7 +20083,6 @@
        ]
       },
       "maxItems": 100,
-      "minItems": 1,
       "title": "Sources",
       "type": "array"
      },
@@ -20062,16 +20100,21 @@
       "title": "Study Part"
      },
      "title": {
-      "description": "One line. Screened for personal data.",
-      "maxLength": 200,
-      "minLength": 1,
-      "title": "Title",
-      "type": "string"
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "One line. Screened for personal data. Left out only to take items out.",
+      "title": "Title"
      }
     },
     "required": [
-     "title",
-     "sources",
      "edit_digest"
     ],
     "title": "GraphProposalReplace",
@@ -20641,6 +20684,14 @@
       ],
       "description": "Set for an undo and for going back."
      },
+     "same_column": {
+      "description": "Attributes it adds or changes that read a column another attribute of the same entity reads too: correct the wrong one, or take it out.",
+      "items": {
+       "$ref": "#/components/schemas/GraphSameColumn"
+      },
+      "title": "Same Column",
+      "type": "array"
+     },
      "sent_at": {
       "anyOf": [
        {
@@ -20717,7 +20768,7 @@
         "type": "null"
        }
       ],
-      "description": "The part of its author's study it settles; null when there is none.",
+      "description": "The part of its author's study it settles: the study's id, a slash and the part's. Null for none.",
       "title": "Study Part"
      },
      "study_run_id": {
@@ -20773,6 +20824,7 @@
      "still_live",
      "undone_in",
      "study_run_id",
+     "study_part",
      "reverses",
      "created_at",
      "updated_at",
@@ -20797,14 +20849,14 @@
      "count",
      "author_count",
      "expires_at",
-     "study_part",
      "study",
      "also_read",
      "publishers",
      "hidden_parts",
      "member_names",
      "dropped",
-     "hidden_kept"
+     "hidden_kept",
+     "same_column"
     ],
     "title": "GraphProposalSavedOut",
     "type": "object"
@@ -20904,6 +20956,17 @@
       "title": "Assumed",
       "type": "array"
      },
+     "channel": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphChannel"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Where it was settled: with `claude`, `chatgpt`, `other_agent`, `our_chat` or `cli` (a coding agent) that agent reported it, a person's words too. Null when it is not known."
+     },
      "connections": {
       "description": "Each link it brings, how it matched, and what was said of the records that match nothing.",
       "items": {
@@ -20958,6 +21021,7 @@
      "source_id",
      "name",
      "settled_at",
+     "channel",
      "assumed",
      "connections",
      "sources",
@@ -21198,6 +21262,18 @@
       "description": "For a published one: whether its edits are in the live graph.",
       "title": "Still Live"
      },
+     "study_part": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The part of its author's study it settles: the study's id, a slash and the part's. Null for none.",
+      "title": "Study Part"
+     },
      "study_run_id": {
       "anyOf": [
        {
@@ -21251,6 +21327,7 @@
      "still_live",
      "undone_in",
      "study_run_id",
+     "study_part",
      "reverses",
      "created_at",
      "updated_at",
@@ -22672,6 +22749,63 @@
     "title": "GraphRowScope",
     "type": "object"
    },
+   "GraphSameColumn": {
+    "description": "A column several attributes of one entity read in the same mapping: one of them may read a wrong one.",
+    "properties": {
+     "column": {
+      "title": "Column",
+      "type": "string"
+     },
+     "entity": {
+      "title": "Entity",
+      "type": "string"
+     },
+     "items": {
+      "description": "The attributes.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "mapping": {
+      "title": "Mapping",
+      "type": "string"
+     },
+     "path": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Path"
+     },
+     "table": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Table"
+     }
+    },
+    "required": [
+     "entity",
+     "mapping",
+     "table",
+     "column",
+     "path",
+     "items"
+    ],
+    "title": "GraphSameColumn",
+    "type": "object"
+   },
    "GraphSave": {
     "additionalProperties": false,
     "properties": {
@@ -23103,6 +23237,37 @@
      "reason"
     ],
     "title": "GraphSourceLimit",
+    "type": "object"
+   },
+   "GraphSourcesJoined": {
+    "description": "Two sources a study says hold the same people, or the same money.",
+    "properties": {
+     "joined": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Whether links of the counted graph join records of the two, through other tables too. Null when only parts you can't see do.",
+      "title": "Joined"
+     },
+     "sources": {
+      "description": "The ids of the two, in order.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Sources",
+      "type": "array"
+     }
+    },
+    "required": [
+     "sources",
+     "joined"
+    ],
+    "title": "GraphSourcesJoined",
     "type": "object"
    },
    "GraphStableNames": {
@@ -24147,6 +24312,108 @@
     "title": "GraphStudyLiveStart",
     "type": "object"
    },
+   "GraphStudyMissingTestsBody": {
+    "additionalProperties": false,
+    "properties": {
+     "part": {
+      "description": "The part whose proposals still miss tests, such as src_2/1.",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Part",
+      "type": "string"
+     }
+    },
+    "required": [
+     "part"
+    ],
+    "title": "GraphStudyMissingTestsBody",
+    "type": "object"
+   },
+   "GraphStudyMissingTestsOut": {
+    "description": "The tests made, and the settle that is next.",
+    "properties": {
+     "answer": {
+      "additionalProperties": true,
+      "description": "The whole body of the settle, filled in with what is known; null where only you or the user can say.",
+      "title": "Answer",
+      "type": "object"
+     },
+     "next": {
+      "description": "The next step, in one sentence.",
+      "title": "Next",
+      "type": "string"
+     },
+     "open": {
+      "description": "Each place of `answer` to fill in.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyOpen"
+      },
+      "title": "Open",
+      "type": "array"
+     },
+     "tests": {
+      "description": "Those made now, kept with the part.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyTestHeld"
+      },
+      "title": "Tests",
+      "type": "array"
+     },
+     "tests_left": {
+      "description": "How many are still missing: there was no time for them.",
+      "title": "Tests Left",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "tests",
+     "tests_left",
+     "answer",
+     "open",
+     "next"
+    ],
+    "title": "GraphStudyMissingTestsOut",
+    "type": "object"
+   },
+   "GraphStudyOpen": {
+    "description": "A place of a settle's `answer` to fill in.",
+    "properties": {
+     "at": {
+      "description": "The way there: [\"explained\", 0] is answer[\"explained\"][0], [] the answer.",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "At",
+      "type": "array"
+     },
+     "fill": {
+      "description": "The fields still to fill in; `why` says which of them.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Fill",
+      "type": "array"
+     },
+     "why": {
+      "title": "Why",
+      "type": "string"
+     }
+    },
+    "required": [
+     "at",
+     "fill",
+     "why"
+    ],
+    "title": "GraphStudyOpen",
+    "type": "object"
+   },
    "GraphStudyOther": {
     "description": "Another person whose open study holds a source.",
     "properties": {
@@ -24271,6 +24538,14 @@
       "title": "Next",
       "type": "string"
      },
+     "old_tests": {
+      "description": "The ids of the study's tests that no longer hold: a column they read changed, or is gone.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Old Tests",
+      "type": "array"
+     },
      "others": {
       "description": "Who else studies which source now.",
       "items": {
@@ -24309,6 +24584,11 @@
       "description": "The study's id.",
       "title": "Study",
       "type": "string"
+     },
+     "tests_not_shown": {
+      "description": "How many more tests read a table you can't read whole any more, so that nobody says if they hold.",
+      "title": "Tests Not Shown",
+      "type": "integer"
      }
     },
     "required": [
@@ -24323,6 +24603,8 @@
      "parts",
      "part",
      "gone",
+     "old_tests",
+     "tests_not_shown",
      "new_tables",
      "needs_someone_else",
      "others",
@@ -24350,6 +24632,20 @@
      "people": {
       "$ref": "#/components/schemas/GraphStudyOverlapAnswer"
      },
+     "source": {
+      "anyOf": [
+       {
+        "maxLength": 255,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The source it is said of, when it is that of another part settled with this one. Null: this part's own.",
+      "title": "Source"
+     },
      "with": {
       "description": "The ids of the other sources this is said of.",
       "items": {
@@ -24364,16 +24660,14 @@
      }
     },
     "required": [
-     "with",
-     "people",
-     "money"
+     "with"
     ],
     "title": "GraphStudyOverlap",
     "type": "object"
    },
    "GraphStudyOverlapAnswer": {
     "additionalProperties": false,
-    "description": "Whether two sources hold the same people, or the same money, and what that rests on.",
+    "description": "Whether two sources hold the same people, or the same money, and what that rests on.\n\nOne that is not whole yet is asked for by the settle, which hands it back to be filled in.",
     "properties": {
      "assumed": {
       "anyOf": [
@@ -24390,8 +24684,15 @@
       "title": "Assumed"
      },
      "is": {
-      "$ref": "#/components/schemas/SourcesAnswer",
-      "description": "none: one of the two holds none."
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SourcesAnswer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "same or separate, with what it rests on; none: one of the two holds none. Null: still open."
      },
      "match": {
       "anyOf": [
@@ -24404,7 +24705,7 @@
         "type": "null"
        }
       ],
-      "description": "A current test of this study in which records of the two sources met. For same only: a test that matched nothing proves nothing.",
+      "description": "A current test of this study in which records of the two sources met. For same only: a test that matched nothing proves nothing. Beside said, assumed or another answer it is not used.",
       "title": "Match"
      },
      "said": {
@@ -24422,9 +24723,6 @@
       "title": "Said"
      }
     },
-    "required": [
-     "is"
-    ],
     "title": "GraphStudyOverlapAnswer",
     "type": "object"
    },
@@ -24663,6 +24961,17 @@
       "title": "Proposals",
       "type": "array"
      },
+     "settled": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphStudyPartWords"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Of a part with nothing to add, or put off. One with proposals keeps it in their `study`."
+     },
      "source_id": {
       "title": "Source Id",
       "type": "string"
@@ -24696,6 +25005,7 @@
      "state",
      "table_count",
      "to_settle",
+     "settled",
      "proposals"
     ],
     "title": "GraphStudyPartOut",
@@ -24711,8 +25021,83 @@
     "title": "GraphStudyPartState",
     "type": "string"
    },
+   "GraphStudyPartWords": {
+    "description": "What a part with no proposal was settled with.",
+    "properties": {
+     "assumed": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Assumed",
+      "type": "array"
+     },
+     "channel": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphChannel"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Where it was settled: with `claude`, `chatgpt`, `other_agent`, `our_chat` or `cli` (a coding agent) that agent reported it, a person's words too. Null when it is not known."
+     },
+     "hidden_parts": {
+      "description": "True when something of it may be about tables you can't read whole.",
+      "title": "Hidden Parts",
+      "type": "boolean"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Why nothing is added, or why the part was put off.",
+      "title": "Reason"
+     },
+     "said": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The words of yours the reason rests on.",
+      "title": "Said"
+     },
+     "sources": {
+      "description": "Whether its source and another hold the same people, and the same money.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudySettledSource"
+      },
+      "title": "Sources",
+      "type": "array"
+     }
+    },
+    "required": [
+     "reason",
+     "said",
+     "channel",
+     "assumed",
+     "sources",
+     "hidden_parts"
+    ],
+    "title": "GraphStudyPartWords",
+    "type": "object"
+   },
    "GraphStudyProposalRef": {
     "properties": {
+     "holds": {
+      "description": "What it edits, in one line: the ids of its items, the first six.",
+      "title": "Holds",
+      "type": "string"
+     },
      "id": {
       "title": "Id",
       "type": "string"
@@ -24728,7 +25113,8 @@
     "required": [
      "id",
      "title",
-     "state"
+     "state",
+     "holds"
     ],
     "title": "GraphStudyProposalRef",
     "type": "object"
@@ -24992,7 +25378,7 @@
         "type": "null"
        }
       ],
-      "description": "Why nothing is added, in your words; for nothing_to_add only. Quote nobody in it.",
+      "description": "Why nothing is added, or why it is put off, in your words. Quote nobody in it.",
       "title": "Reason"
      },
      "said": {
@@ -25020,6 +25406,14 @@
    },
    "GraphStudySettleOut": {
     "properties": {
+     "also_settled": {
+      "description": "Other parts settled with it: their tables are read by its proposals, and they had nothing else.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Also Settled",
+      "type": "array"
+     },
      "connections": {
       "description": "Each link of its proposals, with what shows it.",
       "items": {
@@ -25048,6 +25442,11 @@
      "study": {
       "title": "Study",
       "type": "string"
+     },
+     "unsent": {
+      "description": "Proposals of the study that wait to be sent.",
+      "title": "Unsent",
+      "type": "integer"
      }
     },
     "required": [
@@ -25055,7 +25454,9 @@
      "part",
      "state",
      "connections",
+     "also_settled",
      "left",
+     "unsent",
      "next"
     ],
     "title": "GraphStudySettleOut",
@@ -25086,6 +25487,30 @@
      "money"
     ],
     "title": "GraphStudySettledSource",
+    "type": "object"
+   },
+   "GraphStudySkill": {
+    "description": "How to study, the same text for every agent that works outside our own chat.",
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     },
+     "version": {
+      "title": "Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "version",
+     "text"
+    ],
+    "title": "GraphStudySkill",
     "type": "object"
    },
    "GraphStudySourceRef": {
@@ -25153,6 +25578,12 @@
       "maxItems": 500,
       "title": "Tables",
       "type": "array"
+     },
+     "with_skill": {
+      "default": false,
+      "description": "Answer in `skill` how to study, for the agent that does it: a few thousand tokens.",
+      "title": "With Skill",
+      "type": "boolean"
      }
     },
     "title": "GraphStudyStartBody",
@@ -25190,6 +25621,187 @@
      "workflow_id"
     ],
     "title": "GraphStudyStartOut",
+    "type": "object"
+   },
+   "GraphStudyStartedOut": {
+    "properties": {
+     "counts": {
+      "$ref": "#/components/schemas/GraphStudyPartCounts",
+      "description": "How many of the parts below are in each state."
+     },
+     "data_hub": {
+      "title": "Data Hub",
+      "type": "string"
+     },
+     "ended_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ended At"
+     },
+     "ended_how": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphStudyEndedHow"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "gone": {
+      "description": "Parts that left the study: their tables are gone, or you no longer read them whole.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyPartGone"
+      },
+      "title": "Gone",
+      "type": "array"
+     },
+     "kept_until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "When an ended study and its unsent proposals go; null while open.",
+      "title": "Kept Until"
+     },
+     "member_names": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The display name of each member this answer names (author, private_to, proposed_by, published_by), by id; null for one no longer in the organization. Null when the names could not be looked up: the ids still stand.",
+      "title": "Member Names"
+     },
+     "needs_someone_else": {
+      "description": "Sources with tables you cannot read whole: someone with access must study those.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudySourceRef"
+      },
+      "title": "Needs Someone Else",
+      "type": "array"
+     },
+     "new_tables": {
+      "description": "Tables that landed since and are in no part; starting the study again adds them.",
+      "title": "New Tables",
+      "type": "integer"
+     },
+     "next": {
+      "description": "The next step, in one sentence.",
+      "title": "Next",
+      "type": "string"
+     },
+     "old_tests": {
+      "description": "The ids of the study's tests that no longer hold: a column they read changed, or is gone.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Old Tests",
+      "type": "array"
+     },
+     "others": {
+      "description": "Who else studies which source now.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyOther"
+      },
+      "title": "Others",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphStudyPartDetail"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The tables of the part asked for; null without one."
+     },
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyPartOut"
+      },
+      "title": "Parts",
+      "type": "array"
+     },
+     "skill": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphStudySkill"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "How to study; null unless `with_skill` asked for it."
+     },
+     "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+     },
+     "state": {
+      "$ref": "#/components/schemas/GraphStudyState"
+     },
+     "study": {
+      "description": "The study's id.",
+      "title": "Study",
+      "type": "string"
+     },
+     "tests_not_shown": {
+      "description": "How many more tests read a table you can't read whole any more, so that nobody says if they hold.",
+      "title": "Tests Not Shown",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "study",
+     "data_hub",
+     "state",
+     "started_at",
+     "ended_at",
+     "ended_how",
+     "kept_until",
+     "counts",
+     "parts",
+     "part",
+     "gone",
+     "old_tests",
+     "tests_not_shown",
+     "new_tables",
+     "needs_someone_else",
+     "others",
+     "member_names",
+     "next",
+     "skill"
+    ],
+    "title": "GraphStudyStartedOut",
     "type": "object"
    },
    "GraphStudyStartsOut": {
@@ -42113,6 +42725,17 @@
       "description": "The user id of who said it; null once they left.",
       "title": "Author"
      },
+     "channel": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphChannel"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Where it was settled: with `claude`, `chatgpt`, `other_agent`, `our_chat` or `cli` (a coding agent) that agent reported it, a person's words too. Null when it is not known."
+     },
      "rests_on": {
       "anyOf": [
        {
@@ -42163,6 +42786,7 @@
      "text",
      "test",
      "author",
+     "channel",
      "said_at"
     ],
     "title": "SaidBy",
@@ -44612,6 +45236,17 @@
       "description": "The user id of who settled it; null once they left.",
       "title": "Author"
      },
+     "channel": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphChannel"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Where it was settled: with `claude`, `chatgpt`, `other_agent`, `our_chat` or `cli` (a coding agent) that agent reported it, a person's words too. Null when it is not known."
+     },
      "columns_left_out": {
       "items": {
        "$ref": "#/components/schemas/LeftOutColumns"
@@ -44663,6 +45298,7 @@
      "said",
      "columns_left_out",
      "author",
+     "channel",
      "settled_at"
     ],
     "title": "StudiedTableOut",
@@ -72153,7 +72789,7 @@
       "description": "resource_not_visible: no such data hub, or no such proposal you may read"
      },
      "409": {
-      "description": "graph_item_in_use (items, used_by, hidden): what it removes is still used; graph_proposal_needs_other (proposals, reason): it uses items of a proposal that ended; graph_proposal_too_many_open (proposals, limit): your outside agents hold too many; with study_part, graph_study_ended (kept_until) or graph_study_not_ready"
+      "description": "graph_item_in_use (items, used_by, hidden): what it removes is still used; graph_proposal_needs_other (proposals, reason): it uses items of a proposal that ended; graph_proposal_too_many_open (proposals, limit): your outside agents hold too many; with study_part, graph_study_ended (kept_until)"
      },
      "422": {
       "description": "graph_invalid (errors: item, path, reason, fix), every problem at once; graph_source_missing (items); request_invalid (count, limit): the graph would pass its limits; graph_data_hub_mismatch (items); personal_data_refused (fields); or ambiguous_data_hub"
@@ -72260,7 +72896,7 @@
       "description": "resource_not_visible: no such data hub, or no such proposal you may read"
      },
      "409": {
-      "description": "graph_proposal_changed (edit_digest): it changed since you read it; graph_proposal_conflict (conflicts): choose for each in `choices`; graph_proposal_outdated (errors); graph_item_in_use; graph_proposals_overlap (proposals, items); graph_proposal_needs_other (proposals, reason); graph_person_full (proposals, count, limit): leave some connected sources out; with study, graph_study_part_unsettled (parts): none of its parts with a proposal is settled, or graph_study_not_ready; graph_proposal_building (version): a version that carries it is building; graph_proposal_ended (state, reason): it was published, taken back or dismissed"
+      "description": "graph_proposal_changed (edit_digest): it changed since you read it; graph_proposal_conflict (conflicts): choose for each in `choices`; graph_proposal_outdated (errors); graph_item_in_use; graph_proposals_overlap (proposals, items); graph_proposal_needs_other (proposals, reason); graph_person_full (proposals, count, limit): leave some connected sources out; with study, graph_study_part_unsettled (parts): none of its parts with a proposal is settled; graph_proposal_building (version): a version that carries it is building; graph_proposal_ended (state, reason): it was published, taken back or dismissed"
      },
      "422": {
       "description": "graph_invalid (errors): a choice names a field that is not in conflict, or takes away parts you can't see; request_invalid (count, limit): the graph would pass its limits; request_invalid (argument): the study has no such part, or no proposal to count; or ambiguous_data_hub"
@@ -72843,7 +73479,7 @@
       "description": "resource_not_visible: no such data hub, or no such proposal you may read"
      },
      "409": {
-      "description": "graph_proposal_changed (edit_digest): it changed since you read it; graph_proposal_sent (proposal): an agent does not save over a sent one; graph_proposal_building (version): a version that carries it is building; graph_proposal_ended (state, reason): it was published, taken back or dismissed; graph_item_in_use (items, used_by, hidden): what it removes is still used; graph_proposal_needs_other (proposals, reason): it uses items of a proposal that ended; graph_proposal_too_many_open (proposals, limit): your outside agents hold too many; with study_part, graph_study_ended (kept_until) or graph_study_not_ready"
+      "description": "graph_proposal_changed (edit_digest): it changed since you read it; graph_proposal_sent (proposal): an agent does not save over a sent one; graph_proposal_building (version): a version that carries it is building; graph_proposal_ended (state, reason): it was published, taken back or dismissed; graph_item_in_use (items, used_by, hidden): what it removes is still used; graph_proposal_needs_other (proposals, reason): it uses items of a proposal that ended; graph_proposal_too_many_open (proposals, limit): your outside agents hold too many; with study_part, graph_study_ended (kept_until)"
      },
      "422": {
       "description": "graph_invalid (errors: item, path, reason, fix), every problem at once; graph_source_missing (items); request_invalid (count, limit): the graph would pass its limits; graph_data_hub_mismatch (items); personal_data_refused (fields); or ambiguous_data_hub"
@@ -73831,7 +74467,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/GraphStudyOut"
+         "$ref": "#/components/schemas/GraphStudyStartedOut"
         }
        }
       },
@@ -73844,7 +74480,7 @@
       "description": "resource_not_visible: the data hub is not the project's"
      },
      "409": {
-      "description": "graph_study_no_data_hub; graph_study_nothing_to_study (why, sources): nothing landed yet, nothing you can read whole, or everything is settled; or graph_study_not_ready: a study works only in the web app's own chat for now"
+      "description": "graph_study_no_data_hub; graph_study_nothing_to_study (why, sources): nothing landed yet, nothing you can read whole, or everything is settled"
      },
      "422": {
       "description": "ambiguous_data_hub (data_hubs): the project has several data hubs; name one"
@@ -73867,11 +74503,12 @@
     ],
     "x-databay-client": {
      "agent": "personal",
-     "agent_shape": "direct",
+     "agent_shape": "curated:graph study",
      "columns": [],
      "destructive": false,
      "examples": [
-      "databurst graph study-start <project_id>"
+      "databurst graph study",
+      "databurst graph study --source <source_id>"
      ],
      "idempotent": false,
      "kind": "exposed",
@@ -73981,7 +74618,7 @@
       "description": "resource_not_visible: you have no such study here, or none open"
      },
      "409": {
-      "description": "graph_study_part_gone (part): its tables are gone or not yours; or graph_study_not_ready: a study works only in the web app's own chat for now"
+      "description": "graph_study_part_gone (part): its tables are gone or not yours"
      },
      "422": {
       "description": "request_invalid (argument): the part or the data hub is not the study's; or ambiguous_data_hub (data_hubs)"
@@ -74078,9 +74715,6 @@
      "404": {
       "description": "resource_not_visible: you have no such study in this project"
      },
-     "409": {
-      "description": "graph_study_not_ready: a study works only in the web app's own chat for now"
-     },
      "422": {
       "content": {
        "application/json": {
@@ -74107,7 +74741,7 @@
      "columns": [],
      "destructive": true,
      "examples": [
-      "databurst graph study-end <project_id> <study_id>"
+      "databurst graph study-end <project_id> <study_id> --yes"
      ],
      "idempotent": false,
      "kind": "exposed",
@@ -74124,7 +74758,7 @@
   },
   "/api/semantic/projects/{project_id}/graph/studies/{study_id}/settle": {
    "post": {
-    "description": "Settle a part of your study as its proposals stand: `proposed`, `nothing_to_add` with a reason, or `later`.\n\nA part is done once each link its proposals bring has a test, the records that match nothing have a reason, its\nsource and every other one are answered for, and every column is used or left out. A refusal names all that is\nmissing at once and changes nothing. Changing a proposal of the part opens it again; settling again replaces what\nwas settled, until its proposals are sent.",
+    "description": "Settle a part of your study as its proposals stand: `proposed`, `nothing_to_add` with a reason, or `later`.\n\nA part is done once each link its proposals bring has a test, the records that match nothing have a reason, its\nsource and every other one are answered for, and every column is used or left out. It settles with it every part\nwhose tables its proposals read and that has nothing else waiting (`also_settled`). A refusal names all that is\nmissing at once, hands back the next call filled in with what is known (`answer`, `open`), and changes nothing.\nChanging a proposal of the part opens it again; settling again replaces what\nwas settled, until its proposals are sent.",
     "operationId": "graph_study_settle",
     "parameters": [
      {
@@ -74178,10 +74812,10 @@
       "description": "resource_not_visible: you have no such study in this project"
      },
      "409": {
-      "description": "graph_study_connection_untested (connections), graph_study_leftovers_unexplained (leftovers), graph_study_sources_unanswered (sources) or graph_study_columns_unanswered (columns, tables_count, columns_count): the first that is missing, with everything else that is, by its code in missing; graph_proposal_sent (proposal): publishers have it as it was settled; graph_proposal_outdated or graph_item_in_use: it no longer fits the live graph; graph_study_ended (kept_until); graph_study_part_gone (part); or graph_study_not_ready: a study works only in the web app's own chat for now"
+      "description": "graph_study_connection_untested (connections), graph_study_leftovers_unexplained (leftovers), graph_study_sources_unanswered (sources) or graph_study_columns_unanswered (columns, tables_count, columns_count, same_column): the first that is missing, with everything else that is, by its code in missing. answer is the whole next call, open each place of it to fill in, and tests each test to make first; graph_proposal_sent (proposal): publishers have it as it was settled; graph_proposal_outdated or graph_item_in_use: it no longer fits the live graph; graph_study_ended (kept_until); graph_study_part_gone (part)"
      },
      "422": {
-      "description": "request_invalid (argument): it does not fit the study; personal_data_refused (fields); or graph_invalid (errors): the part's proposal no longer fits the live graph"
+      "description": "request_invalid (argument, wrong): it does not fit the study, or a field has another shape (its shape stands in wrong), with everything a 409 holds; personal_data_refused (fields); or graph_invalid (errors): the part's proposal no longer fits the live graph"
      },
      "502": {
       "description": "landed_tables_unreadable (reason): the data hub's tables cannot be read until it is fixed"
@@ -74276,7 +74910,7 @@
       "description": "resource_not_visible: you have no such study in this project"
      },
      "409": {
-      "description": "graph_study_ended (kept_until); graph_study_part_gone (part): its tables are gone or not yours; or graph_study_not_ready: a study works only in the web app's own chat for now"
+      "description": "graph_study_ended (kept_until); graph_study_part_gone (part): its tables are gone or not yours"
      },
      "422": {
       "description": "request_invalid (argument): it does not fit the study, or the body is outside its schema"
@@ -74313,6 +74947,107 @@
      "noun": "graph",
      "project": "path:project_id",
      "verb": "study-test"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/studies/{study_id}/tests/missing": {
+   "post": {
+    "description": "Make each test that the links of a part's proposals still need, and keep it with the part.\n\nAnswers the body of the settle that is next, filled in with what is known. It settles nothing.",
+    "operationId": "graph_study_test_missing",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "study_id",
+      "required": true,
+      "schema": {
+       "maxLength": 36,
+       "minLength": 1,
+       "title": "Study Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GraphStudyMissingTestsBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphStudyMissingTestsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "graph_tables_not_readable (tables): your access changed while one ran; graph_study_needs_person: an API key or a workflow has no study; permission_denied (needs, given_by): your level on the business graph is too low; or project_forbidden"
+     },
+     "404": {
+      "description": "resource_not_visible: you have no such study in this project"
+     },
+     "409": {
+      "description": "graph_study_ended (kept_until); graph_study_part_gone (part); graph_proposal_outdated or graph_item_in_use: its proposal no longer fits the live graph"
+     },
+     "422": {
+      "description": "request_invalid (argument): the part is not the study's, or has no waiting proposal; or graph_invalid (errors): its proposal no longer fits, or reads a column that is not there"
+     },
+     "429": {
+      "description": "graph_study_tests_busy (limit): the data hub runs that many tests; or quota_exceeded"
+     },
+     "502": {
+      "description": "landed_tables_unreadable (reason): the data hub's tables cannot be read until it is fixed"
+     },
+     "503": {
+      "description": "access_check_unavailable, catalogue_unavailable, console_unavailable, data_hub_unavailable, elt_unavailable, graph_preview_unavailable (cause) or access_pending: retry; the tests made before stay"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Make every test a part of your study misses",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "personal",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph study-test-missing <project_id> <study_id> --part src_2/1"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "study-test-missing"
     },
     "x-databay-roles": [
      [
@@ -74359,7 +75094,7 @@
       "description": "resource_not_visible: the engine finds no study of the project you may start or read, or the project is gone"
      },
      "409": {
-      "description": "graph_study_not_provisioned: the project's study is not set up; graph_study_no_data_hub: the project sees no data hub, so there is nothing to study; or workflow_paused: the study is paused"
+      "description": "graph_study_not_provisioned: the project has no study of this kind"
      },
      "422": {
       "content": {
@@ -74405,7 +75140,7 @@
     ]
    },
    "post": {
-    "description": "Start studying the project's tables for its business graph, as you.\n\nWhat it finds is saved, once you approve it, as a proposal of yours for the graph's publishers. Read where it\nstands with its `start_id`.",
+    "description": "Not available here for now: every start is refused.\n\nA person studies their own data with an agent: `databurst graph study`, or the web app's own chat.",
     "operationId": "graph_study",
     "parameters": [
      {
@@ -74441,17 +75176,11 @@
       },
       "description": "Successful Response"
      },
-     "401": {
-      "description": "token_invalid and the other token codes: the engine did not accept your sign-in"
-     },
      "403": {
       "description": "permission_denied (needs, given_by): your level on the business graph is too low; or project_forbidden: you cannot read the project"
      },
-     "404": {
-      "description": "resource_not_visible: the engine finds no study of the project you may start or read, or the project is gone"
-     },
      "409": {
-      "description": "graph_study_not_provisioned: the project's study is not set up; graph_study_no_data_hub: the project sees no data hub, so there is nothing to study; or workflow_paused: the study is paused"
+      "description": "graph_study_not_ready: this study runs no more; a person studies with `databurst graph study` or in a chat"
      },
      "422": {
       "content": {
@@ -74462,9 +75191,6 @@
        }
       },
       "description": "Validation Error"
-     },
-     "503": {
-      "description": "workflows_unavailable: the study could not be reached; retry with the same request id; or access_check_unavailable: the project's data hubs could not be read; retry"
      }
     },
     "security": [
@@ -74482,8 +75208,7 @@
      "columns": [],
      "destructive": false,
      "examples": [
-      "databurst graph study",
-      "databurst graph study --request-id onboarding-1"
+      "databurst graph study"
      ],
      "idempotent": false,
      "kind": "exposed",
@@ -74623,7 +75348,7 @@
   },
   "/api/semantic/projects/{project_id}/graph/study-runs/{run_id}/again": {
    "post": {
-    "description": "Make the run's tables that are still parked or given up unstudied again, as a project publisher.\n\nThe next study someone starts studies them. Any other table, and a table of the run that is not parked or given up\nnow, is left alone.",
+    "description": "Make the run's tables that are still parked or given up unstudied again, as a project publisher.\n\nIt starts nothing. Any other table, and a table of the run that is not parked or given up now, is left alone.",
     "operationId": "graph_study_run_again",
     "parameters": [
      {
@@ -74742,7 +75467,7 @@
       "description": "permission_denied: only an org admin reads the study's off switch; project_forbidden"
      },
      "409": {
-      "description": "graph_study_not_provisioned: the project's study is not set up yet"
+      "description": "graph_study_not_provisioned: the project has no study of this kind"
      },
      "422": {
       "content": {
@@ -74787,7 +75512,7 @@
   },
   "/api/semantic/projects/{project_id}/graph/study/pause": {
    "post": {
-    "description": "Pause the project's business graph study, as an org admin.\n\nNobody can start a study in the project until an org admin resumes it; a study running now is stopped.",
+    "description": "Not available for now: every pause is refused.\n\nA member studies with the agent in the web app's own chat, one study each, and ends it there.",
     "operationId": "graph_study_pause",
     "parameters": [
      {
@@ -74817,7 +75542,7 @@
       "description": "permission_denied: only an org admin pauses or resumes the study; project_forbidden"
      },
      "409": {
-      "description": "graph_study_not_provisioned: the project's study is not set up yet"
+      "description": "graph_study_not_ready: this study runs no more, so there is nothing to pause; a person's own study is theirs to end"
      },
      "422": {
       "content": {
@@ -74828,9 +75553,6 @@
        }
       },
       "description": "Validation Error"
-     },
-     "503": {
-      "description": "workflows_unavailable: the pause is recorded but the study could not be told yet; the next sync applies it, or send it again"
      }
     },
     "security": [
@@ -74865,7 +75587,7 @@
   },
   "/api/semantic/projects/{project_id}/graph/study/resume": {
    "post": {
-    "description": "Resume the project's business graph study after an org admin paused it.",
+    "description": "Not available for now: every resume is refused, as a pause is.",
     "operationId": "graph_study_resume",
     "parameters": [
      {
@@ -74895,7 +75617,7 @@
       "description": "permission_denied: only an org admin pauses or resumes the study; project_forbidden"
      },
      "409": {
-      "description": "graph_study_not_provisioned: the project's study is not set up yet"
+      "description": "graph_study_not_ready: this study runs no more, so there is nothing to pause; a person's own study is theirs to end"
      },
      "422": {
       "content": {
@@ -74906,9 +75628,6 @@
        }
       },
       "description": "Validation Error"
-     },
-     "503": {
-      "description": "workflows_unavailable: the pause is recorded but the study could not be told yet; the next sync applies it, or send it again"
      }
     },
     "security": [
@@ -74990,7 +75709,7 @@
       "description": "resource_not_visible: the engine finds no study of the project you may start or read, or the project is gone"
      },
      "409": {
-      "description": "graph_study_not_provisioned: the project's study is not set up; graph_study_no_data_hub: the project sees no data hub, so there is nothing to study; or workflow_paused: the study is paused"
+      "description": "graph_study_not_provisioned: the project has no study of this kind"
      },
      "422": {
       "content": {
@@ -75085,7 +75804,7 @@
       "description": "resource_not_visible: the engine finds no study of the project you may start or read, or the project is gone"
      },
      "409": {
-      "description": "graph_study_not_provisioned: the project's study is not set up; graph_study_no_data_hub: the project sees no data hub, so there is nothing to study; or workflow_paused: the study is paused"
+      "description": "graph_study_not_provisioned: the project has no study of this kind"
      },
      "422": {
       "content": {
@@ -75133,7 +75852,7 @@
   },
   "/api/semantic/projects/{project_id}/graph/unstudied-tables": {
    "get": {
-    "description": "Count the project's tables no study has studied yet, of those you read whole.",
+    "description": "Count the project's tables no past study run studied, of those you read whole.\n\nA study in the web app's own chat is not counted.",
     "operationId": "graph_unstudied",
     "parameters": [
      {

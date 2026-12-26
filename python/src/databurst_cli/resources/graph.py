@@ -11,7 +11,7 @@ from databurst_cli.operations import graph as _ops
 from databurst_cli.resource import Resource, UNSET, Unset, Waited
 
 if TYPE_CHECKING:
-    from databurst_cli.models.graph import CandidatesPreview, GraphFileOut, GraphHistoryOut, GraphItemHistoryOut, GraphItemsOut, GraphKindsOut, GraphLiveOut, GraphLookupOut, GraphMatchTestOut, GraphPiecesOut, GraphPushCheck, GraphStudyCancelOut, GraphStudyEndOut, GraphStudyOut, GraphStudyRunOut, GraphStudySettleOut, GraphStudyStartOut, GraphStudyStartsOut, GraphStudySwitchOut, GraphStudyTestOut, GraphValidationOut, GraphVersionsOut, LivePreview, StudiedTablesOut, StudyGraphOut, StudyHistoryOut, StudyRunAgainOut, StudySourceAgainOut, UnstudiedCountOut
+    from databurst_cli.models.graph import CandidatesPreview, GraphFileOut, GraphHistoryOut, GraphItemHistoryOut, GraphItemsOut, GraphKindsOut, GraphLiveOut, GraphLookupOut, GraphMatchTestOut, GraphPiecesOut, GraphPushCheck, GraphStudyCancelOut, GraphStudyEndOut, GraphStudyMissingTestsOut, GraphStudyOut, GraphStudyRunOut, GraphStudySettleOut, GraphStudyStartOut, GraphStudyStartedOut, GraphStudyStartsOut, GraphStudySwitchOut, GraphStudyTestOut, GraphValidationOut, GraphVersionsOut, LivePreview, StudiedTablesOut, StudyGraphOut, StudyHistoryOut, StudyRunAgainOut, StudySourceAgainOut, UnstudiedCountOut
     from databurst_cli.models.shared import GraphPreviewOut
 
 
@@ -332,10 +332,11 @@ class GraphResource(Resource):
         data_hub: str | Unset = UNSET,
         sources: list[str] | Unset = UNSET,
         tables: list[str] | Unset = UNSET,
+        with_skill: bool | Unset = UNSET,
         project: str | None = None,
-    ) -> GraphStudyOut:
+    ) -> GraphStudyStartedOut:
         """Start a study of your data. ``databurst graph study-start``."""
-        return self._call(_ops.GRAPH_STUDY_START, {'project_id': project_id, 'data_hub': data_hub, 'sources': sources, 'tables': tables}, project=project)
+        return self._call(_ops.GRAPH_STUDY_START, {'project_id': project_id, 'data_hub': data_hub, 'sources': sources, 'tables': tables, 'with_skill': with_skill}, project=project)
 
     def study_status(
         self,
@@ -369,6 +370,17 @@ class GraphResource(Resource):
     ) -> GraphStudyTestOut:
         """Test a match for your study. ``databurst graph study-test``."""
         return self._call(_ops.GRAPH_STUDY_TEST, {'project_id': project_id, 'study_id': study_id, 'against': against, 'part': part, 'shared': shared, 'value': value}, project=project)
+
+    def study_test_missing(
+        self,
+        *,
+        study_id: str,
+        part: str,
+        project_id: str | Unset = UNSET,
+        project: str | None = None,
+    ) -> GraphStudyMissingTestsOut:
+        """Make every test a part of your study misses. ``databurst graph study-test-missing``."""
+        return self._call(_ops.GRAPH_STUDY_TEST_MISSING, {'project_id': project_id, 'study_id': study_id, 'part': part}, project=project)
 
     def unstudied(
         self,

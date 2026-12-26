@@ -43,10 +43,13 @@ HANDWRITTEN: dict[str, tuple[str, str, str]] = {
         "publish",
         "Publish the proposals of a finished count as a new version",
     ),
-    "graph study": ("databurst_cli.cli.graph_study", "study", "Start the business graph study and follow it"),
+    "graph study": ("databurst_cli.cli.graph_study", "study", "Open your study of your data, or start one"),
+    "graph study-end": ("databurst_cli.cli.graph_study", "study_end", "Say what ending your study loses, then end it"),
     "sql": ("databurst_cli.cli.sql", "sql", "Run one read-only SQL statement"),
 }
 
 #: Commands the contract names that this CLI leaves out: only a run of the project's own study may use what they call,
 #: and it does through the SDK's graph builder.
 SDK_ONLY = frozenset({"graph push", "graph validate"})
+#: Operations no command calls, though the contract names a command for them: the server refuses every such start.
+NO_COMMAND = frozenset({"graph_study"})

@@ -18,6 +18,19 @@ def sourced(source: Mapping[str, Any]) -> dict[str, Any]:
     return {"items": [], **source}
 
 
+def without(proposal: Mapping[str, Any], gone: set[str]) -> dict[str, Any]:
+    """``proposal`` with nothing said of the items ``gone``: a source of them alone goes too, as does a figure."""
+    if not gone:
+        return dict(proposal)
+    sources = [{**each, "items": [item for item in each["items"] if item not in gone]} for each in proposal["sources"]]
+    return {
+        **proposal,
+        "items": [each for each in proposal["items"] if each["item"] not in gone],
+        "sources": [each for each in sources if each["items"]],
+        "known_figures": [each for each in proposal["known_figures"] if each["metric"] not in gone],
+    }
+
+
 def replacement(proposal: Mapping[str, Any], given: Mapping[str, Any]) -> dict[str, Any]:
     """
     What a replace of ``proposal`` sends: what the caller has ``given``, and the rest as it was read.
