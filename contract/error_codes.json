@@ -794,6 +794,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "agent_model_blocked": {
+   "hint": "The model provider's safety filter stopped the reply; ask in other words, or in a new chat.",
+   "action": "fix_and_retry",
+   "side_effects": "unknown",
+   "max_retries": null
+  },
   "agent_model_rate_limited": {
    "hint": "The AI model is busy; try again in a few minutes.",
    "action": "retry",
@@ -829,6 +835,12 @@
    "action": "retry",
    "side_effects": "unknown",
    "max_retries": 3
+  },
+  "agent_node_no_report": {
+   "hint": "The AI step ended without a result; run it again, or give it a smaller task.",
+   "action": "fix_and_retry",
+   "side_effects": "unknown",
+   "max_retries": null
   },
   "agent_node_spend_gate": {
    "hint": "Run the workflow again in the next billing cycle, or ask an admin to raise the agent allowance.",

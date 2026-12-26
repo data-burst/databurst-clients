@@ -19,12 +19,14 @@ REGISTRY: dict[str, ErrorInfo] = {
     'activation_unavailable': ErrorInfo('Retry the activation; contact support if it keeps failing.', 'retry', 'unknown', 3),
     'active_org_not_stored': ErrorInfo('Contact support; your organization choice could not be saved.', 'ask_human', 'none', None),
     'actor_required': ErrorInfo('Name an acting user who belongs to an organization.', 'fix_and_retry', 'none', None),
+    'agent_model_blocked': ErrorInfo("The model provider's safety filter stopped the reply; ask in other words, or in a new chat.", 'fix_and_retry', 'unknown', None),
     'agent_model_rate_limited': ErrorInfo('The AI model is busy; try again in a few minutes.', 'retry', 'unknown', 5),
     'agent_model_refused': ErrorInfo('Waiting does not cure this; the message says what to do.', 'ask_human', 'unknown', None),
     'agent_node_answers_invalid': ErrorInfo('Send one answer for each question the agent step asked, in the order it asked them.', 'fix_and_retry', 'none', None),
     'agent_node_deadline': ErrorInfo("The AI step ran out of time; run it again, give it a smaller task, or raise the step's deadline.", 'fix_and_retry', 'unknown', None),
     'agent_node_in_progress': ErrorInfo('Wait for the running agent step to finish.', 'do_first', 'none', None),
     'agent_node_interrupted': ErrorInfo('The AI step was restarting; the workflow runs it again by itself.', 'retry', 'unknown', 3),
+    'agent_node_no_report': ErrorInfo('The AI step ended without a result; run it again, or give it a smaller task.', 'fix_and_retry', 'unknown', None),
     'agent_node_spend_gate': ErrorInfo('Run the workflow again in the next billing cycle, or ask an admin to raise the agent allowance.', 'ask_human', 'none', None),
     'agent_node_turn_ending': ErrorInfo('The AI step was restarting; the workflow runs it again by itself.', 'retry', 'none', 3),
     'agent_unavailable': ErrorInfo('The server did not answer the agent; try again in a moment.', 'retry', 'none', 3),
@@ -824,6 +826,10 @@ class ActorRequiredError(DataburstApiError):
     code = 'actor_required'
 
 
+class AgentModelBlockedError(DataburstApiError):
+    code = 'agent_model_blocked'
+
+
 class AgentModelRateLimitedError(DataburstApiError):
     code = 'agent_model_rate_limited'
 
@@ -846,6 +852,10 @@ class AgentNodeInProgressError(DataburstApiError):
 
 class AgentNodeInterruptedError(DataburstApiError):
     code = 'agent_node_interrupted'
+
+
+class AgentNodeNoReportError(DataburstApiError):
+    code = 'agent_node_no_report'
 
 
 class AgentNodeSpendGateError(DataburstApiError):
@@ -3838,12 +3848,14 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'activation_unavailable': ActivationUnavailableError,
     'active_org_not_stored': ActiveOrgNotStoredError,
     'actor_required': ActorRequiredError,
+    'agent_model_blocked': AgentModelBlockedError,
     'agent_model_rate_limited': AgentModelRateLimitedError,
     'agent_model_refused': AgentModelRefusedError,
     'agent_node_answers_invalid': AgentNodeAnswersInvalidError,
     'agent_node_deadline': AgentNodeDeadlineError,
     'agent_node_in_progress': AgentNodeInProgressError,
     'agent_node_interrupted': AgentNodeInterruptedError,
+    'agent_node_no_report': AgentNodeNoReportError,
     'agent_node_spend_gate': AgentNodeSpendGateError,
     'agent_node_turn_ending': AgentNodeTurnEndingError,
     'agent_unavailable': AgentUnavailableError,

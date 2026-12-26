@@ -90,12 +90,14 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `activation_unavailable` | 6 | retry | unknown | 3 | Retry the activation; contact support if it keeps failing. |
 | `active_org_not_stored` | 1 | ask_human | none |  | Contact support; your organization choice could not be saved. |
 | `actor_required` | 1 | fix_and_retry | none |  | Name an acting user who belongs to an organization. |
+| `agent_model_blocked` | 1 | fix_and_retry | unknown |  | The model provider's safety filter stopped the reply; ask in other words, or in a new chat. |
 | `agent_model_rate_limited` | 6 | retry | unknown | 5 | The AI model is busy; try again in a few minutes. |
 | `agent_model_refused` | 1 | ask_human | unknown |  | Waiting does not cure this; the message says what to do. |
 | `agent_node_answers_invalid` | 1 | fix_and_retry | none |  | Send one answer for each question the agent step asked, in the order it asked them. |
 | `agent_node_deadline` | 1 | fix_and_retry | unknown |  | The AI step ran out of time; run it again, give it a smaller task, or raise the step's deadline. |
 | `agent_node_in_progress` | 1 | do_first | none |  | Wait for the running agent step to finish. |
 | `agent_node_interrupted` | 6 | retry | unknown | 3 | The AI step was restarting; the workflow runs it again by itself. |
+| `agent_node_no_report` | 1 | fix_and_retry | unknown |  | The AI step ended without a result; run it again, or give it a smaller task. |
 | `agent_node_spend_gate` | 1 | ask_human | none |  | Run the workflow again in the next billing cycle, or ask an admin to raise the agent allowance. |
 | `agent_node_turn_ending` | 6 | retry | none | 3 | The AI step was restarting; the workflow runs it again by itself. |
 | `agent_unavailable` | 6 | retry | none | 3 | The server did not answer the agent; try again in a moment. |
