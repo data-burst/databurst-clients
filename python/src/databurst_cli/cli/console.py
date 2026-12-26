@@ -138,8 +138,12 @@ def _listed(details: dict[str, Any]) -> list[str]:
 
 def _settle_lines(details: dict[str, Any]) -> list[str]:
     """What a refused settle of a study's part asks for; its next call is too long for a terminal."""
-    lines = [f"{each['argument']}: {each['reason']}" for each in details.get("wrong") or []]
-    lines += [f"test first: {each['value']['table']}" for each in details.get("tests") or []]
+    lines = [f"test first: {each['value']['table']}" for each in details.get("tests") or []]
+    lines += [f"{each['argument']}: {each['reason']}" for each in details.get("wrong") or []]
+    if details.get("answer"):
+        # Other refusals use these two names for something else.
+        lines += [f"{each['item']} on {each['table']}: {each['detail']}" for each in details.get("connections") or []]
+        lines += [f"also settles {each['part']} (“{each['name']}”)" for each in details.get("also_settles") or []]
     for each in details.get("open") or []:
         where = ".".join(str(step) for step in each["at"]) or "the answer"
         lines.append(f"fill in {where}: {', '.join(each['fill'])} ({each['why']})")

@@ -223,6 +223,8 @@ it again. When it was changed since you pulled it, the save is refused with `gra
 `graph-proposal count` starts the count, or joins the one already running, and waits for it. Several proposals are
 counted together, as they would be published. Its `result` holds:
 
+- `summary`: what the count says, in sentences: what changes, what each link matched and who is left over. A terminal prints
+  them first;
 - `metrics`: each metric the change touches, `now` and `after`, for the last full month and the one before;
 - `records`: the entities, events and segments whose number changes;
 - `not_built` and `warnings`: what would not work once published, and why;
@@ -324,7 +326,8 @@ With JSON output the command never asks anything. An agent then does the work wi
 
 A part is rarely settled at the first try, and a refused settle prepares the next one. The `details` of its JSON error
 hold `answer`, the whole next call; `open`, each place of it to fill in, with the way there (`at`), the fields to choose
-from (`fill`) and what is asked (`why`); and `tests`, the tests to make first. Make the tests, write `answer` to a file, fill
+from (`fill`) and what is asked (`why`); `errors`, what the proposal must correct first; and `tests`, the tests to make
+first. Make the tests, write `answer` to a file, fill
 in the open places and settle with that file. On a terminal the error lists the tests and the places in short.
 
 A count of a study names in `left_out_parts` each part it did not count, and in

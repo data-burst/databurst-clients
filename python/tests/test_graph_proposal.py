@@ -396,7 +396,7 @@ def test_a_count_made_with_choices_does_not_lead_its_author_to_a_send_that_is_re
 
 
 def test_a_counts_sentences_are_told_whole_on_a_terminal_and_passed_on_as_json(cli, server):
-    summary = ["Revenue changes from 41,200 to 40,150 USD in November.", f"“Shop” and “CRM” match in {'9' * 90} records."]
+    summary = ["Revenue changes from 41,200 to 40,150 USD in November.", f"“Shop” and “CRM” match in {'9' * 90}."]
     server.on("GET", ONE, answer(200, OPEN))
     server.on("POST", COUNT, answer(200, {**DONE, "summary": summary}))
 

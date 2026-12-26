@@ -358,10 +358,11 @@ COUNT_HELP = f"""Count what proposals would change on real data, and wait for th
 
 \b
 Several proposals are counted together, as they would be published. The
-answer holds each metric now and after, the records that change, what would
-not be built, and `complete`: whether every source was read. Only a complete
-count can be published. While another count holds the project's one place,
-this one waits for it within --timeout.
+answer holds `summary`, what it says in sentences, each metric now and
+after, the records that change, what would not be built, and `complete`:
+whether every source was read. Only a complete count can be published. While
+another count holds the project's one place, this one waits for it within
+--timeout.
 
 \b
 Exit codes: 0 counted; 9 counted, but only on the data you may read; 5 the
@@ -617,6 +618,8 @@ def _after_count(
     """
     from databurst_cli.errors import DataburstError  # noqa: PLC0415
 
+    if acting.console.output == "table":
+        acting.console.stdout.write("".join(f"{each}\n" for each in counted.get("summary", [])))
     lost = [*counted["failed_parts"], *(p for p in counted.get("left_out_parts", []) if p["why"] != "asked")]
     if lost:
         names = list(dict.fromkeys(_part(each) for each in lost))
