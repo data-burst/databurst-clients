@@ -274,15 +274,26 @@ REGISTRY: dict[str, ErrorInfo] = {
     'graph_rebuild_nothing_to_build': ErrorInfo("Fix what the items not built need, such as a source's sync or a setting, then build again.", 'fix_and_retry', 'none', None),
     'graph_source_missing': ErrorInfo('Say where each listed item comes from, then send the proposal again.', 'fix_and_retry', 'none', None),
     'graph_stock_metric_over_time': ErrorInfo('Query this metric without a time dimension.', 'fix_and_retry', 'none', None),
+    'graph_study_columns_unanswered': ErrorInfo('Use each named column in the proposal, or leave it out with a reason.', 'fix_and_retry', 'none', None),
+    'graph_study_connection_untested': ErrorInfo('Make the test each connection names, or count the proposal where it says so, then settle the part again.', 'do_first', 'none', None),
     'graph_study_document_unfit': ErrorInfo('A member can run the study again; its proposal was not kept.', 'ask_human', 'none', None),
+    'graph_study_ended': ErrorInfo('Ask the user whether to go on; starting a study again opens this one while it is kept.', 'ask_human', 'none', None),
+    'graph_study_leftovers_unexplained': ErrorInfo('Ask the user what the records that match nothing are, or say what is not known or why it is expected.', 'fix_and_retry', 'none', None),
     'graph_study_needs_agent': ErrorInfo('Ask an organization admin to add the agent to the plan.', 'ask_human', 'none', None),
+    'graph_study_needs_person': ErrorInfo('Send a plain proposal instead; a study belongs to a signed-in person.', 'do_first', 'none', None),
     'graph_study_no_data_hub': ErrorInfo('Add a data hub to this project, or connect a source to one, before starting a study.', 'do_first', 'none', None),
     'graph_study_no_report': ErrorInfo('A member can run the study again; it ended without reporting a result, and nothing was saved.', 'ask_human', 'none', None),
     'graph_study_not_provisioned': ErrorInfo('The study is still being set up for this project; try again later.', 'retry', 'none', 3),
-    'graph_study_not_ready': ErrorInfo('The study is not available on this server yet.', 'ask_human', 'none', None),
+    'graph_study_not_ready': ErrorInfo('The study cannot start here yet; tell the user what the message says.', 'ask_human', 'none', None),
     'graph_study_nothing_studied': ErrorInfo('A member can run the study again; it read none of its tables.', 'ask_human', 'partial', None),
+    'graph_study_nothing_to_study': ErrorInfo('Do what `why` asks: wait for a sync, get access to the tables, or name a source to study again.', 'do_first', 'none', None),
+    'graph_study_part_gone': ErrorInfo("Read the study's status and go on with its other parts.", 'do_first', 'none', None),
+    'graph_study_part_unsettled': ErrorInfo('Settle each named part as it stands now, or leave its proposals out.', 'do_first', 'none', None),
+    'graph_study_reads_undecided': ErrorInfo('A publisher decides in the review whether each table counts as a source, then publishes again.', 'do_first', 'none', None),
     'graph_study_run_stale': ErrorInfo('Stop this attempt; a newer attempt of the same study run carries on.', 'ask_human', 'none', None),
     'graph_study_save_not_built': ErrorInfo('Run the study as a member, who saves its proposals with their approval.', 'ask_human', 'none', None),
+    'graph_study_sources_unanswered': ErrorInfo('Say whether the named sources hold the same people and the same money, and what that rests on.', 'fix_and_retry', 'none', None),
+    'graph_study_tests_busy': ErrorInfo('Go on with something else in the study, then make this test again.', 'retry', 'none', 5),
     'graph_study_workflow_unknown': ErrorInfo("Save the change as a proposal; only a run of the project's own study makes this call.", 'ask_human', 'none', None),
     'graph_tables_not_readable': ErrorInfo('Ask an admin for access to the listed tables.', 'ask_human', 'none', None),
     'graph_version_building': ErrorInfo('Wait for the building version to finish, or cancel it, then publish again.', 'do_first', 'none', None),
@@ -1853,12 +1864,32 @@ class GraphStockMetricOverTimeError(DataburstApiError):
     code = 'graph_stock_metric_over_time'
 
 
+class GraphStudyColumnsUnansweredError(DataburstApiError):
+    code = 'graph_study_columns_unanswered'
+
+
+class GraphStudyConnectionUntestedError(DataburstApiError):
+    code = 'graph_study_connection_untested'
+
+
 class GraphStudyDocumentUnfitError(DataburstApiError):
     code = 'graph_study_document_unfit'
 
 
+class GraphStudyEndedError(DataburstApiError):
+    code = 'graph_study_ended'
+
+
+class GraphStudyLeftoversUnexplainedError(DataburstApiError):
+    code = 'graph_study_leftovers_unexplained'
+
+
 class GraphStudyNeedsAgentError(DataburstApiError):
     code = 'graph_study_needs_agent'
+
+
+class GraphStudyNeedsPersonError(DataburstApiError):
+    code = 'graph_study_needs_person'
 
 
 class GraphStudyNoDataHubError(DataburstApiError):
@@ -1881,12 +1912,36 @@ class GraphStudyNothingStudiedError(DataburstApiError):
     code = 'graph_study_nothing_studied'
 
 
+class GraphStudyNothingToStudyError(DataburstApiError):
+    code = 'graph_study_nothing_to_study'
+
+
+class GraphStudyPartGoneError(DataburstApiError):
+    code = 'graph_study_part_gone'
+
+
+class GraphStudyPartUnsettledError(DataburstApiError):
+    code = 'graph_study_part_unsettled'
+
+
+class GraphStudyReadsUndecidedError(DataburstApiError):
+    code = 'graph_study_reads_undecided'
+
+
 class GraphStudyRunStaleError(DataburstApiError):
     code = 'graph_study_run_stale'
 
 
 class GraphStudySaveNotBuiltError(DataburstApiError):
     code = 'graph_study_save_not_built'
+
+
+class GraphStudySourcesUnansweredError(DataburstApiError):
+    code = 'graph_study_sources_unanswered'
+
+
+class GraphStudyTestsBusyError(DataburstApiError):
+    code = 'graph_study_tests_busy'
 
 
 class GraphStudyWorkflowUnknownError(DataburstApiError):
@@ -4138,15 +4193,26 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'graph_rebuild_nothing_to_build': GraphRebuildNothingToBuildError,
     'graph_source_missing': GraphSourceMissingError,
     'graph_stock_metric_over_time': GraphStockMetricOverTimeError,
+    'graph_study_columns_unanswered': GraphStudyColumnsUnansweredError,
+    'graph_study_connection_untested': GraphStudyConnectionUntestedError,
     'graph_study_document_unfit': GraphStudyDocumentUnfitError,
+    'graph_study_ended': GraphStudyEndedError,
+    'graph_study_leftovers_unexplained': GraphStudyLeftoversUnexplainedError,
     'graph_study_needs_agent': GraphStudyNeedsAgentError,
+    'graph_study_needs_person': GraphStudyNeedsPersonError,
     'graph_study_no_data_hub': GraphStudyNoDataHubError,
     'graph_study_no_report': GraphStudyNoReportError,
     'graph_study_not_provisioned': GraphStudyNotProvisionedError,
     'graph_study_not_ready': GraphStudyNotReadyError,
     'graph_study_nothing_studied': GraphStudyNothingStudiedError,
+    'graph_study_nothing_to_study': GraphStudyNothingToStudyError,
+    'graph_study_part_gone': GraphStudyPartGoneError,
+    'graph_study_part_unsettled': GraphStudyPartUnsettledError,
+    'graph_study_reads_undecided': GraphStudyReadsUndecidedError,
     'graph_study_run_stale': GraphStudyRunStaleError,
     'graph_study_save_not_built': GraphStudySaveNotBuiltError,
+    'graph_study_sources_unanswered': GraphStudySourcesUnansweredError,
+    'graph_study_tests_busy': GraphStudyTestsBusyError,
     'graph_study_workflow_unknown': GraphStudyWorkflowUnknownError,
     'graph_tables_not_readable': GraphTablesNotReadableError,
     'graph_version_building': GraphVersionBuildingError,

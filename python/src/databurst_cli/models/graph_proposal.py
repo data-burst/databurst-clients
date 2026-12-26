@@ -11,13 +11,18 @@ from typing import Annotated, Any, Literal
 from pydantic import Field
 
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
-from databurst_cli.models.shared import ChangeKind, DocumentSource, ErrorCode, GraphChannel, GraphConflictChoice, GraphKnownFigureOut, GraphPieceLeftOut, GraphProposalBuild, GraphProposalConflict, GraphProposalCountMark, GraphProposalCountOut, GraphProposalItem, GraphProposalNeed, GraphProposalOut, GraphProposalOverlap, GraphProposalProblem, GraphProposalReaders, GraphProposalRef, GraphProposalReverses, GraphProposalState, GraphProposalVerb, GraphTable, GraphUnservedCube, GraphVersionNotBuilt, GraphVersionState, ItemHeadline, LearningSource, ManyItemsHeadline, MetricHeadline, MetricNotCountedHeadline, PersonSourceKept, PlainHeadline, RecordsJoinHeadline, ReverseHeadline, TablesSourceOut, WordsHeadline, ZoneHeadline
+from databurst_cli.models.shared import ChangeKind, DocumentSource, ErrorCode, GraphChannel, GraphConflictChoice, GraphKnownFigureOut, GraphPieceLeftOut, GraphProposalAlsoRead, GraphProposalBuild, GraphProposalConflict, GraphProposalCountMark, GraphProposalCountOut, GraphProposalItem, GraphProposalNeed, GraphProposalOut, GraphProposalOverlap, GraphProposalProblem, GraphProposalReaders, GraphProposalRef, GraphProposalReverses, GraphProposalState, GraphProposalStudy, GraphProposalVerb, GraphTable, GraphUnservedCube, GraphVersionNotBuilt, GraphVersionState, ItemHeadline, LearningSource, ManyItemsHeadline, MetricHeadline, MetricNotCountedHeadline, PersonSourceKept, PlainHeadline, RecordsJoinHeadline, ReverseHeadline, TablesSourceOut, WordsHeadline, ZoneHeadline
 
 
 class GraphProposalsOutView(OpenStrEnum):
     REVIEW = 'review'
     MINE = 'mine'
     ALL = 'all'
+
+
+class GraphReadsDecidePress(OpenStrEnum):
+    ADD = 'add'
+    KEEP = 'keep'
 
 
 class DeleteItem(RequestModel):
@@ -48,6 +53,7 @@ class GraphProposalDismiss(RequestModel):
 class GraphProposalDismissedOut(ResponseModel):
     also_hidden: bool
     also_left_out: list[str]
+    also_read: GraphProposalAlsoRead | None
     author: str | None
     author_count: GraphProposalCountOut | None
     base_version: int | None
@@ -89,6 +95,8 @@ class GraphProposalDismissedOut(ResponseModel):
     sources: list[Annotated[PersonSourceKept | TablesSourceOut | LearningSource | DocumentSource, Field(discriminator='kind')]]
     state: GraphProposalState
     still_live: bool | None
+    study: GraphProposalStudy | None
+    study_part: str | None
     study_run_id: str | None
     title: str
     undone_in: int | None
@@ -140,6 +148,7 @@ class GraphProposalReplace(RequestModel):
     live_version: int | None = None
     note: str | None = None
     sources: list[Annotated[PersonSource | TablesSource | LearningSource | DocumentSource, Field(discriminator='kind')]]
+    study_part: str | None = None
     title: str
 
 
@@ -150,10 +159,12 @@ class GraphProposalSave(RequestModel):
     live_version: int | None = None
     note: str | None = None
     sources: list[Annotated[PersonSource | TablesSource | LearningSource | DocumentSource, Field(discriminator='kind')]]
+    study_part: str | None = None
     title: str
 
 
 class GraphProposalSavedOut(ResponseModel):
+    also_read: GraphProposalAlsoRead | None
     author: str | None
     author_count: GraphProposalCountOut | None
     base_version: int | None
@@ -197,6 +208,8 @@ class GraphProposalSavedOut(ResponseModel):
     sources: list[Annotated[PersonSourceKept | TablesSourceOut | LearningSource | DocumentSource, Field(discriminator='kind')]]
     state: GraphProposalState
     still_live: bool | None
+    study: GraphProposalStudy | None
+    study_part: str | None
     study_run_id: str | None
     title: str
     undone_in: int | None
@@ -262,7 +275,9 @@ class GraphProposalsConfirmation(RequestModel):
 
 class GraphProposalsCount(RequestModel):
     choices: list[GraphConflictChoice] | None = None
-    proposals: list[GraphProposalRef]
+    proposals: list[GraphProposalRef] | None = None
+    study: str | None = None
+    without: list[str] | None = None
 
 
 class GraphProposalsOut(ResponseModel):
@@ -282,6 +297,15 @@ class GraphProposalsPublish(RequestModel):
     confirmation: GraphProposalsConfirmation | None = None
     count_id: str
     proposals: list[GraphProposalRef]
+
+
+class GraphProposalsSend(RequestModel):
+    count_id: str | None
+    proposals: list[GraphProposalRef]
+
+
+class GraphProposalsSentOut(ResponseModel):
+    proposals: list[GraphProposalOut]
 
 
 class GraphPublishedOut(ResponseModel):
@@ -305,3 +329,11 @@ class GraphPublishedOut(ResponseModel):
     unserved: list[GraphUnservedCube] = []
     unserved_cubes: list[str]
     version: int
+
+
+class GraphReadsDecide(RequestModel):
+    digest: str
+    items: list[str] | None = None
+    press: GraphReadsDecidePress
+    tables: list[GraphTable] | None = None
+    unknown: bool = False

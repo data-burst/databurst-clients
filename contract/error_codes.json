@@ -2324,15 +2324,45 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "graph_study_columns_unanswered": {
+   "hint": "Use each named column in the proposal, or leave it out with a reason.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_study_connection_untested": {
+   "hint": "Make the test each connection names, or count the proposal where it says so, then settle the part again.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "graph_study_document_unfit": {
    "hint": "A member can run the study again; its proposal was not kept.",
    "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
   },
+  "graph_study_ended": {
+   "hint": "Ask the user whether to go on; starting a study again opens this one while it is kept.",
+   "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_study_leftovers_unexplained": {
+   "hint": "Ask the user what the records that match nothing are, or say what is not known or why it is expected.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "graph_study_needs_agent": {
    "hint": "Ask an organization admin to add the agent to the plan.",
    "action": "ask_human",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_study_needs_person": {
+   "hint": "Send a plain proposal instead; a study belongs to a signed-in person.",
+   "action": "do_first",
    "side_effects": "none",
    "max_retries": null
   },
@@ -2355,7 +2385,7 @@
    "max_retries": 3
   },
   "graph_study_not_ready": {
-   "hint": "The study is not available on this server yet.",
+   "hint": "The study cannot start here yet; tell the user what the message says.",
    "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
@@ -2364,6 +2394,30 @@
    "hint": "A member can run the study again; it read none of its tables.",
    "action": "ask_human",
    "side_effects": "partial",
+   "max_retries": null
+  },
+  "graph_study_nothing_to_study": {
+   "hint": "Do what `why` asks: wait for a sync, get access to the tables, or name a source to study again.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_study_part_gone": {
+   "hint": "Read the study's status and go on with its other parts.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_study_part_unsettled": {
+   "hint": "Settle each named part as it stands now, or leave its proposals out.",
+   "action": "do_first",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_study_reads_undecided": {
+   "hint": "A publisher decides in the review whether each table counts as a source, then publishes again.",
+   "action": "do_first",
+   "side_effects": "none",
    "max_retries": null
   },
   "graph_study_run_stale": {
@@ -2377,6 +2431,18 @@
    "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
+  },
+  "graph_study_sources_unanswered": {
+   "hint": "Say whether the named sources hold the same people and the same money, and what that rests on.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
+  "graph_study_tests_busy": {
+   "hint": "Go on with something else in the study, then make this test again.",
+   "action": "retry",
+   "side_effects": "none",
+   "max_retries": 5
   },
   "graph_study_workflow_unknown": {
    "hint": "Save the change as a proposal; only a run of the project's own study makes this call.",

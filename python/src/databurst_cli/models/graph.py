@@ -11,7 +11,7 @@ from typing import Annotated, Any, Literal
 from pydantic import Field
 
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
-from databurst_cli.models.shared import ChangeKind, GraphChannel, GraphEntityFigures, GraphFieldChange, GraphLookupStatement, GraphMatchShare, GraphPieceLeftOut, GraphPreviewStatus, GraphProposalReverses, GraphProposalState, GraphTable, GraphVersionNotBuilt, GraphVersionOut, GraphVersionState, MeasureFilter, MeasureType, MetricFormat, NotBuiltSubject
+from databurst_cli.models.shared import ChangeKind, GraphChannel, GraphEntityFigures, GraphFieldChange, GraphLookupStatement, GraphMatchRuleFigures, GraphMatchShare, GraphPieceLeftOut, GraphPreviewStatus, GraphProposalReverses, GraphProposalState, GraphStudyConnection, GraphStudyLeftOut, GraphTable, GraphVersionNotBuilt, GraphVersionOut, GraphVersionState, MeasureFilter, MeasureType, MetricFormat, NotBuiltSubject, SourcesAnswer, SourcesAnswerBasis
 
 
 class GraphCardinality(OpenStrEnum):
@@ -121,6 +121,41 @@ class GraphRefresh(OpenStrEnum):
     EVERY_1D = 'every_1d'
 
 
+class GraphStudyEndedHow(OpenStrEnum):
+    BY_PERSON = 'by_person'
+    FINISHED = 'finished'
+
+
+class GraphStudyOutcome(OpenStrEnum):
+    PROPOSED = 'proposed'
+    NOTHING_TO_ADD = 'nothing_to_add'
+    LATER = 'later'
+
+
+class GraphStudyPartState(OpenStrEnum):
+    TO_DO = 'to_do'
+    SAVED = 'saved'
+    NOTHING_TO_ADD = 'nothing_to_add'
+    LATER = 'later'
+
+
+class GraphStudyState(OpenStrEnum):
+    OPEN = 'open'
+    ENDED = 'ended'
+
+
+class GraphStudyTestState(OpenStrEnum):
+    RUNNING = 'running'
+    DONE = 'done'
+    TIMED_OUT = 'timed_out'
+
+
+class GraphStudyToSettle(OpenStrEnum):
+    TABLES = 'tables'
+    CONNECTIONS = 'connections'
+    COLUMNS = 'columns'
+
+
 class GraphWeekday(OpenStrEnum):
     MONDAY = 'monday'
     TUESDAY = 'tuesday'
@@ -148,6 +183,27 @@ class NodeKind(OpenStrEnum):
     METRIC = 'metric'
     CALENDAR = 'calendar'
     CONCEPT = 'concept'
+
+
+class StudiedFoundOpen(OpenStrEnum):
+    TABLES_NOT_COVERED = 'tables_not_covered'
+    COLUMNS_NOT_COVERED = 'columns_not_covered'
+    COLUMNS_CHANGED = 'columns_changed'
+
+
+class StudiedOpenedFor(OpenStrEnum):
+    DISMISSED = 'dismissed'
+    TAKEN_BACK = 'taken_back'
+    UNDONE = 'undone'
+    EXPIRED = 'expired'
+    AUTHOR_LEFT = 'author_left'
+    STUDY_AGAIN = 'study_again'
+
+
+class StudiedOutcome(OpenStrEnum):
+    PROPOSED = 'proposed'
+    NOTHING_TO_ADD = 'nothing_to_add'
+    LEFT_OUT = 'left_out'
 
 
 class StudyHold(OpenStrEnum):
@@ -895,6 +951,7 @@ class GraphLiveCheck(ResponseModel):
 class GraphLiveFigures(ResponseModel):
     checks: list[GraphLiveCheck]
     entities: list[GraphEntityFigures]
+    match_rules: list[GraphMatchRuleFigures]
     match_shares: list[GraphMatchShare]
 
 
@@ -1027,7 +1084,7 @@ class GraphMatchTestOut(ResponseModel):
     timed_out: bool
 
 
-class GraphMatchTestRule(RequestModel):
+class GraphMatchTestRule(ResponseModel):
     attribute: str
     column: str
     normalize: GraphNormalization | None = None
@@ -1036,7 +1093,7 @@ class GraphMatchTestRule(RequestModel):
     refers_to_key: GraphRefersToKey | None = None
 
 
-class GraphMatchTestSide(RequestModel):
+class GraphMatchTestSide(ResponseModel):
     key: list[str] | None = None
     rules: list[GraphMatchTestRule]
     table: str
@@ -1081,11 +1138,168 @@ class GraphStudyCancelOut(ResponseModel):
     phase: SystemRunPhase
 
 
+class GraphStudyColumn(ResponseModel):
+    name: str
+    type: str
+
+
+class GraphStudyEndBody(RequestModel):
+    confirm: bool = False
+
+
+class GraphStudyProposalRef(ResponseModel):
+    id: str
+    state: GraphProposalState
+    title: str
+
+
+class GraphStudyEndOut(ResponseModel):
+    ended: bool
+    kept_until: datetime | None
+    next: str
+    state: GraphStudyState
+    study: str
+    unsent_proposals: list[GraphStudyProposalRef]
+    unsettled_parts: int
+
+
+class GraphStudyExplanation(RequestModel):
+    expected: str | None = None
+    gap: str | None = None
+    mapping: str | None = None
+    match: str
+    rule: str | None = None
+    said: str | None = None
+    tests: list[str] | None = None
+
+
 class GraphStudyLiveStart(ResponseModel):
     created_at: datetime
     phase: SystemRunPhase
     run_id: str | None
     start_id: str
+
+
+class GraphStudyOther(ResponseModel):
+    member: str
+    name: str
+    since: datetime
+    source_id: str
+
+
+class GraphStudyPartCounts(ResponseModel):
+    later: int
+    nothing_to_add: int
+    saved: int
+    to_do: int
+
+
+class GraphStudyTable(ResponseModel):
+    columns: list[GraphStudyColumn]
+    name: str
+
+
+class GraphStudyTestedRule(ResponseModel):
+    attribute: str
+    blank: int
+    capped: int | None
+    column: str
+    matched: int | None
+    path: str | None
+    rule: str
+    shared: int
+    unmatched: int | None
+
+
+class GraphStudyTestedValue(ResponseModel):
+    blank: int
+    capped: int | None
+    matched: int | None
+    records: int
+    rules: list[GraphStudyTestedRule]
+    unmatched: int | None
+    unmatched_at_least: int
+
+
+class GraphStudyTestFigures(ResponseModel):
+    against: list[GraphMatchTestRightOut]
+    runs: int
+    value: GraphStudyTestedValue
+
+
+class GraphStudyTestHeld(ResponseModel):
+    against: list[GraphMatchTestSide]
+    figures: GraphStudyTestFigures | None
+    is_current: bool
+    part: str
+    sides_not_seen: int
+    sides_not_taken: int
+    state: GraphStudyTestState | None
+    test: str | None
+    tested_at: datetime | None
+    value: GraphMatchTestSide
+
+
+class GraphStudyPartDetail(ResponseModel):
+    id: str
+    tables: list[GraphStudyTable]
+    tests: list[GraphStudyTestHeld]
+    tests_not_shown: int
+
+
+class GraphStudyPartGone(ResponseModel):
+    id: str
+    name: str
+    proposals: list[GraphStudyProposalRef]
+
+
+class GraphStudyPartOut(ResponseModel):
+    id: str
+    known_app: bool
+    name: str
+    proposals: list[GraphStudyProposalRef]
+    source_id: str
+    source_type: str
+    state: GraphStudyPartState
+    table_count: int
+    to_settle: list[GraphStudyToSettle]
+
+
+class GraphStudySourceRef(ResponseModel):
+    name: str
+    source_id: str
+
+
+class GraphStudyOut(ResponseModel):
+    counts: GraphStudyPartCounts
+    data_hub: str
+    ended_at: datetime | None
+    ended_how: GraphStudyEndedHow | None
+    gone: list[GraphStudyPartGone]
+    kept_until: datetime | None
+    member_names: dict[str, str | None] | None
+    needs_someone_else: list[GraphStudySourceRef]
+    new_tables: int
+    next: str
+    others: list[GraphStudyOther]
+    part: GraphStudyPartDetail | None
+    parts: list[GraphStudyPartOut]
+    started_at: datetime
+    state: GraphStudyState
+    study: str
+
+
+class GraphStudyOverlapAnswer(RequestModel):
+    assumed: str | None = None
+    is_: SourcesAnswer = Field(alias='is')
+    match: str | None = None
+    said: str | None = None
+
+
+class GraphStudyOverlap(RequestModel):
+    money: GraphStudyOverlapAnswer
+    people: GraphStudyOverlapAnswer
+    with_: list[str] = Field(alias='with')
 
 
 class GraphStudyPush(RequestModel):
@@ -1144,8 +1358,33 @@ class GraphStudyRunOut(ResponseModel):
     workflow_id: str
 
 
+class GraphStudySettleBody(RequestModel):
+    assumed: list[str]
+    explained: list[GraphStudyExplanation] | None = None
+    left_out: list[GraphStudyLeftOut] | None = None
+    outcome: GraphStudyOutcome
+    overlaps: list[GraphStudyOverlap] | None = None
+    part: str
+    reason: str | None = None
+    said: str | None = None
+
+
+class GraphStudySettleOut(ResponseModel):
+    connections: list[GraphStudyConnection]
+    left: int
+    next: str
+    part: str
+    state: GraphStudyPartState
+    study: str
+
+
 class GraphStudyStart(RequestModel):
     request_id: str | None = None
+
+
+class GraphStudyStartBody(RequestModel):
+    sources: list[str] | None = None
+    tables: list[str] | None = None
 
 
 class GraphStudyStartOut(ResponseModel):
@@ -1165,6 +1404,27 @@ class GraphStudySwitchOut(ResponseModel):
     paused: bool
 
 
+class GraphStudyTestBody(RequestModel):
+    against: list[GraphMatchTestSide] | None = None
+    part: str
+    shared: str | None = None
+    value: GraphMatchTestSide
+
+
+class GraphStudyTestOut(ResponseModel):
+    against: list[GraphMatchTestSide]
+    figures: GraphStudyTestFigures | None
+    is_current: bool
+    next: str
+    part: str
+    sides_not_seen: int
+    sides_not_taken: int
+    state: GraphStudyTestState | None
+    test: str | None
+    tested_at: datetime | None
+    value: GraphMatchTestSide
+
+
 class GraphValidationOut(ResponseModel):
     data_hub: str
     nodes: dict[str, GraphNodeState]
@@ -1177,9 +1437,53 @@ class GraphVersionsOut(ResponseModel):
     versions: list[GraphVersionOut]
 
 
+class LeftOutColumns(ResponseModel):
+    columns: list[str]
+    reason: str
+    said: str | None = None
+
+
 class LivePreview(RequestModel):
     of: Literal['live']
     version: int
+
+
+class SaidBy(ResponseModel):
+    answer: SourcesAnswer
+    author: str | None
+    rests_on: SourcesAnswerBasis | None
+    said_at: datetime
+    test: str | None
+    text: str | None
+
+
+class StudiedPairOut(ResponseModel):
+    money: SaidBy
+    people: SaidBy
+    sources: list[str]
+
+
+class StudiedTableOut(ResponseModel):
+    author: str | None
+    columns_left_out: list[LeftOutColumns]
+    outcome: StudiedOutcome
+    reason: str | None
+    said: str | None
+    settled_at: datetime
+    table: str
+
+
+class StudiedSourceOut(ResponseModel):
+    open_because: list[StudiedOpenedFor | StudiedFoundOpen]
+    source_id: str
+    tables: list[StudiedTableOut]
+
+
+class StudiedTablesOut(ResponseModel):
+    data_hub: str
+    hidden_parts: bool
+    pairs: list[StudiedPairOut]
+    sources: list[StudiedSourceOut]
 
 
 class StudyGraphOut(ResponseModel):
@@ -1226,6 +1530,12 @@ class StudyHistoryOut(ResponseModel):
 
 class StudyRunAgainOut(ResponseModel):
     cleared: int
+
+
+class StudySourceAgainOut(ResponseModel):
+    data_hub: str
+    opened: bool
+    source_id: str
 
 
 class UnstudiedCountOut(ResponseModel):
