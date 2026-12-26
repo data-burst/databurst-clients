@@ -3873,37 +3873,6 @@ Usage: `databurst graph study-cancel PROJECT_ID START_ID [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
-### databurst graph study-end
-
-End your study. Without `confirm` nothing changes and the answer says what would be lost.
-
-It is kept with its unsent proposals until `kept_until`, and starting again before then opens it as it was. What
-you sent stays with the publishers.
-
-Acts in a project, sent as path project_id: --project, else the profile's active project.
-
-Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
-
-```
-Examples:
-  databurst graph study-end <project_id> <study_id>
-```
-
-Usage: `databurst graph study-end PROJECT_ID STUDY_ID [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PROJECT_ID` | yes | Project Id |
-| `STUDY_ID` | yes | Study Id |
-| `--confirm` / `--no-confirm` |  | False changes nothing and says what would be lost. |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--yes` |  | confirm: this removes or overwrites state |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
 ### databurst graph study-list
 
 List your starts of the project's study that have not ended, oldest first.
@@ -11198,6 +11167,7 @@ Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 | `POST /api/semantic/projects/{project_id}/graph/draft/validate` | none: `client.graph.validate` in the SDK |
 | `GET /api/semantic/projects/{project_id}/graph/file` | `databurst graph pull` |
 | `GET /api/semantic/projects/{project_id}/graph/lookup` | `databurst graph lookup` |
+| `POST /api/semantic/projects/{project_id}/graph/studies/{study_id}/end` | `databurst graph study-end` |
 | `POST /api/semantic/projects/{project_id}/graph/study` | `databurst graph study` |
 | `POST /api/semantic/projects/{project_id}/graph/proposals` | `databurst graph-proposal save` |
 | `POST /api/semantic/projects/{project_id}/graph/proposals/count` | `databurst graph-proposal count` |
