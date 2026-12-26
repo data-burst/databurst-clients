@@ -290,7 +290,8 @@ def test_a_count_takes_proposals_or_a_study(cli, server, args):
 
 def test_edits_by_field_are_read_from_stdin_and_tied_to_a_part_of_the_study(cli, server, monkeypatch):
     server.on("POST", PROPOSALS, answer(200, SAVED))
-    edits = {"live_version": None, "content": [{"id": "client", "add": {"binding.mappings": [{"id": "books"}]}}]}
+    grown = {"id": "client", "add": {"binding.mappings": [{"id": "books"}]}}
+    edits = {"live_version": None, "content": [grown, {"new": {"id": "plan", "kind": "attribute"}}]}
     part = f"gs_{'0' * 32}/src_2/1"
 
     args = ("graph-proposal", "save", *SAID, "--edits", "-", "--study-part", part)
@@ -299,6 +300,7 @@ def test_edits_by_field_are_read_from_stdin_and_tied_to_a_part_of_the_study(cli,
     assert run.code == 0, run.stderr
     sent = _sent(server, "POST", PROPOSALS)
     assert {key: sent[key] for key in ("live_version", "content", "study_part")} == {**edits, "study_part": part}
+    assert [each["items"] for each in sent["sources"]] == [["client", "plan"]], "a source of no item is one of all"
 
 
 def test_edits_without_the_version_they_were_made_on_are_not_sent(cli, server, monkeypatch):

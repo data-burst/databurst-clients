@@ -245,6 +245,8 @@ def save(
                     f"`{CLI_COMMAND} graph pull --file PATH --proposal {proposal}` and pass that file"
                 )
             where, body = {"proposal_id": proposal}, replacement(held, body)
+        if edits is not None:
+            _name_every_edit(body)
         result = acting.send(op, path=where, body=body)
         acting.state["context"]["request_id"] = result.request_id
         _print_saved(acting, result.raw)
@@ -256,12 +258,20 @@ def _edits(path: str) -> dict[str, Any]:
     from databurst_cli.errors import DataburstUsageError  # noqa: PLC0415
 
     held = body_file("--edits", path, Stdin())
-    if not isinstance(held, dict) or held.keys() != {"content", "live_version"}:
+    is_whole = isinstance(held, dict) and held.keys() == {"content", "live_version"}
+    if not is_whole or not isinstance(held["content"], list) or not all(isinstance(e, dict) for e in held["content"]):
         raise DataburstUsageError(
             "--edits takes a JSON object with exactly `content`, the list of edits, and `live_version`, the live "
             "version they were made on (null when none was live)"
         )
     return held
+
+
+def _name_every_edit(body: dict[str, Any]) -> None:
+    """Make a source that names no items one of every item edited: the server fills that in for a file only."""
+    added = [edit["new"] if isinstance(edit.get("new"), dict) else edit for edit in body["content"]]
+    items = [each["id"] for each in added if "id" in each]
+    body["sources"] = [each if each["items"] else {**each, "items": items} for each in body["sources"]]
 
 
 def _print_saved(acting: _Acting, raw: dict[str, Any]) -> None:
