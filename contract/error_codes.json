@@ -776,12 +776,6 @@
    "side_effects": "none",
    "max_retries": null
   },
-  "action_refused": {
-   "hint": "A step of the workflow was refused and will not succeed as it is; ask the workflow's owner to check it.",
-   "action": "ask_human",
-   "side_effects": "none",
-   "max_retries": null
-  },
   "activation_unavailable": {
    "hint": "Retry the activation; contact support if it keeps failing.",
    "action": "retry",
@@ -2096,18 +2090,6 @@
    "side_effects": "none",
    "max_retries": null
   },
-  "graph_change_not_checkable": {
-   "hint": "Only a person can make this change; an agent leaves the mappings, stable names and refresh as they are.",
-   "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "graph_check_missing": {
-   "hint": "Preview the listed items so each carries a check, then save them again.",
-   "action": "do_first",
-   "side_effects": "none",
-   "max_retries": null
-  },
   "graph_confirmation_required": {
    "hint": "Ask the person to confirm the listed changes, then publish again with the confirmation.",
    "action": "ask_human",
@@ -2201,12 +2183,6 @@
   "graph_person_full": {
    "hint": "Leave out some of the listed sources, then count the rest.",
    "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "graph_preview_needed": {
-   "hint": "Preview the listed items before an agent saves them; a person's own save needs no check.",
-   "action": "do_first",
    "side_effects": "none",
    "max_retries": null
   },
@@ -2336,12 +2312,6 @@
    "side_effects": "none",
    "max_retries": null
   },
-  "graph_study_document_unfit": {
-   "hint": "A member can run the study again; its proposal was not kept.",
-   "action": "ask_human",
-   "side_effects": "none",
-   "max_retries": null
-  },
   "graph_study_ended": {
    "hint": "Ask the user whether to go on; starting a study again opens this one while it is kept.",
    "action": "ask_human",
@@ -2351,12 +2321,6 @@
   "graph_study_leftovers_unexplained": {
    "hint": "Ask the user what the records that match nothing are, or say what is not known or why it is expected.",
    "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "graph_study_needs_agent": {
-   "hint": "Ask an organization admin to add the agent to the plan.",
-   "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
   },
@@ -2370,30 +2334,6 @@
    "hint": "Add a data hub to this project, or connect a source to one, before starting a study.",
    "action": "do_first",
    "side_effects": "none",
-   "max_retries": null
-  },
-  "graph_study_no_report": {
-   "hint": "A member can run the study again; it ended without reporting a result, and nothing was saved.",
-   "action": "ask_human",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "graph_study_not_provisioned": {
-   "hint": "This project has no such study; ask the user to study their data in the web app's own chat.",
-   "action": "ask_human",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "graph_study_not_ready": {
-   "hint": "Update databurst-cli and run `databurst graph study`, or study in the web app's own chat.",
-   "action": "ask_human",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "graph_study_nothing_studied": {
-   "hint": "A member can run the study again; it read none of its tables.",
-   "action": "ask_human",
-   "side_effects": "partial",
    "max_retries": null
   },
   "graph_study_nothing_to_study": {
@@ -2420,18 +2360,6 @@
    "side_effects": "none",
    "max_retries": null
   },
-  "graph_study_run_stale": {
-   "hint": "Stop this attempt; a newer attempt of the same study run carries on.",
-   "action": "ask_human",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "graph_study_save_not_built": {
-   "hint": "Run the study as a member, who saves its proposals with their approval.",
-   "action": "ask_human",
-   "side_effects": "none",
-   "max_retries": null
-  },
   "graph_study_sources_unanswered": {
    "hint": "Say whether the named sources hold the same people and the same money, and what that rests on.",
    "action": "fix_and_retry",
@@ -2443,12 +2371,6 @@
    "action": "retry",
    "side_effects": "none",
    "max_retries": 5
-  },
-  "graph_study_workflow_unknown": {
-   "hint": "Save the change as a proposal; only a run of the project's own study makes this call.",
-   "action": "ask_human",
-   "side_effects": "none",
-   "max_retries": null
   },
   "graph_tables_not_readable": {
    "hint": "Ask an admin for access to the listed tables.",
@@ -3728,12 +3650,6 @@
    "side_effects": "none",
    "max_retries": null
   },
-  "principal_not_found": {
-   "hint": "Check that the project still exists; the system makes its service principal, never a person.",
-   "action": "ask_human",
-   "side_effects": "none",
-   "max_retries": null
-  },
   "project_admin_required": {
    "hint": "Ask a project admin to do this, or to make you a project admin.",
    "action": "ask_human",
@@ -4874,12 +4790,6 @@
    "side_effects": "none",
    "max_retries": null
   },
-  "study_write_not_save": {
-   "hint": "Save the study's changes with builder.save() on its GraphBuilder; it makes no other change.",
-   "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
   "subscription_changed": {
    "hint": "Retry; the subscription changed while this ran.",
    "action": "retry",
@@ -5300,12 +5210,6 @@
    "side_effects": "none",
    "max_retries": null
   },
-  "workflow_group_change_live_runs": {
-   "hint": "Wait for the workflow's running runs to end, then send the definition again.",
-   "action": "retry",
-   "side_effects": "none",
-   "max_retries": 3
-  },
   "workflow_input_unbound": {
    "hint": "Bind the named input to an output of an earlier node or of the trigger.",
    "action": "fix_and_retry",
@@ -5327,18 +5231,6 @@
   "workflow_node_invalid": {
    "hint": "Fix the named node so its kind, settings, inputs and routes match the node kind list.",
    "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "workflow_node_system_only": {
-   "hint": "Remove the node: only workflows the product makes may use its kind.",
-   "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "workflow_paused": {
-   "hint": "Resume the workflow, or ask a project admin to, then start it again.",
-   "action": "do_first",
    "side_effects": "none",
    "max_retries": null
   },
@@ -5366,12 +5258,6 @@
    "side_effects": "none",
    "max_retries": null
   },
-  "workflow_run_cap_reached": {
-   "hint": "The workflow ran as often as it may today; start it again after resets_at.",
-   "action": "retry",
-   "side_effects": "none",
-   "max_retries": 1
-  },
   "workflow_run_not_steerable": {
    "hint": "Send the instruction to a running run, or ask for a change to the workflow instead.",
    "action": "do_first",
@@ -5395,12 +5281,6 @@
    "action": "do_first",
    "side_effects": "none",
    "max_retries": null
-  },
-  "workflows_unavailable": {
-   "hint": "Retry in a moment with the same request id, which starts nothing twice.",
-   "action": "retry",
-   "side_effects": "unknown",
-   "max_retries": 3
   },
   "workspace_unavailable": {
    "hint": "Retry after the Retry-After interval.",
