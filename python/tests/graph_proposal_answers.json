@@ -237,7 +237,8 @@
    "largest_group": null,
    "preview": null,
    "hidden_parts": false,
-   "nothing_left": []
+   "nothing_left": [],
+   "failed_parts": []
   },
   "author_count": null,
   "expires_at": "2026-12-29T14:08:00Z",
@@ -251,7 +252,10 @@
    "u-mina": "Mina K.",
    "u-ali": "Ali"
   },
-  "live_in": null
+  "live_in": null,
+  "study": null,
+  "study_part": null,
+  "also_read": null
  },
  "sent": {
   "id": "gp_7f3a",
@@ -477,7 +481,8 @@
    "largest_group": 0,
    "preview": null,
    "hidden_parts": false,
-   "nothing_left": []
+   "nothing_left": [],
+   "failed_parts": []
   },
   "author_count": null,
   "expires_at": null,
@@ -491,7 +496,10 @@
    "u-mina": "Mina K.",
    "u-ali": "Ali"
   },
-  "live_in": null
+  "live_in": null,
+  "study": null,
+  "study_part": null,
+  "also_read": null
  },
  "conflicting": {
   "id": "gp_7f3a",
@@ -778,7 +786,8 @@
    "largest_group": 0,
    "preview": null,
    "hidden_parts": false,
-   "nothing_left": []
+   "nothing_left": [],
+   "failed_parts": []
   },
   "author_count": null,
   "expires_at": null,
@@ -793,7 +802,10 @@
    "u-mina": "Mina K.",
    "u-ali": "Ali"
   },
-  "live_in": null
+  "live_in": null,
+  "study": null,
+  "study_part": null,
+  "also_read": null
  },
  "count": {
   "id": "ct_23",
@@ -873,7 +885,8 @@
   "largest_group": 0,
   "preview": null,
   "hidden_parts": false,
-  "nothing_left": []
+  "nothing_left": [],
+  "failed_parts": []
  },
  "count_elsewhere": {
   "id": null,
@@ -910,6 +923,7 @@
   "largest_group": null,
   "preview": null,
   "hidden_parts": false,
-  "nothing_left": []
+  "nothing_left": [],
+  "failed_parts": []
  }
 }

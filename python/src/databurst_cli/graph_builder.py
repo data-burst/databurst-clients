@@ -891,16 +891,18 @@ class ProposalBuilder(GraphBuilder):
         sources: list[Any] | None = None,
         note: str | None = None,
         known_figures: list[Any] | None = None,
+        study_part: str | None = None,
     ) -> GraphProposalSavedOut:
         """
         Save what the program changed as a proposal, open until it is sent; ``graph_invalid`` lists every problem.
 
         A new one needs its ``title`` and ``sources``: a source without ``items`` is the source of every changed item.
         On a builder opened on a proposal the save replaces its content, and what is not passed stays as it is.
+        ``study_part`` ties it to a part of the caller's open study: the study's id, a slash and the part's.
         """
         self.writable()
         given = _given(title=title, sources=sources and [sourced(wire_value(each)) for each in sources], note=note)
-        given |= _given(known_figures=known_figures)
+        given |= _given(known_figures=known_figures, study_part=study_part)
         proposals = self._client_or_refuse().graph_proposal
         where = {"project": self.project, "data_hub": self.data_hub}
         file = {"token": self._token, "document": self.document()}

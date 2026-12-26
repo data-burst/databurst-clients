@@ -724,6 +724,46 @@ GRAPH_STATUS = Operation(
     ),
 )
 
+GRAPH_STUDIED = Operation(
+    operation_id='graph_studied',
+    noun='graph',
+    verb='studied',
+    method='get',
+    path='/api/semantic/projects/{project_id}/graph/studied-tables',
+    summary='Read what studies of the business graph left out',
+    description='List the tables studies left out or found nothing to add from, by source: who said so, why, and what is open again.\n\nAlso what was said about whether each two sources hold the same people and the same money. It names only tables you\nread whole, and a pair only when you read every table of both sources.',
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.3',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='data_hub',
+            location='query',
+            kind='string',
+            required=False,
+            description="The data hub's id; required when the project has several.",
+            nullable=True,
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:StudiedTablesOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph studied <project_id>',
+    ),
+)
+
 GRAPH_STUDY = Operation(
     operation_id='graph_study',
     noun='graph',
@@ -808,6 +848,56 @@ GRAPH_STUDY_CANCEL = Operation(
     ),
 )
 
+GRAPH_STUDY_END = Operation(
+    operation_id='graph_study_end',
+    noun='graph',
+    verb='study-end',
+    method='post',
+    path='/api/semantic/projects/{project_id}/graph/studies/{study_id}/end',
+    summary='End your study',
+    description='End your study. Without `confirm` nothing changes and the answer says what would be lost.\n\nIt is kept with its unsent proposals until `kept_until`, and starting again before then opens it as it was. What\nyou sent stays with the publishers.',
+    project='path:project_id',
+    destructive=True,
+    idempotent=False,
+    since='1.3',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='study_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Study Id',
+        ),
+    ),
+    body=Body(
+        schema='GraphStudyEndBody',
+        fields=(
+            Param(
+                name='confirm',
+                location='body',
+                kind='boolean',
+                required=False,
+                description='False changes nothing and says what would be lost.',
+            ),
+        ),
+    ),
+    response=Response(
+        kind='json',
+        model='graph:GraphStudyEndOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph study-end <project_id> <study_id>',
+    ),
+)
+
 GRAPH_STUDY_LIST = Operation(
     operation_id='graph_study_list',
     noun='graph',
@@ -869,6 +959,62 @@ GRAPH_STUDY_PAUSE = Operation(
     ),
     examples=(
         'databurst graph study-pause',
+    ),
+)
+
+GRAPH_STUDY_PROGRESS = Operation(
+    operation_id='graph_study_progress',
+    noun='graph',
+    verb='study-progress',
+    method='get',
+    path='/api/semantic/projects/{project_id}/graph/studies/own',
+    summary='Read where your study stands',
+    description='Show your study: its parts, what is left to settle, their proposals, who else studies what, and the next step.\n\nIt names only tables you read whole; `needs_someone_else` lists the sources that hold others.',
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.3',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='study',
+            location='query',
+            kind='string',
+            required=False,
+            description="The study's id; without it, your open one.",
+            nullable=True,
+        ),
+        Param(
+            name='part',
+            location='query',
+            kind='string',
+            required=False,
+            description="A part's id, such as src_2/1: its tables and columns too.",
+            nullable=True,
+        ),
+        Param(
+            name='data_hub',
+            location='query',
+            kind='string',
+            required=False,
+            description="The data hub's id; required when the project has several.",
+            nullable=True,
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:GraphStudyOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph study-progress <project_id>',
     ),
 )
 
@@ -1039,6 +1185,220 @@ GRAPH_STUDY_RUNS = Operation(
     ),
 )
 
+GRAPH_STUDY_SETTLE = Operation(
+    operation_id='graph_study_settle',
+    noun='graph',
+    verb='study-settle',
+    method='post',
+    path='/api/semantic/projects/{project_id}/graph/studies/{study_id}/settle',
+    summary='Settle a part of your study',
+    description='Settle a part of your study as its proposals stand: `proposed`, `nothing_to_add` with a reason, or `later`.\n\nA part is done once each link its proposals bring has a test, the records that match nothing have a reason, its\nsource and every other one are answered for, and every column is used or left out. A refusal names all that is\nmissing at once and changes nothing. Changing a proposal of the part opens it again; settling again replaces what\nwas settled, until its proposals are sent.',
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.3',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='study_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Study Id',
+        ),
+    ),
+    body=Body(
+        schema='GraphStudySettleBody',
+        fields=(
+            Param(
+                name='assumed',
+                location='body',
+                kind='list',
+                required=True,
+                description='What you assumed and nobody confirmed, one entry each. Always given; empty when nothing was.',
+                item_kind='string',
+            ),
+            Param(
+                name='explained',
+                location='body',
+                kind='json',
+                required=False,
+                description="For each connection with records that match nothing: what the person said, what is not known, or why it is expected. A refusal's `leftovers` hold the entries to fill in. Ask the user before you quote them.",
+            ),
+            Param(
+                name='left_out',
+                location='body',
+                kind='json',
+                required=False,
+                description='Tables of the part, or columns of them, that nothing uses, and why.',
+            ),
+            Param(
+                name='outcome',
+                location='body',
+                kind='string',
+                required=True,
+                description='proposed: its items stand in the proposals saved with its `study_part`; nothing_to_add: with `reason`; later: put off, with nothing asked.',
+                choices=(
+                    'proposed',
+                    'nothing_to_add',
+                    'later',
+                ),
+            ),
+            Param(
+                name='overlaps',
+                location='body',
+                kind='json',
+                required=False,
+                description="Whether this part's source and each other settled or live source hold the same people and money.",
+            ),
+            Param(
+                name='part',
+                location='body',
+                kind='string',
+                required=True,
+                description='The part to settle, such as src_2/1.',
+            ),
+            Param(
+                name='reason',
+                location='body',
+                kind='string',
+                required=False,
+                description='Why nothing is added, in your words; for nothing_to_add only. Quote nobody in it.',
+                nullable=True,
+            ),
+            Param(
+                name='said',
+                location='body',
+                kind='string',
+                required=False,
+                description="The person's words the reason rests on.",
+                nullable=True,
+            ),
+        ),
+    ),
+    response=Response(
+        kind='json',
+        model='graph:GraphStudySettleOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph study-settle <project_id> <study_id> --file settle.json',
+    ),
+)
+
+GRAPH_STUDY_SOURCE_AGAIN = Operation(
+    operation_id='graph_study_source_again',
+    noun='graph',
+    verb='study-source-again',
+    method='post',
+    path='/api/semantic/projects/{project_id}/graph/studied-sources/{source_id}/again',
+    summary='Study a source again',
+    description='Open a settled source again for everyone in the project; the next study somebody starts takes it up.\n\nNothing starts by itself, and what the graph says stays as it is.',
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.3',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='source_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Source Id',
+        ),
+        Param(
+            name='data_hub',
+            location='query',
+            kind='string',
+            required=False,
+            description="The data hub's id; required when the project has several.",
+            nullable=True,
+        ),
+    ),
+    body=None,
+    response=Response(
+        kind='json',
+        model='graph:StudySourceAgainOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph study-source-again <project_id> <source_id>',
+    ),
+)
+
+GRAPH_STUDY_START = Operation(
+    operation_id='graph_study_start',
+    noun='graph',
+    verb='study-start',
+    method='post',
+    path='/api/semantic/projects/{project_id}/graph/studies',
+    summary='Start a study of your data',
+    description="Start studying a data hub with the business graph's agent, or go on with the study you have open.\n\nYou have one open study for each data hub, so this is safe to repeat; `sources` and `tables` add to it. A study\nyou ended opens as it was while it is kept. It changes nothing in the graph: what a study finds is proposed.",
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.3',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='data_hub',
+            location='query',
+            kind='string',
+            required=False,
+            description="The data hub's id; required when the project has several.",
+            nullable=True,
+        ),
+    ),
+    body=Body(
+        schema='GraphStudyStartBody',
+        fields=(
+            Param(
+                name='sources',
+                location='body',
+                kind='list',
+                required=False,
+                description='The ids of the sources to study, also one that was settled. With neither sources nor tables, a new study takes everything left to settle, and an open one the tables that landed since in its sources.',
+                item_kind='string',
+            ),
+            Param(
+                name='tables',
+                location='body',
+                kind='list',
+                required=False,
+                description='Landed tables to study, by their name in the data hub.',
+                item_kind='string',
+            ),
+        ),
+    ),
+    response=Response(
+        kind='json',
+        model='graph:GraphStudyOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph study-start <project_id>',
+    ),
+)
+
 GRAPH_STUDY_STATUS = Operation(
     operation_id='graph_study_status',
     noun='graph',
@@ -1107,6 +1467,79 @@ GRAPH_STUDY_SWITCH = Operation(
     ),
     examples=(
         'databurst graph study-switch',
+    ),
+)
+
+GRAPH_STUDY_TEST = Operation(
+    operation_id='graph_study_test',
+    noun='graph',
+    verb='study-test',
+    method='post',
+    path='/api/semantic/projects/{project_id}/graph/studies/{study_id}/tests',
+    summary='Test a match for your study',
+    description='Count how a value of a part of your study matches other sources, and keep the result as a test with an id.\n\nIt counts as `match-test` does, as you. With `shared` the server fills in every other side that carries the\nattribute. The same test, while no column it reads changed, is answered and not run again. One of no records, or\nwhose rules match nobody, says so in `next`.',
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.3',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='study_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Study Id',
+        ),
+    ),
+    body=Body(
+        schema='GraphStudyTestBody',
+        fields=(
+            Param(
+                name='against',
+                location='body',
+                kind='json',
+                required=False,
+                description='The other sides, as `right` of a match test. Give this or `shared`.',
+                nullable=True,
+            ),
+            Param(
+                name='part',
+                location='body',
+                kind='string',
+                required=True,
+                description='The part it is for, such as src_2/1.',
+            ),
+            Param(
+                name='shared',
+                location='body',
+                kind='string',
+                required=False,
+                description="An attribute, such as email, that every rule of `value` names: the server tests against every other side that carries it, in the live graph, in what connected apps of this study bring, and in this study's saved proposals. Give this or `against`.",
+                nullable=True,
+            ),
+            Param(
+                name='value',
+                location='body',
+                kind='json',
+                required=True,
+                description='The side tested: a table of the part, or one its saved proposal names. Written as `left` of a match test.',
+            ),
+        ),
+    ),
+    response=Response(
+        kind='json',
+        model='graph:GraphStudyTestOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph study-test <project_id> <study_id> --file test.json',
     ),
 )
 
@@ -1270,16 +1703,23 @@ OPERATIONS = (
     GRAPH_PULL,
     GRAPH_PUSH,
     GRAPH_STATUS,
+    GRAPH_STUDIED,
     GRAPH_STUDY,
     GRAPH_STUDY_CANCEL,
+    GRAPH_STUDY_END,
     GRAPH_STUDY_LIST,
     GRAPH_STUDY_PAUSE,
+    GRAPH_STUDY_PROGRESS,
     GRAPH_STUDY_PULL,
     GRAPH_STUDY_RESUME,
     GRAPH_STUDY_RUN_AGAIN,
     GRAPH_STUDY_RUNS,
+    GRAPH_STUDY_SETTLE,
+    GRAPH_STUDY_SOURCE_AGAIN,
+    GRAPH_STUDY_START,
     GRAPH_STUDY_STATUS,
     GRAPH_STUDY_SWITCH,
+    GRAPH_STUDY_TEST,
     GRAPH_UNSTUDIED,
     GRAPH_VALIDATE,
     GRAPH_VERSIONS,

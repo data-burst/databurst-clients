@@ -10479,6 +10479,17 @@
      "graph_study_needs_agent",
      "graph_study_not_ready",
      "graph_study_no_data_hub",
+     "graph_study_needs_person",
+     "graph_study_nothing_to_study",
+     "graph_study_part_gone",
+     "graph_study_ended",
+     "graph_study_tests_busy",
+     "graph_study_connection_untested",
+     "graph_study_leftovers_unexplained",
+     "graph_study_sources_unanswered",
+     "graph_study_columns_unanswered",
+     "graph_study_part_unsettled",
+     "graph_study_reads_undecided",
      "graph_study_document_unfit",
      "graph_study_nothing_studied",
      "graph_study_no_report",
@@ -11599,6 +11610,26 @@
      "nodes"
     ],
     "title": "Graph",
+    "type": "object"
+   },
+   "GraphAlsoReadTable": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/GraphReadItem"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "table": {
+      "$ref": "#/components/schemas/GraphTable"
+     }
+    },
+    "required": [
+     "table",
+     "items"
+    ],
+    "title": "GraphAlsoReadTable",
     "type": "object"
    },
    "GraphAsOf": {
@@ -15102,6 +15133,14 @@
       "title": "Entities",
       "type": "array"
      },
+     "match_rules": {
+      "description": "Each match rule of each matched entity. Empty when the version was counted without them.",
+      "items": {
+       "$ref": "#/components/schemas/GraphMatchRuleFigures"
+      },
+      "title": "Match Rules",
+      "type": "array"
+     },
      "match_shares": {
       "description": "Per source of each matched entity: where people are found.",
       "items": {
@@ -15114,7 +15153,8 @@
     "required": [
      "checks",
      "entities",
-     "match_shares"
+     "match_shares",
+     "match_rules"
     ],
     "title": "GraphLiveFigures",
     "type": "object"
@@ -15767,6 +15807,106 @@
      "column"
     ],
     "title": "GraphMatchRule",
+    "type": "object"
+   },
+   "GraphMatchRuleFigures": {
+    "description": "One match rule of a mapping of a matched entity, and the records it links by itself.",
+    "properties": {
+     "attribute": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The shared attribute it compares; null for a reference.",
+      "title": "Attribute"
+     },
+     "column": {
+      "title": "Column",
+      "type": "string"
+     },
+     "counted_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "When the matched entity these belong to was counted: the figures are as of then, and may have been counted for an earlier version. Null when that was not kept.",
+      "title": "Counted At"
+     },
+     "entity": {
+      "title": "Entity",
+      "type": "string"
+     },
+     "has_counterpart": {
+      "description": "Whether another mapping has a rule of the same attribute, or the key it refers to. Without one the rule can link only records of its own mapping.",
+      "title": "Has Counterpart",
+      "type": "boolean"
+     },
+     "linked_within": {
+      "description": "Records of the mapping whose value by this rule another record of the same mapping holds too: they become one. A record may count here and in `matched`. A rule with 0 in both links nothing.",
+      "title": "Linked Within",
+      "type": "integer"
+     },
+     "mapping": {
+      "title": "Mapping",
+      "type": "string"
+     },
+     "matched": {
+      "description": "Records of the mapping whose value by this rule a record of another mapping holds too. A value that matches nobody, is left out or is over its ceiling links none.",
+      "title": "Matched",
+      "type": "integer"
+     },
+     "path": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Where the rule reads in the JSON the column holds.",
+      "title": "Path"
+     },
+     "references": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The mapping whose key its column holds; null for a shared attribute.",
+      "title": "References"
+     },
+     "rule": {
+      "description": "The rule's id.",
+      "title": "Rule",
+      "type": "string"
+     }
+    },
+    "required": [
+     "entity",
+     "mapping",
+     "rule",
+     "column",
+     "path",
+     "attribute",
+     "references",
+     "matched",
+     "linked_within",
+     "has_counterpart"
+    ],
+    "title": "GraphMatchRuleFigures",
     "type": "object"
    },
    "GraphMatchShare": {
@@ -17250,6 +17390,15 @@
       "title": "Items",
       "type": "array"
      },
+     "match_rules": {
+      "default": [],
+      "description": "Each match rule of each matched entity. In an `incomplete` count a rule with `matched` 0 is left out: what it matches may be in a source that was not counted.",
+      "items": {
+       "$ref": "#/components/schemas/GraphMatchRuleFigures"
+      },
+      "title": "Match Rules",
+      "type": "array"
+     },
      "match_shares": {
       "items": {
        "$ref": "#/components/schemas/GraphMatchShare"
@@ -17638,6 +17787,77 @@
     "title": "GraphPreviewStatus",
     "type": "string"
    },
+   "GraphProposalAlsoRead": {
+    "description": "Tables our agent read before it wrote this, and that nothing in it names: a publisher decides about each.",
+    "properties": {
+     "can_decide": {
+      "description": "You may decide about `tables`: you can publish, and read each whole.",
+      "title": "Can Decide",
+      "type": "boolean"
+     },
+     "can_decide_unknown": {
+      "description": "You may decide about `unknown`: you can publish, and read whole every data hub of the project and every built table in it.",
+      "title": "Can Decide Unknown",
+      "type": "boolean"
+     },
+     "not_seen": {
+      "description": "How many more there are, of tables you can't read whole.",
+      "title": "Not Seen",
+      "type": "integer"
+     },
+     "tables": {
+      "description": "Those you read whole, each with the items you can see.",
+      "items": {
+       "$ref": "#/components/schemas/GraphAlsoReadTable"
+      },
+      "title": "Tables",
+      "type": "array"
+     },
+     "unknown": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/GraphReadItem"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Set when it is not known which tables were read; the items it is about.",
+      "title": "Unknown"
+     },
+     "unknown_way_out": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "While `unknown` waits and you can't decide about it: what to do. Null otherwise.",
+      "title": "Unknown Way Out"
+     },
+     "waiting": {
+      "description": "How many of all of these still wait for a decision; it can't be published before it is 0.",
+      "title": "Waiting",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "tables",
+     "not_seen",
+     "unknown",
+     "waiting",
+     "can_decide",
+     "can_decide_unknown",
+     "unknown_way_out"
+    ],
+    "title": "GraphProposalAlsoRead",
+    "type": "object"
+   },
    "GraphProposalBuild": {
     "description": "The version that carries, or last carried, the proposal.",
     "properties": {
@@ -17952,6 +18172,14 @@
       ],
       "title": "Expires At"
      },
+     "failed_parts": {
+      "description": "Each part of a study that cannot go with the rest, and the call that leaves it out. Of one that does not fit nothing was counted. An outage is in `failure` and names no part.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyPartFailed"
+      },
+      "title": "Failed Parts",
+      "type": "array"
+     },
      "failure": {
       "anyOf": [
        {
@@ -18022,6 +18250,14 @@
        "type": "string"
       },
       "title": "Left Out",
+      "type": "array"
+     },
+     "left_out_parts": {
+      "description": "In the answer to a count of a `study`: its parts with proposals that were not counted.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyPartLeftOut"
+      },
+      "title": "Left Out Parts",
       "type": "array"
      },
      "live_version": {
@@ -18201,6 +18437,7 @@
      "not_built",
      "nothing_left",
      "failure",
+     "failed_parts",
      "preview",
      "hidden_parts"
     ],
@@ -18258,6 +18495,17 @@
       },
       "title": "Also Left Out",
       "type": "array"
+     },
+     "also_read": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphProposalAlsoRead"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "For a study's: tables our agent read and that nothing in it names. Null when there is none."
      },
      "author": {
       "anyOf": [
@@ -18678,6 +18926,29 @@
       "description": "For a published one: whether its edits are in the live graph.",
       "title": "Still Live"
      },
+     "study": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphProposalStudy"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null while no study settled it."
+     },
+     "study_part": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The part of its author's study it settles; null when there is none.",
+      "title": "Study Part"
+     },
      "study_run_id": {
       "anyOf": [
        {
@@ -18755,6 +19026,9 @@
      "count",
      "author_count",
      "expires_at",
+     "study_part",
+     "study",
+     "also_read",
      "publishers",
      "hidden_parts",
      "member_names",
@@ -18944,6 +19218,17 @@
    },
    "GraphProposalOut": {
     "properties": {
+     "also_read": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphProposalAlsoRead"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "For a study's: tables our agent read and that nothing in it names. Null when there is none."
+     },
      "author": {
       "anyOf": [
        {
@@ -19363,6 +19648,29 @@
       "description": "For a published one: whether its edits are in the live graph.",
       "title": "Still Live"
      },
+     "study": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphProposalStudy"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null while no study settled it."
+     },
+     "study_part": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The part of its author's study it settles; null when there is none.",
+      "title": "Study Part"
+     },
      "study_run_id": {
       "anyOf": [
        {
@@ -19440,6 +19748,9 @@
      "count",
      "author_count",
      "expires_at",
+     "study_part",
+     "study",
+     "also_read",
      "publishers",
      "hidden_parts",
      "member_names"
@@ -19737,6 +20048,19 @@
       "title": "Sources",
       "type": "array"
      },
+     "study_part": {
+      "anyOf": [
+       {
+        "pattern": "^gs_[0-9a-f]{32}/src_\\d+/\\d+$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The part of your open study it settles: the study's id, a slash and the part's, such as gs_\u2026/src_2/1. Left out, a proposal of a part stays with it.",
+      "title": "Study Part"
+     },
      "title": {
       "description": "One line. Screened for personal data.",
       "maxLength": 200,
@@ -19899,6 +20223,19 @@
       "title": "Sources",
       "type": "array"
      },
+     "study_part": {
+      "anyOf": [
+       {
+        "pattern": "^gs_[0-9a-f]{32}/src_\\d+/\\d+$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The part of your open study it settles: the study's id, a slash and the part's, such as gs_\u2026/src_2/1. Left out, a proposal of a part stays with it.",
+      "title": "Study Part"
+     },
      "title": {
       "description": "One line. Screened for personal data.",
       "maxLength": 200,
@@ -19917,6 +20254,17 @@
    "GraphProposalSavedOut": {
     "description": "The proposal as it was saved, and what it takes away.",
     "properties": {
+     "also_read": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphProposalAlsoRead"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "For a study's: tables our agent read and that nothing in it names. Null when there is none."
+     },
      "author": {
       "anyOf": [
        {
@@ -20349,6 +20697,29 @@
       "description": "For a published one: whether its edits are in the live graph.",
       "title": "Still Live"
      },
+     "study": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphProposalStudy"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null while no study settled it."
+     },
+     "study_part": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The part of its author's study it settles; null when there is none.",
+      "title": "Study Part"
+     },
      "study_run_id": {
       "anyOf": [
        {
@@ -20426,6 +20797,9 @@
      "count",
      "author_count",
      "expires_at",
+     "study_part",
+     "study",
+     "also_read",
      "publishers",
      "hidden_parts",
      "member_names",
@@ -20518,6 +20892,80 @@
     ],
     "title": "GraphProposalState",
     "type": "string"
+   },
+   "GraphProposalStudy": {
+    "description": "What its author's study rests on for it, as they settled it: the part of it whose tables the reader reads.",
+    "properties": {
+     "assumed": {
+      "description": "What was assumed and nobody confirmed.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Assumed",
+      "type": "array"
+     },
+     "connections": {
+      "description": "Each link it brings, how it matched, and what was said of the records that match nothing.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyConnection"
+      },
+      "title": "Connections",
+      "type": "array"
+     },
+     "hidden_parts": {
+      "description": "True when something of it is about tables you can't read whole.",
+      "title": "Hidden Parts",
+      "type": "boolean"
+     },
+     "is_current": {
+      "description": "False once the proposal changed: it says what was so before.",
+      "title": "Is Current",
+      "type": "boolean"
+     },
+     "left_out": {
+      "description": "Tables and columns that were looked at and not used.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyLeftOut"
+      },
+      "title": "Left Out",
+      "type": "array"
+     },
+     "name": {
+      "description": "The part's name: its app, and which part of it.",
+      "title": "Name",
+      "type": "string"
+     },
+     "settled_at": {
+      "format": "date-time",
+      "title": "Settled At",
+      "type": "string"
+     },
+     "source_id": {
+      "title": "Source Id",
+      "type": "string"
+     },
+     "sources": {
+      "description": "Whether its source and another hold the same people, and the same money.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudySettledSource"
+      },
+      "title": "Sources",
+      "type": "array"
+     }
+    },
+    "required": [
+     "is_current",
+     "source_id",
+     "name",
+     "settled_at",
+     "assumed",
+     "connections",
+     "sources",
+     "left_out",
+     "hidden_parts"
+    ],
+    "title": "GraphProposalStudy",
+    "type": "object"
    },
    "GraphProposalSummary": {
     "description": "A proposal as a row of the list.",
@@ -20895,7 +21343,7 @@
    },
    "GraphProposalsCount": {
     "additionalProperties": false,
-    "description": "Count these proposals together, over the live graph.",
+    "description": "Count proposals together, over the live graph: those named, or all those of your study.",
     "properties": {
      "choices": {
       "items": {
@@ -20906,18 +21354,47 @@
       "type": "array"
      },
      "proposals": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/GraphProposalRef"
+        },
+        "maxItems": 100,
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Each as you read it; required without `study`.",
+      "title": "Proposals"
+     },
+     "study": {
+      "anyOf": [
+       {
+        "pattern": "^gs_[0-9a-f]{32}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "In place of `proposals`: a study of yours, whose settled parts' waiting proposals are counted. The answer names each with its digest.",
+      "title": "Study"
+     },
+     "without": {
+      "description": "With `study`: ids of parts to leave out, such as src_2/1. A part that needs one of them goes too.",
       "items": {
-       "$ref": "#/components/schemas/GraphProposalRef"
+       "maxLength": 64,
+       "minLength": 1,
+       "type": "string"
       },
-      "maxItems": 100,
-      "minItems": 1,
-      "title": "Proposals",
+      "maxItems": 500,
+      "title": "Without",
       "type": "array"
      }
     },
-    "required": [
-     "proposals"
-    ],
     "title": "GraphProposalsCount",
     "type": "object"
    },
@@ -21065,6 +21542,60 @@
      "count_id"
     ],
     "title": "GraphProposalsPublish",
+    "type": "object"
+   },
+   "GraphProposalsSend": {
+    "additionalProperties": false,
+    "description": "Send these proposals together, all or none, each as its author read it.",
+    "properties": {
+     "count_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The done count of exactly these, with the ones they need. Null only when none of them has edits.",
+      "title": "Count Id"
+     },
+     "proposals": {
+      "description": "Each with the `digest` you read; one alone is a list of one.",
+      "items": {
+       "$ref": "#/components/schemas/GraphProposalRef"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Proposals",
+      "type": "array"
+     }
+    },
+    "required": [
+     "proposals",
+     "count_id"
+    ],
+    "title": "GraphProposalsSend",
+    "type": "object"
+   },
+   "GraphProposalsSentOut": {
+    "description": "The proposals of one send, now in front of the publishers.",
+    "properties": {
+     "proposals": {
+      "description": "Those you named, in your order. Your own open ones they need were sent too: see their `needs`.",
+      "items": {
+       "$ref": "#/components/schemas/GraphProposalOut"
+      },
+      "title": "Proposals",
+      "type": "array"
+     }
+    },
+    "required": [
+     "proposals"
+    ],
+    "title": "GraphProposalsSentOut",
     "type": "object"
    },
    "GraphPublishedBy": {
@@ -21313,6 +21844,122 @@
      }
     },
     "title": "GraphPushCheck",
+    "type": "object"
+   },
+   "GraphReadItem": {
+    "properties": {
+     "at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "At"
+     },
+     "by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The publisher who did, by id.",
+      "title": "By"
+     },
+     "item": {
+      "title": "Item",
+      "type": "string"
+     },
+     "pressed": {
+      "anyOf": [
+       {
+        "enum": [
+         "add",
+         "keep"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null while nobody decided.",
+      "title": "Pressed"
+     }
+    },
+    "required": [
+     "item",
+     "pressed",
+     "by",
+     "at"
+    ],
+    "title": "GraphReadItem",
+    "type": "object"
+   },
+   "GraphReadsDecide": {
+    "additionalProperties": false,
+    "description": "What a publisher says of tables our agent read and the proposal does not name.",
+    "properties": {
+     "digest": {
+      "description": "The `digest` of the proposal you read.",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Digest",
+      "type": "string"
+     },
+     "items": {
+      "anyOf": [
+       {
+        "items": {
+         "pattern": "^[a-z][a-z0-9_]{0,63}$",
+         "type": "string"
+        },
+        "maxItems": 1000,
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Only for these items; null for every item it waits for that you can see.",
+      "title": "Items"
+     },
+     "press": {
+      "description": "`add`: each table counts as a source of the items, so only who reads it whole reads them. `keep`: nothing changes, and everyone who may read the graph reads them.",
+      "enum": [
+       "add",
+       "keep"
+      ],
+      "title": "Press",
+      "type": "string"
+     },
+     "tables": {
+      "description": "The tables you decide about, as `also_read` names them.",
+      "items": {
+       "$ref": "#/components/schemas/GraphTable"
+      },
+      "maxItems": 1000,
+      "title": "Tables",
+      "type": "array"
+     },
+     "unknown": {
+      "default": false,
+      "description": "Decide about the read whose tables are not all known. It can only be kept: nothing says which table to add.",
+      "title": "Unknown",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "digest",
+     "press"
+    ],
+    "title": "GraphReadsDecide",
     "type": "object"
    },
    "GraphReadsKey": {
@@ -22833,6 +23480,638 @@
     "title": "GraphStudyCancelOut",
     "type": "object"
    },
+   "GraphStudyColumn": {
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "type"
+    ],
+    "title": "GraphStudyColumn",
+    "type": "object"
+   },
+   "GraphStudyConnection": {
+    "description": "A link the part's proposals bring or change, what shows how it matches, and what was said of the rest.",
+    "properties": {
+     "blank": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Records with no value to match by.",
+      "title": "Blank"
+     },
+     "explained": {
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyExplained"
+      },
+      "title": "Explained",
+      "type": "array"
+     },
+     "item": {
+      "description": "The entity, relationship, attribute or event that holds it.",
+      "title": "Item",
+      "type": "string"
+     },
+     "mapping": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The mapping whose records are matched; null for an event.",
+      "title": "Mapping"
+     },
+     "match": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "What an explanation calls it, with `mapping`: its test's id, or a name.",
+      "title": "Match"
+     },
+     "matched": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Matched"
+     },
+     "measured_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Measured At"
+     },
+     "records": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null when its count does not tell it.",
+      "title": "Records"
+     },
+     "rules": {
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyConnectionRule"
+      },
+      "title": "Rules",
+      "type": "array"
+     },
+     "rules_matching_nobody": {
+      "description": "Rules no record matches by, beside others that match.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Rules Matching Nobody",
+      "type": "array"
+     },
+     "sides_not_seen": {
+      "description": "Other sides that were not tested: tables the person cannot read whole.",
+      "title": "Sides Not Seen",
+      "type": "integer"
+     },
+     "status": {
+      "$ref": "#/components/schemas/GraphStudyConnectionStatus"
+     },
+     "table": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The table whose records are matched; null when you can't read it whole.",
+      "title": "Table"
+     },
+     "tables": {
+      "items": {
+       "$ref": "#/components/schemas/GraphTable"
+      },
+      "title": "Tables",
+      "type": "array"
+     },
+     "tables_matching_nobody": {
+      "description": "Other tables of it with no match at all.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Tables Matching Nobody",
+      "type": "array"
+     },
+     "unmatched": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Records with a value, and no match; null when not known.",
+      "title": "Unmatched"
+     },
+     "unmatched_at_least": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unmatched At Least"
+     }
+    },
+    "required": [
+     "item",
+     "mapping",
+     "table",
+     "tables",
+     "rules",
+     "status",
+     "match",
+     "records",
+     "blank",
+     "matched",
+     "unmatched",
+     "unmatched_at_least",
+     "rules_matching_nobody",
+     "tables_matching_nobody",
+     "sides_not_seen",
+     "measured_at"
+    ],
+    "title": "GraphStudyConnection",
+    "type": "object"
+   },
+   "GraphStudyConnectionRule": {
+    "description": "One rule of a connection, as the graph writes it.",
+    "properties": {
+     "column": {
+      "title": "Column",
+      "type": "string"
+     },
+     "compares": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "How: normalize, reads_key or refers_to_key with its value, as a test takes it. Null for a form no test takes.",
+      "title": "Compares"
+     },
+     "name": {
+      "description": "The attribute it shares, the mapping it refers to, or the participant's role.",
+      "title": "Name",
+      "type": "string"
+     },
+     "path": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Path"
+     }
+    },
+    "required": [
+     "name",
+     "column",
+     "path",
+     "compares"
+    ],
+    "title": "GraphStudyConnectionRule",
+    "type": "object"
+   },
+   "GraphStudyConnectionStatus": {
+    "enum": [
+     "tested",
+     "counted",
+     "not_measured",
+     "nothing_to_match_yet",
+     "no_counterpart",
+     "connects_to_nothing",
+     "not_seen"
+    ],
+    "title": "GraphStudyConnectionStatus",
+    "type": "string"
+   },
+   "GraphStudyEndBody": {
+    "additionalProperties": false,
+    "properties": {
+     "confirm": {
+      "default": false,
+      "description": "False changes nothing and says what would be lost.",
+      "title": "Confirm",
+      "type": "boolean"
+     }
+    },
+    "title": "GraphStudyEndBody",
+    "type": "object"
+   },
+   "GraphStudyEndOut": {
+    "properties": {
+     "ended": {
+      "description": "False when nothing was changed, because `confirm` was not given.",
+      "title": "Ended",
+      "type": "boolean"
+     },
+     "kept_until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null while the study is open.",
+      "title": "Kept Until"
+     },
+     "next": {
+      "description": "The next step, in one sentence.",
+      "title": "Next",
+      "type": "string"
+     },
+     "state": {
+      "$ref": "#/components/schemas/GraphStudyState"
+     },
+     "study": {
+      "title": "Study",
+      "type": "string"
+     },
+     "unsent_proposals": {
+      "description": "Proposals of the study that are not sent; they go at `kept_until`.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyProposalRef"
+      },
+      "title": "Unsent Proposals",
+      "type": "array"
+     },
+     "unsettled_parts": {
+      "description": "Parts nobody settled yet.",
+      "title": "Unsettled Parts",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "study",
+     "state",
+     "ended",
+     "unsettled_parts",
+     "unsent_proposals",
+     "kept_until",
+     "next"
+    ],
+    "title": "GraphStudyEndOut",
+    "type": "object"
+   },
+   "GraphStudyEndedHow": {
+    "enum": [
+     "by_person",
+     "finished"
+    ],
+    "title": "GraphStudyEndedHow",
+    "type": "string"
+   },
+   "GraphStudyExplained": {
+    "additionalProperties": false,
+    "description": "Why records of a connection match nothing. With none of the reasons, it held a person's words, who left.",
+    "properties": {
+     "expected": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Why it is as it should be, and how you know, or what you assume.",
+      "title": "Expected"
+     },
+     "gap": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "What is not known. The one kind where nobody knows what matches.",
+      "title": "Gap"
+     },
+     "mapping": {
+      "anyOf": [
+       {
+        "maxLength": 255,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The connection's `mapping`: one test may stand for both tables of a pair, and each has its own records that match nothing. Null when the connection's is.",
+      "title": "Mapping"
+     },
+     "match": {
+      "description": "The connection's `match`: a test's id, or what its count calls it.",
+      "maxLength": 255,
+      "minLength": 1,
+      "title": "Match",
+      "type": "string"
+     },
+     "rule": {
+      "anyOf": [
+       {
+        "maxLength": 255,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Set for a rule that matches nobody beside others that do: its name in the test, such as email:customer_email.",
+      "title": "Rule"
+     },
+     "said": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "What the person told you, in their words.",
+      "title": "Said"
+     },
+     "tests": {
+      "anyOf": [
+       {
+        "items": {
+         "maxLength": 255,
+         "minLength": 1,
+         "type": "string"
+        },
+        "maxItems": 20,
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "For an entity that connects to nothing only: this study's tests of its tables, which matched nothing.",
+      "title": "Tests"
+     }
+    },
+    "required": [
+     "match"
+    ],
+    "title": "GraphStudyExplained",
+    "type": "object"
+   },
+   "GraphStudyExplanation": {
+    "additionalProperties": false,
+    "description": "Why records of a connection match nothing: one reason.",
+    "properties": {
+     "expected": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Why it is as it should be, and how you know, or what you assume.",
+      "title": "Expected"
+     },
+     "gap": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "What is not known. The one kind where nobody knows what matches.",
+      "title": "Gap"
+     },
+     "mapping": {
+      "anyOf": [
+       {
+        "maxLength": 255,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The connection's `mapping`: one test may stand for both tables of a pair, and each has its own records that match nothing. Null when the connection's is.",
+      "title": "Mapping"
+     },
+     "match": {
+      "description": "The connection's `match`: a test's id, or what its count calls it.",
+      "maxLength": 255,
+      "minLength": 1,
+      "title": "Match",
+      "type": "string"
+     },
+     "rule": {
+      "anyOf": [
+       {
+        "maxLength": 255,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Set for a rule that matches nobody beside others that do: its name in the test, such as email:customer_email.",
+      "title": "Rule"
+     },
+     "said": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "What the person told you, in their words.",
+      "title": "Said"
+     },
+     "tests": {
+      "anyOf": [
+       {
+        "items": {
+         "maxLength": 255,
+         "minLength": 1,
+         "type": "string"
+        },
+        "maxItems": 20,
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "For an entity that connects to nothing only: this study's tests of its tables, which matched nothing.",
+      "title": "Tests"
+     }
+    },
+    "required": [
+     "match"
+    ],
+    "title": "GraphStudyExplanation",
+    "type": "object"
+   },
+   "GraphStudyLeaveOut": {
+    "description": "A count of the rest: send it as it is.",
+    "properties": {
+     "choices": {
+      "items": {
+       "$ref": "#/components/schemas/GraphConflictChoice"
+      },
+      "title": "Choices",
+      "type": "array"
+     },
+     "proposals": {
+      "items": {
+       "$ref": "#/components/schemas/GraphProposalRef"
+      },
+      "title": "Proposals",
+      "type": "array"
+     }
+    },
+    "required": [
+     "proposals",
+     "choices"
+    ],
+    "title": "GraphStudyLeaveOut",
+    "type": "object"
+   },
+   "GraphStudyLeftOut": {
+    "additionalProperties": false,
+    "description": "A table looked at and not used, or some of its columns.",
+    "properties": {
+     "columns": {
+      "anyOf": [
+       {
+        "items": {
+         "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
+         "type": "string"
+        },
+        "maxItems": 2000,
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null: every column of the table that no item uses.",
+      "title": "Columns"
+     },
+     "reason": {
+      "description": "Why, in your words; quote nobody in it.",
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+     },
+     "said": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The person's words it rests on; null when none, or once their speaker left.",
+      "title": "Said"
+     },
+     "table": {
+      "maxLength": 255,
+      "minLength": 1,
+      "title": "Table",
+      "type": "string"
+     }
+    },
+    "required": [
+     "table",
+     "reason"
+    ],
+    "title": "GraphStudyLeftOut",
+    "type": "object"
+   },
    "GraphStudyLiveStart": {
     "properties": {
      "created_at": {
@@ -22866,6 +24145,592 @@
      "created_at"
     ],
     "title": "GraphStudyLiveStart",
+    "type": "object"
+   },
+   "GraphStudyOther": {
+    "description": "Another person whose open study holds a source.",
+    "properties": {
+     "member": {
+      "description": "The user id.",
+      "title": "Member",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "since": {
+      "format": "date-time",
+      "title": "Since",
+      "type": "string"
+     },
+     "source_id": {
+      "title": "Source Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "member",
+     "source_id",
+     "name",
+     "since"
+    ],
+    "title": "GraphStudyOther",
+    "type": "object"
+   },
+   "GraphStudyOut": {
+    "properties": {
+     "counts": {
+      "$ref": "#/components/schemas/GraphStudyPartCounts",
+      "description": "How many of the parts below are in each state."
+     },
+     "data_hub": {
+      "title": "Data Hub",
+      "type": "string"
+     },
+     "ended_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ended At"
+     },
+     "ended_how": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphStudyEndedHow"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "gone": {
+      "description": "Parts that left the study: their tables are gone, or you no longer read them whole.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyPartGone"
+      },
+      "title": "Gone",
+      "type": "array"
+     },
+     "kept_until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "When an ended study and its unsent proposals go; null while open.",
+      "title": "Kept Until"
+     },
+     "member_names": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The display name of each member this answer names (author, private_to, proposed_by, published_by), by id; null for one no longer in the organization. Null when the names could not be looked up: the ids still stand.",
+      "title": "Member Names"
+     },
+     "needs_someone_else": {
+      "description": "Sources with tables you cannot read whole: someone with access must study those.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudySourceRef"
+      },
+      "title": "Needs Someone Else",
+      "type": "array"
+     },
+     "new_tables": {
+      "description": "Tables that landed since and are in no part; starting the study again adds them.",
+      "title": "New Tables",
+      "type": "integer"
+     },
+     "next": {
+      "description": "The next step, in one sentence.",
+      "title": "Next",
+      "type": "string"
+     },
+     "others": {
+      "description": "Who else studies which source now.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyOther"
+      },
+      "title": "Others",
+      "type": "array"
+     },
+     "part": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphStudyPartDetail"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The tables of the part asked for; null without one."
+     },
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyPartOut"
+      },
+      "title": "Parts",
+      "type": "array"
+     },
+     "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+     },
+     "state": {
+      "$ref": "#/components/schemas/GraphStudyState"
+     },
+     "study": {
+      "description": "The study's id.",
+      "title": "Study",
+      "type": "string"
+     }
+    },
+    "required": [
+     "study",
+     "data_hub",
+     "state",
+     "started_at",
+     "ended_at",
+     "ended_how",
+     "kept_until",
+     "counts",
+     "parts",
+     "part",
+     "gone",
+     "new_tables",
+     "needs_someone_else",
+     "others",
+     "member_names",
+     "next"
+    ],
+    "title": "GraphStudyOut",
+    "type": "object"
+   },
+   "GraphStudyOutcome": {
+    "enum": [
+     "proposed",
+     "nothing_to_add",
+     "later"
+    ],
+    "title": "GraphStudyOutcome",
+    "type": "string"
+   },
+   "GraphStudyOverlap": {
+    "additionalProperties": false,
+    "properties": {
+     "money": {
+      "$ref": "#/components/schemas/GraphStudyOverlapAnswer"
+     },
+     "people": {
+      "$ref": "#/components/schemas/GraphStudyOverlapAnswer"
+     },
+     "with": {
+      "description": "The ids of the other sources this is said of.",
+      "items": {
+       "maxLength": 255,
+       "minLength": 1,
+       "type": "string"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "With",
+      "type": "array"
+     }
+    },
+    "required": [
+     "with",
+     "people",
+     "money"
+    ],
+    "title": "GraphStudyOverlap",
+    "type": "object"
+   },
+   "GraphStudyOverlapAnswer": {
+    "additionalProperties": false,
+    "description": "Whether two sources hold the same people, or the same money, and what that rests on.",
+    "properties": {
+     "assumed": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "What you assume, and why.",
+      "title": "Assumed"
+     },
+     "is": {
+      "$ref": "#/components/schemas/SourcesAnswer",
+      "description": "none: one of the two holds none."
+     },
+     "match": {
+      "anyOf": [
+       {
+        "maxLength": 255,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "A current test of this study in which records of the two sources met. For same only: a test that matched nothing proves nothing.",
+      "title": "Match"
+     },
+     "said": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "What the person told you, in their words.",
+      "title": "Said"
+     }
+    },
+    "required": [
+     "is"
+    ],
+    "title": "GraphStudyOverlapAnswer",
+    "type": "object"
+   },
+   "GraphStudyPartCounts": {
+    "properties": {
+     "later": {
+      "title": "Later",
+      "type": "integer"
+     },
+     "nothing_to_add": {
+      "title": "Nothing To Add",
+      "type": "integer"
+     },
+     "saved": {
+      "title": "Saved",
+      "type": "integer"
+     },
+     "to_do": {
+      "title": "To Do",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "to_do",
+     "saved",
+     "nothing_to_add",
+     "later"
+    ],
+    "title": "GraphStudyPartCounts",
+    "type": "object"
+   },
+   "GraphStudyPartDetail": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "tables": {
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyTable"
+      },
+      "title": "Tables",
+      "type": "array"
+     },
+     "tests": {
+      "description": "Its tests, newest first, of tables you read whole.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyTestHeld"
+      },
+      "title": "Tests",
+      "type": "array"
+     },
+     "tests_not_shown": {
+      "description": "Tests left out: a table they read is gone, or you cannot read it whole.",
+      "title": "Tests Not Shown",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "tables",
+     "tests",
+     "tests_not_shown"
+    ],
+    "title": "GraphStudyPartDetail",
+    "type": "object"
+   },
+   "GraphStudyPartFailed": {
+    "description": "A part of a study whose proposals cannot go with the rest as they are.",
+    "properties": {
+     "clashes_with": {
+      "description": "The parts it fails beside; empty when it fails by itself.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Clashes With",
+      "type": "array"
+     },
+     "leave_out": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphStudyLeaveOut"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The count that leaves this part out, with those that need it. Null when nothing would be left. To leave out several, count the `study` `without` them."
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null while nobody settled it.",
+      "title": "Name"
+     },
+     "needed_by": {
+      "description": "Parts that use it, and so are left out with it.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Needed By",
+      "type": "array"
+     },
+     "part": {
+      "description": "The study's id, a slash and the part's.",
+      "title": "Part",
+      "type": "string"
+     },
+     "problems": {
+      "items": {
+       "$ref": "#/components/schemas/GraphProposalProblem"
+      },
+      "title": "Problems",
+      "type": "array"
+     },
+     "why": {
+      "description": "`not_built`: items of it cannot be built, so a publish would leave them out. `clash`: it edits the same fields as the parts in `clashes_with`. `beside`: it fits alone, and not beside the parts in `clashes_with`, such as when they pass a limit of the graph together. `no_longer_fits`: the live graph changed. `needs_other`: a proposal it needs ended, or is being changed. `building`: a version being built carries it.",
+      "enum": [
+       "not_built",
+       "clash",
+       "beside",
+       "no_longer_fits",
+       "needs_other",
+       "building"
+      ],
+      "title": "Why",
+      "type": "string"
+     }
+    },
+    "required": [
+     "part",
+     "name",
+     "why",
+     "problems",
+     "clashes_with",
+     "needed_by",
+     "leave_out"
+    ],
+    "title": "GraphStudyPartFailed",
+    "type": "object"
+   },
+   "GraphStudyPartGone": {
+    "description": "A part none of whose tables is there for the reader any more: gone, or no longer theirs to read.",
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "proposals": {
+      "description": "Its proposals, kept: take an unsent one back, or send the others without it.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyProposalRef"
+      },
+      "title": "Proposals",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "proposals"
+    ],
+    "title": "GraphStudyPartGone",
+    "type": "object"
+   },
+   "GraphStudyPartLeftOut": {
+    "description": "A part whose waiting proposals a count of a study did not count.",
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "needs": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Needs",
+      "type": "array"
+     },
+     "part": {
+      "description": "The study's id, a slash and the part's.",
+      "title": "Part",
+      "type": "string"
+     },
+     "why": {
+      "description": "`asked`: named in `without`. `unsettled`: it is not settled with what its proposals say now. `gone`: its tables are gone, or you no longer read them whole. `needs`: it uses the parts in `needs`.",
+      "enum": [
+       "asked",
+       "unsettled",
+       "gone",
+       "needs"
+      ],
+      "title": "Why",
+      "type": "string"
+     }
+    },
+    "required": [
+     "part",
+     "name",
+     "why",
+     "needs"
+    ],
+    "title": "GraphStudyPartLeftOut",
+    "type": "object"
+   },
+   "GraphStudyPartOut": {
+    "properties": {
+     "id": {
+      "description": "The part's id in this study, such as src_2/1. It never changes.",
+      "title": "Id",
+      "type": "string"
+     },
+     "known_app": {
+      "description": "An app whose tables are described already: only its connections are studied.",
+      "title": "Known App",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "proposals": {
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyProposalRef"
+      },
+      "title": "Proposals",
+      "type": "array"
+     },
+     "source_id": {
+      "title": "Source Id",
+      "type": "string"
+     },
+     "source_type": {
+      "title": "Source Type",
+      "type": "string"
+     },
+     "state": {
+      "$ref": "#/components/schemas/GraphStudyPartState"
+     },
+     "table_count": {
+      "title": "Table Count",
+      "type": "integer"
+     },
+     "to_settle": {
+      "description": "What is left to settle; empty once it is settled.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyToSettle"
+      },
+      "title": "To Settle",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "source_id",
+     "source_type",
+     "known_app",
+     "state",
+     "table_count",
+     "to_settle",
+     "proposals"
+    ],
+    "title": "GraphStudyPartOut",
+    "type": "object"
+   },
+   "GraphStudyPartState": {
+    "enum": [
+     "to_do",
+     "saved",
+     "nothing_to_add",
+     "later"
+    ],
+    "title": "GraphStudyPartState",
+    "type": "string"
+   },
+   "GraphStudyProposalRef": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "state": {
+      "$ref": "#/components/schemas/GraphProposalState"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "state"
+    ],
+    "title": "GraphStudyProposalRef",
     "type": "object"
    },
    "GraphStudyPush": {
@@ -23064,6 +24929,183 @@
     "title": "GraphStudyRunOut",
     "type": "object"
    },
+   "GraphStudySettleBody": {
+    "additionalProperties": false,
+    "properties": {
+     "assumed": {
+      "description": "What you assumed and nobody confirmed, one entry each. Always given; empty when nothing was.",
+      "items": {
+       "maxLength": 500,
+       "minLength": 1,
+       "type": "string"
+      },
+      "maxItems": 100,
+      "title": "Assumed",
+      "type": "array"
+     },
+     "explained": {
+      "description": "For each connection with records that match nothing: what the person said, what is not known, or why it is expected. A refusal's `leftovers` hold the entries to fill in. Ask the user before you quote them.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyExplanation"
+      },
+      "maxItems": 500,
+      "title": "Explained",
+      "type": "array"
+     },
+     "left_out": {
+      "description": "Tables of the part, or columns of them, that nothing uses, and why.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyLeftOut"
+      },
+      "maxItems": 500,
+      "title": "Left Out",
+      "type": "array"
+     },
+     "outcome": {
+      "$ref": "#/components/schemas/GraphStudyOutcome",
+      "description": "proposed: its items stand in the proposals saved with its `study_part`; nothing_to_add: with `reason`; later: put off, with nothing asked."
+     },
+     "overlaps": {
+      "description": "Whether this part's source and each other settled or live source hold the same people and money.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyOverlap"
+      },
+      "maxItems": 200,
+      "title": "Overlaps",
+      "type": "array"
+     },
+     "part": {
+      "description": "The part to settle, such as src_2/1.",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Part",
+      "type": "string"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Why nothing is added, in your words; for nothing_to_add only. Quote nobody in it.",
+      "title": "Reason"
+     },
+     "said": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The person's words the reason rests on.",
+      "title": "Said"
+     }
+    },
+    "required": [
+     "part",
+     "outcome",
+     "assumed"
+    ],
+    "title": "GraphStudySettleBody",
+    "type": "object"
+   },
+   "GraphStudySettleOut": {
+    "properties": {
+     "connections": {
+      "description": "Each link of its proposals, with what shows it.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyConnection"
+      },
+      "title": "Connections",
+      "type": "array"
+     },
+     "left": {
+      "description": "Parts of the study still to settle.",
+      "title": "Left",
+      "type": "integer"
+     },
+     "next": {
+      "description": "The next step, in one sentence.",
+      "title": "Next",
+      "type": "string"
+     },
+     "part": {
+      "title": "Part",
+      "type": "string"
+     },
+     "state": {
+      "$ref": "#/components/schemas/GraphStudyPartState"
+     },
+     "study": {
+      "title": "Study",
+      "type": "string"
+     }
+    },
+    "required": [
+     "study",
+     "part",
+     "state",
+     "connections",
+     "left",
+     "next"
+    ],
+    "title": "GraphStudySettleOut",
+    "type": "object"
+   },
+   "GraphStudySettledSource": {
+    "description": "What was said of the part's source and another.",
+    "properties": {
+     "money": {
+      "$ref": "#/components/schemas/SourcesSaid"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "people": {
+      "$ref": "#/components/schemas/SourcesSaid"
+     },
+     "source_id": {
+      "title": "Source Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_id",
+     "name",
+     "people",
+     "money"
+    ],
+    "title": "GraphStudySettledSource",
+    "type": "object"
+   },
+   "GraphStudySourceRef": {
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "source_id": {
+      "title": "Source Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_id",
+     "name"
+    ],
+    "title": "GraphStudySourceRef",
+    "type": "object"
+   },
    "GraphStudyStart": {
     "additionalProperties": false,
     "description": "A member's start of the project's business graph study.",
@@ -23085,6 +25127,35 @@
      }
     },
     "title": "GraphStudyStart",
+    "type": "object"
+   },
+   "GraphStudyStartBody": {
+    "additionalProperties": false,
+    "properties": {
+     "sources": {
+      "description": "The ids of the sources to study, also one that was settled. With neither sources nor tables, a new study takes everything left to settle, and an open one the tables that landed since in its sources.",
+      "items": {
+       "maxLength": 255,
+       "minLength": 1,
+       "type": "string"
+      },
+      "maxItems": 200,
+      "title": "Sources",
+      "type": "array"
+     },
+     "tables": {
+      "description": "Landed tables to study, by their name in the data hub.",
+      "items": {
+       "maxLength": 255,
+       "minLength": 1,
+       "type": "string"
+      },
+      "maxItems": 500,
+      "title": "Tables",
+      "type": "array"
+     }
+    },
+    "title": "GraphStudyStartBody",
     "type": "object"
    },
    "GraphStudyStartOut": {
@@ -23142,6 +25213,14 @@
     "title": "GraphStudyStartsOut",
     "type": "object"
    },
+   "GraphStudyState": {
+    "enum": [
+     "open",
+     "ended"
+    ],
+    "title": "GraphStudyState",
+    "type": "string"
+   },
    "GraphStudySwitchOut": {
     "properties": {
      "held": {
@@ -23165,6 +25244,479 @@
     ],
     "title": "GraphStudySwitchOut",
     "type": "object"
+   },
+   "GraphStudyTable": {
+    "properties": {
+     "columns": {
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyColumn"
+      },
+      "title": "Columns",
+      "type": "array"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "columns"
+    ],
+    "title": "GraphStudyTable",
+    "type": "object"
+   },
+   "GraphStudyTestBody": {
+    "additionalProperties": false,
+    "properties": {
+     "against": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/GraphMatchTestSide"
+        },
+        "maxItems": 10,
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The other sides, as `right` of a match test. Give this or `shared`.",
+      "title": "Against"
+     },
+     "part": {
+      "description": "The part it is for, such as src_2/1.",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Part",
+      "type": "string"
+     },
+     "shared": {
+      "anyOf": [
+       {
+        "pattern": "^[a-z][a-z0-9_]{0,63}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "An attribute, such as email, that every rule of `value` names: the server tests against every other side that carries it, in the live graph, in what connected apps of this study bring, and in this study's saved proposals. Give this or `against`.",
+      "title": "Shared"
+     },
+     "value": {
+      "$ref": "#/components/schemas/GraphMatchTestSide",
+      "description": "The side tested: a table of the part, or one its saved proposal names. Written as `left` of a match test."
+     }
+    },
+    "required": [
+     "part",
+     "value"
+    ],
+    "title": "GraphStudyTestBody",
+    "type": "object"
+   },
+   "GraphStudyTestFigures": {
+    "properties": {
+     "against": {
+      "description": "The other sides; `left_matched`: records of value.",
+      "items": {
+       "$ref": "#/components/schemas/GraphMatchTestRightOut"
+      },
+      "title": "Against",
+      "type": "array"
+     },
+     "runs": {
+      "description": "How many statements counted the other sides, up to 10 each. With several, a value is held to the limit of 50 records within a run only.",
+      "title": "Runs",
+      "type": "integer"
+     },
+     "value": {
+      "$ref": "#/components/schemas/GraphStudyTestedValue"
+     }
+    },
+    "required": [
+     "runs",
+     "value",
+     "against"
+    ],
+    "title": "GraphStudyTestFigures",
+    "type": "object"
+   },
+   "GraphStudyTestHeld": {
+    "properties": {
+     "against": {
+      "description": "The other sides that were tested.",
+      "items": {
+       "$ref": "#/components/schemas/GraphMatchTestSide"
+      },
+      "title": "Against",
+      "type": "array"
+     },
+     "figures": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphStudyTestFigures"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null when it timed out, or tested nothing."
+     },
+     "is_current": {
+      "description": "False once a column it reads changed: make the test again.",
+      "title": "Is Current",
+      "type": "boolean"
+     },
+     "part": {
+      "title": "Part",
+      "type": "string"
+     },
+     "sides_not_seen": {
+      "description": "Other sides left out: tables you cannot read whole; none is named.",
+      "title": "Sides Not Seen",
+      "type": "integer"
+     },
+     "sides_not_taken": {
+      "description": "Other sides left out: their rows are picked in a way a test does not read. Their proposal's count gives those figures.",
+      "title": "Sides Not Taken",
+      "type": "integer"
+     },
+     "state": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphStudyTestState"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null when no other side carries the value yet."
+     },
+     "test": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The test's id, which a settle names. Null when there was nothing to test.",
+      "title": "Test"
+     },
+     "tested_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tested At"
+     },
+     "value": {
+      "$ref": "#/components/schemas/GraphMatchTestSide"
+     }
+    },
+    "required": [
+     "test",
+     "part",
+     "state",
+     "is_current",
+     "value",
+     "against",
+     "sides_not_seen",
+     "sides_not_taken",
+     "figures",
+     "tested_at"
+    ],
+    "title": "GraphStudyTestHeld",
+    "type": "object"
+   },
+   "GraphStudyTestOut": {
+    "properties": {
+     "against": {
+      "description": "The other sides that were tested.",
+      "items": {
+       "$ref": "#/components/schemas/GraphMatchTestSide"
+      },
+      "title": "Against",
+      "type": "array"
+     },
+     "figures": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphStudyTestFigures"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null when it timed out, or tested nothing."
+     },
+     "is_current": {
+      "description": "False once a column it reads changed: make the test again.",
+      "title": "Is Current",
+      "type": "boolean"
+     },
+     "next": {
+      "description": "The next step, in one sentence.",
+      "title": "Next",
+      "type": "string"
+     },
+     "part": {
+      "title": "Part",
+      "type": "string"
+     },
+     "sides_not_seen": {
+      "description": "Other sides left out: tables you cannot read whole; none is named.",
+      "title": "Sides Not Seen",
+      "type": "integer"
+     },
+     "sides_not_taken": {
+      "description": "Other sides left out: their rows are picked in a way a test does not read. Their proposal's count gives those figures.",
+      "title": "Sides Not Taken",
+      "type": "integer"
+     },
+     "state": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphStudyTestState"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null when no other side carries the value yet."
+     },
+     "test": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The test's id, which a settle names. Null when there was nothing to test.",
+      "title": "Test"
+     },
+     "tested_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tested At"
+     },
+     "value": {
+      "$ref": "#/components/schemas/GraphMatchTestSide"
+     }
+    },
+    "required": [
+     "test",
+     "part",
+     "state",
+     "is_current",
+     "value",
+     "against",
+     "sides_not_seen",
+     "sides_not_taken",
+     "figures",
+     "tested_at",
+     "next"
+    ],
+    "title": "GraphStudyTestOut",
+    "type": "object"
+   },
+   "GraphStudyTestState": {
+    "enum": [
+     "running",
+     "done",
+     "timed_out"
+    ],
+    "title": "GraphStudyTestState",
+    "type": "string"
+   },
+   "GraphStudyTestedRule": {
+    "properties": {
+     "attribute": {
+      "title": "Attribute",
+      "type": "string"
+     },
+     "blank": {
+      "description": "Records whose value matches nobody: empty, or with normalize a placeholder such as null, n/a, unknown or test. With refers_to_key: an id that is null or cannot be read, or an empty key.",
+      "title": "Blank",
+      "type": "integer"
+     },
+     "capped": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Of unmatched: records whose value more than 50 records hold, or null.",
+      "title": "Capped"
+     },
+     "column": {
+      "title": "Column",
+      "type": "string"
+     },
+     "matched": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Records this rule alone matches; null when not known (`runs` over 1).",
+      "title": "Matched"
+     },
+     "path": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Path"
+     },
+     "rule": {
+      "description": "What an explanation calls this rule.",
+      "title": "Rule",
+      "type": "string"
+     },
+     "shared": {
+      "description": "Values of this rule that more than one record of this side holds: duplicates inside the table.",
+      "title": "Shared",
+      "type": "integer"
+     },
+     "unmatched": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Records with a value that this rule matches with no record, or null.",
+      "title": "Unmatched"
+     }
+    },
+    "required": [
+     "attribute",
+     "column",
+     "path",
+     "blank",
+     "matched",
+     "unmatched",
+     "capped",
+     "shared",
+     "rule"
+    ],
+    "title": "GraphStudyTestedRule",
+    "type": "object"
+   },
+   "GraphStudyTestedValue": {
+    "description": "The tested side's records.",
+    "properties": {
+     "blank": {
+      "description": "Records none of whose rules has a value that can match.",
+      "title": "Blank",
+      "type": "integer"
+     },
+     "capped": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Of unmatched: records with a value more than 50 records hold, or null.",
+      "title": "Capped"
+     },
+     "matched": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Records that match a record of another side. Null when the other sides took several runs and which records met in more than one is not known.",
+      "title": "Matched"
+     },
+     "records": {
+      "title": "Records",
+      "type": "integer"
+     },
+     "rules": {
+      "description": "Each rule by itself, in the order asked.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyTestedRule"
+      },
+      "title": "Rules",
+      "type": "array"
+     },
+     "unmatched": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Records with a value to match by, and no match; null as `matched`.",
+      "title": "Unmatched"
+     },
+     "unmatched_at_least": {
+      "description": "`unmatched`, or the fewest there can be while it is null.",
+      "title": "Unmatched At Least",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "records",
+     "blank",
+     "matched",
+     "unmatched",
+     "unmatched_at_least",
+     "capped",
+     "rules"
+    ],
+    "title": "GraphStudyTestedValue",
+    "type": "object"
+   },
+   "GraphStudyToSettle": {
+    "enum": [
+     "tables",
+     "connections",
+     "columns"
+    ],
+    "title": "GraphStudyToSettle",
+    "type": "string"
    },
    "GraphTable": {
     "additionalProperties": false,
@@ -24846,6 +27398,47 @@
      "learning_id"
     ],
     "title": "LearningSource",
+    "type": "object"
+   },
+   "LeftOutColumns": {
+    "additionalProperties": false,
+    "description": "Columns of a table looked at and not used, though the rest of it was.",
+    "properties": {
+     "columns": {
+      "items": {
+       "maxLength": 255,
+       "minLength": 1,
+       "type": "string"
+      },
+      "minItems": 1,
+      "title": "Columns",
+      "type": "array"
+     },
+     "reason": {
+      "description": "Why, in the agent's words; it quotes nobody.",
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+     },
+     "said": {
+      "anyOf": [
+       {
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The words of the person it rests on; null when none, or once they left.",
+      "title": "Said"
+     }
+    },
+    "required": [
+     "columns",
+     "reason"
+    ],
+    "title": "LeftOutColumns",
     "type": "object"
    },
    "LeftoverKind": {
@@ -39502,6 +42095,79 @@
     "title": "RunTables",
     "type": "object"
    },
+   "SaidBy": {
+    "additionalProperties": false,
+    "properties": {
+     "answer": {
+      "$ref": "#/components/schemas/SourcesAnswer"
+     },
+     "author": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The user id of who said it; null once they left.",
+      "title": "Author"
+     },
+     "rests_on": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SourcesAnswerBasis"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null for none."
+     },
+     "said_at": {
+      "format": "date-time",
+      "title": "Said At",
+      "type": "string"
+     },
+     "test": {
+      "anyOf": [
+       {
+        "maxLength": 255,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The id of the match test it rests on.",
+      "title": "Test"
+     },
+     "text": {
+      "anyOf": [
+       {
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "What was said or assumed; null once the person who said it left.",
+      "title": "Text"
+     }
+    },
+    "required": [
+     "answer",
+     "rests_on",
+     "text",
+     "test",
+     "author",
+     "said_at"
+    ],
+    "title": "SaidBy",
+    "type": "object"
+   },
    "SaveModelRequest": {
     "additionalProperties": false,
     "description": "A new version of the model's SQL and refresh, edited from ``base_version``.",
@@ -41264,6 +43930,25 @@
     "title": "SourceType",
     "type": "string"
    },
+   "SourcesAnswer": {
+    "description": "Whether two sources hold the same people, or the same money; ``none``: one of them holds none.",
+    "enum": [
+     "same",
+     "separate",
+     "none"
+    ],
+    "title": "SourcesAnswer",
+    "type": "string"
+   },
+   "SourcesAnswerBasis": {
+    "enum": [
+     "said",
+     "match",
+     "assumed"
+    ],
+    "title": "SourcesAnswerBasis",
+    "type": "string"
+   },
    "SourcesProblem": {
     "additionalProperties": false,
     "description": "Why the project's sources can't be listed at all until its data is fixed.",
@@ -41282,6 +43967,61 @@
      "detail"
     ],
     "title": "SourcesProblem",
+    "type": "object"
+   },
+   "SourcesSaid": {
+    "additionalProperties": false,
+    "description": "What was said about two sources' people, or their money, and what it rests on.",
+    "properties": {
+     "answer": {
+      "$ref": "#/components/schemas/SourcesAnswer"
+     },
+     "rests_on": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SourcesAnswerBasis"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null for none."
+     },
+     "test": {
+      "anyOf": [
+       {
+        "maxLength": 255,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The id of the match test it rests on.",
+      "title": "Test"
+     },
+     "text": {
+      "anyOf": [
+       {
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "What was said or assumed; null once the person who said it left.",
+      "title": "Text"
+     }
+    },
+    "required": [
+     "answer",
+     "rests_on",
+     "text",
+     "test"
+    ],
+    "title": "SourcesSaid",
     "type": "object"
    },
    "SqlCardSpec": {
@@ -41761,6 +44501,207 @@
      "deleted_at"
     ],
     "title": "StuckDeleteOut",
+    "type": "object"
+   },
+   "StudiedFoundOpen": {
+    "description": "What a read finds open by comparing what is settled with what is landed; nothing stores it.",
+    "enum": [
+     "tables_not_covered",
+     "columns_not_covered",
+     "columns_changed"
+    ],
+    "title": "StudiedFoundOpen",
+    "type": "string"
+   },
+   "StudiedOpenedFor": {
+    "description": "What opened a settled table again, kept with its row until it is settled again.",
+    "enum": [
+     "dismissed",
+     "taken_back",
+     "undone",
+     "expired",
+     "author_left",
+     "study_again"
+    ],
+    "title": "StudiedOpenedFor",
+    "type": "string"
+   },
+   "StudiedOutcome": {
+    "enum": [
+     "proposed",
+     "nothing_to_add",
+     "left_out"
+    ],
+    "title": "StudiedOutcome",
+    "type": "string"
+   },
+   "StudiedPairOut": {
+    "properties": {
+     "money": {
+      "$ref": "#/components/schemas/SaidBy"
+     },
+     "people": {
+      "$ref": "#/components/schemas/SaidBy"
+     },
+     "sources": {
+      "description": "The ids of the two sources.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Sources",
+      "type": "array"
+     }
+    },
+    "required": [
+     "sources",
+     "people",
+     "money"
+    ],
+    "title": "StudiedPairOut",
+    "type": "object"
+   },
+   "StudiedSourceOut": {
+    "properties": {
+     "open_because": {
+      "description": "Why the source is to be studied again; empty while it is settled.",
+      "items": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/StudiedOpenedFor"
+        },
+        {
+         "$ref": "#/components/schemas/StudiedFoundOpen"
+        }
+       ]
+      },
+      "title": "Open Because",
+      "type": "array"
+     },
+     "source_id": {
+      "title": "Source Id",
+      "type": "string"
+     },
+     "tables": {
+      "description": "Its tables that were left out, as a whole or some columns, or had nothing to add.",
+      "items": {
+       "$ref": "#/components/schemas/StudiedTableOut"
+      },
+      "title": "Tables",
+      "type": "array"
+     }
+    },
+    "required": [
+     "source_id",
+     "open_because",
+     "tables"
+    ],
+    "title": "StudiedSourceOut",
+    "type": "object"
+   },
+   "StudiedTableOut": {
+    "properties": {
+     "author": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The user id of who settled it; null once they left.",
+      "title": "Author"
+     },
+     "columns_left_out": {
+      "items": {
+       "$ref": "#/components/schemas/LeftOutColumns"
+      },
+      "title": "Columns Left Out",
+      "type": "array"
+     },
+     "outcome": {
+      "$ref": "#/components/schemas/StudiedOutcome"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Null for a proposed table, and when it may be about a table you cannot read whole.",
+      "title": "Reason"
+     },
+     "said": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The words the reason rests on; null when none, or as the reason is.",
+      "title": "Said"
+     },
+     "settled_at": {
+      "format": "date-time",
+      "title": "Settled At",
+      "type": "string"
+     },
+     "table": {
+      "title": "Table",
+      "type": "string"
+     }
+    },
+    "required": [
+     "table",
+     "outcome",
+     "reason",
+     "said",
+     "columns_left_out",
+     "author",
+     "settled_at"
+    ],
+    "title": "StudiedTableOut",
+    "type": "object"
+   },
+   "StudiedTablesOut": {
+    "properties": {
+     "data_hub": {
+      "title": "Data Hub",
+      "type": "string"
+     },
+     "hidden_parts": {
+      "description": "True when tables you cannot read whole are left out.",
+      "title": "Hidden Parts",
+      "type": "boolean"
+     },
+     "pairs": {
+      "description": "What was said about each two sources you read whole.",
+      "items": {
+       "$ref": "#/components/schemas/StudiedPairOut"
+      },
+      "title": "Pairs",
+      "type": "array"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/StudiedSourceOut"
+      },
+      "title": "Sources",
+      "type": "array"
+     }
+    },
+    "required": [
+     "data_hub",
+     "sources",
+     "pairs",
+     "hidden_parts"
+    ],
+    "title": "StudiedTablesOut",
     "type": "object"
    },
    "StudyGraphOut": {
@@ -42256,6 +45197,30 @@
      "project_id"
     ],
     "title": "StudySlotHolder",
+    "type": "object"
+   },
+   "StudySourceAgainOut": {
+    "properties": {
+     "data_hub": {
+      "title": "Data Hub",
+      "type": "string"
+     },
+     "opened": {
+      "description": "False when all of it you may know of was open already.",
+      "title": "Opened",
+      "type": "boolean"
+     },
+     "source_id": {
+      "title": "Source Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "data_hub",
+     "source_id",
+     "opened"
+    ],
+    "title": "StudySourceAgainOut",
     "type": "object"
    },
    "StudyStep": {
@@ -69182,13 +72147,13 @@
       "description": "Successful Response"
      },
      "403": {
-      "description": "graph_entity_partly_hidden (items): you can't see all of an entity you change; graph_tables_not_readable (tables): an outside agent's change rests on tables you can't read whole; permission_denied; or connector_not_allowed"
+      "description": "graph_entity_partly_hidden (items): you can't see all of an entity you change; graph_tables_not_readable (tables): an outside agent's change rests on tables you can't read whole; permission_denied; connector_not_allowed; or, with study_part, graph_study_needs_person"
      },
      "404": {
       "description": "resource_not_visible: no such data hub, or no such proposal you may read"
      },
      "409": {
-      "description": "graph_item_in_use (items, used_by, hidden): what it removes is still used; graph_proposal_needs_other (proposals, reason): it uses items of a proposal that ended; graph_proposal_too_many_open (proposals, limit): your outside agents hold too many"
+      "description": "graph_item_in_use (items, used_by, hidden): what it removes is still used; graph_proposal_needs_other (proposals, reason): it uses items of a proposal that ended; graph_proposal_too_many_open (proposals, limit): your outside agents hold too many; with study_part, graph_study_ended (kept_until) or graph_study_not_ready"
      },
      "422": {
       "description": "graph_invalid (errors: item, path, reason, fix), every problem at once; graph_source_missing (items); request_invalid (count, limit): the graph would pass its limits; graph_data_hub_mismatch (items); personal_data_refused (fields); or ambiguous_data_hub"
@@ -69232,7 +72197,7 @@
   },
   "/api/semantic/projects/{project_id}/graph/proposals/count": {
    "post": {
-    "description": "Count what proposals would change together, beside the live graph; the ones they need are counted with them.\n\nSafe to repeat: the same count is answered, never made twice. `needed` with `slot_taken_since` means another\ncount of the project runs and nothing was started: ask again when it ends.",
+    "description": "Count what proposals would change together, beside the live graph; the ones they need are counted with them.\n\nSafe to repeat: the same count is answered, never made twice. `needed` with `slot_taken_since` means another\ncount of the project runs and nothing was started: ask again when it ends. With `study` it counts the proposals of\nyour study's settled parts, and names each for the send; `needed` with `failed_parts` names the parts that keep it\nfrom being made, each with the count that leaves it out.",
     "operationId": "graph_proposal_count",
     "parameters": [
      {
@@ -69295,10 +72260,10 @@
       "description": "resource_not_visible: no such data hub, or no such proposal you may read"
      },
      "409": {
-      "description": "graph_proposal_changed (edit_digest): it changed since you read it; graph_proposal_conflict (conflicts): choose for each in `choices`; graph_proposal_outdated (errors); graph_item_in_use; graph_proposals_overlap (proposals, items); graph_proposal_needs_other (proposals, reason); graph_person_full (proposals, count, limit): leave some connected sources out; graph_proposal_building (version): a version that carries it is building; graph_proposal_ended (state, reason): it was published, taken back or dismissed"
+      "description": "graph_proposal_changed (edit_digest): it changed since you read it; graph_proposal_conflict (conflicts): choose for each in `choices`; graph_proposal_outdated (errors); graph_item_in_use; graph_proposals_overlap (proposals, items); graph_proposal_needs_other (proposals, reason); graph_person_full (proposals, count, limit): leave some connected sources out; with study, graph_study_part_unsettled (parts): none of its parts with a proposal is settled, or graph_study_not_ready; graph_proposal_building (version): a version that carries it is building; graph_proposal_ended (state, reason): it was published, taken back or dismissed"
      },
      "422": {
-      "description": "graph_invalid (errors): a choice names a field that is not in conflict, or takes away parts you can't see; request_invalid (count, limit): the graph would pass its limits; or ambiguous_data_hub"
+      "description": "graph_invalid (errors): a choice names a field that is not in conflict, or takes away parts you can't see; request_invalid (count, limit): the graph would pass its limits; request_invalid (argument): the study has no such part, or no proposal to count; or ambiguous_data_hub"
      },
      "502": {
       "description": "landed_tables_unreadable (reason): the proposal is a connected source's own, and the data hub can't be read until its connection is fixed"
@@ -69527,7 +72492,7 @@
       "description": "resource_not_visible: no such data hub, or no such proposal you may read"
      },
      "409": {
-      "description": "graph_proposal_not_counted (status, count_id): the count named is not a done, complete and current one of exactly these; graph_confirmation_required (change_kind, largest_group, largest_group_counted_at, live_version); graph_version_building (version, started_at, deadline_at); graph_proposal_changed (edit_digest); graph_proposal_conflict (conflicts); graph_proposal_outdated (errors); graph_item_in_use; graph_proposals_overlap (proposals, items); graph_proposal_needs_other (proposals, reason); graph_person_full (proposals, count, limit); graph_history_mismatch; graph_no_role_reads (cubes, hidden); graph_metric_not_calculated (metrics, hidden); graph_publish_blocked (mappings, hidden); model_name_taken (names, hidden); graph_preview_unavailable (cause); graph_proposal_building (version): a version that carries it is building; graph_proposal_ended (state, reason): it was published, taken back or dismissed"
+      "description": "graph_proposal_not_counted (status, count_id): the count named is not a done, complete and current one of exactly these; graph_confirmation_required (change_kind, largest_group, largest_group_counted_at, live_version); graph_version_building (version, started_at, deadline_at); graph_proposal_changed (edit_digest); graph_proposal_conflict (conflicts); graph_proposal_outdated (errors); graph_item_in_use; graph_proposals_overlap (proposals, items); graph_proposal_needs_other (proposals, reason); graph_person_full (proposals, count, limit); graph_history_mismatch; graph_no_role_reads (cubes, hidden); graph_metric_not_calculated (metrics, hidden); graph_publish_blocked (mappings, hidden); model_name_taken (names, hidden); graph_preview_unavailable (cause); graph_study_part_unsettled (parts): a part of your study is not settled as its proposal stands; graph_study_reads_undecided (proposals: proposal, tables, not_seen, unknown): the agent read tables a study's proposal does not name, and nobody decided about each; graph_proposal_building (version): a version that carries it is building; graph_proposal_ended (state, reason): it was published, taken back or dismissed"
      },
      "422": {
       "description": "graph_invalid (errors): one holds words and no edits, or nothing of them is left to publish; request_invalid; or ambiguous_data_hub"
@@ -69536,7 +72501,7 @@
       "description": "landed_tables_unreadable (reason): the proposal is a connected source's own, and the data hub can't be read until its connection is fixed"
      },
      "503": {
-      "description": "graph_preview_unavailable (cause): the data hub's tables could not be read; or access_check_unavailable. Nothing was published, retry"
+      "description": "graph_preview_unavailable (cause): the data hub's tables could not be read; catalogue_unavailable (cause); agent_unavailable: the tables the agent's run read could not be checked; or access_check_unavailable. Nothing was published, retry"
      }
     },
     "security": [
@@ -69584,6 +72549,113 @@
        "superseded"
       ]
      }
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/proposals/send": {
+   "post": {
+    "description": "Send your proposals to the project's publishers, all or none, with your own open ones they need.\n\nName each as you read it (`digest`), and the count that counted them together. Safe to repeat: those already sent\nare answered as they are. A refusal sent nothing, and names every proposal at fault.",
+    "operationId": "graph_proposal_send_together",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "The data hub's id; required when the project has several.",
+      "in": "query",
+      "name": "data_hub",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "The data hub's id; required when the project has several.",
+       "title": "Data Hub"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GraphProposalsSend"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphProposalsSentOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "graph_tables_not_readable (tables): an outside agent's change rests on tables you can't read whole; graph_learning_tables_unknown (items): the tables the agent's run read are not all known; permission_denied; or connector_not_allowed"
+     },
+     "404": {
+      "description": "resource_not_visible: no such data hub, or no such proposal you may read"
+     },
+     "409": {
+      "description": "graph_proposal_changed (edit_digest): it changed since you read it; graph_proposal_not_counted (status, count_id; of a failed count failure, not_built): count it first, words with no edits aside; graph_proposal_conflict (conflicts); graph_proposal_outdated (errors); graph_item_in_use; graph_proposal_needs_other (proposals, reason); graph_study_part_unsettled (parts): the part of your study it belongs to is not settled as it stands; graph_proposal_building (version): a version that carries it is building; graph_proposal_ended (state, reason): it was published, taken back or dismissed. at_fault names each proposal refused (proposal, code, detail, and what goes with the code)"
+     },
+     "422": {
+      "description": "ambiguous_data_hub (data_hubs): the project has several data hubs; name one"
+     },
+     "502": {
+      "description": "landed_tables_unreadable (reason): the proposal is a connected source's own, and the data hub can't be read until its connection is fixed"
+     },
+     "503": {
+      "description": "agent_unavailable: the tables the agent's run read could not be checked; access_check_unavailable: what you may read could not be checked; or catalogue_unavailable (cause): the proposal is a connected source's own, and the sources could not be listed. Nothing was stored, retry"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Send business graph proposals to their publishers",
+    "tags": [
+     "business graph proposals"
+    ],
+    "x-databay-client": {
+     "agent": "shared",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph-proposal send-together <project_id> --file proposals.json"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph-proposal",
+     "project": "path:project_id",
+     "verb": "send-together"
     },
     "x-databay-roles": [
      [
@@ -69765,13 +72837,13 @@
       "description": "Successful Response"
      },
      "403": {
-      "description": "graph_entity_partly_hidden (items): you can't see all of an entity you change; graph_tables_not_readable (tables): an outside agent's change rests on tables you can't read whole; permission_denied; or connector_not_allowed"
+      "description": "graph_entity_partly_hidden (items): you can't see all of an entity you change; graph_tables_not_readable (tables): an outside agent's change rests on tables you can't read whole; permission_denied; connector_not_allowed; or, with study_part, graph_study_needs_person"
      },
      "404": {
       "description": "resource_not_visible: no such data hub, or no such proposal you may read"
      },
      "409": {
-      "description": "graph_proposal_changed (edit_digest): it changed since you read it; graph_proposal_sent (proposal): an agent does not save over a sent one; graph_proposal_building (version): a version that carries it is building; graph_proposal_ended (state, reason): it was published, taken back or dismissed; graph_item_in_use (items, used_by, hidden): what it removes is still used; graph_proposal_needs_other (proposals, reason): it uses items of a proposal that ended; graph_proposal_too_many_open (proposals, limit): your outside agents hold too many"
+      "description": "graph_proposal_changed (edit_digest): it changed since you read it; graph_proposal_sent (proposal): an agent does not save over a sent one; graph_proposal_building (version): a version that carries it is building; graph_proposal_ended (state, reason): it was published, taken back or dismissed; graph_item_in_use (items, used_by, hidden): what it removes is still used; graph_proposal_needs_other (proposals, reason): it uses items of a proposal that ended; graph_proposal_too_many_open (proposals, limit): your outside agents hold too many; with study_part, graph_study_ended (kept_until) or graph_study_not_ready"
      },
      "422": {
       "description": "graph_invalid (errors: item, path, reason, fix), every problem at once; graph_source_missing (items); request_invalid (count, limit): the graph would pass its limits; graph_data_hub_mismatch (items); personal_data_refused (fields); or ambiguous_data_hub"
@@ -69805,6 +72877,124 @@
      "noun": "graph-proposal",
      "project": "path:project_id",
      "verb": "replace"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/proposals/{proposal_id}/also-read": {
+   "post": {
+    "description": "Say whether tables the agent read, and that a study's proposal does not name, count as a source of its items.\n\n`add`: whoever can't read the table whole won't read the item. `keep`: nothing changes. The proposal is published\nonce every table was decided about. You decide only about tables you read whole; safe to repeat.",
+    "operationId": "graph_proposal_decide_reads",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "proposal_id",
+      "required": true,
+      "schema": {
+       "maxLength": 36,
+       "minLength": 1,
+       "title": "Proposal Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "The data hub's id; required when the project has several.",
+      "in": "query",
+      "name": "data_hub",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "The data hub's id; required when the project has several.",
+       "title": "Data Hub"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GraphReadsDecide"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphProposalOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "permission_denied (needs, given_by): your level on the business graph is too low; or connector_not_allowed: the project's limit for outside agents, or a step only a person takes"
+     },
+     "404": {
+      "description": "resource_not_visible: no such data hub, or no such proposal you may read"
+     },
+     "409": {
+      "description": "graph_proposal_changed (edit_digest): it changed since you read it; graph_proposal_building (version): a version that carries it is building; graph_proposal_ended (state, reason): it was published, taken back or dismissed"
+     },
+     "422": {
+      "description": "graph_invalid (errors): a table is not on `also_read` or you can't read it whole, an item does not wait for a decision, or the table counts as its source already; or ambiguous_data_hub"
+     },
+     "502": {
+      "description": "landed_tables_unreadable (reason): the proposal is a connected source's own, and the data hub can't be read until its connection is fixed"
+     },
+     "503": {
+      "description": "access_check_unavailable: what you may read could not be checked; or catalogue_unavailable (cause): the proposal is a connected source's own, and the sources could not be listed. Nothing was stored, retry"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Decide about tables the agent read and did not name",
+    "tags": [
+     "business graph proposals"
+    ],
+    "x-databay-client": {
+     "agent": "denied",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph-proposal decide-reads <project_id> <proposal_id> --file decision.json"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph-proposal",
+     "project": "path:project_id",
+     "verb": "decide-reads"
     },
     "x-databay-roles": [
      [
@@ -70007,7 +73197,7 @@
       "description": "resource_not_visible: no such data hub, or no such proposal you may read"
      },
      "409": {
-      "description": "graph_proposal_changed (edit_digest): it changed since you read it; graph_proposal_not_counted (status, count_id): count it first, words with no edits aside; graph_proposal_conflict (conflicts); graph_proposal_outdated (errors); graph_item_in_use; graph_proposal_needs_other (proposals, reason); graph_proposal_building (version): a version that carries it is building; graph_proposal_ended (state, reason): it was published, taken back or dismissed"
+      "description": "graph_proposal_changed (edit_digest): it changed since you read it; graph_proposal_not_counted (status, count_id; of a failed count failure, not_built): count it first, words with no edits aside; graph_proposal_conflict (conflicts); graph_proposal_outdated (errors); graph_item_in_use; graph_proposal_needs_other (proposals, reason); graph_study_part_unsettled (parts): the part of your study it belongs to is not settled as it stands; graph_proposal_building (version): a version that carries it is building; graph_proposal_ended (state, reason): it was published, taken back or dismissed. at_fault names each proposal refused (proposal, code, detail, and what goes with the code)"
      },
      "422": {
       "description": "ambiguous_data_hub (data_hubs): the project has several data hubs; name one"
@@ -70016,7 +73206,7 @@
       "description": "landed_tables_unreadable (reason): the proposal is a connected source's own, and the data hub can't be read until its connection is fixed"
      },
      "503": {
-      "description": "access_check_unavailable: what you may read could not be checked; or catalogue_unavailable (cause): the proposal is a connected source's own, and the sources could not be listed. Nothing was stored, retry"
+      "description": "agent_unavailable: the tables the agent's run read could not be checked; access_check_unavailable: what you may read could not be checked; or catalogue_unavailable (cause): the proposal is a connected source's own, and the sources could not be listed. Nothing was stored, retry"
      }
     },
     "security": [
@@ -70385,6 +73575,744 @@
      "noun": "graph-proposal",
      "project": "path:project_id",
      "verb": "withdraw"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/studied-sources/{source_id}/again": {
+   "post": {
+    "description": "Open a settled source again for everyone in the project; the next study somebody starts takes it up.\n\nNothing starts by itself, and what the graph says stays as it is.",
+    "operationId": "graph_study_source_again",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "source_id",
+      "required": true,
+      "schema": {
+       "maxLength": 255,
+       "minLength": 1,
+       "title": "Source Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "The data hub's id; required when the project has several.",
+      "in": "query",
+      "name": "data_hub",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "The data hub's id; required when the project has several.",
+       "title": "Data Hub"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StudySourceAgainOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "permission_denied (needs, given_by): your level on the business graph is too low; or project_forbidden: you cannot read the project"
+     },
+     "404": {
+      "description": "resource_not_visible: no study settled such a source here, or you read none of its settled tables whole; or the data hub is not the project's"
+     },
+     "422": {
+      "description": "ambiguous_data_hub (data_hubs): the project has several data hubs; name one"
+     },
+     "503": {
+      "description": "access_check_unavailable: your table access could not be checked; retry"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Study a source again",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "denied",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph study-source-again <project_id> <source_id>"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "study-source-again"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/studied-tables": {
+   "get": {
+    "description": "List the tables studies left out or found nothing to add from, by source: who said so, why, and what is open again.\n\nAlso what was said about whether each two sources hold the same people and the same money. It names only tables you\nread whole, and a pair only when you read every table of both sources.",
+    "operationId": "graph_studied",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "The data hub's id; required when the project has several.",
+      "in": "query",
+      "name": "data_hub",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "The data hub's id; required when the project has several.",
+       "title": "Data Hub"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StudiedTablesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "permission_denied (needs, given_by): your level on the business graph is too low; or project_forbidden: you cannot read the project"
+     },
+     "404": {
+      "description": "resource_not_visible: the data hub is not the project's, or the project has none"
+     },
+     "422": {
+      "description": "ambiguous_data_hub (data_hubs): the project has several data hubs; name one"
+     },
+     "502": {
+      "description": "landed_tables_unreadable (reason): the data hub cannot be read until it is fixed"
+     },
+     "503": {
+      "description": "access_check_unavailable or catalogue_unavailable: your table access or the landed tables could not be checked; retry"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Read what studies of the business graph left out",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph studied <project_id>"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "studied"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/studies": {
+   "post": {
+    "description": "Start studying a data hub with the business graph's agent, or go on with the study you have open.\n\nYou have one open study for each data hub, so this is safe to repeat; `sources` and `tables` add to it. A study\nyou ended opens as it was while it is kept. It changes nothing in the graph: what a study finds is proposed.",
+    "operationId": "graph_study_start",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "The data hub's id; required when the project has several.",
+      "in": "query",
+      "name": "data_hub",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "The data hub's id; required when the project has several.",
+       "title": "Data Hub"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GraphStudyStartBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphStudyOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "graph_tables_not_readable (tables): not landed, or not yours to read whole; graph_study_needs_person: an API key or a workflow has no study; permission_denied (needs, given_by): your level on the business graph is too low; or project_forbidden"
+     },
+     "404": {
+      "description": "resource_not_visible: the data hub is not the project's"
+     },
+     "409": {
+      "description": "graph_study_no_data_hub; graph_study_nothing_to_study (why, sources): nothing landed yet, nothing you can read whole, or everything is settled; or graph_study_not_ready: a study works only in the web app's own chat for now"
+     },
+     "422": {
+      "description": "ambiguous_data_hub (data_hubs): the project has several data hubs; name one"
+     },
+     "502": {
+      "description": "landed_tables_unreadable (reason): the data hub's tables cannot be read until it is fixed"
+     },
+     "503": {
+      "description": "access_check_unavailable or catalogue_unavailable: your table access or the landed tables could not be checked; retry"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Start a study of your data",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "personal",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph study-start <project_id>"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "study-start"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/studies/own": {
+   "get": {
+    "description": "Show your study: its parts, what is left to settle, their proposals, who else studies what, and the next step.\n\nIt names only tables you read whole; `needs_someone_else` lists the sources that hold others.",
+    "operationId": "graph_study_progress",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "The study's id; without it, your open one.",
+      "in": "query",
+      "name": "study",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 36,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "The study's id; without it, your open one.",
+       "title": "Study"
+      }
+     },
+     {
+      "description": "A part's id, such as src_2/1: its tables and columns too.",
+      "in": "query",
+      "name": "part",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "A part's id, such as src_2/1: its tables and columns too.",
+       "title": "Part"
+      }
+     },
+     {
+      "description": "The data hub's id; required when the project has several.",
+      "in": "query",
+      "name": "data_hub",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "The data hub's id; required when the project has several.",
+       "title": "Data Hub"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphStudyOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "graph_study_needs_person: an API key or a workflow has no study; permission_denied (needs, given_by): your level on the business graph is too low; or project_forbidden"
+     },
+     "404": {
+      "description": "resource_not_visible: you have no such study here, or none open"
+     },
+     "409": {
+      "description": "graph_study_part_gone (part): its tables are gone or not yours; or graph_study_not_ready: a study works only in the web app's own chat for now"
+     },
+     "422": {
+      "description": "request_invalid (argument): the part or the data hub is not the study's; or ambiguous_data_hub (data_hubs)"
+     },
+     "502": {
+      "description": "landed_tables_unreadable (reason): the data hub's tables cannot be read until it is fixed"
+     },
+     "503": {
+      "description": "access_check_unavailable or catalogue_unavailable: your table access or the landed tables could not be checked; retry"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Read where your study stands",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "read",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph study-progress <project_id>"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "study-progress"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/studies/{study_id}/end": {
+   "post": {
+    "description": "End your study. Without `confirm` nothing changes and the answer says what would be lost.\n\nIt is kept with its unsent proposals until `kept_until`, and starting again before then opens it as it was. What\nyou sent stays with the publishers.",
+    "operationId": "graph_study_end",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "study_id",
+      "required": true,
+      "schema": {
+       "maxLength": 36,
+       "minLength": 1,
+       "title": "Study Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GraphStudyEndBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphStudyEndOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "graph_study_needs_person: an API key or a workflow has no study; permission_denied (needs, given_by): your level on the business graph is too low; or project_forbidden"
+     },
+     "404": {
+      "description": "resource_not_visible: you have no such study in this project"
+     },
+     "409": {
+      "description": "graph_study_not_ready: a study works only in the web app's own chat for now"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "End your study",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "personal",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": true,
+     "examples": [
+      "databurst graph study-end <project_id> <study_id>"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "study-end"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/studies/{study_id}/settle": {
+   "post": {
+    "description": "Settle a part of your study as its proposals stand: `proposed`, `nothing_to_add` with a reason, or `later`.\n\nA part is done once each link its proposals bring has a test, the records that match nothing have a reason, its\nsource and every other one are answered for, and every column is used or left out. A refusal names all that is\nmissing at once and changes nothing. Changing a proposal of the part opens it again; settling again replaces what\nwas settled, until its proposals are sent.",
+    "operationId": "graph_study_settle",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "study_id",
+      "required": true,
+      "schema": {
+       "maxLength": 36,
+       "minLength": 1,
+       "title": "Study Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GraphStudySettleBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphStudySettleOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "graph_study_needs_person: an API key or a workflow has no study; permission_denied (needs, given_by): your level on the business graph is too low; or project_forbidden"
+     },
+     "404": {
+      "description": "resource_not_visible: you have no such study in this project"
+     },
+     "409": {
+      "description": "graph_study_connection_untested (connections), graph_study_leftovers_unexplained (leftovers), graph_study_sources_unanswered (sources) or graph_study_columns_unanswered (columns, tables_count, columns_count): the first that is missing, with everything else that is, by its code in missing; graph_proposal_sent (proposal): publishers have it as it was settled; graph_proposal_outdated or graph_item_in_use: it no longer fits the live graph; graph_study_ended (kept_until); graph_study_part_gone (part); or graph_study_not_ready: a study works only in the web app's own chat for now"
+     },
+     "422": {
+      "description": "request_invalid (argument): it does not fit the study; personal_data_refused (fields); or graph_invalid (errors): the part's proposal no longer fits the live graph"
+     },
+     "502": {
+      "description": "landed_tables_unreadable (reason): the data hub's tables cannot be read until it is fixed"
+     },
+     "503": {
+      "description": "access_check_unavailable, catalogue_unavailable, elt_unavailable or graph_preview_unavailable (cause): something could not be read, so nothing was settled; retry"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Settle a part of your study",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "personal",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph study-settle <project_id> <study_id> --file settle.json"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "study-settle"
+    },
+    "x-databay-roles": [
+     [
+      "reader"
+     ]
+    ]
+   }
+  },
+  "/api/semantic/projects/{project_id}/graph/studies/{study_id}/tests": {
+   "post": {
+    "description": "Count how a value of a part of your study matches other sources, and keep the result as a test with an id.\n\nIt counts as `match-test` does, as you. With `shared` the server fills in every other side that carries the\nattribute. The same test, while no column it reads changed, is answered and not run again. One of no records, or\nwhose rules match nobody, says so in `next`.",
+    "operationId": "graph_study_test",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "minLength": 1,
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "study_id",
+      "required": true,
+      "schema": {
+       "maxLength": 36,
+       "minLength": 1,
+       "title": "Study Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GraphStudyTestBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphStudyTestOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "403": {
+      "description": "graph_tables_not_readable (tables): not landed, not yours to read whole, or your access changed while it ran; graph_study_needs_person: an API key or a workflow has no study; permission_denied (needs, given_by): your level on the business graph is too low; or project_forbidden"
+     },
+     "404": {
+      "description": "resource_not_visible: you have no such study in this project"
+     },
+     "409": {
+      "description": "graph_study_ended (kept_until); graph_study_part_gone (part): its tables are gone or not yours; or graph_study_not_ready: a study works only in the web app's own chat for now"
+     },
+     "422": {
+      "description": "request_invalid (argument): it does not fit the study, or the body is outside its schema"
+     },
+     "429": {
+      "description": "graph_study_tests_busy (limit): the data hub runs that many tests; or quota_exceeded"
+     },
+     "502": {
+      "description": "landed_tables_unreadable (reason): the data hub's tables cannot be read until it is fixed"
+     },
+     "503": {
+      "description": "access_check_unavailable, catalogue_unavailable, console_unavailable, data_hub_unavailable or access_pending: nothing was counted; retry"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Test a match for your study",
+    "tags": [
+     "business graph"
+    ],
+    "x-databay-client": {
+     "agent": "personal",
+     "agent_shape": "direct",
+     "columns": [],
+     "destructive": false,
+     "examples": [
+      "databurst graph study-test <project_id> <study_id> --file test.json"
+     ],
+     "idempotent": false,
+     "kind": "exposed",
+     "noun": "graph",
+     "project": "path:project_id",
+     "verb": "study-test"
     },
     "x-databay-roles": [
      [

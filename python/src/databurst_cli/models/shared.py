@@ -878,6 +878,17 @@ class ErrorCode(OpenStrEnum):
     GRAPH_STUDY_NEEDS_AGENT = 'graph_study_needs_agent'
     GRAPH_STUDY_NOT_READY = 'graph_study_not_ready'
     GRAPH_STUDY_NO_DATA_HUB = 'graph_study_no_data_hub'
+    GRAPH_STUDY_NEEDS_PERSON = 'graph_study_needs_person'
+    GRAPH_STUDY_NOTHING_TO_STUDY = 'graph_study_nothing_to_study'
+    GRAPH_STUDY_PART_GONE = 'graph_study_part_gone'
+    GRAPH_STUDY_ENDED = 'graph_study_ended'
+    GRAPH_STUDY_TESTS_BUSY = 'graph_study_tests_busy'
+    GRAPH_STUDY_CONNECTION_UNTESTED = 'graph_study_connection_untested'
+    GRAPH_STUDY_LEFTOVERS_UNEXPLAINED = 'graph_study_leftovers_unexplained'
+    GRAPH_STUDY_SOURCES_UNANSWERED = 'graph_study_sources_unanswered'
+    GRAPH_STUDY_COLUMNS_UNANSWERED = 'graph_study_columns_unanswered'
+    GRAPH_STUDY_PART_UNSETTLED = 'graph_study_part_unsettled'
+    GRAPH_STUDY_READS_UNDECIDED = 'graph_study_reads_undecided'
     GRAPH_STUDY_DOCUMENT_UNFIT = 'graph_study_document_unfit'
     GRAPH_STUDY_NOTHING_STUDIED = 'graph_study_nothing_studied'
     GRAPH_STUDY_NO_REPORT = 'graph_study_no_report'
@@ -995,6 +1006,16 @@ class GraphProposalVerb(OpenStrEnum):
     DISMISS = 'dismiss'
     CANCEL_VERSION = 'cancel_version'
     UNDO = 'undo'
+
+
+class GraphStudyConnectionStatus(OpenStrEnum):
+    TESTED = 'tested'
+    COUNTED = 'counted'
+    NOT_MEASURED = 'not_measured'
+    NOTHING_TO_MATCH_YET = 'nothing_to_match_yet'
+    NO_COUNTERPART = 'no_counterpart'
+    CONNECTS_TO_NOTHING = 'connects_to_nothing'
+    NOT_SEEN = 'not_seen'
 
 
 class GraphTableKind(OpenStrEnum):
@@ -1335,6 +1356,18 @@ class SourceType(OpenStrEnum):
     MATOMO = 'matomo'
 
 
+class SourcesAnswer(OpenStrEnum):
+    SAME = 'same'
+    SEPARATE = 'separate'
+    NONE = 'none'
+
+
+class SourcesAnswerBasis(OpenStrEnum):
+    SAID = 'said'
+    MATCH = 'match'
+    ASSUMED = 'assumed'
+
+
 class Storage(OpenStrEnum):
     VIEW = 'view'
     TABLE = 'table'
@@ -1481,6 +1514,11 @@ class NumberVariableFormat(OpenStrEnum):
     PERCENT = 'percent'
 
 
+class GraphReadItemPressed(OpenStrEnum):
+    ADD = 'add'
+    KEEP = 'keep'
+
+
 class GraphConflictChoiceUse(OpenStrEnum):
     LIVE = 'live'
     PROPOSAL = 'proposal'
@@ -1562,6 +1600,22 @@ class GraphRecordFiguresFigure(OpenStrEnum):
     RECORDS = 'records'
     ENTITIES = 'entities'
     LARGEST_GROUP = 'largest_group'
+
+
+class GraphStudyPartFailedWhy(OpenStrEnum):
+    NOT_BUILT = 'not_built'
+    CLASH = 'clash'
+    BESIDE = 'beside'
+    NO_LONGER_FITS = 'no_longer_fits'
+    NEEDS_OTHER = 'needs_other'
+    BUILDING = 'building'
+
+
+class GraphStudyPartLeftOutWhy(OpenStrEnum):
+    ASKED = 'asked'
+    UNSETTLED = 'unsettled'
+    GONE = 'gone'
+    NEEDS = 'needs'
 
 
 class GraphProposalItemChange(OpenStrEnum):
@@ -2141,6 +2195,24 @@ class Graph(ResponseModel):
     nodes: list[Node]
 
 
+class GraphReadItem(ResponseModel):
+    at: datetime | None
+    by: str | None
+    item: str
+    pressed: GraphReadItemPressed | None
+
+
+class GraphTable(ResponseModel):
+    data_hub: str | None = None
+    kind: GraphTableKind
+    name: str
+
+
+class GraphAlsoReadTable(ResponseModel):
+    items: list[GraphReadItem]
+    table: GraphTable
+
+
 class GraphConflictChoice(ResponseModel):
     item: str
     path: str | None
@@ -2225,6 +2297,20 @@ class GraphLookupStatement(ResponseModel):
     relation: str
 
 
+class GraphMatchRuleFigures(ResponseModel):
+    attribute: str | None
+    column: str
+    counted_at: datetime | None = None
+    entity: str
+    has_counterpart: bool
+    linked_within: int
+    mapping: str
+    matched: int
+    path: str | None
+    references: str | None
+    rule: str
+
+
 class GraphMatchShare(ResponseModel):
     counted_at: datetime | None = None
     entities: int
@@ -2265,12 +2351,6 @@ class GraphOutlier(ResponseModel):
     mapping: str
     over: GraphOutlierKind
     records: int
-
-
-class GraphTable(ResponseModel):
-    data_hub: str | None = None
-    kind: GraphTableKind
-    name: str
 
 
 class GraphPieceColumns(ResponseModel):
@@ -2330,6 +2410,7 @@ class GraphPreviewFigures(ResponseModel):
     entities: list[GraphEntityFigures]
     incomplete: bool
     items: list[GraphPreviewItem]
+    match_rules: list[GraphMatchRuleFigures] = []
     match_shares: list[GraphMatchShare]
     names_taken: list[GraphNameTaken]
     outliers: list[GraphOutlier]
@@ -2352,6 +2433,16 @@ class GraphPreviewOut(ResponseModel):
     started_by_you: bool
     status: GraphPreviewStatus
     version: int | None
+
+
+class GraphProposalAlsoRead(ResponseModel):
+    can_decide: bool
+    can_decide_unknown: bool
+    not_seen: int
+    tables: list[GraphAlsoReadTable]
+    unknown: list[GraphReadItem] | None
+    unknown_way_out: str | None
+    waiting: int
 
 
 class GraphProposalBuild(ResponseModel):
@@ -2407,6 +2498,35 @@ class GraphRecordFigures(ResponseModel):
     now: int | None
 
 
+class GraphProposalProblem(ResponseModel):
+    fix: str | None
+    item: str | None
+    path: str | None
+    reason: str
+
+
+class GraphStudyLeaveOut(ResponseModel):
+    choices: list[GraphConflictChoice]
+    proposals: list[GraphProposalRef]
+
+
+class GraphStudyPartFailed(ResponseModel):
+    clashes_with: list[str]
+    leave_out: GraphStudyLeaveOut | None
+    name: str | None
+    needed_by: list[str]
+    part: str
+    problems: list[GraphProposalProblem]
+    why: GraphStudyPartFailedWhy
+
+
+class GraphStudyPartLeftOut(ResponseModel):
+    name: str
+    needs: list[str]
+    part: str
+    why: GraphStudyPartLeftOutWhy
+
+
 class GraphTablesMoved(ResponseModel):
     items: list[str]
     metrics: list[GraphMetricFigures]
@@ -2426,6 +2546,7 @@ class GraphProposalCountOut(ResponseModel):
     complete: bool
     deadline_at: datetime | None
     expires_at: datetime | None
+    failed_parts: list[GraphStudyPartFailed]
     failure: GraphCountFailure | None
     finished_at: datetime | None
     hidden_parts: bool
@@ -2434,6 +2555,7 @@ class GraphProposalCountOut(ResponseModel):
     known_figures: list[GraphKnownFigureCheck]
     largest_group: int | None = None
     left_out: list[str]
+    left_out_parts: list[GraphStudyPartLeftOut] | None = None
     live_version: int | None
     metrics: list[GraphMetricFigures]
     not_built: list[GraphVersionNotBuilt]
@@ -2480,13 +2602,6 @@ class GraphProposalOverlap(ResponseModel):
     title: str
 
 
-class GraphProposalProblem(ResponseModel):
-    fix: str | None
-    item: str | None
-    path: str | None
-    reason: str
-
-
 class GraphProposalReaders(ResponseModel):
     member: str | None
     restricted_tables_named: list[GraphTable]
@@ -2508,6 +2623,76 @@ class GraphProposalReverses(ResponseModel):
     kind: GraphProposalReversesKind
     proposals: list[GraphReversedProposal]
     version: int
+
+
+class GraphStudyConnectionRule(ResponseModel):
+    column: str
+    compares: str | None
+    name: str
+    path: str | None
+
+
+class GraphStudyExplained(ResponseModel):
+    expected: str | None = None
+    gap: str | None = None
+    mapping: str | None = None
+    match: str
+    rule: str | None = None
+    said: str | None = None
+    tests: list[str] | None = None
+
+
+class GraphStudyConnection(ResponseModel):
+    blank: int | None
+    explained: list[GraphStudyExplained] | None = None
+    item: str
+    mapping: str | None
+    match: str | None
+    matched: int | None
+    measured_at: datetime | None
+    records: int | None
+    rules: list[GraphStudyConnectionRule]
+    rules_matching_nobody: list[str]
+    sides_not_seen: int
+    status: GraphStudyConnectionStatus
+    table: str | None
+    tables: list[GraphTable]
+    tables_matching_nobody: list[str]
+    unmatched: int | None
+    unmatched_at_least: int | None
+
+
+class GraphStudyLeftOut(ResponseModel):
+    columns: list[str] | None = None
+    reason: str
+    said: str | None = None
+    table: str
+
+
+class SourcesSaid(ResponseModel):
+    answer: SourcesAnswer
+    rests_on: SourcesAnswerBasis | None
+    test: str | None
+    text: str | None
+
+
+class GraphStudySettledSource(ResponseModel):
+    money: SourcesSaid
+    name: str
+    people: SourcesSaid
+    source_id: str
+
+
+class GraphProposalStudy(ResponseModel):
+    assumed: list[str]
+    connections: list[GraphStudyConnection]
+    hidden_parts: bool
+    is_current: bool
+    left_out: list[GraphStudyLeftOut]
+    name: str
+    settled_at: datetime
+    source_id: str
+    sources: list[GraphStudySettledSource]
 
 
 class ItemHeadline(ResponseModel):
@@ -2615,6 +2800,7 @@ class ZoneHeadline(ResponseModel):
 
 
 class GraphProposalOut(ResponseModel):
+    also_read: GraphProposalAlsoRead | None
     author: str | None
     author_count: GraphProposalCountOut | None
     base_version: int | None
@@ -2656,6 +2842,8 @@ class GraphProposalOut(ResponseModel):
     sources: list[Annotated[PersonSourceKept | TablesSourceOut | LearningSource | DocumentSource, Field(discriminator='kind')]]
     state: GraphProposalState
     still_live: bool | None
+    study: GraphProposalStudy | None
+    study_part: str | None
     study_run_id: str | None
     title: str
     undone_in: int | None

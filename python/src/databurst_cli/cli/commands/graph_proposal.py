@@ -10,10 +10,12 @@ group = noun_group(
     'graph-proposal',
     (
         _ops.GRAPH_PROPOSAL_COUNT_GET,
+        _ops.GRAPH_PROPOSAL_DECIDE_READS,
         _ops.GRAPH_PROPOSAL_DISMISS,
         _ops.GRAPH_PROPOSAL_GET,
         _ops.GRAPH_PROPOSAL_LIST,
         _ops.GRAPH_PROPOSAL_SEND,
+        _ops.GRAPH_PROPOSAL_SEND_TOGETHER,
         _ops.GRAPH_PROPOSAL_SPLIT,
         _ops.GRAPH_PROPOSAL_UNDO,
         _ops.GRAPH_PROPOSAL_WITHDRAW,

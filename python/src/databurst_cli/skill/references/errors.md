@@ -346,15 +346,26 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_rebuild_nothing_to_build` | 1 | fix_and_retry | none |  | Fix what the items not built need, such as a source's sync or a setting, then build again. |
 | `graph_source_missing` | 1 | fix_and_retry | none |  | Say where each listed item comes from, then send the proposal again. |
 | `graph_stock_metric_over_time` | 1 | fix_and_retry | none |  | Query this metric without a time dimension. |
+| `graph_study_columns_unanswered` | 1 | fix_and_retry | none |  | Use each named column in the proposal, or leave it out with a reason. |
+| `graph_study_connection_untested` | 1 | do_first | none |  | Make the test each connection names, or count the proposal where it says so, then settle the part again. |
 | `graph_study_document_unfit` | 1 | ask_human | none |  | A member can run the study again; its proposal was not kept. |
+| `graph_study_ended` | 1 | ask_human | none |  | Ask the user whether to go on; starting a study again opens this one while it is kept. |
+| `graph_study_leftovers_unexplained` | 1 | fix_and_retry | none |  | Ask the user what the records that match nothing are, or say what is not known or why it is expected. |
 | `graph_study_needs_agent` | 1 | ask_human | none |  | Ask an organization admin to add the agent to the plan. |
+| `graph_study_needs_person` | 1 | do_first | none |  | Send a plain proposal instead; a study belongs to a signed-in person. |
 | `graph_study_no_data_hub` | 1 | do_first | none |  | Add a data hub to this project, or connect a source to one, before starting a study. |
 | `graph_study_no_report` | 1 | ask_human | none |  | A member can run the study again; it ended without reporting a result, and nothing was saved. |
 | `graph_study_not_provisioned` | 6 | retry | none | 3 | The study is still being set up for this project; try again later. |
-| `graph_study_not_ready` | 1 | ask_human | none |  | The study is not available on this server yet. |
+| `graph_study_not_ready` | 1 | ask_human | none |  | The study cannot start here yet; tell the user what the message says. |
 | `graph_study_nothing_studied` | 1 | ask_human | partial |  | A member can run the study again; it read none of its tables. |
+| `graph_study_nothing_to_study` | 1 | do_first | none |  | Do what `why` asks: wait for a sync, get access to the tables, or name a source to study again. |
+| `graph_study_part_gone` | 1 | do_first | none |  | Read the study's status and go on with its other parts. |
+| `graph_study_part_unsettled` | 1 | do_first | none |  | Settle each named part as it stands now, or leave its proposals out. |
+| `graph_study_reads_undecided` | 1 | do_first | none |  | A publisher decides in the review whether each table counts as a source, then publishes again. |
 | `graph_study_run_stale` | 1 | ask_human | none |  | Stop this attempt; a newer attempt of the same study run carries on. |
 | `graph_study_save_not_built` | 1 | ask_human | none |  | Run the study as a member, who saves its proposals with their approval. |
+| `graph_study_sources_unanswered` | 1 | fix_and_retry | none |  | Say whether the named sources hold the same people and the same money, and what that rests on. |
+| `graph_study_tests_busy` | 6 | retry | none | 5 | Go on with something else in the study, then make this test again. |
 | `graph_study_workflow_unknown` | 1 | ask_human | none |  | Save the change as a proposal; only a run of the project's own study makes this call. |
 | `graph_tables_not_readable` | 1 | ask_human | none |  | Ask an admin for access to the listed tables. |
 | `graph_version_building` | 1 | do_first | none |  | Wait for the building version to finish, or cancel it, then publish again. |

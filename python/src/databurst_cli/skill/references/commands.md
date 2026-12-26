@@ -3818,6 +3818,32 @@ Usage: `databurst graph status [PROJECT_ID] [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
+### databurst graph studied
+
+List the tables studies left out or found nothing to add from, by source: who said so, why, and what is open again.
+
+Also what was said about whether each two sources hold the same people and the same money. It names only tables you
+read whole, and a pair only when you read every table of both sources.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph studied <project_id>
+```
+
+Usage: `databurst graph studied [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ### databurst graph study-cancel
 
 Cancel your own start of the project's study; its open questions close.
@@ -3840,6 +3866,37 @@ Usage: `databurst graph study-cancel PROJECT_ID START_ID [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `START_ID` | yes | Start Id |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--yes` |  | confirm: this removes or overwrites state |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph study-end
+
+End your study. Without `confirm` nothing changes and the answer says what would be lost.
+
+It is kept with its unsent proposals until `kept_until`, and starting again before then opens it as it was. What
+you sent stays with the publishers.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
+
+```
+Examples:
+  databurst graph study-end <project_id> <study_id>
+```
+
+Usage: `databurst graph study-end PROJECT_ID STUDY_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `STUDY_ID` | yes | Study Id |
+| `--confirm` / `--no-confirm` |  | False changes nothing and says what would be lost. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--yes` |  | confirm: this removes or overwrites state |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
@@ -3887,6 +3944,33 @@ Usage: `databurst graph study-pause [PROJECT_ID] [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph study-progress
+
+Show your study: its parts, what is left to settle, their proposals, who else studies what, and the next step.
+
+It names only tables you read whole; `needs_someone_else` lists the sources that hold others.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph study-progress <project_id>
+```
+
+Usage: `databurst graph study-progress [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--study STRING` |  | The study's id; without it, your open one. |
+| `--part STRING` |  | A part's id, such as src_2/1: its tables and columns too. |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -3994,6 +4078,98 @@ Usage: `databurst graph study-runs [PROJECT_ID] [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
+### databurst graph study-settle
+
+Settle a part of your study as its proposals stand: `proposed`, `nothing_to_add` with a reason, or `later`.
+
+A part is done once each link its proposals bring has a test, the records that match nothing have a reason, its
+source and every other one are answered for, and every column is used or left out. A refusal names all that is
+missing at once and changes nothing. Changing a proposal of the part opens it again; settling again replaces what
+was settled, until its proposals are sent.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph study-settle <project_id> <study_id> --file settle.json
+```
+
+Usage: `databurst graph study-settle PROJECT_ID STUDY_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `STUDY_ID` | yes | Study Id |
+| `--assumed LIST` (repeat) | yes | What you assumed and nobody confirmed, one entry each. Always given; empty when nothing was. |
+| `--explained JSON` |  | For each connection with records that match nothing: what the person said, what is not known, or why it is expected. A refusal's `leftovers` hold the entries to fill in. Ask the user before you quote them. (JSON) |
+| `--left-out JSON` |  | Tables of the part, or columns of them, that nothing uses, and why. (JSON) |
+| `--outcome STRING` | yes | proposed: its items stand in the proposals saved with its `study_part`; nothing_to_add: with `reason`; later: put off, with nothing asked. One of: proposed, nothing_to_add, later. |
+| `--overlaps JSON` |  | Whether this part's source and each other settled or live source hold the same people and money. (JSON) |
+| `--part STRING` | yes | The part to settle, such as src_2/1. |
+| `--reason STRING` |  | Why nothing is added, in your words; for nothing_to_add only. Quote nobody in it. |
+| `--said STRING` |  | The person's words the reason rests on. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph study-source-again
+
+Open a settled source again for everyone in the project; the next study somebody starts takes it up.
+
+Nothing starts by itself, and what the graph says stays as it is.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph study-source-again <project_id> <source_id>
+```
+
+Usage: `databurst graph study-source-again PROJECT_ID SOURCE_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `SOURCE_ID` | yes | Source Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph study-start
+
+Start studying a data hub with the business graph's agent, or go on with the study you have open.
+
+You have one open study for each data hub, so this is safe to repeat; `sources` and `tables` add to it. A study
+you ended opens as it was while it is kept. It changes nothing in the graph: what a study finds is proposed.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph study-start <project_id>
+```
+
+Usage: `databurst graph study-start [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--sources LIST` (repeat) |  | The ids of the sources to study, also one that was settled. With neither sources nor tables, a new study takes everything left to settle, and an open one the tables that landed since in its sources. |
+| `--tables LIST` (repeat) |  | Landed tables to study, by their name in the data hub. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ### databurst graph study-status
 
 Show where your start of the project's study stands, and whether it waits on you.
@@ -4036,6 +4212,38 @@ Usage: `databurst graph study-switch [PROJECT_ID] [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph study-test
+
+Count how a value of a part of your study matches other sources, and keep the result as a test with an id.
+
+It counts as `match-test` does, as you. With `shared` the server fills in every other side that carries the
+attribute. The same test, while no column it reads changed, is answered and not run again. One of no records, or
+whose rules match nobody, says so in `next`.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph study-test <project_id> <study_id> --file test.json
+```
+
+Usage: `databurst graph study-test PROJECT_ID STUDY_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `STUDY_ID` | yes | Study Id |
+| `--against JSON` |  | The other sides, as `right` of a match test. Give this or `shared`. (JSON) |
+| `--part STRING` | yes | The part it is for, such as src_2/1. |
+| `--shared STRING` |  | An attribute, such as email, that every rule of `value` names: the server tests against every other side that carries it, in the live graph, in what connected apps of this study bring, and in this study's saved proposals. Give this or `against`. |
+| `--value JSON` | yes | The side tested: a table of the part, or one its saved proposal names. Written as `left` of a match test. (JSON) |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -4146,6 +4354,39 @@ Usage: `databurst graph-proposal count-get PROJECT_ID COUNT_ID [OPTIONS]`
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
+### databurst graph-proposal decide-reads
+
+Say whether tables the agent read, and that a study's proposal does not name, count as a source of its items.
+
+`add`: whoever can't read the table whole won't read the item. `keep`: nothing changes. The proposal is published
+once every table was decided about. You decide only about tables you read whole; safe to repeat.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph-proposal decide-reads <project_id> <proposal_id> --file decision.json
+```
+
+Usage: `databurst graph-proposal decide-reads PROJECT_ID PROPOSAL_ID [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` | yes | Project Id |
+| `PROPOSAL_ID` | yes | Proposal Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--digest STRING` | yes | The `digest` of the proposal you read. |
+| `--items LIST` (repeat) |  | Only for these items; null for every item it waits for that you can see. |
+| `--press STRING` | yes | `add`: each table counts as a source of the items, so only who reads it whole reads them. `keep`: nothing changes, and everyone who may read the graph reads them. One of: add, keep. |
+| `--tables JSON` |  | The tables you decide about, as `also_read` names them. (JSON) |
+| `--unknown` / `--no-unknown` |  | Decide about the read whose tables are not all known. It can only be kept: nothing says which table to add. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
 ### databurst graph-proposal dismiss
 
 Dismiss a proposal with a reason its author is told, or leave only `items` of it out and keep the rest.
@@ -4243,6 +4484,35 @@ Usage: `databurst graph-proposal send PROJECT_ID PROPOSAL_ID [OPTIONS]`
 | `PROPOSAL_ID` | yes | Proposal Id |
 | `--data-hub STRING` |  | The data hub's id; required when the project has several. |
 | `--digest STRING` | yes | The `digest` of the proposal you read. |
+| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
+| `--project TEXT` |  | the project to act in (default: the active project) |
+| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
+| `--profile TEXT` |  | the profile to use (default: current_profile) |
+| `--verbose` |  | log each request on stderr, secrets redacted |
+| `--no-retry` |  | send each request once |
+
+### databurst graph-proposal send-together
+
+Send your proposals to the project's publishers, all or none, with your own open ones they need.
+
+Name each as you read it (`digest`), and the count that counted them together. Safe to repeat: those already sent
+are answered as they are. A refusal sent nothing, and names every proposal at fault.
+
+Acts in a project, sent as path project_id: --project, else the profile's active project.
+
+```
+Examples:
+  databurst graph-proposal send-together <project_id> --file proposals.json
+```
+
+Usage: `databurst graph-proposal send-together [PROJECT_ID] [OPTIONS]`
+
+| Argument or flag | Required | Description |
+|---|---|---|
+| `PROJECT_ID` |  | Project Id |
+| `--data-hub STRING` |  | The data hub's id; required when the project has several. |
+| `--count-id STRING` | yes | The done count of exactly these, with the ones they need. Null only when none of them has edits. |
+| `--proposals JSON` | yes | Each with the `digest` you read; one alone is a list of one. (JSON) |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |

@@ -13,7 +13,7 @@ GRAPH_PROPOSAL_COUNT = Operation(
     method='post',
     path='/api/semantic/projects/{project_id}/graph/proposals/count',
     summary='Post Count',
-    description='Count what proposals would change together, beside the live graph; the ones they need are counted with them.\n\nSafe to repeat: the same count is answered, never made twice. `needed` with `slot_taken_since` means another\ncount of the project runs and nothing was started: ask again when it ends.',
+    description="Count what proposals would change together, beside the live graph; the ones they need are counted with them.\n\nSafe to repeat: the same count is answered, never made twice. `needed` with `slot_taken_since` means another\ncount of the project runs and nothing was started: ask again when it ends. With `study` it counts the proposals of\nyour study's settled parts, and names each for the send; `needed` with `failed_parts` names the parts that keep it\nfrom being made, each with the count that leaves it out.",
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -49,8 +49,25 @@ GRAPH_PROPOSAL_COUNT = Operation(
                 name='proposals',
                 location='body',
                 kind='json',
-                required=True,
-                description='Proposals',
+                required=False,
+                description='Each as you read it; required without `study`.',
+                nullable=True,
+            ),
+            Param(
+                name='study',
+                location='body',
+                kind='string',
+                required=False,
+                description="In place of `proposals`: a study of yours, whose settled parts' waiting proposals are counted. The answer names each with its digest.",
+                nullable=True,
+            ),
+            Param(
+                name='without',
+                location='body',
+                kind='list',
+                required=False,
+                description='With `study`: ids of parts to leave out, such as src_2/1. A part that needs one of them goes too.',
+                item_kind='string',
             ),
         ),
     ),
@@ -158,6 +175,98 @@ GRAPH_PROPOSAL_COUNT_GET = Operation(
             'needed',
         ),
         error_field='/failure',
+    ),
+)
+
+GRAPH_PROPOSAL_DECIDE_READS = Operation(
+    operation_id='graph_proposal_decide_reads',
+    noun='graph-proposal',
+    verb='decide-reads',
+    method='post',
+    path='/api/semantic/projects/{project_id}/graph/proposals/{proposal_id}/also-read',
+    summary='Decide about tables the agent read and did not name',
+    description="Say whether tables the agent read, and that a study's proposal does not name, count as a source of its items.\n\n`add`: whoever can't read the table whole won't read the item. `keep`: nothing changes. The proposal is published\nonce every table was decided about. You decide only about tables you read whole; safe to repeat.",
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.3',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='proposal_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Proposal Id',
+        ),
+        Param(
+            name='data_hub',
+            location='query',
+            kind='string',
+            required=False,
+            description="The data hub's id; required when the project has several.",
+            nullable=True,
+        ),
+    ),
+    body=Body(
+        schema='GraphReadsDecide',
+        fields=(
+            Param(
+                name='digest',
+                location='body',
+                kind='string',
+                required=True,
+                description='The `digest` of the proposal you read.',
+            ),
+            Param(
+                name='items',
+                location='body',
+                kind='list',
+                required=False,
+                description='Only for these items; null for every item it waits for that you can see.',
+                item_kind='string',
+                nullable=True,
+            ),
+            Param(
+                name='press',
+                location='body',
+                kind='string',
+                required=True,
+                description='`add`: each table counts as a source of the items, so only who reads it whole reads them. `keep`: nothing changes, and everyone who may read the graph reads them.',
+                choices=(
+                    'add',
+                    'keep',
+                ),
+            ),
+            Param(
+                name='tables',
+                location='body',
+                kind='json',
+                required=False,
+                description='The tables you decide about, as `also_read` names them.',
+            ),
+            Param(
+                name='unknown',
+                location='body',
+                kind='boolean',
+                required=False,
+                description='Decide about the read whose tables are not all known. It can only be kept: nothing says which table to add.',
+            ),
+        ),
+    ),
+    response=Response(
+        kind='json',
+        model='shared:GraphProposalOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph-proposal decide-reads <project_id> <proposal_id> --file decision.json',
     ),
 )
 
@@ -538,6 +647,14 @@ GRAPH_PROPOSAL_REPLACE = Operation(
                 description='Sources',
             ),
             Param(
+                name='study_part',
+                location='body',
+                kind='string',
+                required=False,
+                description="The part of your open study it settles: the study's id, a slash and the part's, such as gs_…/src_2/1. Left out, a proposal of a part stays with it.",
+                nullable=True,
+            ),
+            Param(
                 name='title',
                 location='body',
                 kind='string',
@@ -635,6 +752,14 @@ GRAPH_PROPOSAL_SAVE = Operation(
                 description='Sources',
             ),
             Param(
+                name='study_part',
+                location='body',
+                kind='string',
+                required=False,
+                description="The part of your open study it settles: the study's id, a slash and the part's, such as gs_…/src_2/1. Left out, a proposal of a part stays with it.",
+                nullable=True,
+            ),
+            Param(
                 name='title',
                 location='body',
                 kind='string',
@@ -708,6 +833,65 @@ GRAPH_PROPOSAL_SEND = Operation(
     ),
     examples=(
         'databurst graph-proposal send <project_id> <proposal_id> --digest <digest>',
+    ),
+)
+
+GRAPH_PROPOSAL_SEND_TOGETHER = Operation(
+    operation_id='graph_proposal_send_together',
+    noun='graph-proposal',
+    verb='send-together',
+    method='post',
+    path='/api/semantic/projects/{project_id}/graph/proposals/send',
+    summary='Send business graph proposals to their publishers',
+    description="Send your proposals to the project's publishers, all or none, with your own open ones they need.\n\nName each as you read it (`digest`), and the count that counted them together. Safe to repeat: those already sent\nare answered as they are. A refusal sent nothing, and names every proposal at fault.",
+    project='path:project_id',
+    destructive=False,
+    idempotent=False,
+    since='1.3',
+    params=(
+        Param(
+            name='project_id',
+            location='path',
+            kind='string',
+            required=True,
+            description='Project Id',
+        ),
+        Param(
+            name='data_hub',
+            location='query',
+            kind='string',
+            required=False,
+            description="The data hub's id; required when the project has several.",
+            nullable=True,
+        ),
+    ),
+    body=Body(
+        schema='GraphProposalsSend',
+        fields=(
+            Param(
+                name='count_id',
+                location='body',
+                kind='string',
+                required=True,
+                description='The done count of exactly these, with the ones they need. Null only when none of them has edits.',
+                nullable=True,
+            ),
+            Param(
+                name='proposals',
+                location='body',
+                kind='json',
+                required=True,
+                description='Each with the `digest` you read; one alone is a list of one.',
+            ),
+        ),
+    ),
+    response=Response(
+        kind='json',
+        model='graph_proposal:GraphProposalsSentOut',
+        shape='object',
+    ),
+    examples=(
+        'databurst graph-proposal send-together <project_id> --file proposals.json',
     ),
 )
 
@@ -879,6 +1063,7 @@ GRAPH_PROPOSAL_WITHDRAW = Operation(
 OPERATIONS = (
     GRAPH_PROPOSAL_COUNT,
     GRAPH_PROPOSAL_COUNT_GET,
+    GRAPH_PROPOSAL_DECIDE_READS,
     GRAPH_PROPOSAL_DISMISS,
     GRAPH_PROPOSAL_GET,
     GRAPH_PROPOSAL_LIST,
@@ -886,6 +1071,7 @@ OPERATIONS = (
     GRAPH_PROPOSAL_REPLACE,
     GRAPH_PROPOSAL_SAVE,
     GRAPH_PROPOSAL_SEND,
+    GRAPH_PROPOSAL_SEND_TOGETHER,
     GRAPH_PROPOSAL_SPLIT,
     GRAPH_PROPOSAL_UNDO,
     GRAPH_PROPOSAL_WITHDRAW,

@@ -11,7 +11,7 @@ from databurst_cli.operations import graph_proposal as _ops
 from databurst_cli.resource import Resource, UNSET, Unset, Waited
 
 if TYPE_CHECKING:
-    from databurst_cli.models.graph_proposal import GraphProposalDismissedOut, GraphProposalSavedOut, GraphProposalSplitOut, GraphProposalsOut, GraphPublishedOut
+    from databurst_cli.models.graph_proposal import GraphProposalDismissedOut, GraphProposalSavedOut, GraphProposalSplitOut, GraphProposalsOut, GraphProposalsSentOut, GraphPublishedOut
     from databurst_cli.models.shared import GraphProposalCountOut, GraphProposalOut
 
 
@@ -21,10 +21,12 @@ class GraphProposalResource(Resource):
     def count(
         self,
         *,
-        proposals: Any,
         project_id: str | Unset = UNSET,
         data_hub: str | Unset = UNSET,
         choices: Any | Unset = UNSET,
+        proposals: Any | None | Unset = UNSET,
+        study: str | None | Unset = UNSET,
+        without: list[str] | Unset = UNSET,
         project: str | None = None,
         wait: Literal[False] = False,
         timeout: None = None,
@@ -35,10 +37,12 @@ class GraphProposalResource(Resource):
     def count(
         self,
         *,
-        proposals: Any,
         project_id: str | Unset = UNSET,
         data_hub: str | Unset = UNSET,
         choices: Any | Unset = UNSET,
+        proposals: Any | None | Unset = UNSET,
+        study: str | None | Unset = UNSET,
+        without: list[str] | Unset = UNSET,
         project: str | None = None,
         wait: Literal[True],
         timeout: float | None = None,
@@ -47,16 +51,18 @@ class GraphProposalResource(Resource):
     def count(
         self,
         *,
-        proposals: Any,
         project_id: str | Unset = UNSET,
         data_hub: str | Unset = UNSET,
         choices: Any | Unset = UNSET,
+        proposals: Any | None | Unset = UNSET,
+        study: str | None | Unset = UNSET,
+        without: list[str] | Unset = UNSET,
         project: str | None = None,
         wait: bool = False,
         timeout: float | None = None,
     ) -> GraphProposalCountOut | Waited[GraphProposalCountOut]:
         """Post Count. ``databurst graph-proposal count``."""
-        return self._call(_ops.GRAPH_PROPOSAL_COUNT, {'project_id': project_id, 'data_hub': data_hub, 'choices': choices, 'proposals': proposals}, project=project, wait=wait, timeout=timeout)
+        return self._call(_ops.GRAPH_PROPOSAL_COUNT, {'project_id': project_id, 'data_hub': data_hub, 'choices': choices, 'proposals': proposals, 'study': study, 'without': without}, project=project, wait=wait, timeout=timeout)
 
     @overload
     def count_get(
@@ -95,6 +101,22 @@ class GraphProposalResource(Resource):
     ) -> GraphProposalCountOut | Waited[GraphProposalCountOut]:
         """Get Count. ``databurst graph-proposal count-get``."""
         return self._call(_ops.GRAPH_PROPOSAL_COUNT_GET, {'project_id': project_id, 'count_id': count_id, 'data_hub': data_hub}, project=project, wait=wait, timeout=timeout)
+
+    def decide_reads(
+        self,
+        *,
+        proposal_id: str,
+        digest: str,
+        press: str,
+        project_id: str | Unset = UNSET,
+        data_hub: str | Unset = UNSET,
+        items: list[str] | None | Unset = UNSET,
+        tables: Any | Unset = UNSET,
+        unknown: bool | Unset = UNSET,
+        project: str | None = None,
+    ) -> GraphProposalOut:
+        """Decide about tables the agent read and did not name. ``databurst graph-proposal decide-reads``."""
+        return self._call(_ops.GRAPH_PROPOSAL_DECIDE_READS, {'project_id': project_id, 'proposal_id': proposal_id, 'data_hub': data_hub, 'digest': digest, 'items': items, 'press': press, 'tables': tables, 'unknown': unknown}, project=project)
 
     def dismiss(
         self,
@@ -190,10 +212,11 @@ class GraphProposalResource(Resource):
         known_figures: Any | Unset = UNSET,
         live_version: int | None | Unset = UNSET,
         note: str | None | Unset = UNSET,
+        study_part: str | None | Unset = UNSET,
         project: str | None = None,
     ) -> GraphProposalSavedOut:
         """Change a business graph proposal. ``databurst graph-proposal replace``."""
-        return self._call(_ops.GRAPH_PROPOSAL_REPLACE, {'project_id': project_id, 'proposal_id': proposal_id, 'data_hub': data_hub, 'content': content, 'edit_digest': edit_digest, 'file': file, 'known_figures': known_figures, 'live_version': live_version, 'note': note, 'sources': sources, 'title': title}, project=project)
+        return self._call(_ops.GRAPH_PROPOSAL_REPLACE, {'project_id': project_id, 'proposal_id': proposal_id, 'data_hub': data_hub, 'content': content, 'edit_digest': edit_digest, 'file': file, 'known_figures': known_figures, 'live_version': live_version, 'note': note, 'sources': sources, 'study_part': study_part, 'title': title}, project=project)
 
     def save(
         self,
@@ -207,10 +230,11 @@ class GraphProposalResource(Resource):
         known_figures: Any | Unset = UNSET,
         live_version: int | None | Unset = UNSET,
         note: str | None | Unset = UNSET,
+        study_part: str | None | Unset = UNSET,
         project: str | None = None,
     ) -> GraphProposalSavedOut:
         """Propose a business graph change. ``databurst graph-proposal save``."""
-        return self._call(_ops.GRAPH_PROPOSAL_SAVE, {'project_id': project_id, 'data_hub': data_hub, 'content': content, 'file': file, 'known_figures': known_figures, 'live_version': live_version, 'note': note, 'sources': sources, 'title': title}, project=project)
+        return self._call(_ops.GRAPH_PROPOSAL_SAVE, {'project_id': project_id, 'data_hub': data_hub, 'content': content, 'file': file, 'known_figures': known_figures, 'live_version': live_version, 'note': note, 'sources': sources, 'study_part': study_part, 'title': title}, project=project)
 
     def send(
         self,
@@ -223,6 +247,18 @@ class GraphProposalResource(Resource):
     ) -> GraphProposalOut:
         """Send a business graph proposal to its publishers. ``databurst graph-proposal send``."""
         return self._call(_ops.GRAPH_PROPOSAL_SEND, {'project_id': project_id, 'proposal_id': proposal_id, 'data_hub': data_hub, 'digest': digest}, project=project)
+
+    def send_together(
+        self,
+        *,
+        count_id: str,
+        proposals: Any,
+        project_id: str | Unset = UNSET,
+        data_hub: str | Unset = UNSET,
+        project: str | None = None,
+    ) -> GraphProposalsSentOut:
+        """Send business graph proposals to their publishers. ``databurst graph-proposal send-together``."""
+        return self._call(_ops.GRAPH_PROPOSAL_SEND_TOGETHER, {'project_id': project_id, 'data_hub': data_hub, 'count_id': count_id, 'proposals': proposals}, project=project)
 
     def split(
         self,
