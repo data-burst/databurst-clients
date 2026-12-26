@@ -50,7 +50,7 @@ LOST = {
     "state": "open",
     "ended": False,
     "unsettled_parts": 1,
-    "unsent_proposals": [{"id": "gp_7f3a", "title": "Add the clients", "state": "open"}],
+    "unsent_proposals": [{"id": "gp_7f3a", "title": "Add the clients", "state": "open", "holds": "client"}],
     "kept_until": None,
     "next": "Tell the user what would be lost, and end the study with `confirm` only when they say so.",
 }
