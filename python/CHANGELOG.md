@@ -20,6 +20,14 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.21.1 (2026-12-26)
+
+### Bug Fixes
+
+- **sdk**: The graph builder takes an item of the live graph out
+  ([`9538282`](https://github.com/data-burst/databurst-clients/commit/953828249a5752ffcb5a5b1f229934c7d632ace1))
+
+
 ## v0.21.0 (2026-12-26)
 
 ### Bug Fixes
