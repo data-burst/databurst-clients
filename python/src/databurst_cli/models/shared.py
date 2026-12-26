@@ -239,7 +239,6 @@ class ErrorCode(OpenStrEnum):
     MODEL_VERSION_UNAVAILABLE = 'model_version_unavailable'
     DRAFT_RENDER_MISSING = 'draft_render_missing'
     ELT_UNAVAILABLE = 'elt_unavailable'
-    WORKFLOWS_UNAVAILABLE = 'workflows_unavailable'
     INSIGHTS_UNAVAILABLE = 'insights_unavailable'
     NUMBERS_UPDATING = 'numbers_updating'
     CURRENCY_UNREADABLE = 'currency_unreadable'
@@ -278,7 +277,6 @@ class ErrorCode(OpenStrEnum):
     RUN_AS_PERMISSION_UNDECLARED = 'run_as_permission_undeclared'
     RUN_AS_RIGHT_MISSING = 'run_as_right_missing'
     RUN_AS_ROUTE_NOT_ALLOWED = 'run_as_route_not_allowed'
-    PRINCIPAL_NOT_FOUND = 'principal_not_found'
     ORGANIZATION_REQUIRED = 'organization_required'
     RESOURCE_NOT_SHARED = 'resource_not_shared'
     NOT_HOME = 'not_home'
@@ -787,7 +785,6 @@ class ErrorCode(OpenStrEnum):
     CONNECT_LINK_WRONG_TARGET = 'connect_link_wrong_target'
     OPERATION_NOT_IN_CHAT = 'operation_not_in_chat'
     STUDY_READ_UNSCREENED = 'study_read_unscreened'
-    STUDY_WRITE_NOT_SAVE = 'study_write_not_save'
     RUN_CHECK_NO_WRITES = 'run_check_no_writes'
     SDK_VERSION_UNSUPPORTED = 'sdk_version_unsupported'
     AGENT_UNAVAILABLE = 'agent_unavailable'
@@ -826,9 +823,6 @@ class ErrorCode(OpenStrEnum):
     SHARED_EXTERNALLY = 'shared_externally'
     GRAPH_INVALID = 'graph_invalid'
     GRAPH_CONSTRUCT_UNKNOWN = 'graph_construct_unknown'
-    GRAPH_CHECK_MISSING = 'graph_check_missing'
-    GRAPH_PREVIEW_NEEDED = 'graph_preview_needed'
-    GRAPH_CHANGE_NOT_CHECKABLE = 'graph_change_not_checkable'
     GRAPH_LEARNING_TABLES_UNKNOWN = 'graph_learning_tables_unknown'
     GRAPH_LEARNING_KNOWN = 'graph_learning_known'
     GRAPH_ITEM_IN_USE = 'graph_item_in_use'
@@ -871,12 +865,6 @@ class ErrorCode(OpenStrEnum):
     GRAPH_MATCH_TEST_FAILED = 'graph_match_test_failed'
     GRAPH_PERSON_FULL = 'graph_person_full'
     GRAPH_PUBLISH_NEEDS_REVIEW = 'graph_publish_needs_review'
-    GRAPH_STUDY_RUN_STALE = 'graph_study_run_stale'
-    GRAPH_STUDY_WORKFLOW_UNKNOWN = 'graph_study_workflow_unknown'
-    GRAPH_STUDY_SAVE_NOT_BUILT = 'graph_study_save_not_built'
-    GRAPH_STUDY_NOT_PROVISIONED = 'graph_study_not_provisioned'
-    GRAPH_STUDY_NEEDS_AGENT = 'graph_study_needs_agent'
-    GRAPH_STUDY_NOT_READY = 'graph_study_not_ready'
     GRAPH_STUDY_NO_DATA_HUB = 'graph_study_no_data_hub'
     GRAPH_STUDY_NEEDS_PERSON = 'graph_study_needs_person'
     GRAPH_STUDY_NOTHING_TO_STUDY = 'graph_study_nothing_to_study'
@@ -889,9 +877,6 @@ class ErrorCode(OpenStrEnum):
     GRAPH_STUDY_COLUMNS_UNANSWERED = 'graph_study_columns_unanswered'
     GRAPH_STUDY_PART_UNSETTLED = 'graph_study_part_unsettled'
     GRAPH_STUDY_READS_UNDECIDED = 'graph_study_reads_undecided'
-    GRAPH_STUDY_DOCUMENT_UNFIT = 'graph_study_document_unfit'
-    GRAPH_STUDY_NOTHING_STUDIED = 'graph_study_nothing_studied'
-    GRAPH_STUDY_NO_REPORT = 'graph_study_no_report'
     STORED_SECRET_UNREADABLE = 'stored_secret_unreadable'
     WORKFLOW_NODE_INVALID = 'workflow_node_invalid'
     WORKFLOW_TOO_MANY_NODES = 'workflow_too_many_nodes'
@@ -904,12 +889,8 @@ class ErrorCode(OpenStrEnum):
     WORKFLOW_EVENT_TYPE_UNREAD = 'workflow_event_type_unread'
     WORKFLOW_RUN_AS_NOT_A_PERSON = 'workflow_run_as_not_a_person'
     WORKFLOW_NODE_FEATURE_OFF = 'workflow_node_feature_off'
-    WORKFLOW_NODE_SYSTEM_ONLY = 'workflow_node_system_only'
     WORKFLOW_REVISION_CONFLICT = 'workflow_revision_conflict'
     WORKFLOW_RECIPIENT_NOT_READER = 'workflow_recipient_not_reader'
-    WORKFLOW_PAUSED = 'workflow_paused'
-    WORKFLOW_RUN_CAP_REACHED = 'workflow_run_cap_reached'
-    WORKFLOW_GROUP_CHANGE_LIVE_RUNS = 'workflow_group_change_live_runs'
     WORKFLOW_WAIT_CLOSED = 'workflow_wait_closed'
     WORKFLOW_RUN_NOT_STEERABLE = 'workflow_run_not_steerable'
     AGENT_NODE_SPEND_GATE = 'agent_node_spend_gate'
@@ -917,9 +898,10 @@ class ErrorCode(OpenStrEnum):
     AGENT_NODE_ANSWERS_INVALID = 'agent_node_answers_invalid'
     AGENT_MODEL_RATE_LIMITED = 'agent_model_rate_limited'
     AGENT_MODEL_REFUSED = 'agent_model_refused'
-    ACTION_REFUSED = 'action_refused'
+    AGENT_MODEL_BLOCKED = 'agent_model_blocked'
     AGENT_NODE_INTERRUPTED = 'agent_node_interrupted'
     AGENT_NODE_DEADLINE = 'agent_node_deadline'
+    AGENT_NODE_NO_REPORT = 'agent_node_no_report'
     AGENT_NODE_TURN_ENDING = 'agent_node_turn_ending'
     MCP_ORG_NOT_READY = 'mcp_org_not_ready'
     MCP_WRITE_OUTCOME_UNKNOWN = 'mcp_write_outcome_unknown'
@@ -971,13 +953,6 @@ class GraphNotCountedReason(OpenStrEnum):
 class GraphOutlierKind(OpenStrEnum):
     CEILING = 'ceiling'
     USUAL = 'usual'
-
-
-class GraphPieceLeftOutReason(OpenStrEnum):
-    TABLES_MISSING = 'tables_missing'
-    COLUMNS_MISSING = 'columns_missing'
-    SEVERAL_SOURCES = 'several_sources'
-    PERSON_FULL = 'person_full'
 
 
 class GraphPreviewStatus(OpenStrEnum):
@@ -2351,22 +2326,6 @@ class GraphOutlier(ResponseModel):
     mapping: str
     over: GraphOutlierKind
     records: int
-
-
-class GraphPieceColumns(ResponseModel):
-    columns: list[str]
-    table: GraphTable
-
-
-class GraphPieceLeftOut(ResponseModel):
-    columns: list[GraphPieceColumns]
-    mapping_limit: int | None
-    names_hidden: bool
-    reason: GraphPieceLeftOutReason
-    source_id: str
-    source_type: str
-    sources: list[str]
-    tables: list[GraphTable]
 
 
 class GraphPreviewReference(ResponseModel):

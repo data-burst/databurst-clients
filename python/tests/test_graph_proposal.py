@@ -749,14 +749,6 @@ def test_an_item_added_in_the_draft_is_taken_out_and_one_of_the_live_graph_is_no
     assert [node["id"] for node in nodes] == ["revenue", "vip", "gift_card"]
 
 
-@pytest.mark.parametrize("method", ["validate", "preview", "start_preview", "collect_preview", "state", "restore"])
-def test_the_studys_own_steps_are_refused_on_a_builder_of_a_proposal(client, server, method):
-    server.on("GET", FILE, answer(200, _pulled()))
-
-    with pytest.raises(DataburstUsageError, match=r"is for the project's study"):
-        getattr(GraphBuilder.propose(client), method)()
-
-
 def test_a_new_proposal_without_a_title_or_a_source_is_not_sent(client, server):
     server.on("GET", FILE, answer(200, _pulled()))
     g = GraphBuilder.propose(client)

@@ -48,8 +48,6 @@ HANDWRITTEN: dict[str, tuple[str, str, str]] = {
     "sql": ("databurst_cli.cli.sql", "sql", "Run one read-only SQL statement"),
 }
 
-#: Commands the contract names that this CLI leaves out: only a run of the project's own study may use what they call,
-#: and it does through the SDK's graph builder.
-SDK_ONLY = frozenset({"graph push", "graph validate"})
-#: Operations no command calls, though the contract names a command for them: the server refuses every such start.
-NO_COMMAND = frozenset({"graph_study"})
+#: Commands the contract names that this CLI leaves out: a file is checked whole by ``graph-proposal save``, and the
+#: SDK has the call.
+SDK_ONLY = frozenset({"graph validate"})

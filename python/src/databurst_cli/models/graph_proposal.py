@@ -11,7 +11,13 @@ from typing import Annotated, Any, Literal
 from pydantic import Field
 
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
-from databurst_cli.models.shared import ChangeKind, DocumentSource, ErrorCode, GraphChannel, GraphConflictChoice, GraphKnownFigureOut, GraphPieceLeftOut, GraphProposalAlsoRead, GraphProposalBuild, GraphProposalConflict, GraphProposalCountMark, GraphProposalCountOut, GraphProposalItem, GraphProposalNeed, GraphProposalOut, GraphProposalOverlap, GraphProposalProblem, GraphProposalReaders, GraphProposalRef, GraphProposalReverses, GraphProposalState, GraphProposalStudy, GraphProposalVerb, GraphSameColumn, GraphTable, GraphUnservedCube, GraphVersionNotBuilt, GraphVersionState, ItemHeadline, LearningSource, ManyItemsHeadline, MetricHeadline, MetricNotCountedHeadline, PersonSourceKept, PlainHeadline, RecordsJoinHeadline, ReverseHeadline, TablesSourceOut, WordsHeadline, ZoneHeadline
+from databurst_cli.models.shared import ChangeKind, DocumentSource, ErrorCode, GraphChannel, GraphConflictChoice, GraphKnownFigureOut, GraphProposalAlsoRead, GraphProposalBuild, GraphProposalConflict, GraphProposalCountMark, GraphProposalCountOut, GraphProposalItem, GraphProposalNeed, GraphProposalOut, GraphProposalOverlap, GraphProposalProblem, GraphProposalReaders, GraphProposalRef, GraphProposalReverses, GraphProposalState, GraphProposalStudy, GraphProposalVerb, GraphSameColumn, GraphTable, GraphUnservedCube, GraphVersionNotBuilt, GraphVersionState, ItemHeadline, LearningSource, ManyItemsHeadline, MetricHeadline, MetricNotCountedHeadline, PersonSourceKept, PlainHeadline, RecordsJoinHeadline, ReverseHeadline, TablesSourceOut, WordsHeadline, ZoneHeadline
+
+
+class GraphPieceLeftOutReason(OpenStrEnum):
+    TABLES_MISSING = 'tables_missing'
+    COLUMNS_MISSING = 'columns_missing'
+    SEVERAL_SOURCES = 'several_sources'
 
 
 class GraphProposalsOutView(OpenStrEnum):
@@ -43,6 +49,22 @@ class GraphDropped(ResponseModel):
     entries: list[Any]
     item: str
     path: str | None
+
+
+class GraphPieceColumns(ResponseModel):
+    columns: list[str]
+    table: GraphTable
+
+
+class GraphPieceLeftOut(ResponseModel):
+    columns: list[GraphPieceColumns]
+    mapping_limit: int | None = None
+    names_hidden: bool
+    reason: GraphPieceLeftOutReason
+    source_id: str
+    source_type: str
+    sources: list[str]
+    tables: list[GraphTable]
 
 
 class GraphProposalDismiss(RequestModel):

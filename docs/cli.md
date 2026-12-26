@@ -102,7 +102,7 @@ with Databurst.from_profile() as client:
   as it is. It is refused with `graph_proposal_changed` when the proposal changed since it was opened, and with
   `graph_proposal_parts_hidden` when it holds parts you can't see and you pass no `sources` and `known_figures`.
 - `save()` checks the whole graph on the server: `graph_invalid` lists every problem in `details["errors"]`, and nothing
-  is stored. `validate`, `preview`, `state` and `restore` are for the project's study, and are refused here by name.
+  is stored.
 - `study_part` ties the proposal to a part of your own open study, as `"<study id>/<part id>"`. Left out, a proposal of a
   part stays with it. The study's own calls are `client.graph.study_start`, `study_progress`, `study_test`,
   `study_settle` and `study_end`; see [Study your data](graph.md#study-your-data).
@@ -131,9 +131,6 @@ with Databurst.from_profile() as client:
 - The builder asks nothing again on its own. A refusal is raised as the server answered it: its code, its hint and its
   details.
 - A builder is for one thread.
-
-`GraphBuilder.pull` opens the graph a run of the project's study works on, and only such a run may read or save it. Use
-`propose`.
 
 ## Versions
 

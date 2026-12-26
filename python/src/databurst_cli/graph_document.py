@@ -45,8 +45,8 @@ def document_problems(document: Any, model: type[BaseModel]) -> list[str]:  # no
     """
     Every problem of ``document`` against ``model``, each as ``<path>: <reason>``.
 
-    ``model`` is ``GraphDocument`` for a document as a read holds it (``schema_version``,
-    ``revision``, ``nodes``, ``edges``), ``GraphStudyPush`` for a write. A path names list items by their ``id``
+    ``model`` is ``GraphDocument`` (``schema_version``, ``revision``, ``nodes``, ``edges``) or a class it holds. A path
+    names list items by their ``id``
     (``nodes[person].binding.mappings[map_users].match[rule_email].normalize``), else by their index. The reasons:
     ``unknown key``, ``unknown kind '<kind>'``, ``unknown value <value>``, ``missing``, ``null where a value is
     required``, ``takes no value`` and ``expected <type>, got <type>``. A value of the document is never echoed

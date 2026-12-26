@@ -11,27 +11,11 @@ from databurst_cli.operations import graph as _ops
 from databurst_cli.resource import Resource, UNSET, Unset, Waited
 
 if TYPE_CHECKING:
-    from databurst_cli.models.graph import CandidatesPreview, GraphFileOut, GraphHistoryOut, GraphItemHistoryOut, GraphItemsOut, GraphKindsOut, GraphLiveOut, GraphLookupOut, GraphMatchTestOut, GraphPiecesOut, GraphPushCheck, GraphStudyCancelOut, GraphStudyEndOut, GraphStudyMissingTestsOut, GraphStudyOut, GraphStudyRunOut, GraphStudySettleOut, GraphStudyStartOut, GraphStudyStartedOut, GraphStudyStartsOut, GraphStudySwitchOut, GraphStudyTestOut, GraphValidationOut, GraphVersionsOut, LivePreview, StudiedTablesOut, StudyGraphOut, StudyHistoryOut, StudyRunAgainOut, StudySourceAgainOut, UnstudiedCountOut
+    from databurst_cli.models.graph import CandidatesPreview, GraphFileOut, GraphHistoryOut, GraphItemHistoryOut, GraphItemsOut, GraphKindsOut, GraphLiveOut, GraphLookupOut, GraphMatchTestOut, GraphStudyEndOut, GraphStudyMissingTestsOut, GraphStudyOut, GraphStudySettleOut, GraphStudyStartedOut, GraphStudyTestOut, GraphValidationOut, GraphVersionsOut, LivePreview, StudiedTablesOut, StudySourceAgainOut
     from databurst_cli.models.shared import GraphPreviewOut
 
 
 class GraphResource(Resource):
-
-    def check_push(
-        self,
-        *,
-        edges: Any,
-        nodes: Any,
-        revision: int,
-        schema_version: int,
-        project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
-        force: bool | Unset = UNSET,
-        reasons: Any | Unset = UNSET,
-        project: str | None = None,
-    ) -> GraphPushCheck:
-        """Check a business graph study's save. ``databurst graph check-push``."""
-        return self._call(_ops.GRAPH_CHECK_PUSH, {'project_id': project_id, 'data_hub': data_hub, 'edges': edges, 'force': force, 'nodes': nodes, 'reasons': reasons, 'revision': revision, 'schema_version': schema_version}, project=project)
 
     def describe_kind(
         self,
@@ -99,16 +83,6 @@ class GraphResource(Resource):
         """Test how records match before a graph links them. ``databurst graph match-test``."""
         return self._call(_ops.GRAPH_MATCH_TEST, {'project_id': project_id, 'data_hub': data_hub, 'left': left, 'right': right}, project=project)
 
-    def pieces(
-        self,
-        *,
-        project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
-        project: str | None = None,
-    ) -> GraphPiecesOut:
-        """Read the connected sources' pieces a study can add. ``databurst graph pieces``."""
-        return self._call(_ops.GRAPH_PIECES, {'project_id': project_id, 'data_hub': data_hub}, project=project)
-
     @overload
     def preview(
         self,
@@ -158,22 +132,6 @@ class GraphResource(Resource):
         """Get File. ``databurst graph pull``."""
         return self._call(_ops.GRAPH_PULL, {'project_id': project_id, 'proposal': proposal, 'data_hub': data_hub}, project=project)
 
-    def push(
-        self,
-        *,
-        edges: Any,
-        nodes: Any,
-        revision: int,
-        schema_version: int,
-        project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
-        force: bool | Unset = UNSET,
-        reasons: Any | Unset = UNSET,
-        project: str | None = None,
-    ) -> StudyGraphOut:
-        """Save a business graph study."""
-        return self._call(_ops.GRAPH_PUSH, {'project_id': project_id, 'data_hub': data_hub, 'edges': edges, 'force': force, 'nodes': nodes, 'reasons': reasons, 'revision': revision, 'schema_version': schema_version}, project=project)
-
     def status(
         self,
         *,
@@ -194,26 +152,6 @@ class GraphResource(Resource):
         """Read what studies of the business graph left out. ``databurst graph studied``."""
         return self._call(_ops.GRAPH_STUDIED, {'project_id': project_id, 'data_hub': data_hub}, project=project)
 
-    def study(
-        self,
-        *,
-        project_id: str | Unset = UNSET,
-        request_id: str | None | Unset = UNSET,
-        project: str | None = None,
-    ) -> GraphStudyStartOut:
-        """Start the business graph study. ``databurst graph study``."""
-        return self._call(_ops.GRAPH_STUDY, {'project_id': project_id, 'request_id': request_id}, project=project)
-
-    def study_cancel(
-        self,
-        *,
-        start_id: str,
-        project_id: str | Unset = UNSET,
-        project: str | None = None,
-    ) -> GraphStudyCancelOut:
-        """Cancel your study. ``databurst graph study-cancel``."""
-        return self._call(_ops.GRAPH_STUDY_CANCEL, {'project_id': project_id, 'start_id': start_id}, project=project)
-
     def study_end(
         self,
         *,
@@ -224,24 +162,6 @@ class GraphResource(Resource):
     ) -> GraphStudyEndOut:
         """End your study. ``databurst graph study-end``."""
         return self._call(_ops.GRAPH_STUDY_END, {'project_id': project_id, 'study_id': study_id, 'confirm': confirm}, project=project)
-
-    def study_list(
-        self,
-        *,
-        project_id: str | Unset = UNSET,
-        project: str | None = None,
-    ) -> GraphStudyStartsOut:
-        """List Studies. ``databurst graph study-list``."""
-        return self._call(_ops.GRAPH_STUDY_LIST, {'project_id': project_id}, project=project)
-
-    def study_pause(
-        self,
-        *,
-        project_id: str | Unset = UNSET,
-        project: str | None = None,
-    ) -> GraphStudySwitchOut:
-        """Post Study Pause. ``databurst graph study-pause``."""
-        return self._call(_ops.GRAPH_STUDY_PAUSE, {'project_id': project_id}, project=project)
 
     def study_progress(
         self,
@@ -254,47 +174,6 @@ class GraphResource(Resource):
     ) -> GraphStudyOut:
         """Read where your study stands. ``databurst graph study-progress``."""
         return self._call(_ops.GRAPH_STUDY_PROGRESS, {'project_id': project_id, 'study': study, 'part': part, 'data_hub': data_hub}, project=project)
-
-    def study_pull(
-        self,
-        *,
-        project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
-        project: str | None = None,
-    ) -> StudyGraphOut:
-        """Read the graph a study works on. ``databurst graph study-pull``."""
-        return self._call(_ops.GRAPH_STUDY_PULL, {'project_id': project_id, 'data_hub': data_hub}, project=project)
-
-    def study_resume(
-        self,
-        *,
-        project_id: str | Unset = UNSET,
-        project: str | None = None,
-    ) -> GraphStudySwitchOut:
-        """Post Study Resume. ``databurst graph study-resume``."""
-        return self._call(_ops.GRAPH_STUDY_RESUME, {'project_id': project_id}, project=project)
-
-    def study_run_again(
-        self,
-        *,
-        run_id: str,
-        project_id: str | Unset = UNSET,
-        project: str | None = None,
-    ) -> StudyRunAgainOut:
-        """Post Study Run Again. ``databurst graph study-run-again``."""
-        return self._call(_ops.GRAPH_STUDY_RUN_AGAIN, {'project_id': project_id, 'run_id': run_id}, project=project)
-
-    def study_runs(
-        self,
-        *,
-        project_id: str | Unset = UNSET,
-        limit: int | Unset = UNSET,
-        before_at: str | Unset = UNSET,
-        before_id: str | Unset = UNSET,
-        project: str | None = None,
-    ) -> StudyHistoryOut:
-        """Get Study Runs. ``databurst graph study-runs``."""
-        return self._call(_ops.GRAPH_STUDY_RUNS, {'project_id': project_id, 'limit': limit, 'before_at': before_at, 'before_id': before_id}, project=project)
 
     def study_settle(
         self,
@@ -338,25 +217,6 @@ class GraphResource(Resource):
         """Start a study of your data. ``databurst graph study-start``."""
         return self._call(_ops.GRAPH_STUDY_START, {'project_id': project_id, 'data_hub': data_hub, 'sources': sources, 'tables': tables, 'with_skill': with_skill}, project=project)
 
-    def study_status(
-        self,
-        *,
-        start_id: str,
-        project_id: str | Unset = UNSET,
-        project: str | None = None,
-    ) -> GraphStudyRunOut:
-        """Get Study. ``databurst graph study-status``."""
-        return self._call(_ops.GRAPH_STUDY_STATUS, {'project_id': project_id, 'start_id': start_id}, project=project)
-
-    def study_switch(
-        self,
-        *,
-        project_id: str | Unset = UNSET,
-        project: str | None = None,
-    ) -> GraphStudySwitchOut:
-        """Get Study Switch State. ``databurst graph study-switch``."""
-        return self._call(_ops.GRAPH_STUDY_SWITCH, {'project_id': project_id}, project=project)
-
     def study_test(
         self,
         *,
@@ -381,15 +241,6 @@ class GraphResource(Resource):
     ) -> GraphStudyMissingTestsOut:
         """Make every test a part of your study misses. ``databurst graph study-test-missing``."""
         return self._call(_ops.GRAPH_STUDY_TEST_MISSING, {'project_id': project_id, 'study_id': study_id, 'part': part}, project=project)
-
-    def unstudied(
-        self,
-        *,
-        project_id: str | Unset = UNSET,
-        project: str | None = None,
-    ) -> UnstudiedCountOut:
-        """Unstudied Tables. ``databurst graph unstudied``."""
-        return self._call(_ops.GRAPH_UNSTUDIED, {'project_id': project_id}, project=project)
 
     def validate(
         self,

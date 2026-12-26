@@ -11,7 +11,7 @@ from typing import Annotated, Any, Literal
 from pydantic import Field
 
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
-from databurst_cli.models.shared import ChangeKind, GraphChannel, GraphEntityFigures, GraphFieldChange, GraphLookupStatement, GraphMatchRuleFigures, GraphMatchShare, GraphPieceLeftOut, GraphPreviewStatus, GraphProposalReverses, GraphProposalState, GraphStudyConnection, GraphStudyLeftOut, GraphStudySettledSource, GraphTable, GraphVersionNotBuilt, GraphVersionOut, GraphVersionState, MeasureFilter, MeasureType, MetricFormat, NotBuiltSubject, SourcesAnswer, SourcesAnswerBasis
+from databurst_cli.models.shared import ChangeKind, GraphChannel, GraphEntityFigures, GraphFieldChange, GraphLookupStatement, GraphMatchRuleFigures, GraphMatchShare, GraphPreviewStatus, GraphProposalReverses, GraphProposalState, GraphStudyConnection, GraphStudyLeftOut, GraphStudySettledSource, GraphTable, GraphVersionNotBuilt, GraphVersionOut, GraphVersionState, MeasureFilter, MeasureType, MetricFormat, NotBuiltSubject, SourcesAnswer, SourcesAnswerBasis
 
 
 class GraphCardinality(OpenStrEnum):
@@ -206,40 +206,6 @@ class StudiedOutcome(OpenStrEnum):
     LEFT_OUT = 'left_out'
 
 
-class StudyHold(OpenStrEnum):
-    PRINCIPAL_ROLE_MISSING = 'principal_role_missing'
-
-
-class StudyRunRecorded(OpenStrEnum):
-    RECORDING = 'recording'
-    UNRECORDED = 'unrecorded'
-    SAVED = 'saved'
-    NOT_SAVED = 'not_saved'
-    NOT_APPROVED = 'not_approved'
-    NOTHING = 'nothing'
-
-
-class StudyStep(OpenStrEnum):
-    LISTING_TABLES = 'listing_tables'
-    STUDYING_TABLES = 'studying_tables'
-    SAVING_RESULTS = 'saving_results'
-
-
-class SystemRunPhase(OpenStrEnum):
-    PENDING = 'pending'
-    QUEUED_SLOT = 'queued_slot'
-    SKIPPED = 'skipped'
-    RUNNING = 'running'
-    QUEUED_CAPACITY = 'queued_capacity'
-    QUEUED_SPEND = 'queued_spend'
-    WAITING = 'waiting'
-    WAITING_ANSWER = 'waiting_answer'
-    DONE = 'done'
-    FAILED = 'failed'
-    CANCELLED = 'cancelled'
-    ENDED_BY_ADMIN = 'ended_by_admin'
-
-
 class GraphHistoryCommitCannotUndo(OpenStrEnum):
     NOT_A_PROPOSAL = 'not_a_proposal'
     ALREADY_UNDONE = 'already_undone'
@@ -285,31 +251,6 @@ class GraphPreviewMarkOf(OpenStrEnum):
     CANDIDATES = 'candidates'
     LIVE = 'live'
     PROPOSALS = 'proposals'
-
-
-class StudyHistoryTableResult(OpenStrEnum):
-    HELD = 'held'
-    STUDIED = 'studied'
-    RELEASED = 'released'
-    PARKED = 'parked'
-    GAVE_UP = 'gave_up'
-
-
-class StudyHistoryRunOutcome(OpenStrEnum):
-    DONE = 'done'
-    FAILED = 'failed'
-    CANCELLED = 'cancelled'
-
-
-class StudyHistoryRunStartedBy(OpenStrEnum):
-    MEMBER = 'member'
-    BACKGROUND = 'background'
-
-
-class StudyHistoryOutLiveState(OpenStrEnum):
-    READ = 'read'
-    UNAVAILABLE = 'unavailable'
-    NOT_ASKED = 'not_asked'
 
 
 class GraphWithin(ResponseModel):
@@ -1105,21 +1046,6 @@ class GraphMatchTestRequest(RequestModel):
     right: list[GraphMatchTestSide]
 
 
-class GraphPiece(ResponseModel):
-    edges: list[GraphStatement]
-    nodes: list[Annotated[GraphEntityNodeOutput | GraphAttributeNode | GraphRelationshipNode | GraphEventNode | GraphSegmentNode | GraphMetricNode | GraphCalendarNode | GraphConceptNode, Field(discriminator='kind')]]
-    source_id: str
-    source_type: str
-
-
-class GraphPiecesOut(ResponseModel):
-    data_hub: str
-    hidden_parts: bool
-    left_out: list[GraphPieceLeftOut]
-    pieces: list[GraphPiece]
-    revision: int
-
-
 class GraphPreviewMark(ResponseModel):
     incomplete: bool
     of: GraphPreviewMarkOf
@@ -1127,15 +1053,6 @@ class GraphPreviewMark(ResponseModel):
     started_at: datetime
     status: GraphPreviewStatus
     version: int | None
-
-
-class GraphPushCheck(ResponseModel):
-    valid: Literal[True] = True
-
-
-class GraphStudyCancelOut(ResponseModel):
-    cancelled: bool
-    phase: SystemRunPhase
 
 
 class GraphStudyColumn(ResponseModel):
@@ -1172,13 +1089,6 @@ class GraphStudyExplanation(RequestModel):
     rule: str | None = None
     said: str | None = None
     tests: list[str] | None = None
-
-
-class GraphStudyLiveStart(ResponseModel):
-    created_at: datetime
-    phase: SystemRunPhase
-    run_id: str | None
-    start_id: str
 
 
 class GraphStudyMissingTestsBody(RequestModel):
@@ -1328,66 +1238,12 @@ class GraphStudyOverlapAnswer(RequestModel):
 
 
 class GraphStudyOverlap(RequestModel):
+    holds_money: bool | None = None
+    holds_people: bool | None = None
     money: GraphStudyOverlapAnswer | None = None
     people: GraphStudyOverlapAnswer | None = None
     source: str | None = None
-    with_: list[str] = Field(alias='with')
-
-
-class GraphStudyPush(RequestModel):
-    edges: list[GraphStatement]
-    force: bool = False
-    nodes: list[Annotated[GraphEntityNodeInput | GraphAttributeNode | GraphRelationshipNode | GraphEventNode | GraphSegmentNode | GraphMetricNode | GraphCalendarNode | GraphConceptNode, Field(discriminator='kind')]]
-    reasons: dict[str, str] | None = None
-    revision: int
-    schema_version: Literal[1]
-
-
-class StudyProgress(ResponseModel):
-    step: StudyStep
-    step_count: int
-    step_number: int
-    working_seconds: int
-
-
-class StudyProposal(ResponseModel):
-    data_hub: str
-    id: str
-
-
-class StudyRunEnd(ResponseModel):
-    failure_codes: list[str]
-    recorded: StudyRunRecorded
-
-
-class StudySlotHolder(ResponseModel):
-    background: bool
-    can_end: bool
-    first_name: str | None
-    in_project: bool
-    project_id: str | None
-    run_id: str | None
-    since: datetime | None
-    workflow_id: str | None
-
-
-class StudyTable(ResponseModel):
-    data_hub: str
-    table: str
-
-
-class GraphStudyRunOut(ResponseModel):
-    ended: StudyRunEnd | None
-    joined_tables: list[StudyTable]
-    left_for_background: bool
-    phase: SystemRunPhase
-    progress: StudyProgress | None
-    proposals: list[StudyProposal]
-    run_id: str | None
-    slot_holders: list[StudySlotHolder]
-    started_at: datetime | None
-    waits_on_member: bool
-    workflow_id: str
+    with_: list[str] | None = Field(default=None, alias='with')
 
 
 class GraphStudySettleBody(RequestModel):
@@ -1418,21 +1274,10 @@ class GraphStudySkill(ResponseModel):
     version: str
 
 
-class GraphStudyStart(RequestModel):
-    request_id: str | None = None
-
-
 class GraphStudyStartBody(RequestModel):
     sources: list[str] | None = None
     tables: list[str] | None = None
     with_skill: bool = False
-
-
-class GraphStudyStartOut(ResponseModel):
-    phase: SystemRunPhase
-    run_id: str | None
-    start_id: str
-    workflow_id: str
 
 
 class GraphStudyStartedOut(ResponseModel):
@@ -1455,16 +1300,6 @@ class GraphStudyStartedOut(ResponseModel):
     state: GraphStudyState
     study: str
     tests_not_shown: int
-
-
-class GraphStudyStartsOut(ResponseModel):
-    starts: list[GraphStudyLiveStart]
-    workflow_id: str
-
-
-class GraphStudySwitchOut(ResponseModel):
-    held: StudyHold | None
-    paused: bool
 
 
 class GraphStudyTestBody(RequestModel):
@@ -1551,57 +1386,7 @@ class StudiedTablesOut(ResponseModel):
     sources: list[StudiedSourceOut]
 
 
-class StudyGraphOut(ResponseModel):
-    data_hub: str
-    edges: list[GraphStatement]
-    hidden_parts: bool
-    left_out: list[GraphPieceLeftOut]
-    nodes: list[Annotated[GraphEntityNodeOutput | GraphAttributeNode | GraphRelationshipNode | GraphEventNode | GraphSegmentNode | GraphMetricNode | GraphCalendarNode | GraphConceptNode, Field(discriminator='kind')]]
-    revision: int
-    schema_version: Literal[1]
-    starter: bool
-
-
-class StudyHistoryNext(ResponseModel):
-    before_at: datetime
-    before_id: str
-
-
-class StudyHistoryTable(ResponseModel):
-    data_hub: str
-    failure_code: str | None
-    result: StudyHistoryTableResult
-    table: str
-
-
-class StudyHistoryRun(ResponseModel):
-    ended_at: datetime | None
-    member: str | None
-    outcome: StudyHistoryRunOutcome | None
-    proposals: list[StudyProposal]
-    run_id: str
-    started_at: datetime
-    started_by: StudyHistoryRunStartedBy
-    tables: list[StudyHistoryTable]
-    waits_on_question: bool
-    workflow_id: str | None
-
-
-class StudyHistoryOut(ResponseModel):
-    live_state: StudyHistoryOutLiveState
-    next: StudyHistoryNext | None
-    runs: list[StudyHistoryRun]
-
-
-class StudyRunAgainOut(ResponseModel):
-    cleared: int
-
-
 class StudySourceAgainOut(ResponseModel):
     data_hub: str
     opened: bool
     source_id: str
-
-
-class UnstudiedCountOut(ResponseModel):
-    unstudied_tables: int
