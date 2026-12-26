@@ -61,6 +61,9 @@ def _convert(param: Param, flag: str, value: Any) -> Any:  # noqa: ANN401
     if param.kind == "list":
         cast = _NUMBERS.get(param.item_kind)
         return [cast(v) for v in value] if cast else list(value)
+    if param.required and param.nullable and value == "null":
+        # Leaving it out is refused, so a flag has to be able to say "none".
+        return None
     cast = _NUMBERS.get(param.kind)
     return cast(value) if cast else value
 
@@ -102,14 +105,14 @@ def _secret(param: Param, values: dict[str, Any], stdin: Stdin) -> Any:  # noqa:
     return _parse_json(env_flag, text) if param.kind == "json" else text
 
 
-def _body_file(path: str, stdin: Stdin) -> Any:  # noqa: ANN401
+def body_file(flag: str, path: str, stdin: Stdin) -> Any:  # noqa: ANN401
     if path == "-":
-        return _parse_json("--file", stdin.read("--file -"))
+        return _parse_json(flag, stdin.read(f"{flag} -"))
     try:
         text = Path(path).read_text(encoding="utf-8")
     except OSError as exc:
-        raise _usage(f"--file {path}: {exc.strerror}") from None
-    return _parse_json(f"--file {path}", text)
+        raise _usage(f"{flag} {path}: {exc.strerror}") from None
+    return _parse_json(f"{flag} {path}", text)
 
 
 def _with_variant(spec: Body, variant: str, body: Any, fields: dict[str, Any]) -> dict[str, Any]:  # noqa: ANN401
@@ -181,7 +184,7 @@ def call_values(op: Operation, variant: str | None, flags: list[Flag], values: d
     if values.get("file") is not None:
         if body_flags:
             raise _usage(f"pass the body with --file or with flags ({', '.join(body_flags)}), not both")
-        body = _body_file(values["file"], stdin)
+        body = body_file("--file", values["file"], stdin)
         if location is not None and location[0] == "body" and isinstance(body, dict) and location[1] in body:
             # The file's own project id is an explicit one: --project must agree with it. A null one is
             # not given, as the SDK reads None.

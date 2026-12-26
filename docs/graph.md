@@ -34,7 +34,8 @@ databurst graph-proposal save --file graph.yaml \
   --title "Turnover means revenue" \
   --source '{"kind": "person", "words": "In sales we call it turnover"}'
 databurst graph-proposal count <proposal_id>
-databurst graph-proposal send <project_id> <proposal_id> --digest <digest>
+databurst graph-proposal send-together <project_id> --count-id <count_id> \
+  --proposals '[{"id": "<proposal_id>", "digest": "<digest>"}]'
 ```
 
 The answers of the save and the count name the next command in `next`. Before a `send` or a `publish`, ask the person
@@ -42,18 +43,11 @@ the change is for. The save's answer holds the proposal's `id`, a `link` to
 its page, and `dropped`: everything the change takes away. Read `dropped` back to whoever asked for the
 change; when it holds something you did not mean to remove, fix the file before you send.
 
-`--digest` names the proposal as you saw it, from the save's answer or `next`. When it was changed since, the send is
+The count's `next` is the whole command. `digest` names the proposal as you saw it. When it was changed since, the send is
 refused with `graph_proposal_changed`: read it again first.
 
-Several proposals that go together are sent in one call, all or none, with the count that counted them all:
-
-```bash
-databurst graph-proposal count <proposal_id> <proposal_id>
-databurst graph-proposal send-together <project_id> --count-id <count_id> \
-  --proposals '[{"id": "<proposal_id>", "digest": "<digest>"}, {"id": "<proposal_id>", "digest": "<digest>"}]'
-```
-
-Proposals that change only words have no count: send each with `graph-proposal send`.
+Several proposals that go together are named to one `count` and sent in one call, all or none. Proposals that change only
+words have no count: send them with `--count-id null`.
 
 Every step answers the proposal in short. `databurst graph-proposal get <project_id> <proposal_id>` prints it whole:
 each item before and after, its sources and its count.
@@ -198,6 +192,19 @@ A source is of every item the file changes, unless it names some: `"items": ["re
 file does not change is refused, also when a later save of the proposal no longer changes it: pass `--source` again then. `--note` adds your own
 words for the publisher; without a file, a note alone proposes a change in words.
 
+`--edits PATH` takes edits by field in place of a whole file, as JSON (`-` reads stdin): `content`, the list of edits,
+and `live_version`, the version you read them at, null when none was live. An edit may name an item that only another
+proposal of yours adds:
+
+```bash
+databurst graph-proposal save --title "Add the books" --edits - \
+  --source '{"kind": "tables", "tables": [{"kind": "landed", "name": "book_accounts"}]}' <<'JSON'
+{"live_version": 12, "content": [{"id": "client", "add": {"binding.mappings": [
+  {"id": "books", "table": {"kind": "landed", "name": "book_accounts"}, "key": ["id"],
+   "match": [{"id": "books_email", "attribute": "email", "column": "email", "normalize": "lower_trim"}]}]}}]}
+JSON
+```
+
 ## Change a proposal
 
 Pull it, edit that file and save it over the proposal. Only a file pulled with a proposal can replace it:
@@ -287,51 +294,37 @@ databurst graph-version go-back <project_id> 9
 `undo` takes back one published proposal, and `go-back` the whole graph to an earlier version. Both answer a new
 proposal: count it and publish it like any other. The history keeps everything, so an undo can be undone.
 
-## Let the study propose items
+## Study your data
 
 ```bash
-databurst graph study
-databurst graph study --request-id onboarding-1   # sent again, it follows the first start
+databurst graph study                            # your study: its parts, and where to go on with it
+databurst graph study --source <source_id>       # study a source, or add it to the study you have open
+databurst graph study --output json              # the same for a coding agent, with how to study in `result.skill`
 ```
 
-The study reads the project's tables as you. What it finds is saved, once you approve it, as a proposal of yours, sent to
-the publishers at once: it is counted and published like any other. `result.proposals` names it, or its parts once a
-publisher split it. The command follows it until it ends. When it asks you a question on a terminal, it shows the question
-with its evidence and choices (the study's suggestion is marked, none is chosen for you): type a
-choice's number, your own words (start with `=` for words that are only a number, as `=42`; at most 2000
-characters), or `s` to skip. Time spent answering does not count against `--timeout`; a reply that fails in
-transit is sent again, and one someone else settled first is said and the command follows on. Without a terminal, or while it waits on your
-approval in the web chat, it ends with reason `waits_on_you` and `next`: the
-`databurst workflow-run wait <workflow_id> <run_id>` that reads the question, or the same study command
-to follow on after you approved. The JSON answer's `follow` always holds that command, with the start's request
-id; a start that fails in transit or is interrupted names it as `next` too.
+A study works out what your tables mean and how your sources fit together, part by part, and ends in proposals. You do it
+with an agent that asks you what the data cannot say: the one in your web chat, or a coding agent that runs these
+commands. It is yours alone, and one is open for each data hub, so either agent goes on where the other stopped. Tell the
+agent "continue my study". An API key has no study (`graph_study_needs_person`).
 
-A study waiting for the organization's agent budget to renew is followed like any other, and a `study_held`
-event on stderr says why it waits. An ended study is followed until the server recorded what it left
-(`result.ended.recorded`):
+With JSON output the command never asks anything. An agent then does the work with these:
 
-| Exit | How it ended | `result.ended.recorded` |
-|---|---|---|
-| 0 | `done`: its proposal is saved; `next` reads it | `saved` |
-| 0 | `done`: it had nothing to propose | `nothing` |
-| 0 | it waits on your answer or approval (`wait.reason` is `waits_on_you`): run `next` | - |
-| 4 | `--timeout` ran out first, also while the end is still being recorded: run `next` | `recording` once it ended |
-| 5 | `done`: its proposals were declined or dismissed, or nobody answered in time; nothing was saved | `not_approved` |
-| 5 | `done`: nothing was saved for its tables; `failures` says why | `not_saved` |
-| 5 | `done`: saved in part, or what it saved could not be confirmed; look at the graph's proposals | `unrecorded` |
-| 5 | `failed`, `cancelled`, `skipped` or `ended_by_admin`; look at the graph's proposals when `recorded` is `saved`, `unrecorded` or `recording` | any |
+| Command | What it does |
+|---|---|
+| `graph study-progress <project_id> [--part src_2/1]` | where the study stands; a part's tables, columns and tests |
+| `graph study-test <project_id> <study_id> --file test.json` | counts how a table of a part matches other sources |
+| `graph-proposal save ... --study-part <study_id>/src_2/1` | saves the proposal of a part |
+| `graph study-settle <project_id> <study_id> --file settle.json` | settles a part; a refusal names everything that is missing |
+| `graph-proposal count --study <study_id> [--without src_2/1]` | counts the proposals of all settled parts together; `next` sends them |
+| `graph study-end <project_id> <study_id>` | says what would be lost and exits 2; `--yes` ends the study |
 
-What a `failed`, `cancelled` or `ended_by_admin` study left is recorded after its phase, so the command reads on for up
-to a minute; `recording` then means it is not known yet. A server that does not record the end answers `ended` `null`; `done` is then exit 0. On exit 5 the error's `details`
-hold the phase (`state`), `recorded`, and `failures`: each failure code with its hint, such as `save_refused`, and an
-empty list when there are none.
+`--file -` reads the JSON from stdin. A count of a study names in `left_out_parts` each part it did not count, and in
+`failed_parts` each one that cannot go with the rest; when a part does not fit at all, nothing is counted and the command
+exits 5.
 
-### A person's own study
-
-In the web app's chat a person goes through their own sources with the agent, part by part. That study is theirs alone.
-Its commands (`graph study-start`, `study-progress`, `study-test`, `study-settle`, `study-end`) are refused with
-`graph_study_not_ready` outside the web app for now, and with `graph_study_needs_person` for an API key. `databurst graph studied <project_id>` reads what such studies left
-out or found nothing to add from, by source: who said so, when and why.
+An ended study is kept for a while with its unsent proposals (`kept_until`), and `databurst graph study` before then opens it
+as it was. `databurst graph studied <project_id>` reads what people's studies left out or found nothing to add from, by
+source: who said so, when and why.
 
 ## Exit codes
 
@@ -339,9 +332,9 @@ out or found nothing to add from, by source: who said so, when and why.
 |---|---|
 | 0 | done |
 | 1 | the server refused, and nothing was stored: read `code` and `hint` (`graph_invalid` lists every problem) |
-| 2 | the command line or the file is wrong (`graph_file_invalid` names each path) |
+| 2 | the command line or the file is wrong (`graph_file_invalid` names each path), or `study-end` waits for `--yes` |
 | 4 | still waiting: run `next` |
-| 5 | the count, version, preview or study ended in failure |
+| 5 | the count, version or preview ended in failure |
 | 6 | transient: wait `retry_after_s` when given, then run it again |
 | 8 | the server answered something this CLI does not know: upgrade `databurst-cli` |
 | 9 | counted, but only on the data you may read (`details.reach`): enough to send, not to publish |

@@ -55,7 +55,7 @@ VERSION = {
 @pytest.fixture(autouse=True)
 def _proposals(server, monkeypatch):
     """A server that has proposals; a wait's pauses take no time, though its clock still runs."""
-    server.client_config["api_version"] = "1.2"
+    server.client_config["api_version"] = "1.3"
     monkeypatch.setattr(waits.poll, "__kwdefaults__", {**waits.poll.__kwdefaults__, "sleep": lambda _seconds: None})
 
 
@@ -75,6 +75,14 @@ def _file(profile_env, proposal: str | None = None) -> str:
 
 def _sent(server, method: str, path: str) -> dict:
     return json.loads(server.calls(method, path)[-1].content)
+
+
+def _next_send(said: dict) -> tuple[str, list[dict]]:
+    """The count and the proposals of the one send ``next`` names."""
+    words = shlex.split(said["next"])
+    assert words[:6] == ["databurst", "graph-proposal", "send-together", PROJECT, "--count-id", words[5]]
+    parse(said["next"])
+    return words[5], json.loads(words[words.index("--proposals") + 1])
 
 
 def test_a_save_sends_the_file_with_its_source_and_says_what_goes_and_what_comes_next(cli, server, profile_env):
@@ -215,15 +223,90 @@ def test_a_count_waits_for_its_place_then_for_its_figures(cli, server):
     assert "preview" not in said["result"]
     assert said["result"]["warnings"] == {"publish_blocked_by": preview["publish_blocked_by"]}
     counted = next(each["digest"] for each in DONE["proposals"] if each["id"] == "gp_7f3a")
-    assert said["next"] == f"databurst graph-proposal send {PROJECT} gp_7f3a --digest {counted}"
+    assert _next_send(said) == ("ct_23", [{"id": "gp_7f3a", "digest": counted}])
 
 
-def test_a_change_in_words_is_sent_next_as_it_was_saved(cli, server):
-    server.on("POST", PROPOSALS, answer(200, {**SAVED, "can": ["send", "edit", "withdraw"]}))
+def test_a_change_in_words_is_sent_next_as_it_was_saved_under_no_count(cli, server):
+    words = {**SAVED, "can": ["send", "edit", "withdraw"], "count": ANSWERS["count_elsewhere"]}
+    server.on("POST", PROPOSALS, answer(200, words))
+    server.on("POST", f"{PROPOSALS}/send", answer(200, {"proposals": [SENT]}))
 
     said = cli("graph-proposal", "save", *SAID, "--note", "Turnover means revenue").json()
+    assert cli(*shlex.split(said["next"])[1:]).code == 0
 
-    assert said["next"] == f"databurst graph-proposal send {PROJECT} gp_7f3a --digest {SAVED['digest']}"
+    ref = {"id": "gp_7f3a", "digest": SAVED["digest"]}
+    assert _sent(server, "POST", f"{PROPOSALS}/send") == {"count_id": None, "proposals": [ref]}
+
+
+def test_proposals_counted_together_are_sent_next_in_one_call(cli, server):
+    other = {**OPEN, "id": "gp_2c55"}
+    server.on("GET", ONE, answer(200, OPEN))
+    server.on("GET", f"{PROPOSALS}/gp_2c55", answer(200, other), answer(200, other), answer(200, {**other, "can": []}))
+    server.on("POST", COUNT, answer(200, DONE))
+
+    count, sent = _next_send(cli("graph-proposal", "count", "gp_7f3a", "gp_2c55").json())
+    refused = cli("graph-proposal", "count", "gp_7f3a", "gp_2c55").json()
+
+    assert (count, [each["id"] for each in sent]) == ("ct_23", ["gp_7f3a", "gp_2c55"])
+    assert "next" not in refused
+
+
+def test_a_study_is_counted_by_its_id_and_its_own_proposals_are_sent_next(cli, server):
+    study, away = f"gs_{'0' * 32}", {"part": "gs/src_3/1", "name": "Luma", "why": "asked", "needs": []}
+    server.on("GET", ONE, answer(200, {**OPEN, "study_part": f"{study}/src_2/1"}))
+    for needed in ("gp_2c55", "gp_90be"):
+        server.on("GET", f"{PROPOSALS}/{needed}", answer(200, {**OPEN, "id": needed}))
+    server.on("POST", COUNT, answer(200, {**RUNNING, "left_out_parts": [away]}))
+    server.on("GET", COUNTS, answer(200, DONE))
+
+    said = cli("graph-proposal", "count", "--study", study, "--without", "src_3/1").json()
+
+    assert _sent(server, "POST", COUNT) == {"study": study, "without": ["src_3/1"], "choices": []}
+    assert said["result"]["left_out_parts"] == [away]
+    assert [each["id"] for each in _next_send(said)[1]] == ["gp_7f3a"]
+
+
+def test_a_study_with_a_part_that_cannot_go_with_the_rest_is_not_waited_for(cli, server):
+    failed = {
+        "part": f"gs_{'0' * 32}/src_2/1", "name": "Stripe", "why": "clash", "problems": [], "clashes_with": [],
+        "needed_by": [], "leave_out": None,
+    }  # fmt: skip
+    server.on("POST", COUNT, answer(200, {**ANSWERS["count_elsewhere"], "failed_parts": [failed]}))
+
+    run = cli("graph-proposal", "count", "--study", f"gs_{'0' * 32}")
+
+    assert run.code == 5
+    assert run.json()["result"]["failed_parts"] == [failed]
+    assert run.error()["details"]["failed_parts"] == [failed]
+    assert "--without" in run.error()["hint"]
+    assert len(server.calls("POST", COUNT)) == 1
+
+
+@pytest.mark.parametrize("args", [(), ("gp_7f3a", "--study", "gs_1"), ("gp_7f3a", "--without", "src_2/1")])
+def test_a_count_takes_proposals_or_a_study(cli, server, args):
+    assert cli("graph-proposal", "count", *args).code == 2
+    assert server.calls("POST", COUNT) == []
+
+
+def test_edits_by_field_are_read_from_stdin_and_tied_to_a_part_of_the_study(cli, server, monkeypatch):
+    server.on("POST", PROPOSALS, answer(200, SAVED))
+    edits = {"live_version": None, "content": [{"id": "client", "add": {"binding.mappings": [{"id": "books"}]}}]}
+    part = f"gs_{'0' * 32}/src_2/1"
+
+    args = ("graph-proposal", "save", *SAID, "--edits", "-", "--study-part", part)
+    run = cli(*args, stdin=json.dumps(edits), monkeypatch=monkeypatch)
+
+    assert run.code == 0, run.stderr
+    sent = _sent(server, "POST", PROPOSALS)
+    assert {key: sent[key] for key in ("live_version", "content", "study_part")} == {**edits, "study_part": part}
+
+
+def test_edits_without_the_version_they_were_made_on_are_not_sent(cli, server, monkeypatch):
+    run = cli("graph-proposal", "save", *SAID, "--edits", "-", stdin='{"content": []}', monkeypatch=monkeypatch)
+
+    assert run.code == 2
+    assert "live_version" in run.error()["message"]
+    assert server.calls("POST", PROPOSALS) == []
 
 
 def test_a_publish_is_never_the_next_command_and_a_hint_leaves_it_to_a_person(cli, server):
@@ -368,10 +451,12 @@ def test_a_save_with_a_conflict_says_how_to_settle_it_and_names_no_next_command(
 
 def test_every_step_on_a_proposal_prints_it_without_its_items_contents(cli, server):
     split = {"kept": SENT, "moved": CONFLICTING, "also_moved": ["vip"], "also_hidden": True}
-    server.on("POST", f"{ONE}/send", answer(200, SENT))
+    server.on("POST", f"{PROPOSALS}/send", answer(200, {"proposals": [SENT]}))
     server.on("POST", f"{ONE}/split", answer(200, split))
 
-    sent = cli("graph-proposal", "send", PROJECT, "gp_7f3a", "--digest", OPEN["digest"]).json()["result"]
+    refs = json.dumps([{"id": "gp_7f3a", "digest": OPEN["digest"]}])
+    together = cli("graph-proposal", "send-together", PROJECT, "--count-id", "ct_23", "--proposals", refs)
+    (sent,) = together.json()["result"]["proposals"]
     parts = cli("graph-proposal", "split", PROJECT, "gp_7f3a", "--items", "revenue").json()["result"]
 
     assert (sent["state"], sent["items"]) == ("sent", [{"item": "revenue", "kind": "metric", "change": "changed"}])

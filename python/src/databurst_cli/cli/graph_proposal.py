@@ -38,7 +38,7 @@ _CONFLICT_FIELDS = ("item", "path", "yours", "live")
 BRIEF_OPERATIONS = frozenset(
     {
         "graph_proposal_dismiss",
-        "graph_proposal_send",
+        "graph_proposal_send_together",
         "graph_proposal_split",
         "graph_proposal_undo",
         "graph_proposal_withdraw",
@@ -47,6 +47,7 @@ BRIEF_OPERATIONS = frozenset(
 )
 _BRIEF_FIELDS = (
     "id", "state", "title", "digest", "headline", "live_version", "reason", "reverses", "can", "dropped", "problems",
+    "study_part",
     "also_left_out", "also_hidden", "hidden_parts",
 )  # fmt: skip
 
@@ -131,7 +132,9 @@ def _json_objects(flag: str, texts: tuple[str, ...]) -> list[dict[str, Any]]:
 
 
 def brief(answer: dict[str, Any]) -> dict[str, Any]:
-    """A proposal as a step answered it, without its items' contents; a split's answer holds two."""
+    """A proposal as a step answered it, without its items' contents; a split's answer holds two, a send's a list."""
+    if "proposals" in answer:
+        return {**answer, "proposals": [brief(each) for each in answer["proposals"]]}
     if "moved" in answer:
         return {**answer, "kept": brief(answer["kept"]), "moved": brief(answer["moved"])}
     return {
@@ -165,19 +168,32 @@ the title, note and sources you do not pass stay as they are. Without a
 file, --note proposes a change in your own words.
 
 \b
+--edits takes edits by field in place of a whole file, such as a table for an
+entity that another proposal of yours adds: a JSON file, or - for stdin, with
+`content`, the list of edits, and `live_version`, the version you read:
+  {"live_version": 12, "content": [{"id": "revenue", "add":
+    {"words": ["turnover"]}}]}
+--study-part ties the proposal to a part of your open study.
+
+\b
 Examples:
   databurst graph-proposal save --file graph.yaml \\
     --title "Turnover means revenue" \\
     --source '{"kind": "person", "words": "We call it turnover"}'
-  databurst graph-proposal save --file graph.yaml --proposal <proposal_id>"""
+  databurst graph-proposal save --file graph.yaml --proposal <proposal_id>
+  databurst graph-proposal save --file graph.yaml --title "Add the books" \\
+    --source '{"kind": "tables", "tables": [{"kind": "landed", "name": "books"}]}' \\
+    --study-part <study_id>/src_2/1"""
 
 
 @click.command("save", help=SAVE_HELP, short_help="Save a changed graph file as a proposal")
 @click.option("--file", "path", default=None, metavar="PATH", help="a file `graph pull` wrote, changed")
+@click.option("--edits", default=None, metavar="PATH", help="edits by field as JSON, in place of --file; - is stdin")
 @click.option("--proposal", default=None, metavar="ID", help="save over this proposal, which the file was pulled with")
 @click.option("--title", default=None, help="one line that says what changes; required for a new proposal")
 @click.option("--note", default=None, help="your own words, for a publisher; required without a file")
 @click.option("--source", "sources", multiple=True, metavar="JSON", help="where it comes from; required for a new one")
+@click.option("--study-part", "study_part", default=None, metavar="STUDY/PART", help="the part of your study it is for")
 @click.option("--data-hub", "data_hub", default=None, help="the data hub's id (default: the file's)")
 @click.option("--project", default=None, help=_PROJECT_HELP)
 @common_options
@@ -185,10 +201,12 @@ Examples:
 def save(
     ctx: click.Context,
     path: str | None,
+    edits: str | None,
     proposal: str | None,
     title: str | None,
     note: str | None,
     sources: tuple[str, ...],
+    study_part: str | None,
     data_hub: str | None,
     project: str | None,
     **values: Any,  # noqa: ANN401
@@ -198,10 +216,14 @@ def save(
     from databurst_cli.graph_proposals import replacement, sourced  # noqa: PLC0415
     from databurst_cli.operations.graph_proposal import GRAPH_PROPOSAL_REPLACE, GRAPH_PROPOSAL_SAVE  # noqa: PLC0415
 
-    given: dict[str, Any] = {"title": title, "note": note}
+    given: dict[str, Any] = {"title": title, "note": note, "study_part": study_part}
     given["sources"] = [sourced(each) for each in _json_objects("--source", sources)] or None
-    if path is None and note is None:
-        raise DataburstUsageError("pass --file with a changed graph file, or --note to say the change in words")
+    if path is not None and edits is not None:
+        raise DataburstUsageError("pass --file or --edits, not both")
+    if path is None and edits is None and note is None:
+        raise DataburstUsageError(
+            "pass --file with a changed graph file, --edits with edits by field, or --note to say the change in words"
+        )
     if proposal is None:
         missing = [flag for flag, value in (("--title", title), ("--source", given["sources"])) if value is None]
         if missing:
@@ -210,12 +232,14 @@ def save(
         file_hub, given["file"] = pulled_file(path)
         data_hub = data_hub if data_hub is not None else file_hub
     body = {key: value for key, value in given.items() if value is not None}
+    if edits is not None:
+        body |= _edits(edits)
     op = GRAPH_PROPOSAL_SAVE if proposal is None else GRAPH_PROPOSAL_REPLACE
     with _acting(ctx, values, op, project, data_hub) as acting:
         where = {}
         if proposal is not None:
             held = acting.proposal(proposal)
-            if path is None and held["item_count"]:
+            if path is None and edits is None and held["item_count"]:
                 raise DataburstUsageError(
                     f"{proposal} changes {held['item_count']} items, and a save replaces all of it: pull it with "
                     f"`{CLI_COMMAND} graph pull --file PATH --proposal {proposal}` and pass that file"
@@ -224,6 +248,20 @@ def save(
         result = acting.send(op, path=where, body=body)
         acting.state["context"]["request_id"] = result.request_id
         _print_saved(acting, result.raw)
+
+
+def _edits(path: str) -> dict[str, Any]:
+    """The edits by field ``--edits`` names, with the live version they were made on, which may be null."""
+    from databurst_cli.cli.runner import Stdin, body_file  # noqa: PLC0415
+    from databurst_cli.errors import DataburstUsageError  # noqa: PLC0415
+
+    held = body_file("--edits", path, Stdin())
+    if not isinstance(held, dict) or held.keys() != {"content", "live_version"}:
+        raise DataburstUsageError(
+            "--edits takes a JSON object with exactly `content`, the list of edits, and `live_version`, the live "
+            "version they were made on (null when none was live)"
+        )
+    return held
 
 
 def _print_saved(acting: _Acting, raw: dict[str, Any]) -> None:
@@ -238,7 +276,7 @@ def _print_saved(acting: _Acting, raw: dict[str, Any]) -> None:
     elif "count" in raw["can"]:
         envelope["next"] = acting.command("graph-proposal", "count", proposal_id, "--project", acting.project)
     elif "send" in raw["can"]:
-        envelope["next"] = _send_command(acting, proposal_id, raw["digest"])
+        envelope["next"] = _send_command(acting, [{"id": proposal_id, "digest": raw["digest"]}], raw["count"]["id"])
     if acting.console.output != "table":
         emit(acting.console, envelope, ())
         return
@@ -248,9 +286,12 @@ def _print_saved(acting: _Acting, raw: dict[str, Any]) -> None:
             acting.console.notice(name, envelope[name], only_on_terminal=False)
 
 
-def _send_command(acting: _Acting, proposal_id: str, digest: str) -> str:
-    """The send of the proposal as its author was shown it: one that changed since is refused."""
-    return acting.command("graph-proposal", "send", acting.project, proposal_id, "--digest", digest)
+def _send_command(acting: _Acting, proposals: list[dict[str, str]], count_id: str | None) -> str:
+    """The send of the proposals as their author was shown them, all or none: one that changed since is refused."""
+    import json  # noqa: PLC0415
+
+    counted = ["--count-id", count_id or "null", "--proposals", json.dumps(proposals)]
+    return acting.command("graph-proposal", "send-together", acting.project, *counted)
 
 
 def _settle_in_file(acting: _Acting, proposal_id: str) -> str:
@@ -301,6 +342,12 @@ Exit codes: 0 counted; 9 counted, but only on the data you may read; 5 the
 count failed; 4 out of time: run `next`, which joins the same count.
 
 \b
+--study counts the proposals of every settled part of your study.
+`left_out_parts` names each part that was not counted, and `failed_parts`
+each one that cannot go with the rest: correct it, settle it and count again,
+or leave it out with --without.
+
+\b
 A figure with a reason in `now_not_counted` or `after_not_counted`, and a name
 in `left_out` or `records_not_counted`, was not counted: it may change.
 
@@ -314,12 +361,15 @@ since a proposal with a conflict is not sent.
 Examples:
   {COUNT_COMMAND} <proposal_id>
   {COUNT_COMMAND} <proposal_id> <proposal_id> --timeout 540
+  {COUNT_COMMAND} --study <study_id> --without src_2/1
   {COUNT_COMMAND} <proposal_id> --choice \\
     '{{"proposal": "<proposal_id>", "item": "revenue", "path": "name", "use": "live"}}'"""
 
 
 @click.command("count", help=COUNT_HELP, short_help="Count what proposals would change")
-@click.argument("proposals", metavar="PROPOSAL_ID...", nargs=-1, required=True)
+@click.argument("proposals", metavar="[PROPOSAL_ID...]", nargs=-1)
+@click.option("--study", default=None, metavar="ID", help="count your study's settled parts, in place of proposals")
+@click.option("--without", multiple=True, metavar="PART", help="with --study: a part to leave out; repeat for each")
 @click.option("--choice", "choices", multiple=True, metavar="JSON", help="which value a conflict uses; repeat for each")
 @click.option(
     "--timeout",
@@ -335,6 +385,8 @@ Examples:
 def count(
     ctx: click.Context,
     proposals: tuple[str, ...],
+    study: str | None,
+    without: tuple[str, ...],
     choices: tuple[str, ...],
     timeout: float | None,
     data_hub: str | None,
@@ -342,15 +394,25 @@ def count(
     **values: Any,  # noqa: ANN401
 ) -> None:
     from databurst_cli.cli.runner import report_wait  # noqa: PLC0415
-    from databurst_cli.errors import DataburstError, DataburstNotReady  # noqa: PLC0415
+    from databurst_cli.errors import DataburstError, DataburstNotReady, DataburstUsageError  # noqa: PLC0415
     from databurst_cli.operations.graph_proposal import GRAPH_PROPOSAL_COUNT  # noqa: PLC0415
 
+    if bool(proposals) == (study is not None):
+        raise DataburstUsageError("pass the proposals to count, or --study to count your study's")
+    if without and study is None:
+        raise DataburstUsageError("--without leaves out parts of a study: pass --study")
     chosen = _json_objects("--choice", choices)
     with _acting(ctx, values, GRAPH_PROPOSAL_COUNT, project, data_hub) as acting:
         held = [acting.proposal(each) for each in proposals]
-        body = {"proposals": [{"id": each["id"], "digest": each["digest"]} for each in held], "choices": chosen}
-        words = [word for each in choices for word in ("--choice", each)]
-        resume = acting.command("graph-proposal", "count", *proposals, *words, "--project", acting.project)
+        body: dict[str, Any] = {"choices": chosen}
+        if study is None:
+            body["proposals"] = [{"id": each["id"], "digest": each["digest"]} for each in held]
+        else:
+            body |= {"study": study, "without": list(without)}
+        words = [*proposals, *(() if study is None else ("--study", study))]
+        words += [word for each in without for word in ("--without", each)]
+        words += [word for each in choices for word in ("--choice", each)]
+        resume = acting.command("graph-proposal", "count", *words, "--project", acting.project)
         try:
             started = acting.send(GRAPH_PROPOSAL_COUNT, body=body).raw
         except DataburstError as exc:
@@ -373,7 +435,7 @@ def count(
             resume,
             acting.state,
             from_status=True,
-            then=lambda outcome: _after_count(acting, proposals, outcome.status, envelope),
+            then=lambda outcome: _after_count(acting, proposals, study, outcome.status, envelope),
         )
         if envelope["result"]["complete"]:
             return
@@ -432,6 +494,14 @@ def _read_count(raw: dict[str, Any]) -> Reading:
     from databurst_cli.waits import Reading  # noqa: PLC0415
 
     status, shown = raw["status"], _shown_count(raw)
+    if status == "needed" and raw["failed_parts"]:
+        names = ", ".join(each["part"] for each in raw["failed_parts"])
+        stop = DataburstWaitError(
+            f"{COUNT_COMMAND}: nothing was counted, these parts of the study cannot go with the rest: {names}",
+            hint="Correct each part as its `problems` say, settle it and count again, or leave it out with --without.",
+            details={"state": status, "error": None, "failed_parts": raw["failed_parts"]},
+        )
+        return Reading("failure", status, shown, "graph_proposal_count_get", stop)
     if status in {"needed", "running"}:
         state = "waiting for another count" if raw["slot_taken_since"] is not None else status
         return Reading("pending", state, shown, "graph_proposal_count_get")
@@ -480,7 +550,9 @@ def _follow_count(
             latest = started
         elif latest["status"] == "running":
             read = CallValues(path={"count_id": latest["id"]}, query=acting.query)
-            latest = fetch(GRAPH_PROPOSAL_COUNT_GET, build_request(GRAPH_PROPOSAL_COUNT_GET, read, acting.project))
+            read_again = fetch(GRAPH_PROPOSAL_COUNT_GET, build_request(GRAPH_PROPOSAL_COUNT_GET, read, acting.project))
+            # Only the answer to the count itself says which parts it left out.
+            latest = {**read_again, "left_out_parts": latest.get("left_out_parts", [])}
         else:
             latest = fetch(GRAPH_PROPOSAL_COUNT, start)
         return _read_count(latest)
@@ -497,18 +569,19 @@ def _follow_count(
 
 
 def _after_count(
-    acting: _Acting, proposals: tuple[str, ...], counted: dict[str, Any], envelope: dict[str, Any]
+    acting: _Acting, named: tuple[str, ...], study: str | None, counted: dict[str, Any], envelope: dict[str, Any]
 ) -> str | None:
     """
-    The send of the first proposal that can be sent now, if any.
+    The one send of the proposals, those of ``study`` or the ``named`` ones, when all of them can be sent.
 
     A publish changes what everybody reads, so it is never ``next``: ``hint`` says that it can be, and that a person
     decides.
     """
     from databurst_cli.errors import DataburstError  # noqa: PLC0415
 
+    digests = {each["id"]: each["digest"] for each in counted["proposals"]}
     try:
-        held = [acting.proposal(each) for each in proposals]
+        held = [acting.proposal(each) for each in (named if study is None else digests)]
     except DataburstError as exc:
         # The count is done and its figures are printed; only what comes next is not known.
         acting.console.event("next_unknown", {"code": exc.code, "message": exc.message})
@@ -518,10 +591,13 @@ def _after_count(
             "It can be published. A person decides that: show them the figures and ask. Once they say yes, run "
             f"`{CLI_COMMAND} graph-proposal publish` with --count-id {counted['id']}."
         )
-    digests = {each["id"]: each["digest"] for each in counted["proposals"]}
-    return next(
-        (_send_command(acting, each["id"], digests[each["id"]]) for each in held if "send" in each["can"]), None
-    )
+    # One of the study's may need a proposal that is no part of it, which goes along by itself.
+    going = [each for each in held if study is None or (each["study_part"] or "").startswith(f"{study}/")]
+    unsent = [each for each in going if each["state"] != "sent"]
+    is_one_author = len({each["author"] for each in going}) == 1
+    if not unsent or not is_one_author or not all("send" in each["can"] for each in unsent):
+        return None
+    return _send_command(acting, [{"id": each["id"], "digest": digests[each["id"]]} for each in going], counted["id"])
 
 
 PUBLISH_HELP = """Publish the proposals of a finished, complete count as one new version.
