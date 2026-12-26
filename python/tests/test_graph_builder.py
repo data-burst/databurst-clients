@@ -559,6 +559,7 @@ class TestTheDocumentCheck:
 
         assert problems == [f"revision: expected integer, got {sent_as}"]
 
+
 class TestAnItemIsAddedOnceAndChangedInPlace:
     @pytest.mark.parametrize(
         "write",
