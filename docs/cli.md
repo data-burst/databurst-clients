@@ -120,6 +120,8 @@ with Databurst.from_profile() as client:
   the fields of the generated class it writes, by the same names. A nested shape (a value, a table, a
   condition) is its generated class, from `databurst_cli.models.graph`, or from
   `databurst_cli.models.shared` when other operations use it too (`GraphTable`).
+- `relationship` compares its `value` with the key of `refers_to`. When it holds another column of that mapping, one
+  whose values never repeat, name it: `to_column="public_id"`. A `GraphParticipant` of an event takes it too.
 - An id the builder already holds is refused, since a new item would drop the parts the program did not
   restate (a mapping's match rules and values left out, a node's words and gaps). Change a held item in place:
   `get_node(id)` and `get_statement(id)` answer the generated class, whose fields you set;

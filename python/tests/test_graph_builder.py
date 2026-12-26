@@ -336,6 +336,27 @@ class TestTheOperatorsAgreeWithTheGeneratedClasses:
 
         assert {**document, "revision": 0} == CANONICAL
 
+    def test_a_link_by_another_column_than_the_key_is_written_and_one_by_the_key_names_none(self):
+        g = _empty()
+        by_key = {"of": "customer", "mapping": "map_customers", "refers_to": "map_users", "cardinality": "many_to_one"}
+        value = GraphValue(column="user_ref")
+        g.relationship("is_user", name="is user", value=value, to_column="public_id", **by_key)
+        g.relationship("referred_by", name="referred by", value=value, **by_key)
+        g.event(
+            "login",
+            name="login",
+            table=GraphTable(kind="landed", name="logins"),
+            key=["id"],
+            at=GraphValue(column="at"),
+            participants=[GraphParticipant(role="user", value=value, refers_to="map_users", to_column="public_id")],
+        )
+
+        by_column, plain, event = g.document()["nodes"]
+
+        assert (by_column["binding"]["refers_to"], by_column["binding"]["to_column"]) == ("map_users", "public_id")
+        assert "to_column" not in plain["binding"], "an older server knows no such field"
+        assert event["binding"]["participants"][0]["to_column"] == "public_id"
+
     def test_a_metric_over_several_events_and_an_event_timed_by_a_participant_are_written_as_the_grammar_has_them(self):
         g = _empty()
         g.event(
