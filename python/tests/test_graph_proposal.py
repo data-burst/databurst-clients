@@ -697,7 +697,8 @@ def test_an_item_taken_out_of_a_proposal_goes_from_it_with_its_sources_and_figur
 
     sent = _sent(server, "PUT", ONE)
     assert [node["id"] for node in sent["file"]["document"]["nodes"]] == ["revenue", "vip", "client"]
-    assert [(each["items"], each["words"]) for each in sent["sources"]] == [(["client"], "Clients pay us")]
+    said = [(each["items"], each["words"]) for each in sent["sources"]]
+    assert said == [([], "Clients pay us")], "the plan's own goes, and one of all that is left is one of every item"
     assert sent["known_figures"] == []
 
 
