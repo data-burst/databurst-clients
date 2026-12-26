@@ -395,6 +395,17 @@ def test_a_count_made_with_choices_does_not_lead_its_author_to_a_send_that_is_re
     assert "next" not in said
 
 
+def test_a_counts_sentences_are_told_whole_on_a_terminal_and_passed_on_as_json(cli, server):
+    summary = ["Revenue changes from 41,200 to 40,150 USD in November.", f"“Shop” and “CRM” match in {'9' * 90} records."]
+    server.on("GET", ONE, answer(200, OPEN))
+    server.on("POST", COUNT, answer(200, {**DONE, "summary": summary}))
+
+    shown = cli("graph-proposal", "count", "gp_7f3a", "--output", "table").stdout
+
+    assert shown.startswith("\n".join(summary) + "\n")
+    assert cli("graph-proposal", "count", "gp_7f3a").json()["result"]["summary"] == summary
+
+
 def test_a_column_that_two_attributes_read_is_told_by_the_save_and_the_count(cli, server):
     twice = {"entity": "company", "mapping": "map_crm", "table": "crm", "column": "name", "path": None,
              "items": ["company_name", "country"]}  # fmt: skip

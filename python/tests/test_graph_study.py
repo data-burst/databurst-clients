@@ -138,7 +138,10 @@ MISSING = {
     "detail": "Fill it in.",
     "code": "graph_study_leftovers_unexplained",
     "answer": {"part": "src_2/1", "outcome": "proposed", "assumed": [], "explained": [{"match": "gt_1", "said": None}]},
-    "open": [{"at": ["explained", 0], "fill": ["said", "gap", "expected"], "why": "80 records of books match nothing"}],
+    "open": [{"at": ["explained", 0], "fill": ["gap", "expected", "said"], "why": "80 records of books match nothing"}],
+    "errors": [{"item": "country", "path": None, "reason": "crm has no column land", "fix": "read country"}],
+    "connections": [{"item": "pays", "mapping": "map_pays", "table": "pays", "why": "form", "detail": "Count it"}],
+    "also_settles": [{"part": "src_3/1", "name": "Books"}],
     "tests": [{"part": "src_2/1", "shared": "email", "value": {"table": "books", "rules": []}}],
     "wrong": [{"argument": "overlaps.0.with", "reason": "no source of this study", "shape": ["src-a"]}],
 }
@@ -152,9 +155,7 @@ def test_a_refused_settle_hands_its_answer_back_whole(cli, server, monkeypatch):
 
     assert run.code == 1
     details = run.error()["details"]
-    assert {key: details[key] for key in ("answer", "open", "tests")} == {
-        key: MISSING[key] for key in ("answer", "open", "tests")
-    }
+    assert details == {key: said for key, said in MISSING.items() if key not in {"detail", "code"}}
 
 
 def test_a_terminal_reads_a_refused_settle_in_short():
@@ -165,9 +166,12 @@ def test_a_terminal_reads_a_refused_settle_in_short():
     Console(output="table", stderr=stderr).error(body)
 
     assert stderr.getvalue().splitlines()[1:] == [
-        "  overlaps.0.with: no source of this study",
+        "  country: crm has no column land (read country)",
         "  test first: books",
-        "  fill in explained.0: said, gap, expected (80 records of books match nothing)",
+        "  overlaps.0.with: no source of this study",
+        "  pays on pays: Count it",
+        "  also settles src_3/1 (“Books”)",
+        "  fill in explained.0: gap, expected, said (80 records of books match nothing)",
         "  the next call is in `answer` of the JSON error, which captured output prints",
     ]
 
