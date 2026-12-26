@@ -380,7 +380,8 @@ JSON
 databurst graph study-settle <project_id> <study_id> --file - --output json <<'JSON'
 {"part": "src_2/1", "outcome": "proposed", "assumed": [],
  "explained": [{"match": "<test_id>", "mapping": "books", "said": "<the user's words>"}],
- "overlaps": [{"with": ["<source_id>"], "people": {"is": "same", "match": "<test_id>"}, "money": {"is": "none"}}],
+ "overlaps": [{"holds_people": true, "holds_money": false},
+              {"with": ["<source_id>"], "people": {"is": "same", "match": "<test_id>"}}],
  "left_out": [{"table": "book_accounts", "columns": ["fax"], "reason": "Unused"}]}
 JSON
 ```
@@ -398,7 +399,8 @@ JSON
   fit in the call you sent.
 
 Of `fill`, `gap` is what nobody knows, `expected` what the data shows, and `said` only what the user told you: ask them, for
-all places together. A test that met is named in `why`; put it in as `match` yourself if you take it as proof. Write
+all places together. `holds_people` and `holds_money` take true or false, once for each source: whether its
+records are people, and whether it holds amounts of money. A test that met is named in `why`; put it in as `match` yourself if you take it as proof. Write
 `answer` to a file, fill in those places, add what you assumed to `assumed`, and settle with `--file`. A part put off is
 `"outcome": "later"`, with a `reason`.
 

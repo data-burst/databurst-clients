@@ -9,17 +9,12 @@ from typing import get_args
 
 import pytest
 from conftest import PROJECT, SERVER, TOKEN, answer
+from graph_proposal_answers import SAVED
 from pydantic import TypeAdapter
 
 from databurst_cli import Databurst
-from databurst_cli.error_codes import DraftChangedError, GraphPreviewRunningError, GraphPreviewUnavailableError
-from databurst_cli.errors import (
-    DataburstResponseInvalid,
-    DataburstStateMismatch,
-    DataburstUsageError,
-    DataburstWaitError,
-)
-from databurst_cli.graph_builder import Entity, GraphBuilder, Mapping, PreviewRunning
+from databurst_cli.errors import DataburstResponseInvalid, DataburstUsageError
+from databurst_cli.graph_builder import Entity, GraphBuilder, Mapping
 from databurst_cli.graph_document import SERVER_KEPT, document_problems
 from databurst_cli.models.graph import (
     GraphDocument,
@@ -27,6 +22,7 @@ from databurst_cli.models.graph import (
     GraphFromRole,
     GraphGap,
     GraphLeftOutValueInput,
+    GraphLiveVersion,
     GraphMatchRule,
     GraphMetricPart,
     GraphOnePer,
@@ -34,18 +30,14 @@ from databurst_cli.models.graph import (
     GraphRowScopeInput,
     GraphSourceLimit,
     GraphStatement,
-    GraphStudyPush,
     GraphValue,
-    StudyGraphOut,
 )
 from databurst_cli.models.shared import GraphTable, MeasureFilter
+from databurst_cli.spec import API_VERSION
 from databurst_cli.tokens import StaticToken
 
-STUDY_GRAPH = f"/api/semantic/projects/{PROJECT}/graph/draft"
-VALIDATE = f"{STUDY_GRAPH}/validate"
-PREVIEW = f"/api/semantic/projects/{PROJECT}/graph/preview"
-PREVIEW_ID = "pv-1"
-PREVIEW_GET = f"/api/semantic/projects/{PROJECT}/graph/previews/{PREVIEW_ID}"
+FILE = f"/api/semantic/projects/{PROJECT}/graph/file"
+PROPOSALS = f"/api/semantic/projects/{PROJECT}/graph/proposals"
 
 #: The grammar reference's canonical example: an example shop's people across its app, its payments and its CRM.
 CANONICAL = {
@@ -189,19 +181,19 @@ CANONICAL = {
 }
 
 
-def _study_graph(document: dict, revision: int = 4) -> dict:
-    """``graph study-pull`` answering ``document``, read at version ``revision``."""
-    return {
-        **copy.deepcopy(document),
-        "revision": revision,
-        "data_hub": "hub-1",
-        "hidden_parts": False,
-        "left_out": [],
-        "starter": False,
-    }
+def _file(document: dict) -> dict:
+    """``graph pull`` answering ``document``."""
+    held = {key: copy.deepcopy(document[key]) for key in ("schema_version", "nodes", "edges")}
+    return {"data_hub": "hub-1", "version": 4, "proposal": None, "token": "t", "hidden_parts": False, "document": held}
+
+
+def _empty() -> GraphBuilder:
+    file = _file({"schema_version": 1, "nodes": [], "edges": []})
+    return GraphBuilder(None, file=file, project=None)  # type: ignore[arg-type] — nothing is sent
 
 
 def _client(server) -> Databurst:
+    server.client_config["api_version"] = API_VERSION
     return Databurst(SERVER, StaticToken(TOKEN), project=PROJECT, http=server.client())
 
 
@@ -215,7 +207,7 @@ def _fields(model) -> set[str]:
 
 def _node_variants() -> dict[str, type]:
     """Each node kind the contract's document takes, with its generated class."""
-    (union,) = get_args(GraphStudyPush.model_fields["nodes"].annotation)
+    (union,) = get_args(GraphDocument.model_fields["nodes"].annotation)
     members = get_args(get_args(union)[0])
     return {get_args(member.model_fields["kind"].annotation)[0]: member for member in members}
 
@@ -227,7 +219,7 @@ def _binding_model(model) -> type | None:
 
 
 def _canonical_with_operators() -> GraphBuilder:
-    g = GraphBuilder(None, revision=0)
+    g = _empty()
     person = g.entity(
         "person", name="person", description="Someone the business sells to, in any source.", words=["client"]
     )
@@ -300,7 +292,7 @@ def _canonical_with_operators() -> GraphBuilder:
 
 class TestTheOperatorsAgreeWithTheGeneratedClasses:
     def test_every_node_kind_of_the_contract_has_an_operator_that_writes_it(self):
-        g = GraphBuilder(None, revision=0)
+        g = _empty()
 
         for kind in _node_variants():
             operator = getattr(g, kind, None)
@@ -342,12 +334,10 @@ class TestTheOperatorsAgreeWithTheGeneratedClasses:
     def test_the_operators_write_the_grammar_reference_example_exactly(self):
         document = _canonical_with_operators().document()
 
-        assert isinstance(document, GraphStudyPush)
-        sent = document.model_dump(mode="json", by_alias=True, exclude_unset=True)
-        assert sent == CANONICAL
+        assert {**document, "revision": 0} == CANONICAL
 
     def test_a_metric_over_several_events_and_an_event_timed_by_a_participant_are_written_as_the_grammar_has_them(self):
-        g = GraphBuilder(None, revision=0)
+        g = _empty()
         g.event(
             "line_sold",
             name="line sold",
@@ -367,7 +357,7 @@ class TestTheOperatorsAgreeWithTheGeneratedClasses:
             currency="USD",
         )
 
-        event, metric = g.document().model_dump(mode="json", by_alias=True, exclude_unset=True)["nodes"]
+        event, metric = g.document()["nodes"]
 
         assert event["binding"]["at"] == {"from_role": {"role": "sold_in", "attribute": "placed_at"}}
         assert metric["binding"] == {
@@ -378,13 +368,13 @@ class TestTheOperatorsAgreeWithTheGeneratedClasses:
         }
 
 
-_READ_NODES = TypeAdapter(StudyGraphOut.model_fields["nodes"].annotation)
-_READ_EDGES = TypeAdapter(StudyGraphOut.model_fields["edges"].annotation)
+_READ_NODES = TypeAdapter(GraphLiveVersion.model_fields["nodes"].annotation)
+_READ_EDGES = TypeAdapter(GraphLiveVersion.model_fields["edges"].annotation)
 
 
 def _as_read(document: dict, kept: dict[str, dict]) -> dict:
     """
-    ``document`` as the study's read answers it: every field its generated read classes declare, nulls and defaults
+    ``document`` as a read of the graph answers it: every field its generated read classes declare, nulls and defaults
     included, with the server-kept fields ``kept`` gives by item id (an item it does not name gets plain ones).
     """
     nodes = _READ_NODES.dump_python(_READ_NODES.validate_python(document["nodes"]), mode="json")
@@ -427,22 +417,42 @@ STARTER = _as_read(
 )
 
 
-class TestTheStudysGraphAsTheServerAnswersIt:
-    @pytest.mark.parametrize(("read", "starter"), [(READ, False), (STARTER, True)], ids=["live", "starter"])
-    def test_a_graph_pulled_and_not_edited_is_sent_back_field_for_field(self, server, read, starter):
-        server.on(
-            "GET", STUDY_GRAPH, answer(200, {**_study_graph(read, revision=read["revision"]), "starter": starter})
-        )
-        server.on("POST", VALIDATE, answer(200, {"data_hub": "hub-1", "nodes": {}}))
+class TestTheGraphAsTheServerAnswersIt:
+    @pytest.mark.parametrize("read", [READ, STARTER], ids=["live", "starter"])
+    def test_a_graph_opened_and_not_edited_is_sent_back_field_for_field(self, server, read):
+        server.on("GET", FILE, answer(200, _file(read)))
+        server.on("POST", PROPOSALS, answer(200, SAVED))
 
         with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            document = g.document().model_dump(mode="json", by_alias=True, exclude_unset=True)
-            g.validate()
+            g = GraphBuilder.propose(client)
+            g.save(title="Nothing", sources=[{"kind": "person", "words": "As it is"}])
 
-        assert document == {key: read[key] for key in ("schema_version", "revision", "nodes", "edges")}
-        sent = json.loads(server.calls("POST", VALIDATE)[0].content)
-        assert (sent["nodes"], sent["edges"]) == (read["nodes"], read["edges"])
+        (sent,) = server.calls("POST", PROPOSALS)
+        assert json.loads(sent.content)["file"]["document"] == _file(read)["document"]
+        assert sent.url.params["data_hub"] == "hub-1", "the data hub the pull resolved"
+
+    def test_a_saved_builder_refuses_every_further_write(self, server):
+        server.on("GET", FILE, answer(200, _file(READ)))
+        server.on("POST", PROPOSALS, answer(200, SAVED))
+        said = {"title": "Loyalty", "sources": [{"kind": "person", "words": "We have tiers"}]}
+
+        with _client(server) as client:
+            g = GraphBuilder.propose(client)
+            person = g.get_entity("person")
+            g.concept("loyalty", name="loyalty")
+            g.save(**said)
+            writes = [
+                lambda: g.save(**said),
+                lambda: g.concept("tier", name="tier"),
+                lambda: g.remove("loyalty"),
+                lambda: person.mapping("map_more", table=GraphTable(kind="landed", name="more")),
+                lambda: person.mappings["map_users"].update(key=["user_id"]),
+            ]
+            for write in writes:
+                with pytest.raises(DataburstUsageError, match=f"saved proposal {SAVED['id']}: to change it, open it"):
+                    write()
+
+        assert len(server.calls("POST", PROPOSALS)) == 1
 
     def test_the_read_shape_has_the_server_kept_fields_and_the_binding_nulls(self):
         email = next(node for node in READ["nodes"] if node["id"] == "email")
@@ -454,9 +464,9 @@ class TestTheStudysGraphAsTheServerAnswersIt:
 
 class TestTheDocumentCheck:
     def _pull_refused(self, server, document) -> DataburstResponseInvalid:
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(document)))
+        server.on("GET", FILE, answer(200, _file(document)))
         with _client(server) as client, pytest.raises(DataburstResponseInvalid) as caught:
-            GraphBuilder.pull(client)
+            GraphBuilder.propose(client)
         return caught.value
 
     def test_an_unknown_key_in_a_mapping_stops_the_pull_naming_it(self, server):
@@ -513,12 +523,12 @@ class TestTheDocumentCheck:
         email["origin"] = "import"
         email["state"] = "archived"
         email["evidence_tables"] = [{"kind": "federated", "name": "users", "data_hub": None, "region": "eu"}]
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(document)))
+        server.on("GET", FILE, answer(200, _file(document)))
 
         with _client(server) as client:
-            g = GraphBuilder.pull(client)
+            g = GraphBuilder.propose(client)
 
-        sent = g.document().model_dump(mode="json", by_alias=True, exclude_unset=True)
+        sent = g.document()
         assert (sent["nodes"][1]["origin"], sent["nodes"][1]["state"]) == ("import", "archived")
 
     def test_every_problem_of_a_file_is_named_at_once(self):
@@ -549,243 +559,6 @@ class TestTheDocumentCheck:
 
         assert problems == [f"revision: expected integer, got {sent_as}"]
 
-    def test_a_write_is_checked_against_its_own_shape(self):
-        assert document_problems({**CANONICAL, "force": False}, GraphStudyPush) == []
-        assert document_problems({**CANONICAL, "force": False}, GraphDocument) == ["force: unknown key"]
-
-
-def _figures(items: list[dict]) -> dict:
-    return {
-        "change_kind": "additive",
-        "entities": [],
-        "incomplete": False,
-        "items": items,
-        "match_shares": [],
-        "names_taken": [],
-        "outliers": [],
-        "publish_blocked_by": [],
-        "uncounted_sources": 0,
-    }
-
-
-def _preview(status: str, figures: dict | None = None) -> dict:
-    return {
-        "cause": None,
-        "deadline_at": "2026-12-11T10:15:00Z",
-        "started_by_you": True,
-        "failure_code": None,
-        "figures": figures,
-        "finished_at": None if status == "running" else "2026-12-11T10:05:00Z",
-        "hidden_parts": False,
-        "of": "candidates",
-        "preview_id": PREVIEW_ID,
-        "started_at": "2026-12-11T10:00:00Z",
-        "status": status,
-        "version": None,
-    }
-
-
-def _counted(item: str, node: str, check_id: str) -> dict:
-    return {
-        "built": True,
-        "change": "additive",
-        "check_id": check_id,
-        "counted": True,
-        "counts": {"rows": 120},
-        "detail": None,
-        "item": item,
-        "node": node,
-        "reason": None,
-    }
-
-
-def _saved(body: dict) -> dict:
-    return _study_graph(body, revision=5)
-
-
-def _add_orders_and_a_buyer_segment(g: GraphBuilder) -> None:
-    """A program's turn: a mapping on the pulled ``order`` entity and a new segment of buyers."""
-    order = g.get_entity("order")
-    order.mapping("map_shop_orders", table=GraphTable(kind="landed", name="shop_orders"), key=["order_id"])
-    g.segment(
-        "buyer",
-        name="buyer",
-        of="person",
-        mapping="map_stripe",
-        where=[MeasureFilter(column="delinquent", op="=", value="false")],
-    )
-
-
-class TestTheServerCalls:
-    def test_validate_sends_the_whole_document_at_the_revision_it_read(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(CANONICAL)))
-        server.on("POST", VALIDATE, answer(200, {"data_hub": "hub-1", "nodes": {"buyer": "bound"}}))
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            _add_orders_and_a_buyer_segment(g)
-            checked = g.validate()
-
-        assert checked.nodes["buyer"] == "bound"
-        sent = json.loads(server.calls("POST", VALIDATE)[0].content)
-        assert (sent["revision"], sent["schema_version"]) == (4, 1)
-        assert [node["id"] for node in sent["nodes"]] == [node["id"] for node in CANONICAL["nodes"]] + ["buyer"]
-        assert sent["edges"] == CANONICAL["edges"]
-
-    def test_preview_sends_only_the_changed_items_as_candidates_and_waits_for_the_figures(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(CANONICAL)))
-        server.on("POST", PREVIEW, answer(202, _preview("running")))
-        counted = [_counted("map_shop_orders", "order", "chk_orders"), _counted("buyer", "buyer", "chk_buyer")]
-        server.on("GET", PREVIEW_GET, answer(200, _preview("done", _figures(counted))))
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            _add_orders_and_a_buyer_segment(g)
-            preview = g.preview(timeout=60)
-
-        assert (preview.answer.status, preview.incomplete, preview.uncounted) == ("done", False, [])
-        assert [item.check_id for item in preview.answer.figures.items] == ["chk_orders", "chk_buyer"]
-        sent = json.loads(server.calls("POST", PREVIEW)[0].content)
-        assert (sent["of"], sent["revision"], sent["edges"]) == ("candidates", 4, [])
-        assert [node["id"] for node in sent["nodes"]] == ["order", "buyer"]
-        assert [m["id"] for m in sent["nodes"][0]["binding"]["mappings"]] == ["map_orders", "map_shop_orders"]
-
-    def test_save_writes_the_whole_graph_with_the_previews_checks_on_the_changed_items_only(self, server):
-        pulled = copy.deepcopy(CANONICAL)
-        pulled["nodes"][1]["check_ids"] = ["chk_email_old"]
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(pulled)))
-        server.on("POST", PREVIEW, answer(202, _preview("running")))
-        counted = [_counted("map_shop_orders", "order", "chk_orders"), _counted("buyer", "buyer", "chk_buyer")]
-        server.on("GET", PREVIEW_GET, answer(200, _preview("done", _figures(counted))))
-        server.on("PUT", STUDY_GRAPH, lambda request: answer(200, _saved(json.loads(request.content))))
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            _add_orders_and_a_buyer_segment(g)
-            g.preview(timeout=60)
-            saved = g.save()
-
-        assert saved.revision == 5
-        (put,) = server.calls("PUT", STUDY_GRAPH)
-        sent = json.loads(put.content)
-        assert (sent["revision"], sent["schema_version"]) == (4, 1)
-        assert "force" not in sent
-        nodes = {node["id"]: node for node in sent["nodes"]}
-        assert list(nodes) == [node["id"] for node in CANONICAL["nodes"]] + ["buyer"]
-        assert nodes["order"]["check_ids"] == ["chk_orders"]
-        assert nodes["buyer"]["check_ids"] == ["chk_buyer"]
-        assert nodes["email"]["check_ids"] == ["chk_email_old"]
-        assert "check_ids" not in nodes["person"]
-        assert sent["edges"] == CANONICAL["edges"]
-
-    def test_save_without_a_preview_sends_no_check_ids(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(CANONICAL)))
-        server.on("PUT", STUDY_GRAPH, lambda request: answer(200, _saved(json.loads(request.content))))
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            g.concept("loyalty", name="loyalty")
-            g.save()
-
-        sent = json.loads(server.calls("PUT", STUDY_GRAPH)[0].content)
-        assert all("check_ids" not in node for node in sent["nodes"])
-        assert sent["nodes"][-1] == {"id": "loyalty", "kind": "concept", "name": "loyalty"}
-
-    def test_preview_with_nothing_changed_is_refused_before_anything_is_sent(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(CANONICAL)))
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            with pytest.raises(DataburstUsageError, match="nothing to preview"):
-                g.preview()
-
-        assert server.calls("POST", PREVIEW) == []
-
-
-class TestARefusalSurfacesAsTheServerAnsweredIt:
-    def test_a_running_preview_is_raised_after_one_request_with_its_code_hint_and_details(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(CANONICAL)))
-        server.on(
-            "POST",
-            PREVIEW,
-            answer(
-                409,
-                {
-                    "detail": "A preview of this project is running.",
-                    "code": "graph_preview_running",
-                    "preview_id": "pv-0",
-                    "started_at": "2026-12-11T09:58:00Z",
-                },
-            ),
-        )
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            g.concept("loyalty", name="loyalty")
-            with pytest.raises(GraphPreviewRunningError) as caught:
-                g.preview()
-
-        assert len(server.calls("POST", PREVIEW)) == 1
-        assert caught.value.hint == "Wait for the running preview to finish, then start yours."
-        assert caught.value.details == {"preview_id": "pv-0", "started_at": "2026-12-11T09:58:00Z"}
-
-    def test_a_refusal_with_retry_after_s_is_raised_after_one_request_carrying_it(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(CANONICAL)))
-        server.on(
-            "POST",
-            PREVIEW,
-            answer(
-                503,
-                {
-                    "detail": "The preview could not read what it counts.",
-                    "code": "graph_preview_unavailable",
-                    "cause": "elt_unavailable",
-                    "retry_after_s": 30,
-                },
-            ),
-        )
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            g.concept("loyalty", name="loyalty")
-            with pytest.raises(GraphPreviewUnavailableError) as caught:
-                g.preview()
-
-        assert len(server.calls("POST", PREVIEW)) == 1
-        assert caught.value.details["retry_after_s"] == 30
-        assert caught.value.recovery.max_retries == 1
-
-    def test_a_graph_that_moved_is_raised_after_one_write(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(CANONICAL)))
-        server.on(
-            "PUT",
-            STUDY_GRAPH,
-            answer(
-                409,
-                {
-                    "detail": "The draft changed since you read it.",
-                    "code": "draft_changed",
-                    "revision": 6,
-                    "changed_by": "u-2",
-                    "changed_at": "2026-12-11T10:01:00Z",
-                },
-            ),
-        )
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            g.concept("loyalty", name="loyalty")
-            with pytest.raises(DraftChangedError) as caught:
-                g.save()
-
-        assert len(server.calls("PUT", STUDY_GRAPH)) == 1
-        assert caught.value.details["revision"] == 6
-
-
-def _uncounted(item: str, node: str) -> dict:
-    return {**_counted(item, node, "unused"), "check_id": None, "counted": False, "counts": {}}
-
-
 class TestAnItemIsAddedOnceAndChangedInPlace:
     @pytest.mark.parametrize(
         "write",
@@ -799,34 +572,34 @@ class TestAnItemIsAddedOnceAndChangedInPlace:
         ids=["node", "entity", "statement", "mapping", "match rule"],
     )
     def test_an_operator_refuses_an_id_the_builder_holds_and_changes_nothing(self, server, write):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(READ)))
+        server.on("GET", FILE, answer(200, _file(READ)))
         with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            before = g.document().model_dump(mode="json", exclude_unset=True)
+            g = GraphBuilder.propose(client)
+            before = g.document()
 
             with pytest.raises(DataburstUsageError, match=r"already (has|holds)"):
                 write(g)
 
-        assert g.document().model_dump(mode="json", exclude_unset=True) == before
+        assert g.document() == before
 
     def test_update_changes_a_mapping_and_keeps_its_rules_and_values_left_out(self, server):
         read = copy.deepcopy(READ)
         users = read["nodes"][0]["binding"]["mappings"][0]
         users["left_out"] = [{"id": "lo_shared_inbox", "rule": "rule_users_email", "reason": "shared", "hash": "ab12"}]
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(read)))
+        server.on("GET", FILE, answer(200, _file(read)))
 
         with _client(server) as client:
-            g = GraphBuilder.pull(client)
+            g = GraphBuilder.propose(client)
             g.get_entity("person").mappings["map_users"].update(key=["user_id"], one_per={"order": []})
 
-        sent = g.document().model_dump(mode="json", exclude_unset=True)["nodes"][0]["binding"]["mappings"][0]
+        sent = g.document()["nodes"][0]["binding"]["mappings"][0]
         assert {**sent, "key": users["key"], "one_per": users["one_per"]} == users
         assert (sent["key"], sent["one_per"]) == (["user_id"], {"order": []})
 
     def test_an_item_the_graph_does_not_hold_is_a_named_error(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(READ)))
+        server.on("GET", FILE, answer(200, _file(READ)))
         with _client(server) as client:
-            g = GraphBuilder.pull(client)
+            g = GraphBuilder.propose(client)
 
         for read in (g.get_node, g.get_entity):
             with pytest.raises(DataburstUsageError, match="has no item 'nobody'") as missing:
@@ -844,9 +617,9 @@ class TestAnItemIsAddedOnceAndChangedInPlace:
     def test_an_item_that_is_there_already_is_named_with_the_call_that_goes_on_with_it(self, server):
         read = copy.deepcopy(READ)
         read["nodes"].append({"id": "company", "kind": "entity", "name": "company"})
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(read)))
+        server.on("GET", FILE, answer(200, _file(read)))
         with _client(server) as client:
-            g = GraphBuilder.pull(client)
+            g = GraphBuilder.propose(client)
 
         add = r"has 'person'\. Add to it: graph\.get_entity\(\"person\"\)\.mapping"
         with pytest.raises(DataburstUsageError, match=add):
@@ -856,286 +629,3 @@ class TestAnItemIsAddedOnceAndChangedInPlace:
         with pytest.raises(DataburstUsageError, match=r"has 'email'\. Change it: graph\.get_node\(\"email\"\)"):
             g.concept("email", name="email")
         g.get_entity("company").mapping("map_companies", table=GraphTable(kind="landed", name="companies"), key=["id"])
-
-
-class TestTheChecksASaveNames:
-    def test_a_node_changed_after_the_preview_counted_it_is_refused_before_the_write(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(READ)))
-        server.on("POST", PREVIEW, answer(202, _preview("running")))
-        counted = [_counted("map_shop_orders", "order", "chk_orders"), _counted("buyer", "buyer", "chk_buyer")]
-        server.on("GET", PREVIEW_GET, answer(200, _preview("done", _figures(counted))))
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            _add_orders_and_a_buyer_segment(g)
-            g.preview(timeout=60)
-            g.get_node("buyer").binding.where = [MeasureFilter(column="delinquent", op="=", value="true")]
-            with pytest.raises(DataburstUsageError, match="changed since the preview counted them: buyer") as caught:
-                g.save()
-
-        assert caught.value.details == {"items": ["buyer"]}
-        assert server.calls("PUT", STUDY_GRAPH) == []
-
-    def test_a_failed_preview_leaves_no_checks_of_an_earlier_one(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(READ)))
-        refused = {"detail": "A preview of this project is running.", "code": "graph_preview_running"}
-        server.on("POST", PREVIEW, answer(202, _preview("running")), answer(409, refused))
-        server.on("GET", PREVIEW_GET, answer(200, _preview("done", _figures([_counted("buyer", "buyer", "chk_1")]))))
-        server.on("PUT", STUDY_GRAPH, lambda request: answer(200, _saved(json.loads(request.content))))
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            _add_orders_and_a_buyer_segment(g)
-            g.preview(timeout=60)
-            g.get_node("buyer").description = "Pays on time."
-            with pytest.raises(GraphPreviewRunningError):
-                g.preview(timeout=60)
-            g.save()
-
-        nodes = {node["id"]: node for node in json.loads(server.calls("PUT", STUDY_GRAPH)[0].content)["nodes"]}
-        assert "check_ids" not in nodes["buyer"]
-
-    def test_an_incomplete_preview_names_the_candidates_it_did_not_count(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(READ)))
-        server.on("POST", PREVIEW, answer(202, _preview("running")))
-        figures = {
-            **_figures([_counted("map_shop_orders", "order", "chk_orders"), _uncounted("buyer", "buyer")]),
-            "incomplete": True,
-            "uncounted_sources": 1,
-        }
-        server.on("GET", PREVIEW_GET, answer(200, _preview("done", figures)))
-        server.on("PUT", STUDY_GRAPH, lambda request: answer(200, _saved(json.loads(request.content))))
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            _add_orders_and_a_buyer_segment(g)
-            preview = g.preview(timeout=60)
-            g.save()
-
-        assert (preview.incomplete, preview.uncounted) == (True, ["buyer"])
-        nodes = {node["id"]: node for node in json.loads(server.calls("PUT", STUDY_GRAPH)[0].content)["nodes"]}
-        assert (nodes["order"]["check_ids"], "check_ids" in nodes["buyer"]) == (["chk_orders"], False)
-
-
-class TestTheBuilderAfterItsPull:
-    def test_later_calls_name_the_project_and_data_hub_the_pull_resolved(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(READ)))
-        server.on("POST", VALIDATE, answer(200, {"data_hub": "hub-1", "nodes": {}}))
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            g.validate()
-
-        (pull,) = server.calls("GET", STUDY_GRAPH)
-        (validate,) = server.calls("POST", VALIDATE)
-        assert "data_hub" not in pull.url.params
-        assert validate.url.params["data_hub"] == "hub-1"
-        assert (g.project, g.data_hub) == (PROJECT, "hub-1")
-
-    def test_a_saved_builder_refuses_every_further_call_and_write(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(READ)))
-        server.on("PUT", STUDY_GRAPH, lambda request: answer(200, _saved(json.loads(request.content))))
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            person = g.get_entity("person")
-            g.concept("loyalty", name="loyalty")
-            g.save()
-            writes = [
-                g.validate,
-                g.preview,
-                g.save,
-                lambda: g.concept("tier", name="tier"),
-                lambda: person.mapping("map_more", table=GraphTable(kind="landed", name="more")),
-                lambda: person.mappings["map_users"].update(key=["user_id"]),
-            ]
-            for write in writes:
-                with pytest.raises(DataburstUsageError, match="saved the graph read at version 4; pull again"):
-                    write()
-
-        assert len(server.calls("PUT", STUDY_GRAPH)) == 1
-
-    def test_a_value_the_contract_does_not_list_is_refused_before_anything_is_sent(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(READ)))
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            users = g.get_entity("person").mappings["map_users"]
-            users.match("rule_users_phone", attribute="phone", column="phone", normalize="phonetic")
-            with pytest.raises(DataburstUsageError) as caught:
-                g.validate()
-
-        assert caught.value.details["problems"] == [
-            "nodes[person].binding.mappings[map_users].match[rule_users_phone].normalize: unknown value 'phonetic'"
-        ]
-        assert server.calls("POST", VALIDATE) == []
-
-
-class TestAPreviewInSteps:
-    def test_start_answers_the_preview_id_after_one_request_without_waiting(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(READ)))
-        server.on("POST", PREVIEW, answer(202, _preview("running")))
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            _add_orders_and_a_buyer_segment(g)
-            preview_id = g.start_preview()
-
-        assert preview_id == PREVIEW_ID
-        assert (len(server.calls("POST", PREVIEW)), server.calls("GET", PREVIEW_GET)) == (1, [])
-
-    def test_collect_before_the_preview_ends_answers_not_finished_after_one_read(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(READ)))
-        server.on("POST", PREVIEW, answer(202, _preview("running")))
-        server.on("GET", PREVIEW_GET, answer(200, _preview("running")))
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            _add_orders_and_a_buyer_segment(g)
-            collected = g.collect_preview(g.start_preview())
-
-        assert isinstance(collected, PreviewRunning)
-        assert (collected.preview_id, collected.started_at.isoformat()) == (PREVIEW_ID, "2026-12-11T10:00:00+00:00")
-        assert len(server.calls("GET", PREVIEW_GET)) == 1
-
-    def test_collect_records_each_items_check_ids_for_the_save(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(READ)))
-        server.on("POST", PREVIEW, answer(202, _preview("running")))
-        counted = [_counted("map_shop_orders", "order", "chk_orders"), _counted("buyer", "buyer", "chk_buyer")]
-        server.on(
-            "GET", PREVIEW_GET, answer(200, _preview("running")), answer(200, _preview("done", _figures(counted)))
-        )
-        server.on("PUT", STUDY_GRAPH, lambda request: answer(200, _saved(json.loads(request.content))))
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            _add_orders_and_a_buyer_segment(g)
-            preview_id = g.start_preview()
-            assert isinstance(g.collect_preview(preview_id), PreviewRunning)
-            collected = g.collect_preview(preview_id)
-            g.save()
-
-        assert (collected.answer.status, collected.incomplete, collected.uncounted) == ("done", False, [])
-        nodes = {node["id"]: node for node in json.loads(server.calls("PUT", STUDY_GRAPH)[0].content)["nodes"]}
-        assert (nodes["order"]["check_ids"], nodes["buyer"]["check_ids"]) == (["chk_orders"], ["chk_buyer"])
-
-    def test_a_failed_preview_raises_its_failure_code_and_keeps_no_checks(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(READ)))
-        server.on("POST", PREVIEW, answer(202, _preview("running")))
-        failed = {**_preview("failed"), "failure_code": "graph_preview_unavailable", "cause": "warehouse_timeout"}
-        server.on("GET", PREVIEW_GET, answer(200, failed))
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            _add_orders_and_a_buyer_segment(g)
-            preview_id = g.start_preview()
-            with pytest.raises(GraphPreviewUnavailableError) as caught:
-                g.collect_preview(preview_id)
-
-        assert caught.value.code == "graph_preview_unavailable"
-        assert caught.value.details == {"preview_id": PREVIEW_ID, "cause": "warehouse_timeout"}
-        assert g.state()["checks"] == {}
-
-    def test_a_status_this_client_does_not_know_is_refused_and_the_preview_stays_collectable(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(READ)))
-        server.on("POST", PREVIEW, answer(202, _preview("running")))
-        counted = [_counted("buyer", "buyer", "chk_buyer")]
-        server.on("GET", PREVIEW_GET, answer(200, _preview("queued")), answer(200, _preview("done", _figures(counted))))
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            _add_orders_and_a_buyer_segment(g)
-            preview_id = g.start_preview()
-            with pytest.raises(DataburstWaitError) as caught:
-                g.collect_preview(preview_id)
-            collected = g.collect_preview(preview_id)
-
-        assert (caught.value.code, caught.value.details) == ("unexpected_wait_state", {"state": "queued"})
-        assert g.state()["checks"]["buyer"]["check_ids"] == ["chk_buyer"]
-        assert collected.answer.status == "done"
-
-    def test_a_preview_that_does_not_end_in_time_keeps_the_started_preview_on_its_error(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(READ)))
-        server.on("POST", PREVIEW, answer(202, _preview("running")))
-        server.on("GET", PREVIEW_GET, answer(200, _preview("running")))
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            _add_orders_and_a_buyer_segment(g)
-            with pytest.raises(DataburstWaitError) as caught:
-                g.preview(timeout=0)
-
-        assert (caught.value.code, caught.value.result.preview_id) == ("wait_pending", PREVIEW_ID)
-
-    def test_collect_of_a_preview_this_builder_did_not_start_is_refused_before_anything_is_sent(self, server):
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(READ)))
-
-        with _client(server) as client:
-            g = GraphBuilder.pull(client)
-            with pytest.raises(DataburstUsageError, match="did not start preview 'pv-0'"):
-                g.collect_preview("pv-0")
-
-        assert server.calls("GET", f"/api/semantic/projects/{PROJECT}/graph/previews/pv-0") == []
-
-
-class TestTheBuildersState:
-    def _previewed(self, server, client) -> GraphBuilder:
-        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(READ)))
-        server.on("POST", PREVIEW, answer(202, _preview("running")))
-        counted = [_counted("map_shop_orders", "order", "chk_orders"), _counted("buyer", "buyer", "chk_buyer")]
-        server.on("GET", PREVIEW_GET, answer(200, _preview("done", _figures(counted))))
-        g = GraphBuilder.pull(client)
-        _add_orders_and_a_buyer_segment(g)
-        g.preview(timeout=60)
-        return g
-
-    def test_a_restored_builder_saves_what_the_first_would_have_with_its_checks(self, server):
-        server.on("PUT", STUDY_GRAPH, lambda request: answer(200, _saved(json.loads(request.content))))
-
-        with _client(server) as client:
-            g = self._previewed(server, client)
-            state = json.loads(json.dumps(g.state()))
-            g.save()
-            restored = GraphBuilder.restore(state, client)
-            restored.save()
-
-        first, second = (json.loads(call.content) for call in server.calls("PUT", STUDY_GRAPH))
-        assert second == first
-        assert set(state) == {"clients_version", "schema_version", "document", "checks"}
-        assert state["checks"]["buyer"]["check_ids"] == ["chk_buyer"]
-
-    def test_a_restored_builder_still_refuses_a_node_changed_since_its_preview(self, server):
-        with _client(server) as client:
-            g = self._previewed(server, client)
-            restored = GraphBuilder.restore(g.state(), client)
-            restored.get_node("buyer").description = "Pays on time."
-            with pytest.raises(DataburstUsageError, match="changed since the preview counted them: buyer"):
-                restored.save()
-
-        assert server.calls("PUT", STUDY_GRAPH) == []
-
-    @pytest.mark.parametrize(
-        "damage",
-        [
-            lambda state: state.pop("document"),
-            lambda state: state["document"].pop("read"),
-            lambda state: state["document"]["nodes"].append({"id": "x", "kind": "not_a_kind"}),
-            lambda state: state.update(checks=["buyer"]),
-        ],
-    )
-    def test_a_damaged_state_is_refused_with_its_code(self, server, damage):
-        with _client(server) as client:
-            state = json.loads(json.dumps(self._previewed(server, client).state()))
-            damage(state)
-            with pytest.raises(DataburstStateMismatch, match="damaged"):
-                GraphBuilder.restore(state, client)
-
-    @pytest.mark.parametrize(("key", "value"), [("clients_version", "0.0.1"), ("schema_version", 2)])
-    def test_a_state_from_another_version_is_refused(self, server, key, value):
-        with _client(server) as client:
-            state = {**self._previewed(server, client).state(), key: value}
-            with pytest.raises(DataburstStateMismatch) as caught:
-                GraphBuilder.restore(state, client)
-
-        assert caught.value.code == "graph_state_mismatch"
-        assert caught.value.details[key] == value

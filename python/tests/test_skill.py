@@ -87,12 +87,6 @@ def test_an_operation_with_a_hand_written_command_this_cli_has_is_not_marked_mis
     assert marked == []
 
 
-def test_the_route_no_command_calls_any_more_is_not_shown_under_the_command_of_its_name():
-    reference = (SOURCE / "references" / "commands.md").read_text(encoding="utf-8")
-
-    assert "/graph/study` | `databurst graph study`" not in reference
-
-
 def test_a_command_this_cli_leaves_out_is_listed_as_the_sdks():
     reference = (SOURCE / "references" / "commands.md").read_text(encoding="utf-8")
 
