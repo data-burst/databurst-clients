@@ -51,3 +51,5 @@ HANDWRITTEN: dict[str, tuple[str, str, str]] = {
 #: Commands the contract names that this CLI leaves out: a file is checked whole by ``graph-proposal save``, and the
 #: SDK has the call.
 SDK_ONLY = frozenset({"graph validate"})
+#: SDK methods the generator wraps, by command: the module and name of the decorator.
+WRAPPED = {"graph-proposal save": ("databurst_cli.graph_proposals", "makes_a_new_one")}

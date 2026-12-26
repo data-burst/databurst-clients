@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import functools
 from typing import TYPE_CHECKING, Any
 
-from databurst_cli.errors import DataburstError
+from databurst_cli.errors import DataburstError, DataburstUsageError
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
 
 _SOURCE_FIELDS = ("kind", "items", "words", "tables", "learning_id", "title", "url")
 _FIGURE_FIELDS = ("metric", "month", "value", "words", "rounded_to")
@@ -19,13 +20,21 @@ def sourced(source: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def without(proposal: Mapping[str, Any], gone: set[str]) -> dict[str, Any]:
-    """``proposal`` with nothing said of the items ``gone``: a source of them alone goes too, as does a figure."""
+    """
+    ``proposal`` as it stands once the items ``gone`` are out of its graph: no figure of them stays.
+
+    One that it adds is then no change of it, so a source of those alone goes too. A live one is a change that needs
+    its source.
+    """
     if not gone:
         return dict(proposal)
-    sources = [{**each, "items": [item for item in each["items"] if item not in gone]} for each in proposal["sources"]]
+    undone = {each["item"] for each in proposal["items"] if each["change"] == "added"} & gone
+    sources = [
+        {**each, "items": [item for item in each["items"] if item not in undone]} for each in proposal["sources"]
+    ]
     return {
         **proposal,
-        "items": [each for each in proposal["items"] if each["item"] not in gone],
+        "items": [each for each in proposal["items"] if each["item"] not in undone],
         "sources": [each for each in sources if each["items"]],
         "known_figures": [each for each in proposal["known_figures"] if each["metric"] not in gone],
     }
@@ -54,3 +63,24 @@ def replacement(proposal: Mapping[str, Any], given: Mapping[str, Any]) -> dict[s
         "edit_digest": proposal["edit_digest"],
         **given,
     }
+
+
+def makes_a_new_one[**P, R](save: Callable[P, R]) -> Callable[P, R]:
+    """``graph_proposal.save``, which names the calls that change an open proposal when it is passed one."""
+
+    @functools.wraps(save)
+    def checked(*args: P.args, **kwargs: P.kwargs) -> R:
+        for name in ("proposal", "proposal_id"):
+            if name in kwargs:
+                project = f", project={kwargs['project']!r}" if kwargs.get("project") else ""
+                proposal = f"{kwargs[name]!r}{project}"
+                raise DataburstUsageError(
+                    f"save() makes a new proposal and takes no {name}. To change an open one: "
+                    f"g = GraphBuilder.propose(client, proposal={proposal}); change g; g.save(). Or, by edits: "
+                    f"client.graph_proposal.replace(proposal_id={proposal}, edit_digest=client.graph_proposal.get("
+                    f"proposal_id={proposal}).edit_digest, content=[...], live_version=..., title=..., "
+                    'sources=[{"kind": "person", "items": [...], "words": "..."}]), where content is all its edits'
+                )
+        return save(*args, **kwargs)
+
+    return checked

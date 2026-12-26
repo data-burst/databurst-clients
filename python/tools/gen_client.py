@@ -929,6 +929,11 @@ def render_resource(noun: str, ops: list[Any], homes: dict[str, str]) -> str:
         "",
         f"from typing import {', '.join(['TYPE_CHECKING', *typing])}",
         "",
+        *(
+            f"from {home} import {name}"
+            for command, (home, name) in RT.handwritten.WRAPPED.items()
+            if command.split()[0] == noun
+        ),
         f"from databurst_cli.operations import {module} as _ops",
         f"from databurst_cli.resource import {', '.join(runtime)}",
     ]
@@ -977,9 +982,10 @@ def _method(op: Any) -> list[str]:  # noqa: ANN401
         lines[-1] += f"{result} | Waited[{result}]:"
         out += lines
     else:
+        wrapped = RT.handwritten.WRAPPED.get(f"{op.noun} {op.verb}")
         lines = header(None)
         lines[-1] += f"{result}:"
-        out += ["", *lines]
+        out += ["", *([f"    @{wrapped[1]}"] if wrapped else []), *lines]
     out += [f'        """{doc}"""', f"        return self._call({', '.join(call)})"]
     return out
 

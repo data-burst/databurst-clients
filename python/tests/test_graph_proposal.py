@@ -731,7 +731,7 @@ def test_an_item_that_others_use_is_not_taken_out_and_they_are_named(client, ser
     g.remove("client")
 
 
-def test_an_item_added_in_the_draft_is_taken_out_and_one_of_the_live_graph_is_not(client, server):
+def test_an_item_added_in_the_draft_is_taken_out_and_one_of_the_live_graph_goes_with_the_save(client, server):
     server.on("GET", FILE, answer(200, _pulled()))
     server.on("POST", PROPOSALS, answer(200, SAVED))
     g = GraphBuilder.propose(client)
@@ -739,14 +739,53 @@ def test_an_item_added_in_the_draft_is_taken_out_and_one_of_the_live_graph_is_no
     g.concept("wrong", name="wrong")
 
     g.remove("wrong")
-    with pytest.raises(DataburstUsageError, match=r"'revenue' is in the live graph.*\"delete\": true"):
+    with pytest.raises(DataburstUsageError, match="'revenue' is used by st_vip"):
         g.remove("revenue")
+    g.remove("st_vip")
+    g.remove("revenue")
     with pytest.raises(DataburstUsageError, match="holds no item 'wrong'"):
         g.remove("wrong")
     g.save(title="Gift cards", sources=[{"kind": "person", "words": "We sell them"}])
 
     nodes = _sent(server, "POST", PROPOSALS)["file"]["document"]["nodes"]
-    assert [node["id"] for node in nodes] == ["revenue", "vip", "gift_card"]
+    assert [node["id"] for node in nodes] == ["vip", "gift_card"]
+
+
+def test_a_live_item_taken_out_of_a_proposal_that_changes_it_keeps_its_source_and_no_figure(client, server):
+    own = [
+        {"kind": "person", "items": ["revenue", "st_vip"], "words": "Nobody uses it", "said_by": "u-sara"},
+        ADDED["sources"][1],
+    ]
+    changed = OPEN["items"][0]
+    figures = [{**OPEN["known_figures"][0], "metric": "revenue"}]
+    held = {**ADDED, "items": [changed, *ADDED["items"]], "sources": own, "known_figures": figures}
+    server.on("GET", ONE, answer(200, held))
+    server.on("GET", FILE, answer(200, _clients("gp_7f3a")))
+    server.on("PUT", ONE, answer(200, SAVED))
+
+    g = GraphBuilder.propose(client, proposal="gp_7f3a")
+    g.remove("st_vip")
+    g.remove("revenue")
+    g.save()
+
+    sent = _sent(server, "PUT", ONE)
+    assert "revenue" not in [node["id"] for node in sent["file"]["document"]["nodes"]]
+    assert [(each["items"], each["words"]) for each in sent["sources"]] == [
+        (["revenue", "st_vip"], "Nobody uses it"),
+        (["plan"], "They choose a plan"),
+    ]
+    assert sent["known_figures"] == []
+
+
+@pytest.mark.parametrize("name", ["proposal", "proposal_id"])
+def test_a_save_that_names_an_open_proposal_is_told_how_to_change_it(client, server, name):
+    with pytest.raises(DataburstUsageError) as refused:
+        client.graph_proposal.save(**{name: "gp_7f3a"}, title="Turnover", sources=[], project=PROJECT)
+
+    told = str(refused.value)
+    assert f"GraphBuilder.propose(client, proposal='gp_7f3a', project='{PROJECT}')" in told
+    assert f"client.graph_proposal.replace(proposal_id='gp_7f3a', project='{PROJECT}'" in told
+    assert server.calls("POST", PROPOSALS) == []
 
 
 def test_a_new_proposal_without_a_title_or_a_source_is_not_sent(client, server):
