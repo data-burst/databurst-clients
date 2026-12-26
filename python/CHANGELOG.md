@@ -20,6 +20,24 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.19.0 (2026-12-26)
+
+### Chores
+
+- **contract**: Sync the contract from databay 9e98cae73216
+  ([`66b8351`](https://github.com/data-burst/databurst-clients/commit/66b8351a608d32b715bfdffbe218785899f3890a))
+
+### Documentation
+
+- **cli**: What a study's calls answer outside the web app
+  ([`62da8c3`](https://github.com/data-burst/databurst-clients/commit/62da8c3c9dc6ec13dccf676f3d5548fb9cce41a6))
+
+### Features
+
+- **cli**: Tie a proposal to a part of your own study of the business graph
+  ([`9953191`](https://github.com/data-burst/databurst-clients/commit/995319193814f45bd72763b7e310b3bfce643885))
+
+
 ## v0.18.0 (2026-12-25)
 
 ### Chores
