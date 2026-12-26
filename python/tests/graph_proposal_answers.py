@@ -12,5 +12,6 @@ SAVED = {
     **ANSWERS["proposal"],
     "can": ["count", "edit", "withdraw"],
     "hidden_kept": False,
+    "same_column": [],
     "dropped": [{"item": "revenue", "path": "binding.filters", "entries": [{"column": "status"}]}],
 }

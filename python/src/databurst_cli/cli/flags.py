@@ -67,6 +67,8 @@ def _value_help(param: Param) -> str:
     text = param.description.strip().splitlines()[0] if param.description.strip() else ""
     if param.kind == "json":
         text = f"{text} (JSON)".strip()
+    elif param.required and param.nullable:
+        text = f"{text} (`null` for none)".strip()
     return text
 
 
