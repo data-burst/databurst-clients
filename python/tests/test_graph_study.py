@@ -10,6 +10,8 @@ import pytest
 from cli_parse import parse
 from conftest import PROJECT, SERVER, answer
 
+from databurst_cli.cli.console import Console
+
 STUDY = f"gs_{'0' * 32}"
 STUDIES = f"/api/semantic/projects/{PROJECT}/graph/studies"
 END = f"{STUDIES}/{STUDY}/end"
@@ -130,6 +132,51 @@ def test_a_test_and_a_settle_take_their_nested_input_from_stdin(cli, server, mon
 
         assert cli(*args, stdin=json.dumps(body), monkeypatch=monkeypatch).error()["code"] == "graph_study_ended"
         assert _sent(server, f"{STUDIES}/{STUDY}/{route}") == [body]
+
+
+MISSING = {
+    "detail": "Fill it in.",
+    "code": "graph_study_leftovers_unexplained",
+    "answer": {"part": "src_2/1", "outcome": "proposed", "assumed": [], "explained": [{"match": "gt_1", "said": None}]},
+    "open": [{"at": ["explained", 0], "fill": ["said", "gap", "expected"], "why": "80 records of books match nothing"}],
+    "tests": [{"part": "src_2/1", "shared": "email", "value": {"table": "books", "rules": []}}],
+    "wrong": [{"argument": "overlaps.0.with", "reason": "no source of this study", "shape": ["src-a"]}],
+}
+
+
+def test_a_refused_settle_hands_its_answer_back_whole(cli, server, monkeypatch):
+    server.on("POST", f"{STUDIES}/{STUDY}/settle", answer(409, MISSING))
+    body = json.dumps({"part": "src_2/1", "outcome": "proposed", "assumed": []})
+
+    run = cli("graph", "study-settle", PROJECT, STUDY, "--file", "-", stdin=body, monkeypatch=monkeypatch)
+
+    assert run.code == 1
+    details = run.error()["details"]
+    assert {key: details[key] for key in ("answer", "open", "tests")} == {
+        key: MISSING[key] for key in ("answer", "open", "tests")
+    }
+
+
+def test_a_terminal_reads_a_refused_settle_in_short():
+    stderr = io.StringIO()
+    stderr.isatty = lambda: True  # type: ignore[method-assign]
+
+    Console(output="table", stderr=stderr).error({"code": MISSING["code"], "message": "Fill it in.", "details": MISSING})
+
+    assert stderr.getvalue().splitlines()[1:] == [
+        "  overlaps.0.with: no source of this study",
+        "  test first: books",
+        "  fill in explained.0: said, gap, expected (80 records of books match nothing)",
+        "  the next call is in `answer` of the JSON error, which captured output prints",
+    ]
+
+
+def test_a_terminal_names_what_each_proposal_of_the_study_holds(cli, server):
+    held = {"id": "gp_1", "title": "Add clients", "state": "open", "holds": "client, plan"}
+    part = {**OPEN["parts"][0], "proposals": [held]}
+    server.on("POST", STUDIES, answer(200, {**OPEN, "parts": [part]}))
+
+    assert "    gp_1 (open): client, plan" in cli("graph", "study", "--output", "table").stdout
 
 
 def test_ending_without_yes_ends_nothing_says_what_would_be_lost_and_exits_2(cli, server):

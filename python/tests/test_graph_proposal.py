@@ -395,6 +395,19 @@ def test_a_count_made_with_choices_does_not_lead_its_author_to_a_send_that_is_re
     assert "next" not in said
 
 
+def test_a_column_that_two_attributes_read_is_told_by_the_save_and_the_count(cli, server):
+    twice = {"entity": "company", "mapping": "map_crm", "table": "crm", "column": "name", "path": None,
+             "items": ["company_name", "country"]}  # fmt: skip
+    server.on("POST", PROPOSALS, answer(200, {**SAVED, "same_column": [twice]}))
+    server.on("GET", ONE, answer(200, OPEN))
+    server.on("POST", COUNT, answer(200, {**DONE, "same_column": [twice]}))
+    words = ("graph-proposal", "save", *SAID, "--note", "Companies")
+
+    assert cli(*words).json()["result"]["same_column"] == [twice]
+    assert "company_name, country read one column: name of crm" in cli(*words, "--output", "table").stdout
+    assert cli("graph-proposal", "count", "gp_7f3a").json()["result"]["same_column"] == [twice]
+
+
 def test_a_count_that_did_not_read_every_source_prints_its_figures_and_exits_9(cli, server):
     server.on("GET", ONE, answer(200, OPEN))
     server.on("POST", COUNT, answer(200, {**DONE, "complete": False, "reach": {"counted": 3, "total": 5}}))
@@ -642,6 +655,86 @@ def test_a_builder_ties_its_proposal_to_a_part_of_a_study_and_a_later_save_leave
     assert save(title="Turnover", sources=[source], study_part=part)["study_part"] == part
     assert save("gp_7f3a", study_part=part)["study_part"] == part
     assert "study_part" not in save("gp_7f3a", note="After the call"), "left out, the server keeps the tie"
+
+
+def _clients(proposal: str | None) -> dict:
+    """The graph with a proposal on it that adds clients, their plan and how many are on it."""
+    file = _pulled(proposal)
+    mapping = {"id": "map_clients", "table": {"kind": "landed", "name": "clients"}, "key": ["id"]}
+    file["document"]["nodes"] += [
+        {"id": "client", "kind": "entity", "name": "client", "binding": {"mappings": [mapping]}},
+        {"id": "plan", "kind": "attribute", "name": "plan",
+         "binding": {"of": "client", "mapping": "map_clients", "value": {"column": "plan"}}},
+        {"id": "plans", "kind": "metric", "name": "plans",
+         "binding": {"of": "client", "type": "count_distinct", "sql": "{plan}"}},
+    ]  # fmt: skip
+    return file
+
+
+ADDED = {
+    **OPEN,
+    "items": [
+        {**OPEN["items"][0], "item": item, "kind": kind, "change": "added", "now": None, "fields": []}
+        for item, kind in (("client", "entity"), ("plan", "attribute"), ("plans", "metric"))
+    ],
+    "sources": [
+        {"kind": "person", "items": ["client", "plans"], "words": "Clients pay us", "said_by": "u-sara"},
+        {"kind": "person", "items": ["plan"], "words": "They choose a plan", "said_by": "u-sara"},
+    ],
+    "known_figures": [{**OPEN["known_figures"][0], "metric": "plans"}],
+}
+
+
+def test_an_item_taken_out_of_a_proposal_goes_from_it_with_its_sources_and_figures(client, server):
+    server.on("GET", ONE, answer(200, ADDED))
+    server.on("GET", FILE, answer(200, _clients("gp_7f3a")))
+    server.on("PUT", ONE, answer(200, SAVED))
+
+    g = GraphBuilder.propose(client, proposal="gp_7f3a")
+    g.remove("plans")
+    g.remove("plan")
+    g.save()
+
+    sent = _sent(server, "PUT", ONE)
+    assert [node["id"] for node in sent["file"]["document"]["nodes"]] == ["revenue", "vip", "client"]
+    assert [(each["items"], each["words"]) for each in sent["sources"]] == [(["client"], "Clients pay us")]
+    assert sent["known_figures"] == []
+
+
+def test_an_item_that_others_use_is_not_taken_out_and_they_are_named(client, server):
+    server.on("GET", ONE, answer(200, ADDED))
+    server.on("GET", FILE, answer(200, _clients("gp_7f3a")))
+    g = GraphBuilder.propose(client, proposal="gp_7f3a")
+    g.statement("st_plan", subject="plan", relation="relates_to", object="vip")
+
+    with pytest.raises(DataburstUsageError, match="'client' is used by plan, plans"):
+        g.remove("client")
+    with pytest.raises(DataburstUsageError, match="'plan' is used by plans, st_plan"):
+        g.remove("plan")
+    assert g.get_node("plan").name == "plan"
+
+    g.remove("st_plan")
+    g.remove("plans")
+    g.remove("plan")
+    g.remove("client")
+
+
+def test_an_item_added_in_the_draft_is_taken_out_and_one_of_the_live_graph_is_not(client, server):
+    server.on("GET", FILE, answer(200, _pulled()))
+    server.on("POST", PROPOSALS, answer(200, SAVED))
+    g = GraphBuilder.propose(client)
+    g.concept("gift_card", name="gift card")
+    g.concept("wrong", name="wrong")
+
+    g.remove("wrong")
+    with pytest.raises(DataburstUsageError, match=r"'revenue' is in the live graph.*\"delete\": true"):
+        g.remove("revenue")
+    with pytest.raises(DataburstUsageError, match="holds no item 'wrong'"):
+        g.remove("wrong")
+    g.save(title="Gift cards", sources=[{"kind": "person", "words": "We sell them"}])
+
+    nodes = _sent(server, "POST", PROPOSALS)["file"]["document"]["nodes"]
+    assert [node["id"] for node in nodes] == ["revenue", "vip", "gift_card"]
 
 
 @pytest.mark.parametrize("method", ["validate", "preview", "start_preview", "collect_preview", "state", "restore"])
