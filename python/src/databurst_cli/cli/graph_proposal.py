@@ -525,9 +525,10 @@ def _read_count(raw: dict[str, Any], *, of_study: bool) -> Reading:
     if status == "needed" and raw["failed_parts"]:
         names = [_part(each) for each in raw["failed_parts"]]
         stop = DataburstWaitError(
-            f"{COUNT_COMMAND}: nothing was counted, these parts of the study cannot go with the rest: {', '.join(names)}",
-            hint="Correct each part as its `problems` say, settle it and count again. To leave one out, ask the person, "
-            + (f"then add `--without {names[0]}`." if of_study else "then count without its proposal."),
+            f"{COUNT_COMMAND}: nothing was counted, these parts of the study cannot go with the rest: "
+            + ", ".join(names),
+            hint="Correct each part as its `problems` say, settle it and count again. To leave one out, ask the "
+            + (f"person, then add `--without {names[0]}`." if of_study else "person, then count without its proposal."),
             details={"state": status, "error": None, "failed_parts": raw["failed_parts"]},
         )
         return Reading("failure", status, shown, "graph_proposal_count_get", stop)

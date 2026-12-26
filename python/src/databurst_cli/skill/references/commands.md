@@ -11168,7 +11168,7 @@ Usage: `databurst workflow-version list WORKFLOW_ID [OPTIONS]`
 | `GET /api/semantic/projects/{project_id}/graph/file` | `databurst graph pull` |
 | `GET /api/semantic/projects/{project_id}/graph/lookup` | `databurst graph lookup` |
 | `POST /api/semantic/projects/{project_id}/graph/studies/{study_id}/end` | `databurst graph study-end` |
-| `POST /api/semantic/projects/{project_id}/graph/study` | `databurst graph study` |
+| `POST /api/semantic/projects/{project_id}/graph/study` | none: `client.graph.study` in the SDK |
 | `POST /api/semantic/projects/{project_id}/graph/proposals` | `databurst graph-proposal save` |
 | `POST /api/semantic/projects/{project_id}/graph/proposals/count` | `databurst graph-proposal count` |
 | `POST /api/semantic/projects/{project_id}/graph/proposals/publish` | `databurst graph-proposal publish` |
