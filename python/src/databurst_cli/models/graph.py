@@ -535,6 +535,7 @@ class GraphEventValue(ResponseModel):
 class GraphParticipant(ResponseModel):
     refers_to: str
     role: str
+    to_column: str | None = None
     value: GraphValue
 
 
@@ -609,6 +610,7 @@ class GraphRelationshipBinding(ResponseModel):
     mapping: str
     of: str
     refers_to: str
+    to_column: str | None = None
     value: GraphValue
 
 

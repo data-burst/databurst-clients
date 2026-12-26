@@ -839,6 +839,7 @@ class ErrorCode(OpenStrEnum):
     GRAPH_PREVIEW_OUTDATED = 'graph_preview_outdated'
     GRAPH_VERSION_NOT_REVERTABLE = 'graph_version_not_revertable'
     GRAPH_PUBLISH_BLOCKED = 'graph_publish_blocked'
+    GRAPH_LINK_COLUMN_REPEATS = 'graph_link_column_repeats'
     GRAPH_REBUILD_DROPS_ITEMS = 'graph_rebuild_drops_items'
     GRAPH_REBUILD_NOTHING_TO_BUILD = 'graph_rebuild_nothing_to_build'
     GRAPH_STOCK_METRIC_OVER_TIME = 'graph_stock_metric_over_time'
@@ -2215,8 +2216,10 @@ class GraphCubeRoleLoss(ResponseModel):
 
 
 class GraphDuplicateKeys(ResponseModel):
+    column: str | None = None
     duplicate_rows: int
     entity: str
+    link: str | None = None
     mapping: str
 
 
