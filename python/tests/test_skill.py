@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from conftest import answer
 
 from databurst_cli.agent_skill import SOURCE, read_installed
 from databurst_cli.cli.handwritten import HANDWRITTEN, SDK_ONLY
+from databurst_cli.models.graph import GraphStudySettleBody, GraphStudyTestBody
 from databurst_cli.version import CLIENT_VERSION
 
 SKILL = SOURCE / "SKILL.md"
@@ -24,7 +26,8 @@ def _skill_text() -> str:
 def _command_lines() -> list[str]:
     """Every ``databurst …`` line of a code block, and every inline ``databurst …`` span, except the ``<noun>`` form."""
     text = _skill_text()
-    lines = [line.strip() for block in re.findall(r"```\n(.*?)```", text, re.DOTALL) for line in block.splitlines()]
+    blocks = re.findall(r"```(?:bash)?\n(.*?)```", text, re.DOTALL)
+    lines = [line.strip().partition(" <<")[0] for block in blocks for line in block.splitlines()]
     found = [line for line in lines if line.startswith("databurst ")]
     found += re.findall(r"`(databurst [^`]+)`", text)
     return [line for line in found if "<noun>" not in line]
@@ -59,6 +62,17 @@ def test_every_command_the_skill_names_parses_with_the_real_cli(line):
     assert ctx.command.callback is not None, f"{line} stops at a group"
 
 
+def test_the_json_the_skill_shows_is_what_its_commands_send():
+    shown = re.findall(r"databurst graph (study-\w+) [^\n]*<<'JSON'\n(.*?)\nJSON", _skill_text(), re.DOTALL)
+    models = {"study-test": GraphStudyTestBody, "study-settle": GraphStudySettleBody}
+
+    assert [verb for verb, _ in shown] == list(models)
+    for verb, text in shown:
+        body = json.loads(text)
+        read = models[verb].model_validate(body).model_dump(mode="json", by_alias=True, exclude_unset=True)
+        assert read == body, "a field the contract does not have is dropped by the read"
+
+
 def test_every_hand_written_command_is_in_the_commands_reference():
     reference = (SOURCE / "references" / "commands.md").read_text(encoding="utf-8")
 
@@ -71,6 +85,12 @@ def test_an_operation_with_a_hand_written_command_this_cli_has_is_not_marked_mis
 
     marked = [name for name in HANDWRITTEN if f"`databurst {name}` (not in this CLI version)" in reference]
     assert marked == []
+
+
+def test_the_route_no_command_calls_any_more_is_not_shown_under_the_command_of_its_name():
+    reference = (SOURCE / "references" / "commands.md").read_text(encoding="utf-8")
+
+    assert "/graph/study` | `databurst graph study`" not in reference
 
 
 def test_a_command_this_cli_leaves_out_is_listed_as_the_sdks():

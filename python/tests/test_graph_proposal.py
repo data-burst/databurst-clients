@@ -29,6 +29,12 @@ DONE = ANSWERS["count"]
 COUNTS = f"{PROPOSALS}/counts/{DONE['id']}"
 RUNNING = {**DONE, "status": "running", "complete": False, "finished_at": None, "metrics": [], "records": []}
 SOURCE = '{"kind": "person", "words": "We call it turnover"}'
+STUDY_OF_THE_HUB = {
+    "study": f"gs_{'0' * 32}", "data_hub": "hub-2", "state": "open", "started_at": "2026-12-26T09:00:00Z",
+    "ended_at": None, "ended_how": None, "kept_until": None, "parts": [], "part": None, "gone": [], "old_tests": [],
+    "counts": {"to_do": 0, "saved": 0, "nothing_to_add": 0, "later": 0}, "tests_not_shown": 0, "new_tables": 0,
+    "needs_someone_else": [], "others": [], "member_names": None, "next": "Count it.",
+}  # fmt: skip
 SAID = ("--title", "Turnover means revenue", "--source", SOURCE)
 VERSION = {
     "cause": None,
@@ -251,6 +257,12 @@ def test_proposals_counted_together_are_sent_next_in_one_call(cli, server):
     assert "next" not in refused
 
 
+@pytest.fixture
+def _study_of_the_hub(server) -> None:
+    server.on("GET", f"{GRAPH}/studies/own", answer(200, STUDY_OF_THE_HUB))
+
+
+@pytest.mark.usefixtures("_study_of_the_hub")
 def test_a_study_is_counted_by_its_id_and_its_own_proposals_are_sent_next(cli, server):
     study, away = f"gs_{'0' * 32}", {"part": "gs/src_3/1", "name": "Luma", "why": "asked", "needs": []}
     server.on("GET", ONE, answer(200, {**OPEN, "study_part": f"{study}/src_2/1"}))
@@ -264,8 +276,41 @@ def test_a_study_is_counted_by_its_id_and_its_own_proposals_are_sent_next(cli, s
     assert _sent(server, "POST", COUNT) == {"study": study, "without": ["src_3/1"], "choices": []}
     assert said["result"]["left_out_parts"] == [away]
     assert [each["id"] for each in _next_send(said)[1]] == ["gp_7f3a"]
+    (asked,) = server.calls("GET", f"{GRAPH}/studies/own")
+    assert dict(asked.url.params) == {"study": study}
+    assert dict(server.calls("POST", COUNT)[0].url.params) == {"data_hub": "hub-2"}, "the study says which data hub"
+    assert said["next"].endswith("--data-hub hub-2")
 
 
+@pytest.mark.usefixtures("_study_of_the_hub")
+@pytest.mark.parametrize(
+    ("failed", "left_out"),
+    [([("src_2/1", "not_built")], []), ([], [("src_2/1", "unsettled")]), ([], [("src_3/1", "asked"), ("src_2/1", "needs")])],
+    ids=["one that cannot be built", "one not settled", "one that uses a part left out"],
+)
+def test_a_count_without_a_whole_part_nobody_left_out_names_it_and_no_send(cli, server, failed, left_out):
+    study = f"gs_{'0' * 32}"
+    lost = [
+        {"part": f"{study}/{part}", "name": "Stripe", "why": why, "problems": [], "clashes_with": [], "needed_by": [],
+         "leave_out": None}
+        for part, why in failed
+    ]  # fmt: skip
+    away = [{"part": f"{study}/{part}", "name": "Luma", "why": why, "needs": []} for part, why in left_out]
+    server.on("GET", ONE, answer(200, {**OPEN, "study_part": f"{study}/src_1/1"}))
+    for needed in ("gp_2c55", "gp_90be"):
+        server.on("GET", f"{PROPOSALS}/{needed}", answer(200, {**OPEN, "id": needed}))
+    server.on("POST", COUNT, answer(200, {**DONE, "failed_parts": lost, "left_out_parts": away}))
+
+    said = cli("graph-proposal", "count", "--study", study).json()
+
+    assert "next" not in said
+    assert said["hint"] == (
+        "These parts are not whole in this count: src_2/1. Correct and settle them, then count again, or ask the "
+        "person whether to go without them and add --without src_2/1."
+    )
+
+
+@pytest.mark.usefixtures("_study_of_the_hub")
 def test_a_study_with_a_part_that_cannot_go_with_the_rest_is_not_waited_for(cli, server):
     failed = {
         "part": f"gs_{'0' * 32}/src_2/1", "name": "Stripe", "why": "clash", "problems": [], "clashes_with": [],
@@ -278,7 +323,8 @@ def test_a_study_with_a_part_that_cannot_go_with_the_rest_is_not_waited_for(cli,
     assert run.code == 5
     assert run.json()["result"]["failed_parts"] == [failed]
     assert run.error()["details"]["failed_parts"] == [failed]
-    assert "--without" in run.error()["hint"]
+    assert run.error()["message"].endswith("cannot go with the rest: src_2/1")
+    assert run.error()["hint"].endswith("To leave one out, ask the person, then add `--without src_2/1`.")
     assert len(server.calls("POST", COUNT)) == 1
 
 

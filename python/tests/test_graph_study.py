@@ -50,7 +50,7 @@ LOST = {
     "unsettled_parts": 1,
     "unsent_proposals": [{"id": "gp_7f3a", "title": "Add the clients", "state": "open"}],
     "kept_until": None,
-    "next": "Tell the user what would be lost.",
+    "next": "Tell the user what would be lost, and end the study with `confirm` only when they say so.",
 }
 ENDED = {**LOST, "state": "ended", "ended": True, "kept_until": "2027-01-02T09:00:00Z"}
 
@@ -83,7 +83,7 @@ def test_a_person_reads_where_their_study_stands_and_who_can_go_on_with_it(cli, 
     run = cli("graph", "study", "--output", "table")
 
     assert run.code == 0, run.stderr
-    assert _sent(server, STUDIES)[0]["with_skill"] is False
+    assert _sent(server, STUDIES) == [{"sources": [], "tables": []}], "an older server refuses a field it does not know"
     assert f"Study {STUDY} is open: 1 of 2 parts done." in run.stdout
     assert "src_2/1  PostgreSQL  to do: tables, connections" in run.stdout
     assert f"{SERVER}/business-graph?hub=public&project={PROJECT}" in run.stdout
@@ -99,6 +99,17 @@ def test_a_refused_start_exits_1_with_the_servers_code(cli, server):
     assert run.code == 1
     assert run.stdout == ""
     assert (run.error()["code"], run.error()["details"]["why"]) == ("graph_study_nothing_to_study", "all_settled")
+
+
+def test_a_server_that_does_not_answer_how_to_study_is_told_as_too_old(cli, server):
+    unknown = [{"type": "extra_forbidden", "loc": ["body", "with_skill"], "msg": "Extra inputs are not permitted"}]
+    server.on("POST", STUDIES, answer(422, {"detail": unknown, "code": "request_invalid"}))
+
+    run = cli("graph", "study")
+
+    assert run.code == 7
+    assert run.error()["code"] == "server_too_old"
+    assert "does not answer how to study yet; upgrade the server" in run.error()["message"]
 
 
 def test_a_start_with_a_flag_of_the_old_command_is_not_sent(cli, server):
@@ -128,7 +139,10 @@ def test_ending_without_yes_ends_nothing_says_what_would_be_lost_and_exits_2(cli
 
     assert run.code == 2
     assert _sent(server, END) == [{"confirm": False}]
-    assert run.json()["result"]["unsent_proposals"] == LOST["unsent_proposals"]
+    said = run.json()["result"]
+    assert said["unsent_proposals"] == LOST["unsent_proposals"]
+    assert f"`databurst graph study-end {PROJECT} {STUDY} --yes`" in said["next"]
+    assert "confirm" not in said["next"]
     assert run.error()["code"] == "confirmation_required"
 
 
@@ -160,6 +174,7 @@ def test_a_terminal_shows_what_would_be_lost_and_asks(cli, server, monkeypatch, 
     run = cli("graph", "study-end", PROJECT, STUDY)
 
     assert run.code == code
+    assert f"Study {STUDY}: 1 part is not settled." in run.stderr
     assert "gp_7f3a  Add the clients" in run.stderr
     assert [body["confirm"] for body in _sent(server, END)] == sent
 
