@@ -20,6 +20,35 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.21.0 (2026-12-26)
+
+### Bug Fixes
+
+- **sdk**: The edit an error suggests names the project too
+  ([`4f9afc4`](https://github.com/data-burst/databurst-clients/commit/4f9afc4ed420c6e4e938ecb01a228ea601a1bbff))
+
+- **sdk**: The graph builder's errors name the next step
+  ([`9771f61`](https://github.com/data-burst/databurst-clients/commit/9771f617af7fab439a562c32884bd78d3ac9213c))
+
+### Chores
+
+- **contract**: Sync the contract from databay 09e5fcbd68dd
+  ([`e0caee4`](https://github.com/data-burst/databurst-clients/commit/e0caee4252d910757d3a7a3e95ed4306113e6b04))
+
+- **contract**: Sync the contract from databay 9d733f87479d
+  ([`f72f2c3`](https://github.com/data-burst/databurst-clients/commit/f72f2c3e1587242e504eb9b164b57ba6e995ddf6))
+
+### Documentation
+
+- **cli**: The errors reference without the builder's state
+  ([`76b41bf`](https://github.com/data-burst/databurst-clients/commit/76b41bf6d740a6c6d16af983d89e582e0c527c52))
+
+### Features
+
+- **cli**: Drop the commands of the study that ran as a workflow
+  ([`0a66a0a`](https://github.com/data-burst/databurst-clients/commit/0a66a0a8e60768a00f3b1f2e420083dcf4b1b25e))
+
+
 ## v0.20.0 (2026-12-26)
 
 ### Bug Fixes
