@@ -249,6 +249,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'graph_item_in_use': ErrorInfo('Keep the item, or have what still uses it removed first.', 'ask_human', 'none', None),
     'graph_learning_known': ErrorInfo('Nothing more to do: read the item or the proposal the answer names.', 'ask_human', 'none', None),
     'graph_learning_tables_unknown': ErrorInfo('Ask a person to make this change to the shared items, or save it as new items of your own.', 'ask_human', 'none', None),
+    'graph_link_column_repeats': ErrorInfo('Refer each link to a column whose values never repeat, or take the link out, then count again.', 'fix_and_retry', 'none', None),
     'graph_match_test_failed': ErrorInfo('Check that each condition fits its column, and test fewer sides or rows at a time.', 'fix_and_retry', 'none', None),
     'graph_metric_not_calculated': ErrorInfo("Change each listed metric as its count's not_built says, then count again.", 'fix_and_retry', 'none', None),
     'graph_no_role_reads': ErrorInfo('Ask an admin to choose a default access role, or let a role read the listed tables, then publish again.', 'ask_human', 'none', None),
@@ -1744,6 +1745,10 @@ class GraphLearningKnownError(DataburstApiError):
 
 class GraphLearningTablesUnknownError(DataburstApiError):
     code = 'graph_learning_tables_unknown'
+
+
+class GraphLinkColumnRepeatsError(DataburstApiError):
+    code = 'graph_link_column_repeats'
 
 
 class GraphMatchTestFailedError(DataburstApiError):
@@ -4078,6 +4083,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'graph_item_in_use': GraphItemInUseError,
     'graph_learning_known': GraphLearningKnownError,
     'graph_learning_tables_unknown': GraphLearningTablesUnknownError,
+    'graph_link_column_repeats': GraphLinkColumnRepeatsError,
     'graph_match_test_failed': GraphMatchTestFailedError,
     'graph_metric_not_calculated': GraphMetricNotCalculatedError,
     'graph_no_role_reads': GraphNoRoleReadsError,

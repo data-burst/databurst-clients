@@ -2174,6 +2174,12 @@
    "side_effects": "none",
    "max_retries": null
   },
+  "graph_link_column_repeats": {
+   "hint": "Refer each link to a column whose values never repeat, or take the link out, then count again.",
+   "action": "fix_and_retry",
+   "side_effects": "none",
+   "max_retries": null
+  },
   "graph_match_test_failed": {
    "hint": "Check that each condition fits its column, and test fewer sides or rows at a time.",
    "action": "fix_and_retry",

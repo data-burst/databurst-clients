@@ -320,6 +320,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_item_in_use` | 1 | ask_human | none |  | Keep the item, or have what still uses it removed first. |
 | `graph_learning_known` | 1 | ask_human | none |  | Nothing more to do: read the item or the proposal the answer names. |
 | `graph_learning_tables_unknown` | 1 | ask_human | none |  | Ask a person to make this change to the shared items, or save it as new items of your own. |
+| `graph_link_column_repeats` | 1 | fix_and_retry | none |  | Refer each link to a column whose values never repeat, or take the link out, then count again. |
 | `graph_match_test_failed` | 1 | fix_and_retry | none |  | Check that each condition fits its column, and test fewer sides or rows at a time. |
 | `graph_metric_not_calculated` | 1 | fix_and_retry | none |  | Change each listed metric as its count's not_built says, then count again. |
 | `graph_no_role_reads` | 1 | ask_human | none |  | Ask an admin to choose a default access role, or let a role read the listed tables, then publish again. |
