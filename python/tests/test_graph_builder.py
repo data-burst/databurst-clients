@@ -804,7 +804,7 @@ class TestAnItemIsAddedOnceAndChangedInPlace:
             g = GraphBuilder.pull(client)
             before = g.document().model_dump(mode="json", exclude_unset=True)
 
-            with pytest.raises(DataburstUsageError, match="already holds"):
+            with pytest.raises(DataburstUsageError, match=r"already (has|holds)"):
                 write(g)
 
         assert g.document().model_dump(mode="json", exclude_unset=True) == before
@@ -828,12 +828,34 @@ class TestAnItemIsAddedOnceAndChangedInPlace:
         with _client(server) as client:
             g = GraphBuilder.pull(client)
 
-        with pytest.raises(DataburstUsageError, match="no node 'nobody'"):
-            g.get_node("nobody")
+        for read in (g.get_node, g.get_entity):
+            with pytest.raises(DataburstUsageError, match="has no item 'nobody'") as missing:
+                read("nobody")
+            assert f"GraphBuilder.propose(client, proposal=\"gp_...\", project='{PROJECT}')" in str(missing.value)
+            assert f"client.graph.study_progress(project='{PROJECT}')" in str(missing.value)
+            assert 'content=[{"id": "nobody", "add": {"binding.mappings": [...]}}]' in str(missing.value)
+            assert str(missing.value).endswith("If nothing adds it yet, add it as new.")
         with pytest.raises(DataburstUsageError, match="'email' is a attribute, not an entity"):
             g.get_entity("email")
-        with pytest.raises(DataburstUsageError, match="no statement 'st_nobody'"):
+        with pytest.raises(DataburstUsageError, match="has no item 'st_nobody'") as missing:
             g.get_statement("st_nobody")
+        assert "mappings" not in str(missing.value), "a statement has no tables"
+
+    def test_an_item_that_is_there_already_is_named_with_the_call_that_goes_on_with_it(self, server):
+        read = copy.deepcopy(READ)
+        read["nodes"].append({"id": "company", "kind": "entity", "name": "company"})
+        server.on("GET", STUDY_GRAPH, answer(200, _study_graph(read)))
+        with _client(server) as client:
+            g = GraphBuilder.pull(client)
+
+        add = r"has 'person'\. Add to it: graph\.get_entity\(\"person\"\)\.mapping"
+        with pytest.raises(DataburstUsageError, match=add):
+            g.entity("person", name="person")
+        with pytest.raises(DataburstUsageError, match="has 'company', with no table yet"):
+            g.entity("company", name="company")
+        with pytest.raises(DataburstUsageError, match=r"has 'email'\. Change it: graph\.get_node\(\"email\"\)"):
+            g.concept("email", name="email")
+        g.get_entity("company").mapping("map_companies", table=GraphTable(kind="landed", name="companies"), key=["id"])
 
 
 class TestTheChecksASaveNames:
