@@ -21,7 +21,8 @@ class SqlResource(Resource):
         *,
         query: str,
         db_uuid: str | None | Unset = UNSET,
+        include_deleted: bool | Unset = UNSET,
         project: str | None = None,
     ) -> SqlExecuteResponse:
         """Execute Sql. ``databurst sql execute``."""
-        return self._call(_ops.SQL_EXECUTE, {'db_uuid': db_uuid, 'query': query}, project=project)
+        return self._call(_ops.SQL_EXECUTE, {'db_uuid': db_uuid, 'include_deleted': include_deleted, 'query': query}, project=project)

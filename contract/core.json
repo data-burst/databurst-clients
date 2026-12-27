@@ -5069,6 +5069,11 @@
       "title": "Dataset Versions",
       "type": "object"
      },
+     "include_deleted": {
+      "default": false,
+      "title": "Include Deleted",
+      "type": "boolean"
+     },
      "params": {
       "maxProperties": 50,
       "patternProperties": {
@@ -19891,7 +19896,7 @@
    },
    "GraphProposalReplace": {
     "additionalProperties": false,
-    "description": "The whole new content of a proposal, in place of the one the caller read, or the items it no longer holds.\n\nAn edit sent back as it is stored, or a field left as it was, keeps the value it first found: what somebody\npublished there since stays a conflict. Content that is nothing but a `delete` of items this proposal itself adds\ntakes those out: its other edits, title, note, sources and figures stay as they are stored, whatever is sent.",
+    "description": "The whole new content of a proposal, in place of the one the caller read, or the items it no longer holds.\n\nAn edit sent back as it is stored, or a field left as it was, keeps the value it first found: what somebody\npublished there since stays a conflict. Content that is nothing but a `delete` of items this proposal itself adds\ntakes those out: its other edits, title, note, sources and figures stay as they are stored, whatever is sent. With\nthe title `-` the edits change what the proposal holds, each in the form it takes on a live item, and all else stays\ntoo; `sources` then name only the items it did not have.",
     "properties": {
      "content": {
       "anyOf": [
@@ -40289,6 +40294,12 @@
       "description": "last failure, already scrubbed to chosen names",
       "title": "Last Error"
      },
+     "live_rows": {
+      "default": false,
+      "description": "queries leave out the rows deleted in the source, in one table or more; include_deleted on /sql/execute reads them",
+      "title": "Live Rows",
+      "type": "boolean"
+     },
      "name": {
       "description": "logical name for the data hub",
       "title": "instance name",
@@ -44260,6 +44271,12 @@
       ],
       "description": "The data hub to run against: the request's default database. Omitted: the organization default data hub. When the console is project-scoped it must be a managed data hub visible in the active project (404 ``data_hub_not_visible``, 409 ``data_hub_not_queryable``).",
       "title": "data hub uuid"
+     },
+     "include_deleted": {
+      "default": false,
+      "description": "read the rows deleted in the source too, where the data hub leaves them out by itself; a table that keeps them marks them __deleted = 'true'",
+      "title": "Include Deleted",
+      "type": "boolean"
      },
      "query": {
       "description": "A single read-only statement (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN). Executed read-only against the caller's organization data hub; writes and DDL are refused.",
