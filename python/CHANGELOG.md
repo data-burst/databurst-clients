@@ -20,6 +20,22 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.25.0 (2026-12-27)
+
+### Chores
+
+- **cli**: Rename the hand-written data hub words to warehouse
+  ([`88a4cb5`](https://github.com/data-burst/databurst-clients/commit/88a4cb5093ba99468de530589f8527c358593ed4))
+
+- **contract**: Name the managed warehouse a warehouse again
+  ([`9c69b09`](https://github.com/data-burst/databurst-clients/commit/9c69b09877b8b6f0d1257be2f8ddce51dd332605))
+
+### Features
+
+- **cli**: Commands, flags, fields and error codes say warehouse instead of data hub
+  ([`652a23e`](https://github.com/data-burst/databurst-clients/commit/652a23eb26c12f58d33fc91398ab01244794d328))
+
+
 ## v0.24.0 (2026-12-27)
 
 ### Chores
