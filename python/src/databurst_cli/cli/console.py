@@ -152,6 +152,8 @@ def _settle_lines(details: dict[str, Any]) -> list[str]:
         # With nothing to fill in, only a change will do.
         fill = f"fill in {where}: {', '.join(each['fill'])}" if each["fill"] else f"open: {where}"
         lines.append(f"{fill} ({each['why']})")
+        if example := each.get("example"):
+            lines.append(f"for example: {json.dumps(example, ensure_ascii=False)}")
     if details.get("answer"):
         lines.append("the next call is in `answer` of the JSON error, which captured output prints")
     return lines

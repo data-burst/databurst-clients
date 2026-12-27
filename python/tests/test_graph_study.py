@@ -188,6 +188,20 @@ def test_a_terminal_reads_the_changes_a_settle_asks_for_before_what_is_filled_in
     assert [line for line in lines if "explained.0" in line] == said
 
 
+def test_a_terminal_shows_the_example_of_a_place_to_fill_in():
+    stderr = io.StringIO()
+    stderr.isatty = lambda: True  # type: ignore[method-assign]
+    example = {"match": "gt_1", "gap": "…clients: ..."}
+    place = {"at": ["explained", 0], "fill": ["gap"], "why": "80 match nothing", "example": example}
+
+    Console(output="table", stderr=stderr).error({"code": "c", "message": "m", "details": {"open": [place]}})
+
+    assert stderr.getvalue().splitlines()[1:] == [
+        "  fill in explained.0: gap (80 match nothing)",
+        '  for example: {"match": "gt_1", "gap": "…clients: ..."}',
+    ]
+
+
 def test_a_terminal_reads_a_refused_settle_in_short():
     stderr = io.StringIO()
     stderr.isatty = lambda: True  # type: ignore[method-assign]
@@ -212,6 +226,17 @@ def test_a_terminal_names_what_each_proposal_of_the_study_holds(cli, server):
     server.on("POST", STUDIES, answer(200, {**OPEN, "parts": [part], "skill": None}))
 
     assert "    gp_1 (open): client, plan" in cli("graph", "study", "--output", "table").stdout
+
+
+def test_a_terminal_reads_what_the_tests_show_and_nothing_of_an_answer_without_it(cli, server):
+    found = ["books has 12 records.", "7 of 12 records of books match clients by email; 5 do not."]
+    server.on("POST", STUDIES, answer(200, {**OPEN, "found": found, "skill": None}))
+    said = cli("graph", "study", "--output", "table").stdout
+    server.on("POST", STUDIES, answer(200, {**OPEN, "skill": None}))
+    older = cli("graph", "study", "--output", "table").stdout
+
+    assert "\n".join(["What the tests show so far:", *(f"  {each}" for each in found)]) in said
+    assert "What the tests show" not in older
 
 
 def test_ending_without_yes_ends_nothing_says_what_would_be_lost_and_exits_2(cli, server):
