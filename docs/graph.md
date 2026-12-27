@@ -324,10 +324,14 @@ With JSON output the command never asks anything. An agent then does the work wi
 
 `--file -` reads the JSON from stdin.
 
+`study-test` and `study-progress` answer `found`: what the study's current tests show, a sentence each, such as how many
+records of one table match another. `graph study` prints them on a terminal. Two tables that no sentence names were not
+compared.
+
 A part is rarely settled at the first try, and a refused settle prepares the next one. The `details` of its JSON error
 hold `answer`, the whole next call; `open`, each place of it to fill in, with the way there (`at`), the fields to choose
 from (`fill`) and what is asked (`why`); `errors`, what the proposal must correct first; and `tests`, the tests to make
-first. A place with `changes` asks for one of them before anything is filled in, each with `what` it does and its `call`. Make the tests, write `answer` to a file, fill in the open places (text, but true or false for `holds_people` and
+first. A place's `example` shows the whole entry filled in, with `...` where your words go. A place with `changes` asks for one of them before anything is filled in, each with `what` it does and its `call`. Make the tests, write `answer` to a file, fill in the open places (text, but true or false for `holds_people` and
 `holds_money`) and settle with that file. On a terminal the error lists the tests and the places in short.
 
 A count of a study names in `left_out_parts` each part it did not count, and in

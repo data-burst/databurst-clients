@@ -388,6 +388,9 @@ JSON
 
 `"assumed": []` says that nothing was assumed, which only the file can say: `--assumed` needs a value.
 
+**Figures come from `found`.** A test and `graph study-progress` answer it: what the current tests show, a sentence each. Tell
+the user those, never a count of your own. Two tables that no sentence names were not compared.
+
 **A refused settle hands you the next call.** It changed nothing. In its `details`:
 
 - `errors`: what the part's proposal must correct first.
@@ -395,6 +398,7 @@ JSON
   while `tests_left` is not 0, and its answer has `answer` and `open` too.
 - `answer`: the whole body of the next settle. `open` names each place of it to fill in: `at` is the way there
   (`["explained", 0]` is the first entry of `explained`), `fill` the fields to choose from, `why` what is asked.
+  `example` is the whole entry filled in: copy its shape, not what it says, and put your words for each `...`.
   An entry with `changes` comes first: make one of them (`what` it does, and its `call`), then settle again. With an empty
   `fill`, only a change will do.
 - `connections`: links no test can show, with what to do. `also_settles`: other parts that go along. `wrong`: what did not
