@@ -325,8 +325,9 @@ With JSON output the command never asks anything. An agent then does the work wi
 `--file -` reads the JSON from stdin.
 
 `study-test` and `study-progress` answer `found`: what the study's current tests show, a sentence each, such as how many
-records of one table match another. `graph study` prints them on a terminal. Two tables that no sentence names were not
-compared.
+records of one table match another. `graph study` prints them on a terminal. That no sentence names two tables does
+not mean they were not compared: their test may be running, out of time, older than the rows, or without a value to compare.
+`study-progress` with `--part` lists the tests.
 
 A part is rarely settled at the first try, and a refused settle prepares the next one. The `details` of its JSON error
 hold `answer`, the whole next call; `open`, each place of it to fill in, with the way there (`at`), the fields to choose

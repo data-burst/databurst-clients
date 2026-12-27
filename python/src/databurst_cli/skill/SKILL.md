@@ -389,7 +389,9 @@ JSON
 `"assumed": []` says that nothing was assumed, which only the file can say: `--assumed` needs a value.
 
 **Figures come from `found`.** A test and `graph study-progress` answer it: what the current tests show, a sentence each. Tell
-the user those, never a count of your own. Two tables that no sentence names were not compared.
+the user those, never a count of your own. When no sentence names two tables, do not
+say that they were not compared: their test may be running, out of time, older than the rows, or without a value to compare.
+`graph study-progress` with `--part` lists the tests.
 
 **A refused settle hands you the next call.** It changed nothing. In its `details`:
 
