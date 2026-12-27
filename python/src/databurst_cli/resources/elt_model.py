@@ -28,16 +28,16 @@ class EltModelResource(Resource):
     def create(
         self,
         *,
-        data_hub_uuid: str,
         name: str,
         sql: str,
+        warehouse_db_uuid: str,
         folder: str | Unset = UNSET,
         refresh: str | Unset = UNSET,
         project: str | None = None,
         idempotency_key: str | None = None,
     ) -> ModelSaved:
         """Create a model. ``databurst elt-model create``."""
-        return self._call(_ops.ELT_MODEL_CREATE, {'data_hub_uuid': data_hub_uuid, 'folder': folder, 'name': name, 'refresh': refresh, 'sql': sql}, project=project, idempotency_key=idempotency_key)
+        return self._call(_ops.ELT_MODEL_CREATE, {'folder': folder, 'name': name, 'refresh': refresh, 'sql': sql, 'warehouse_db_uuid': warehouse_db_uuid}, project=project, idempotency_key=idempotency_key)
 
     def delete(
         self,
@@ -84,14 +84,14 @@ class EltModelResource(Resource):
     def preview(
         self,
         *,
-        data_hub_uuid: str,
         name: str,
         sql: str,
+        warehouse_db_uuid: str,
         folder: str | Unset = UNSET,
         project: str | None = None,
     ) -> PreviewOut:
         """Preview. ``databurst elt-model preview``."""
-        return self._call(_ops.ELT_MODEL_PREVIEW, {'data_hub_uuid': data_hub_uuid, 'folder': folder, 'name': name, 'sql': sql}, project=project)
+        return self._call(_ops.ELT_MODEL_PREVIEW, {'folder': folder, 'name': name, 'sql': sql, 'warehouse_db_uuid': warehouse_db_uuid}, project=project)
 
     def rebuild(
         self,

@@ -118,7 +118,7 @@ MENU_MOVE = Operation(
         shape='object',
     ),
     examples=(
-        'databurst menu move --view persona:engineer --key pipelines --after sources --prior-after data-hubs',
+        'databurst menu move --view persona:engineer --key pipelines --after sources --prior-after warehouses',
     ),
 )
 

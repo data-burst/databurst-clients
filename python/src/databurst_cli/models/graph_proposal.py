@@ -89,7 +89,6 @@ class GraphProposalDismissedOut(ResponseModel):
     count: GraphProposalCountOut
     counted: GraphProposalCountMark
     created_at: datetime
-    data_hub: str
     decided_at: datetime | None
     decided_by: str | None
     digest: str
@@ -123,6 +122,7 @@ class GraphProposalDismissedOut(ResponseModel):
     title: str
     undone_in: int | None
     updated_at: datetime
+    warehouse: str
 
 
 class GraphProposalFile(RequestModel):
@@ -200,7 +200,6 @@ class GraphProposalSavedOut(ResponseModel):
     count: GraphProposalCountOut
     counted: GraphProposalCountMark
     created_at: datetime
-    data_hub: str
     decided_at: datetime | None
     decided_by: str | None
     digest: str
@@ -237,6 +236,7 @@ class GraphProposalSavedOut(ResponseModel):
     title: str
     undone_in: int | None
     updated_at: datetime
+    warehouse: str
 
 
 class GraphProposalSend(RequestModel):
@@ -307,7 +307,6 @@ class GraphProposalsCount(RequestModel):
 class GraphProposalsOut(ResponseModel):
     can_publish: bool
     channel: GraphChannel | None
-    data_hub: str
     live_version: int | None
     member_names: dict[str, str | None] | None
     proposals: list[GraphProposalSummary]
@@ -315,6 +314,7 @@ class GraphProposalsOut(ResponseModel):
     sources_unread: ErrorCode | None = None
     totals: GraphProposalTotals
     view: GraphProposalsOutView
+    warehouse: str
 
 
 class GraphProposalsPublish(RequestModel):
@@ -335,7 +335,6 @@ class GraphProposalsSentOut(ResponseModel):
 class GraphPublishedOut(ResponseModel):
     cause: str | None
     change_kind: ChangeKind | None
-    data_hub: str
     deadline_at: datetime
     ended_at: datetime | None
     failed_items: list[str]
@@ -353,6 +352,7 @@ class GraphPublishedOut(ResponseModel):
     unserved: list[GraphUnservedCube] = []
     unserved_cubes: list[str]
     version: int
+    warehouse: str
 
 
 class GraphReadsDecide(RequestModel):

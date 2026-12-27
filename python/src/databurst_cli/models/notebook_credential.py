@@ -15,7 +15,7 @@ class NotebookBindingResponse(ResponseModel):
     project_id: str | None
 
 
-class NotebookDataHub(ResponseModel):
+class NotebookWarehouse(ResponseModel):
     name: str
     origin: str | None = None
     physical_name: str | None = None
@@ -25,7 +25,7 @@ class NotebookDataHub(ResponseModel):
 
 class NotebookCredentialsResponse(ResponseModel):
     database: str
-    databases: list[NotebookDataHub]
+    databases: list[NotebookWarehouse]
     host: str
     organization: str
     password: str
@@ -38,7 +38,7 @@ class NotebookCredentialsResponse(ResponseModel):
 
 class NotebookCredentialsRotateResponse(ResponseModel):
     database: str
-    databases: list[NotebookDataHub]
+    databases: list[NotebookWarehouse]
     host: str
     invalidates_running_kernels: bool
     organization: str

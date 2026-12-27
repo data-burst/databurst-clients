@@ -9,8 +9,8 @@ from databurst_cli.model_base import OpenStrEnum, ResponseModel
 
 
 class SourceSkipReason(OpenStrEnum):
-    DATA_HUB_NAME_INVALID = 'data_hub_name_invalid'
-    DATA_HUB_NOT_READY = 'data_hub_not_ready'
+    WAREHOUSE_NAME_INVALID = 'warehouse_name_invalid'
+    WAREHOUSE_NOT_READY = 'warehouse_not_ready'
 
 
 class SourceColumn(ResponseModel):
@@ -23,7 +23,7 @@ class SourceTable(ResponseModel):
     name: str
 
 
-class ModelSourceDataHub(ResponseModel):
+class ModelSourceWarehouse(ResponseModel):
     db_uuid: str
     refused_names: list[str]
     source: str | None
@@ -37,5 +37,5 @@ class SourcesProblem(ResponseModel):
 
 
 class ModelSources(ResponseModel):
-    data_hubs: list[ModelSourceDataHub]
     problem: SourcesProblem | None
+    warehouses: list[ModelSourceWarehouse]

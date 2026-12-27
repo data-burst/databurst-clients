@@ -9,4 +9,4 @@ from databurst_cli.model_base import ResponseModel
 
 
 class ProvisionDefaultsResponse(ResponseModel):
-    data_hub: bool
+    warehouse: bool

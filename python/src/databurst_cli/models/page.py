@@ -11,7 +11,7 @@ from typing import Annotated, Any, Literal
 from pydantic import Field
 
 from databurst_cli.model_base import OpenStrEnum, RequestModel, ResponseModel
-from databurst_cli.models.shared import DataHubFilter, DateRangeFilter, MetricCardSpec, NumberVariable, PageVisibility, PickedSource, RelativeDateVariable, SelectFilter, SingleSelectVariable, SqlCardSpec, TextVariable
+from databurst_cli.models.shared import DateRangeFilter, MetricCardSpec, NumberVariable, PageVisibility, PickedSource, RelativeDateVariable, SelectFilter, SingleSelectVariable, SqlCardSpec, TextVariable, WarehouseFilter
 
 
 class BlockLayer(OpenStrEnum):
@@ -27,7 +27,7 @@ class Placement(OpenStrEnum):
 
 class ToolPage(OpenStrEnum):
     SOURCES = 'sources'
-    DATA_HUBS = 'data-hubs'
+    WAREHOUSES = 'warehouses'
     SCHEMA = 'schema'
     QUALITY = 'quality'
     REPORTS = 'reports'
@@ -154,11 +154,11 @@ class PageBlock(RequestModel):
 
 
 class PageCardOut(ResponseModel):
-    data_hub_id: str
     id: str
     revision: int
     spec: dict[str, Any]
     title: str
+    warehouse_id: str
 
 
 class PageCardResult(ResponseModel):
@@ -168,12 +168,12 @@ class PageCardResult(ResponseModel):
     column_types: list[str]
     columns: list[str]
     computed_at: datetime
-    data_hub_id: str
     elapsed_ms: int
     filtered_by: list[str]
     row_count: int
     rows: list[list[Any]]
     sources: list[PickedSource] | None = None
+    warehouse_id: str
 
 
 class PageCardRunRequest(RequestModel):
@@ -199,7 +199,7 @@ class PageRangeVariable(ResponseModel):
 
 class PageSubject(ResponseModel):
     id: str
-    kind: Literal['data_hub']
+    kind: Literal['warehouse']
 
 
 class PageOut(ResponseModel):
@@ -225,7 +225,7 @@ class PageOut(ResponseModel):
     revision: int
     subject: PageSubject | None
     tool_of: ToolPage | None
-    variables: list[PageRangeVariable | Annotated[DateRangeFilter | RelativeDateVariable | SelectFilter | SingleSelectVariable | TextVariable | NumberVariable | DataHubFilter, Field(discriminator='type')]] | None = None
+    variables: list[PageRangeVariable | Annotated[DateRangeFilter | RelativeDateVariable | SelectFilter | SingleSelectVariable | TextVariable | NumberVariable | WarehouseFilter, Field(discriminator='type')]] | None = None
     visibility: PageVisibility
 
 
@@ -345,11 +345,11 @@ class PinAnswerOut(ResponseModel):
 
 class PinAnswerRequest(RequestModel):
     chart: dict[str, Any]
-    data_hub_id: str
     key: str
     position: BlockPosition
     question: str
     sql: str
+    warehouse_id: str
 
 
 class PinCardOut(ResponseModel):
@@ -362,11 +362,11 @@ class PinCardRequest(RequestModel):
     acknowledge_external: bool = False
     confirmed_pages: list[str] | None = None
     consent: str | None = None
-    data_hub_id: str
     key: str
     position: BlockPosition
     spec: Annotated[SqlCardSpec | MetricCardSpec, Field(discriminator='spec_version')]
     title: str
+    warehouse_id: str
 
 
 class PlaceBlockRequest(RequestModel):

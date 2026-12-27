@@ -34,11 +34,11 @@ GRAPH_VERSION_CANCEL = Operation(
             description="The version's number.",
         ),
         Param(
-            name='data_hub',
+            name='warehouse',
             location='query',
             kind='string',
             required=False,
-            description="The data hub's id; required when the project has several.",
+            description="The warehouse's id; required when the project has several.",
             nullable=True,
         ),
     ),
@@ -81,11 +81,11 @@ GRAPH_VERSION_GET = Operation(
             description="The version's number.",
         ),
         Param(
-            name='data_hub',
+            name='warehouse',
             location='query',
             kind='string',
             required=False,
-            description="The data hub's id; required when the project has several.",
+            description="The warehouse's id; required when the project has several.",
             nullable=True,
         ),
     ),
@@ -102,16 +102,16 @@ GRAPH_VERSION_GET = Operation(
         status_operation='graph_version_get',
         bind=(
             (
-                'data_hub',
-                'path:data_hub',
-            ),
-            (
                 'project_id',
                 'path:project_id',
             ),
             (
                 'version',
                 'path:version',
+            ),
+            (
+                'warehouse',
+                'path:warehouse',
             ),
         ),
         field='/state',
@@ -159,11 +159,11 @@ GRAPH_VERSION_GO_BACK = Operation(
             description="The version's number.",
         ),
         Param(
-            name='data_hub',
+            name='warehouse',
             location='query',
             kind='string',
             required=False,
-            description="The data hub's id; required when the project has several.",
+            description="The warehouse's id; required when the project has several.",
             nullable=True,
         ),
     ),
@@ -218,11 +218,11 @@ GRAPH_VERSION_REBUILD = Operation(
             description="The version's number.",
         ),
         Param(
-            name='data_hub',
+            name='warehouse',
             location='query',
             kind='string',
             required=False,
-            description="The data hub's id; required when the project has several.",
+            description="The warehouse's id; required when the project has several.",
             nullable=True,
         ),
     ),
@@ -250,16 +250,16 @@ GRAPH_VERSION_REBUILD = Operation(
         status_operation='graph_version_get',
         bind=(
             (
-                'data_hub',
-                '/data_hub',
-            ),
-            (
                 'project_id',
                 'path:project_id',
             ),
             (
                 'version',
                 '/version',
+            ),
+            (
+                'warehouse',
+                '/warehouse',
             ),
         ),
         field='/state',

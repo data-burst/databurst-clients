@@ -77,10 +77,10 @@ Read `recovery.action` first; the exit code is the coarse class.
 
 | Code | Exit | Action | Side effects | Max retries | Hint |
 |---|---|---|---|---|---|
-| `access_capability_unsupported` | 1 | fix_and_retry | none |  | Remove the columns or row filter, or pick a data hub that supports them. |
+| `access_capability_unsupported` | 1 | fix_and_retry | none |  | Remove the columns or row filter, or pick a warehouse that supports them. |
 | `access_check_unavailable` | 6 | retry | none | 3 | Access could not be checked; retry in a moment. |
-| `access_management_unsupported` | 1 | fix_and_retry | none |  | Pick a data hub whose type supports access roles and logins. |
-| `access_pending` | 6 | retry | none | 5 | Try again in a moment; your data hub access is still being set up. |
+| `access_management_unsupported` | 1 | fix_and_retry | none |  | Pick a warehouse whose type supports access roles and logins. |
+| `access_pending` | 6 | retry | none | 5 | Try again in a moment; your warehouse access is still being set up. |
 | `access_role_name_taken` | 1 | fix_and_retry | none |  | Pick another name for the access role. |
 | `access_role_revision_conflict` | 1 | fix_and_retry | none |  | Reload the access settings, then make the change again. |
 | `account_already_a_source` | 1 | fix_and_retry | none |  | Use the source that already reads this account, or choose another account. |
@@ -110,8 +110,8 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `already_connected` | 1 | fix_and_retry | none |  | Use the connected source; this type allows one per organization. |
 | `already_member` | 1 | fix_and_retry | none |  | Change their role instead. |
 | `already_org_shared` | 1 | fix_and_retry | none |  | Skip the share; the resource is already available in every project of the organization. |
-| `ambiguous_data_hub` | 1 | fix_and_retry | none |  | Name one of the listed data hubs and ask again. |
 | `ambiguous_org` | 1 | do_first | none |  | Sign in again; if this persists, an operator must remove the extra organization. |
+| `ambiguous_warehouse` | 1 | fix_and_retry | none |  | Name one of the listed warehouses and ask again. |
 | `announcement_not_found` | 1 | fix_and_retry | none |  | Check the announcement uuid. |
 | `api_key_last_project` | 1 | do_first | none |  | Add another project first, or revoke the key. |
 | `api_key_membership_refused` | 1 | ask_human | unknown |  | Contact support; the key's project access could not be set up. |
@@ -122,7 +122,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `api_key_project_refused` | 1 | fix_and_retry | none |  | Name projects of your organization that you administer. |
 | `api_key_replay_unavailable` | 1 | do_first | none |  | Rotate the key to get a new secret. |
 | `api_key_revoked` | 1 | do_first | none |  | Create a new key. |
-| `app_sync_needs_destination` | 1 | do_first | partial |  | Pick a data hub for this project, then sync the app again. |
+| `app_sync_needs_destination` | 1 | do_first | partial |  | Pick a warehouse for this project, then sync the app again. |
 | `app_sync_other_project` | 1 | do_first | none |  | Sync the app from the project it syncs in, or stop its pipes there first. |
 | `app_sync_stopped_by_plan` | 1 | ask_human | partial |  | Upgrade the plan or free some pipes, then sync the app again. |
 | `app_sync_unresolved` | 1 | ask_human | none |  | Connecting this app failed on our side; contact support. |
@@ -150,7 +150,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `block_not_open` | 1 | fix_and_retry | none |  | Open the conversation again to see how this step ended. |
 | `board_not_found` | 1 | fix_and_retry | none |  | List the dashboards and pick one you can see. |
 | `budget_below_usage` | 1 | fix_and_retry | none |  | Confirm to pause the project, or set a budget at or above current. |
-| `builder_drop_refused` | 1 | ask_human | partial |  | Ask your administrator to check the analytics server's tables for this data hub. |
+| `builder_drop_refused` | 1 | ask_human | partial |  | Ask your administrator to check the analytics server's tables for this warehouse. |
 | `builder_name_refused` | 1 | fix_and_retry | none |  | Check that every source and model this model reads still exists, then run it again. |
 | `builder_target_refused` | 1 | fix_and_retry | none |  | Rename the model so its name is plain letters, digits and underscores with no reserved part. |
 | `built_table_restricted_upstream` | 1 | fix_and_retry | none |  | Let the role read the upstream table in full, grant it that table instead, or rebuild a model that stopped reading it. |
@@ -195,13 +195,13 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `conversation_not_found` | 1 | fix_and_retry | none |  | Pick one of your own conversations, or start a new one. |
 | `counts_unknown` | 6 | retry | none | 3 | Retry once every service answers. |
 | `credential_already_issued` | 1 | do_first | complete |  | Rotate the login to get a new password. |
-| `credential_data_hub_not_granted` | 1 | fix_and_retry | none |  | Pick a data hub one of your access roles reads, or ask a project admin for a role that reads it. |
 | `credential_key_not_allowed` | 1 | fix_and_retry | none |  | Send only the credential keys this source type accepts. |
 | `credential_value_blank` | 1 | fix_and_retry | none |  | Fill in every credential value. |
+| `credential_warehouse_not_granted` | 1 | fix_and_retry | none |  | Pick a warehouse one of your access roles reads, or ask a project admin for a role that reads it. |
 | `credentials_invalid` | 1 | fix_and_retry | none |  | Fix the credential fields detail names. |
 | `credentials_renewed_elsewhere` | 1 | fix_and_retry | none |  | Renew this source's credentials through its own reconnect flow. |
-| `cross_data_hub_reference` | 1 | fix_and_retry | none |  | Drop the database name before the table. |
 | `cross_org` | 1 | fix_and_retry | none |  | Pick a project of your own organization. |
+| `cross_warehouse_reference` | 1 | fix_and_retry | none |  | Drop the database name before the table. |
 | `currency_codes_changed` | 6 | retry | none | 2 | Run the card again in a moment. |
 | `currency_unreadable` | 1 | ask_human | none |  | This data's currencies can't be read; contact support. |
 | `current_version` | 1 | fix_and_retry | none |  | Pick a version that is not current, or confirm retiring the current one. |
@@ -209,20 +209,6 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `custom_plan_delivery_failed` | 6 | retry | none | 2 | Retry, or email us. |
 | `custom_plan_request_too_soon` | 6 | retry | none | 1 | Retry after the Retry-After interval. |
 | `dashboard_query_failed` | 6 | retry | none | 2 | Retry; contact support if it keeps failing. |
-| `data_hub_access_unavailable` | 6 | retry | none | 3 | Retry after the Retry-After interval. |
-| `data_hub_admin_refused` | 1 | ask_human | none |  | Ask your administrator to check the analytics server's admin account. |
-| `data_hub_cluster_unsupported` | 1 | ask_human | none |  | Ask your administrator: team models cannot build on a clustered analytics server yet. |
-| `data_hub_credential_rejected` | 1 | ask_human | none |  | Ask your org admin to re-run the data hub access reconcile. |
-| `data_hub_engine_grants_off` | 1 | ask_human | none |  | Ask your administrator to turn on engine grants on the analytics server. |
-| `data_hub_name_unsafe` | 1 | ask_human | none |  | Ask your administrator to check this data hub's database name. |
-| `data_hub_not_in_project` | 1 | fix_and_retry | none |  | Pick a data hub available in this project. |
-| `data_hub_not_queryable` | 1 | fix_and_retry | none |  | Pick a managed data hub on your organization's analytics server; only those can be queried. |
-| `data_hub_not_visible` | 1 | fix_and_retry | none |  | Pick a data hub from this project's list. |
-| `data_hub_required` | 1 | fix_and_retry | none |  | Name one of the project's data hubs. |
-| `data_hub_setup_invalid` | 1 | ask_human | none |  | Ask your administrator to fix the data hub settings; retrying will not help. |
-| `data_hub_system_tables_open` | 1 | ask_human | none |  | Ask your administrator to close the analytics server's system tables. |
-| `data_hub_unavailable` | 6 | retry | none | 3 | Retry after the Retry-After interval. |
-| `data_hubs_not_ready` | 6 | retry | none | 3 | Retry after the Retry-After interval. |
 | `database_connection_failed` | 1 | fix_and_retry | none |  | Check the host, port, credentials and firewall rules for the failure detail names, then try again. |
 | `database_health_check_failed` | 1 | ask_human | none |  | Ask the database's administrator to check its health, then try again. |
 | `dataset_unavailable` | 1 | ask_human | none |  | Contact support; the dataset's tables are in a shape no dataset reads. |
@@ -231,8 +217,8 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `demo_request_too_soon` | 6 | retry | none | 1 | Retry after the Retry-After interval. |
 | `demo_request_unavailable` | 6 | retry | none | 2 | Retry shortly, or email us. |
 | `dest_schema_rejected` | 1 | fix_and_retry | none |  | Point the pipe at a new destination table, or drop the existing table if you no longer need its data. |
-| `dest_unreachable` | 6 | retry | none | 3 | Retry; if it keeps failing, check the destination data hub's connection details. |
-| `destination_check_refused` | 1 | fix_and_retry | none |  | Fix the data hub's connection settings or its user's access as detail says, then retry. |
+| `dest_unreachable` | 6 | retry | none | 3 | Retry; if it keeps failing, check the destination warehouse's connection details. |
+| `destination_check_refused` | 1 | fix_and_retry | none |  | Fix the warehouse's connection settings or its user's access as detail says, then retry. |
 | `destination_table_incompatible` | 1 | fix_and_retry | none |  | Pick another destination table name, or drop the existing table, then retry. |
 | `disable_reason_too_long` | 1 | fix_and_retry | none |  | Shorten the reason. |
 | `docs_article_moved` | 1 | fix_and_retry | none |  | Follow Location to the article's current slug. |
@@ -310,7 +296,6 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_build_timed_out` | 1 | ask_human | none |  | Publish again; if it keeps timing out, ask support. |
 | `graph_confirmation_required` | 1 | ask_human | none |  | Ask the person to confirm the listed changes, then publish again with the confirmation. |
 | `graph_construct_unknown` | 1 | fix_and_retry | none |  | Leave the listed constructs out, or describe those items without a binding. |
-| `graph_data_hub_mismatch` | 1 | fix_and_retry | none |  | Map the listed items to tables of the graph's own data hub. |
 | `graph_entity_partly_hidden` | 1 | ask_human | none |  | Ask a publisher who can see the whole entity to make this change. |
 | `graph_history_mismatch` | 1 | ask_human | none |  | Contact support to repair the graph; you can still make proposals meanwhile. |
 | `graph_identity_group_cap` | 1 | fix_and_retry | none |  | Narrow the match rule on the named attribute or leave its shared values out, then publish again. |
@@ -349,7 +334,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_study_ended` | 1 | ask_human | none |  | Ask the user whether to go on; starting a study again opens this one while it is kept. |
 | `graph_study_leftovers_unexplained` | 1 | fix_and_retry | none |  | Ask the user what the records that match nothing are, or say what is not known or why it is expected. |
 | `graph_study_needs_person` | 1 | do_first | none |  | Send a plain proposal instead; a study belongs to a signed-in person. |
-| `graph_study_no_data_hub` | 1 | do_first | none |  | Add a data hub to this project, or connect a source to one, before starting a study. |
+| `graph_study_no_warehouse` | 1 | do_first | none |  | Add a warehouse to this project, or connect a source to one, before starting a study. |
 | `graph_study_nothing_to_study` | 1 | do_first | none |  | Do what `why` asks: wait for a sync, get access to the tables, or name a source to study again. |
 | `graph_study_part_gone` | 1 | do_first | none |  | Read the study's status and go on with its other parts. |
 | `graph_study_part_unsettled` | 1 | do_first | none |  | Settle each named part as it stands now, or leave its proposals out. |
@@ -362,6 +347,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `graph_version_not_revertable` | 1 | fix_and_retry | none |  | List the versions and go back to one that was live before the live one. |
 | `graph_version_state_invalid` | 1 | fix_and_retry | none |  | Read the state and the live version, then send the step that fits them. |
 | `graph_version_zone_missing` | 1 | ask_human | none |  | Ask a publisher of the business graph to publish it again. |
+| `graph_warehouse_mismatch` | 1 | fix_and_retry | none |  | Map the listed items to tables of the graph's own warehouse. |
 | `home_board_not_deletable` | 1 | do_first | none |  | Set another dashboard as the project's Overview, then delete this one. |
 | `home_conflict` | 1 | fix_and_retry | none |  | Share the resource into the project instead; it already has a home project. |
 | `host_not_allowed` | 1 | fix_and_retry | none |  | Use your database's own address, a public hostname or a private address in your network. |
@@ -376,7 +362,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `inbox_item_withheld` | 1 | ask_human | none |  | Ask a project admin for access to the data this item was built from. |
 | `insights_unavailable` | 6 | retry | none | 3 | Nothing was changed; retry in a moment. |
 | `instance_name_taken` | 1 | fix_and_retry | none |  | Pick another name. |
-| `internal_sink_not_found` | 1 | do_first | none |  | Wait for the organization's managed data hub to be set up; contact support if it does not appear. |
+| `internal_sink_not_found` | 1 | do_first | none |  | Wait for the organization's managed warehouse to be set up; contact support if it does not appear. |
 | `invalid_account_id` | 1 | fix_and_retry | none |  | Send a valid account id for the platform. |
 | `invalid_actor` | 1 | fix_and_retry | none |  | Send a valid operator name as actor. |
 | `invalid_card_sql` | 1 | fix_and_retry | none |  | Fix the card's SQL. |
@@ -390,7 +376,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `invalid_plan_ref` | 1 | fix_and_retry | none |  | Name the plan as <plan> or <plan>@<version>. |
 | `invalid_price` | 1 | fix_and_retry | none |  | Send a valid price with its currency and period. |
 | `invalid_spec` | 1 | fix_and_retry | none |  | Fix the card named by key as reason says. |
-| `invalid_tenant_identifier` | 1 | ask_human | none |  | Contact support; the organization's name cannot be mapped to a data hub database. |
+| `invalid_tenant_identifier` | 1 | ask_human | none |  | Contact support; the organization's name cannot be mapped to a warehouse database. |
 | `invalid_version` | 1 | fix_and_retry | none |  | Fix the problems listed, then try again. |
 | `invitation_already_open` | 1 | fix_and_retry | none |  | Invite them with the open invitation's role and language, or ask an org admin to revoke it. |
 | `invitation_email_mismatch` | 1 | do_first | none |  | Sign in with the email address the invitation was sent to. |
@@ -400,24 +386,24 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `invitation_not_valid` | 1 | ask_human | none |  | Ask the person who invited you for a new invitation. |
 | `invitation_rate_limited` | 6 | retry | none | 3 | Wait for the Retry-After interval, then open the link again. |
 | `keyless_selection_needs_key` | 1 | fix_and_retry | none |  | Name a primary_key for the selection on this keyless table. |
-| `landed_tables_unreadable` | 1 | fix_and_retry | none |  | Fix the data hub's connection settings or its user's access as detail says, then retry. |
+| `landed_tables_unreadable` | 1 | fix_and_retry | none |  | Fix the warehouse's connection settings or its user's access as detail says, then retry. |
 | `last_admin` | 1 | do_first | none |  | Make another member an admin first. |
 | `layout_revision_conflict` | 1 | fix_and_retry | none |  | Read the current layout from the answer, reapply your change to it, then send it again. |
 | `learning_confirm_unavailable` | 6 | retry | none | 3 | Wait a moment, then confirm the learning again. |
-| `learning_data_hubs` | 1 | ask_human | none |  | Suggest it to each data hub's business graph in your own words instead. |
 | `learning_graph_refused` | 1 | fix_and_retry | none |  | Do what graph_code asks of the business graph, then confirm the learning again. |
 | `learning_in_graph` | 1 | ask_human | none |  | Nothing to do: the business graph already holds this change. |
 | `learning_private` | 1 | ask_human | none |  | Ask a member who may publish the business graph to state it, so it is shared, then confirm it. |
 | `learning_rejected` | 1 | ask_human | none |  | Talk to the person who removed it; suggest it again in your own words if they agree. |
+| `learning_warehouses` | 1 | ask_human | none |  | Suggest it to each warehouse's business graph in your own words instead. |
 | `learning_without_tables` | 1 | ask_human | none |  | Suggest it to the business graph in your own words instead. |
 | `leftover_check_unavailable` | 6 | retry | none | 3 | Check that the database is reachable, then check again. |
 | `leftover_not_found` | 1 | fix_and_retry | none |  | Reload the list; this leftover is already resolved or is not in your project. |
 | `leftover_source_gone` | 1 | ask_human | none |  | Drop it on the database yourself with the SQL shown, then dismiss it. |
-| `lineage_unreadable` | 1 | ask_human | none |  | Ask your administrator to check the data hub's query log. |
+| `lineage_unreadable` | 1 | ask_human | none |  | Ask your administrator to check the warehouse's query log. |
 | `lineage_window_too_large` | 1 | fix_and_retry | none |  | Read the lineage in shorter windows. |
 | `login_validity_invalid` | 1 | fix_and_retry | none |  | Pick an expiry date in the future and within the allowed number of days. |
 | `logout_failed` | 6 | retry | unknown | 3 | Retry signing out. |
-| `managed_data_hub_sink_locked` | 1 | fix_and_retry | none |  | Send the request again without sink_db_uuid. |
+| `managed_warehouse_sink_locked` | 1 | fix_and_retry | none |  | Send the request again without sink_db_uuid. |
 | `manifest_stale` | 1 | do_first | none |  | Run the delete preview again and confirm the new manifest. |
 | `mask_columns_not_selected` | 1 | fix_and_retry | none |  | Mask only columns the selection includes, or add the columns listed in columns to the selection. |
 | `mcp_answer_unreadable` | 1 | ask_human | none |  | Contact support with the trace id. |
@@ -440,7 +426,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `metric_cards_unavailable` | 1 | fix_and_retry | none |  | Save the card with a SQL query instead of a metric. |
 | `metric_needs_yaml` | 1 | fix_and_retry | none |  | Edit this metric in the model's YAML and push the model. |
 | `metric_not_found` | 1 | fix_and_retry | none |  | List the metrics you can query and use one of their names. |
-| `metric_not_granted` | 1 | ask_human | none |  | Ask an admin for a data hub access role that includes this metric. |
+| `metric_not_granted` | 1 | ask_human | none |  | Ask an admin for a warehouse access role that includes this metric. |
 | `metric_query_failed` | 6 | retry | none | 3 | The metric query failed; retry in a moment. |
 | `migration_refused` | 1 | fix_and_retry | none |  | Fix each organization listed in refused, or leave it out, then run the move again. |
 | `missing_feature_values` | 1 | fix_and_retry | none |  | Set a value for each feature listed in problems. |
@@ -449,7 +435,6 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `missing_sources` | 1 | do_first | none |  | Connect the sources listed in missing. |
 | `model_builder_busy` | 6 | retry | none | 3 | Retry once the project's other model build has finished. |
 | `model_check_unavailable` | 6 | retry | none | 3 | Retry in a moment; nothing was saved. |
-| `model_data_hub_unusable` | 1 | do_first | none |  | Pick a data hub this project uses and that is ready, then save again. |
 | `model_in_git` | 1 | ask_human | none |  | Edit this model in its repository; the server syncs the change. |
 | `model_in_use` | 1 | fix_and_retry | none |  | Change or delete the models listed in readers first, then delete this one. |
 | `model_managed_by_graph` | 1 | fix_and_retry | none |  | Change the business graph that manages this model instead. |
@@ -463,23 +448,24 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `model_sql_rejected` | 1 | fix_and_retry | none |  | Change the model's SQL as detail says, then save again. |
 | `model_version_stale` | 1 | fix_and_retry | none |  | Open the current version, apply your edits to it, then save again. |
 | `model_version_unavailable` | 6 | retry | none | 3 | The metric model is updating; retry in a moment. |
+| `model_warehouse_unusable` | 1 | do_first | none |  | Pick a warehouse this project uses and that is ready, then save again. |
 | `multi_property_off` | 1 | fix_and_retry | none |  | Connect one property per connection. |
-| `name_collision` | 1 | ask_human | none |  | Contact support; the data hub's analytics server name belongs to another data hub. |
-| `name_reserved` | 1 | fix_and_retry | none |  | Pick another data hub name. |
-| `name_taken` | 1 | fix_and_retry | none |  | Pick another data hub name. |
+| `name_collision` | 1 | ask_human | none |  | Contact support; the warehouse's analytics server name belongs to another warehouse. |
+| `name_reserved` | 1 | fix_and_retry | none |  | Pick another warehouse name. |
+| `name_taken` | 1 | fix_and_retry | none |  | Pick another warehouse name. |
 | `new_columns_unsupported` | 1 | fix_and_retry | none |  | Use add for new columns; asking first is not available for this pipe or organization. |
-| `no_data_hub_access` | 1 | ask_human | none |  | Ask a project admin for access to the dashboard's data hub. |
 | `no_draft` | 1 | do_first | none |  | Create a draft of the plan first. |
 | `no_meter_override` | 1 | fix_and_retry | none |  | The organization already follows its plan for that meter; nothing to clear. |
 | `no_published_version` | 1 | do_first | none |  | Publish the plan's draft first. |
 | `no_reachable_account` | 1 | fix_and_retry | none |  | Check that the token reaches at least one account. |
 | `no_subscription` | 1 | ask_human | none |  | Ask an operator to assign the organization a plan with the command fix names. |
 | `no_tenant_data` | 1 | do_first | none |  | Connect a source, or preview with sample data. |
+| `no_warehouse_access` | 1 | ask_human | none |  | Ask a project admin for access to the dashboard's warehouse. |
 | `not_blocking` | 1 | fix_and_retry | none |  | Name only checks that block the source. |
 | `not_checked` | 1 | do_first | none |  | Check the source first. |
 | `not_dlt` | 1 | fix_and_retry | none |  | Pick a source type this deployment syncs. |
 | `not_home` | 1 | ask_human | none |  | Open the project that manages it, or ask its editors. |
-| `not_retryable` | 1 | fix_and_retry | none |  | Read status; only a failed data hub can be retried. |
+| `not_retryable` | 1 | fix_and_retry | none |  | Read status; only a failed warehouse can be retried. |
 | `notice_missing` | 1 | fix_and_retry | none |  | Send a notice with the change that lowers the limit. |
 | `notice_window` | 1 | fix_and_retry | none |  | Schedule the change for earliest or later. |
 | `notification_not_found` | 1 | fix_and_retry | none |  | Find the id with the notification log script, then run the replay again. |
@@ -513,8 +499,8 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `org_required` | 1 | do_first | none |  | Create or join an organization in the web app first. |
 | `org_suspension_unchanged` | 1 | fix_and_retry | none |  | Reload the organization's status; the change you asked for is already in place. |
 | `org_visible_destination` | 1 | fix_and_retry | none |  | Confirm with acknowledge_org_visible=true, or pick a destination of this project. |
-| `organization_data_hub_unmapped` | 1 | ask_human | none |  | Contact support; the organization maps to no data hub database. |
 | `organization_required` | 1 | ask_human | none |  | Ask an admin to add you to an organization, then sign in again. |
+| `organization_warehouse_unmapped` | 1 | ask_human | none |  | Contact support; the organization maps to no warehouse database. |
 | `otp_not_set` | 1 | fix_and_retry | none |  | Nothing to reset: their next staff console sign-in asks them to set up a code. |
 | `outbox_full` | 6 | retry | none | 3 | Retry in a moment; the service refuses writes while its event queue catches up. |
 | `owner_answer_invalid` | 1 | ask_human | unknown |  | Ask an engineer to check that the staff console and the service run the same release. |
@@ -535,8 +521,8 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `person_not_found` | 1 | fix_and_retry | none |  | Search for the person by email and open the match. |
 | `persona_unknown` | 1 | fix_and_retry | none |  | Pick one of the live persona views that databurst view list shows. |
 | `personal_data_refused` | 1 | fix_and_retry | none |  | Remove the email address or phone number from the named fields, then send it again. |
-| `personal_login_dropping` | 6 | retry | none | 3 | Your previous login for this data hub is still being removed; try again in a minute. |
-| `personal_login_exists` | 1 | fix_and_retry | none |  | Rotate your existing login for this data hub to get a new password. |
+| `personal_login_dropping` | 6 | retry | none | 3 | Your previous login for this warehouse is still being removed; try again in a minute. |
+| `personal_login_exists` | 1 | fix_and_retry | none |  | Rotate your existing login for this warehouse to get a new password. |
 | `personal_logins_disabled` | 1 | ask_human | none |  | Ask a project admin to turn on personal logins for this project. |
 | `pipe_already_exists` | 1 | fix_and_retry | none |  | Pick another destination table, or use the pipe named by existing_pipe_uuid. |
 | `pipe_busy` | 6 | retry | none | 3 | Another change to this pipe is running; retry in a few seconds. |
@@ -551,7 +537,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `pipe_retry_too_soon` | 6 | retry | none | 1 | Wait retry_after_seconds, then retry the pipe. |
 | `pipe_shares_reader` | 1 | do_first | none |  | Delete or move the other pipes of the reader first. |
 | `pipeline_editor_required` | 1 | ask_human | none |  | Ask for Project Editor on every pipeline that uses the source, or delete those pipelines first. |
-| `pipes_present` | 1 | do_first | none |  | Delete the pipelines that use the data hub first. |
+| `pipes_present` | 1 | do_first | none |  | Delete the pipelines that use the warehouse first. |
 | `pipes_unavailable` | 6 | retry | none | 3 | Retry in a moment. |
 | `plan_cancelled` | 1 | ask_human | partial |  | Ask the member what to do next; only the changes listed as done were made. |
 | `plan_exists` | 1 | fix_and_retry | none |  | Pick another name, or replace the existing plan. |
@@ -600,11 +586,11 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `quota_reached` | 1 | ask_human | none |  | Delete one to make room, or ask whoever lift_by names to raise the limit in quota. |
 | `read_mode_required` | 1 | fix_and_retry | none |  | Send read_mode as one of the modes the error lists. |
 | `read_mode_unsupported` | 1 | fix_and_retry | none |  | Send one of the read modes the error lists, or omit read_mode. |
-| `reader_conflict` | 1 | ask_human | none |  | Ask your administrator to check this data hub's reader. |
+| `reader_conflict` | 1 | ask_human | none |  | Ask your administrator to check this warehouse's reader. |
 | `reader_engine_mismatch` | 1 | fix_and_retry | none |  | Create the pipe without reader_id, or switch the reader to this pipe's engine first. |
 | `reader_full` | 1 | fix_and_retry | none |  | Create the pipe without reader_id to give it a reader of its own. |
 | `reader_partition_conflict` | 1 | fix_and_retry | none |  | Create the pipe without reader_id to give it a reader of its own. |
-| `reader_password_missing` | 1 | ask_human | none |  | Ask your administrator to rotate this data hub's reader. |
+| `reader_password_missing` | 1 | ask_human | none |  | Ask your administrator to rotate this warehouse's reader. |
 | `reader_publication_mode_mismatch` | 1 | fix_and_retry | none |  | Create the pipe without reader_id; it then gets a reader of its own. |
 | `reader_scope_required` | 1 | fix_and_retry | none |  | Send the request again with "scope": "reader"; the answer lists the pipes it changes. |
 | `reason_required` | 1 | fix_and_retry | none |  | Say why you are making the change, then send it again. |
@@ -624,19 +610,19 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `resource_not_visible` | 1 | fix_and_retry | none |  | Check the id and the active project; the resource does not exist or is not visible to you. |
 | `result_too_large` | 1 | fix_and_retry | none |  | Narrow the range or aggregate. |
 | `resync_required` | 1 | do_first | none |  | Resync the pipe with the call named in next; resuming cannot bring back the missing changes. |
-| `retry_cooldown` | 6 | retry | none | 1 | Wait retry_after_s, then retry the data hub. |
+| `retry_cooldown` | 6 | retry | none | 1 | Wait retry_after_s, then retry the warehouse. |
 | `revision_conflict` | 1 | do_first | none |  | Reload the dashboard to get the current revision, reapply your change, then save again. |
 | `rollout_off_cli_only` | 1 | ask_human | none |  | Ask an operator to change it with the operator CLI. |
-| `row_count_unavailable` | 6 | retry | none | 2 | Try again in a moment; until the data hub answers, the count is unknown. |
+| `row_count_unavailable` | 6 | retry | none | 2 | Try again in a moment; until the warehouse answers, the count is unknown. |
 | `row_filter_invalid` | 1 | fix_and_retry | none |  | Fix the filter condition the error names so its column exists and its value fits the column type. |
-| `rule_built_relation_unknown` | 1 | fix_and_retry | none |  | Pick a model from the data hub's built models. |
+| `rule_built_relation_unknown` | 1 | fix_and_retry | none |  | Pick a model from the warehouse's built models. |
 | `rule_column_unknown` | 1 | fix_and_retry | none |  | Pick columns the table has. |
-| `rule_data_hub_not_managed` | 1 | fix_and_retry | none |  | Pick a managed data hub of your organization. |
-| `rule_data_hub_not_visible` | 1 | do_first | none |  | Share the data hub with this project first, or pick one it can see. |
-| `rule_duplicate_table` | 1 | fix_and_retry | none |  | Name each table once per data hub in an access role. |
-| `rule_overlap` | 1 | fix_and_retry | none |  | Keep either one rule for the whole data hub or table rules for each data hub in a role. |
+| `rule_duplicate_table` | 1 | fix_and_retry | none |  | Name each table once per warehouse in an access role. |
+| `rule_overlap` | 1 | fix_and_retry | none |  | Keep either one rule for the whole warehouse or table rules for each warehouse in a role. |
 | `rule_scope_invalid` | 1 | fix_and_retry | none |  | Name a table for a rule with columns or a row filter, and switch the role to rules before editing them. |
-| `rule_table_unknown` | 1 | fix_and_retry | none |  | Pick a table the data hub has. |
+| `rule_table_unknown` | 1 | fix_and_retry | none |  | Pick a table the warehouse has. |
+| `rule_warehouse_not_managed` | 1 | fix_and_retry | none |  | Pick a managed warehouse of your organization. |
+| `rule_warehouse_not_visible` | 1 | do_first | none |  | Share the warehouse with this project first, or pick one it can see. |
 | `run_as_caller_not_allowed` | 1 | fix_and_retry | none |  | Call without a run-as context; only the workflows engine may act as another person. |
 | `run_as_context_invalid` | 1 | fix_and_retry | none |  | Send the run-as context as the workflows engine builds it, with known permissions only. |
 | `run_as_disabled` | 1 | ask_human | none |  | Ask an admin to give the workflow a run-as person whose account is active. |
@@ -660,7 +646,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `semantic_unavailable` | 6 | retry | none | 3 | The numbers are updating; retry in a moment. |
 | `service_account_key_invalid` | 1 | fix_and_retry | none |  | Send a valid service account key. |
 | `service_account_needs_access_role` | 1 | fix_and_retry | none |  | Pick at least one access role for the service account. |
-| `service_credential_exists` | 1 | fix_and_retry | none |  | Rotate the service account's credential for this data hub to get a new password. |
+| `service_credential_exists` | 1 | fix_and_retry | none |  | Rotate the service account's credential for this warehouse to get a new password. |
 | `service_not_available` | 1 | ask_human | none |  | This feature is not part of this product; ask support if you need it. |
 | `service_required` | 1 | fix_and_retry | none |  | Call the public route instead; this one accepts only the server's own services. |
 | `service_retired` | 1 | ask_human | none |  | This feature was removed; upgrade the databurst CLI with pip install -U databurst-cli. |
@@ -703,12 +689,12 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `shopify_store_not_found` | 1 | fix_and_retry | none |  | Check the store's address, then try again. |
 | `sibling_being_removed` | 6 | retry | none | 3 | Retry in a few minutes; another account of this type is still being removed. |
 | `sign_in_rate_limited` | 6 | retry | none | 1 | Check the key's secret, then retry after the Retry-After interval. |
-| `sink_column_type_required` | 1 | fix_and_retry | none |  | Retry without sink_column_type; the data hub picks the column type. |
+| `sink_column_type_required` | 1 | fix_and_retry | none |  | Retry without sink_column_type; the warehouse picks the column type. |
 | `sink_in_use` | 1 | do_first | none |  | Delete the pipelines listed in pipes first. |
-| `sink_not_found` | 1 | fix_and_retry | none |  | List the data hubs and pick one you can see. |
-| `sink_not_ready` | 1 | do_first | none |  | Wait until the destination data hub is ready (retry it if it failed), then create the pipe again. |
+| `sink_not_found` | 1 | fix_and_retry | none |  | List the warehouses and pick one you can see. |
+| `sink_not_ready` | 1 | do_first | none |  | Wait until the destination warehouse is ready (retry it if it failed), then create the pipe again. |
 | `sink_provision_failed` | 6 | retry | unknown | 2 | Connect again; contact support if it keeps failing. |
-| `sink_user_exists` | 1 | fix_and_retry | none |  | Renew your data hub user's password instead. |
+| `sink_user_exists` | 1 | fix_and_retry | none |  | Renew your warehouse user's password instead. |
 | `slot_release_failed` | 1 | ask_human | partial |  | Check that the source database is reachable, then release the pipe again. |
 | `source_check_run_active` | 6 | retry | none | 3 | Wait for the running check to finish, then read its result or check again. |
 | `source_check_run_not_found` | 1 | do_first | none |  | Check the source again to get a new result. |
@@ -728,7 +714,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `source_not_connected` | 1 | do_first | none |  | Reconnect the source first. |
 | `source_not_renewable` | 1 | do_first | none |  | Wait until the source finishes updating; a deleting or uninstalled source cannot be renewed. |
 | `source_not_visible` | 1 | ask_human | none |  | Ask a project admin for access to the projects of these sources. |
-| `source_operation_unsupported` | 1 | fix_and_retry | none |  | Skip this operation; this source or data hub type cannot do it. |
+| `source_operation_unsupported` | 1 | fix_and_retry | none |  | Skip this operation; this source or warehouse type cannot do it. |
 | `source_override_not_offered` | 1 | ask_human | none |  | Fix what the check found on the source database, then check the source again. |
 | `source_partition_check_unavailable` | 6 | retry | none | 3 | Retry once the source database can be reached. |
 | `source_partitioned_table_unsupported` | 1 | fix_and_retry | none |  | Create one pipe per partition of the table; a partition added later needs a pipe of its own. |
@@ -765,7 +751,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `sync_mode_conflicts_read_mode` | 1 | fix_and_retry | none |  | Drop the full_refresh sync mode for a realtime read, or ask for a batch read where the type offers it. |
 | `table_check_unavailable` | 6 | retry | none | 3 | The query was not run; retry in a moment. |
 | `table_checks_failed` | 1 | ask_human | none |  | Run the SQL shown for each table named, or remove it from this set, then try again. |
-| `table_not_found` | 1 | fix_and_retry | none |  | Pick a table the data hub has. |
+| `table_not_found` | 1 | fix_and_retry | none |  | Pick a table the warehouse has. |
 | `telegram_link_chat_not_private` | 1 | fix_and_retry | none |  | Send the code in your own private chat with the bot. |
 | `telegram_link_code_expired` | 1 | do_first | none |  | Ask for a new link code and send it to the bot. |
 | `telegram_link_code_unknown` | 1 | do_first | none |  | Ask for a new link code and send it to the bot. |
@@ -791,8 +777,6 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `turn_in_progress` | 1 | do_first | none |  | Wait for the running turn to finish, then send the message again. |
 | `turn_not_retryable` | 1 | fix_and_retry | none |  | Send the message again as a new message. |
 | `uncoded_failure` | 1 | ask_human | unknown |  | Ask an admin to look at the run's logs. |
-| `unknown_data_hub` | 1 | fix_and_retry | none |  | Name only data hubs you have in the SQL. |
-| `unknown_data_hub_schema` | 1 | fix_and_retry | none |  | Name one of your data hubs in the schema path. |
 | `unknown_dataset` | 1 | fix_and_retry | none |  | Pick a dataset from the dataset list. |
 | `unknown_feature` | 1 | fix_and_retry | none |  | Use a feature name from the feature list. |
 | `unknown_meter` | 1 | fix_and_retry | none |  | Use a meter name the plan has. |
@@ -800,8 +784,10 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `unknown_override_keys` | 1 | fix_and_retry | none |  | Check each key in unknown, then skip the ones that do not exist. |
 | `unknown_plan` | 1 | fix_and_retry | none |  | List the plans and pick one of them. |
 | `unknown_version` | 1 | fix_and_retry | none |  | List the plan's versions and pick one of them. |
+| `unknown_warehouse` | 1 | fix_and_retry | none |  | Name only warehouses you have in the SQL. |
+| `unknown_warehouse_schema` | 1 | fix_and_retry | none |  | Name one of your warehouses in the schema path. |
 | `unsupported_currency` | 1 | fix_and_retry | none |  | Pick another reporting currency. |
-| `unsupported_sink` | 1 | ask_human | none |  | Contact support; this source needs a single-node data hub, which this deployment does not have. |
+| `unsupported_sink` | 1 | ask_human | none |  | Contact support; this source needs a single-node warehouse, which this deployment does not have. |
 | `user_in_other_org` | 1 | fix_and_retry | none |  | Invite another email address; a person can belong to one organization only. |
 | `username_missing` | 1 | ask_human | none |  | Ask an admin to set a username on your account, then sign in again. |
 | `variable_mapping_invalid` | 1 | fix_and_retry | none |  | Map this variable to a field of a matching type. |
@@ -821,6 +807,20 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `view_as_session_not_found` | 1 | do_first | none |  | Start a new view-as session. |
 | `view_as_shopify_not_yet` | 1 | ask_human | none |  | View as works only for core orgs for now. |
 | `view_as_staff_admin_only` | 1 | ask_human | none |  | Ask a staff admin, or the organization's admin, to do this. |
+| `warehouse_access_unavailable` | 6 | retry | none | 3 | Retry after the Retry-After interval. |
+| `warehouse_admin_refused` | 1 | ask_human | none |  | Ask your administrator to check the analytics server's admin account. |
+| `warehouse_cluster_unsupported` | 1 | ask_human | none |  | Ask your administrator: team models cannot build on a clustered analytics server yet. |
+| `warehouse_credential_rejected` | 1 | ask_human | none |  | Ask your org admin to re-run the warehouse access reconcile. |
+| `warehouse_engine_grants_off` | 1 | ask_human | none |  | Ask your administrator to turn on engine grants on the analytics server. |
+| `warehouse_name_unsafe` | 1 | ask_human | none |  | Ask your administrator to check this warehouse's database name. |
+| `warehouse_not_in_project` | 1 | fix_and_retry | none |  | Pick a warehouse available in this project. |
+| `warehouse_not_queryable` | 1 | fix_and_retry | none |  | Pick a managed warehouse on your organization's analytics server; only those can be queried. |
+| `warehouse_not_visible` | 1 | fix_and_retry | none |  | Pick a warehouse from this project's list. |
+| `warehouse_required` | 1 | fix_and_retry | none |  | Name one of the project's warehouses. |
+| `warehouse_setup_invalid` | 1 | ask_human | none |  | Ask your administrator to fix the warehouse settings; retrying will not help. |
+| `warehouse_system_tables_open` | 1 | ask_human | none |  | Ask your administrator to close the analytics server's system tables. |
+| `warehouse_unavailable` | 6 | retry | none | 3 | Retry after the Retry-After interval. |
+| `warehouses_not_ready` | 6 | retry | none | 3 | Retry after the Retry-After interval. |
 | `webhook_body_invalid` | 1 | fix_and_retry | none |  | Send the webhook with every required field. |
 | `webhook_forbidden` | 1 | fix_and_retry | none |  | Send alerts from this project instead. |
 | `webhook_replay_unavailable` | 1 | fix_and_retry | none |  | Send a new Idempotency-Key to create the webhook again. |
@@ -896,10 +896,9 @@ A pipe that fails records one of these in `error_code`; a wait that ends on the 
 | `column_type_unsupported` | fix_and_retry | unknown |  | Create a new pipe that leaves the column out, or cast it to text in a view. |
 | `config_rejected` | fix_and_retry | none |  | Review the pipe's source, destination and replication key, then create it again. |
 | `consumer_progress_missing` | do_first | partial |  | Resync the pipe to copy the table again, and send the error reference to support. |
-| `data_hub_version_too_old` | fix_and_retry | unknown |  | Ask support to upgrade the data hub, then restart the pipe, or leave the column out. |
 | `decimal_too_wide` | fix_and_retry | unknown |  | Create a new pipe that leaves the column out, or cast it to a narrower type in a view. |
 | `dest_schema_rejected` | fix_and_retry | unknown |  | Point the pipe at a new destination table, or drop the existing table if you no longer need its data. |
-| `dest_unreachable` | retry | unknown | 3 | Retry the pipe; if it keeps failing, check the destination data hub's connection details. |
+| `dest_unreachable` | retry | unknown | 3 | Retry the pipe; if it keeps failing, check the destination warehouse's connection details. |
 | `destination_table_incompatible` | fix_and_retry | none |  | Drop or rename the existing destination table and restart the pipe, or land it under another name. |
 | `file_cells_limit_reached` | fix_and_retry | none |  | Remove rows or columns from the tab or split it, then upload it again. |
 | `file_rows_limit_reached` | fix_and_retry | none |  | Remove rows from the tab or split it into smaller files, then upload it again. |
@@ -969,3 +968,4 @@ A pipe that fails records one of these in `error_code`; a wait that ends on the 
 | `transform_row_too_large` | ask_human | partial |  | Leave the oversized column unmasked or exclude it, then restart the pipe. |
 | `transform_runtime_unavailable` | retry | unknown | 3 | Wait and retry; the pipe runs once the transform engine is back. |
 | `transform_unavailable` | retry | unknown | 3 | Wait and retry; the pipe runs once the transform service answers. |
+| `warehouse_version_too_old` | fix_and_retry | unknown |  | Ask support to upgrade the warehouse, then restart the pipe, or leave the column out. |
