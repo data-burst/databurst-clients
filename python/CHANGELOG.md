@@ -20,6 +20,24 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.24.0 (2026-12-27)
+
+### Chores
+
+- **contract**: Sync the contract from databay 20737f254225
+  ([`c3c4e17`](https://github.com/data-burst/databurst-clients/commit/c3c4e17988fd46ebcb9d804970aeb80878e31f26))
+
+### Documentation
+
+- **cli**: What a missing sentence of a study's findings does not say
+  ([`303eeac`](https://github.com/data-burst/databurst-clients/commit/303eeac81b86a2aaaf16fdbbc3f8958bff40c35b))
+
+### Features
+
+- **cli**: A study says what its tests found
+  ([`c32ee2a`](https://github.com/data-burst/databurst-clients/commit/c32ee2a498e2b6e86891967ab93506876fcea9ef))
+
+
 ## v0.23.0 (2026-12-27)
 
 ### Chores
