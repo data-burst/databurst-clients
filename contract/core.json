@@ -16196,6 +16196,18 @@
       "title": "Column",
       "type": "string"
      },
+     "digits": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Records whose value, as it is compared, is digits alone. Left out of a test made before they were counted.",
+      "title": "Digits"
+     },
      "matched": {
       "description": "Records this rule alone matches with a record of the other side.",
       "title": "Matched",
@@ -23535,6 +23547,34 @@
     "title": "GraphStatementRead",
     "type": "object"
    },
+   "GraphStudyChange": {
+    "description": "A change of a proposal that a settle asks for.",
+    "properties": {
+     "call": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The call that makes it; null when none was found ready, and `what` says how.",
+      "title": "Call"
+     },
+     "what": {
+      "description": "What it does, and what is true when it is the one to make.",
+      "title": "What",
+      "type": "string"
+     }
+    },
+    "required": [
+     "what",
+     "call"
+    ],
+    "title": "GraphStudyChange",
+    "type": "object"
+   },
    "GraphStudyColumn": {
     "properties": {
      "name": {
@@ -24231,7 +24271,7 @@
     "type": "object"
    },
    "GraphStudyOpen": {
-    "description": "A place of a settle's `answer` to fill in.",
+    "description": "A place of a settle's `answer` to fill in, or a change to make before it.",
     "properties": {
      "at": {
       "description": "The way there: [\"explained\", 0] is answer[\"explained\"][0], [] the answer.",
@@ -24248,8 +24288,16 @@
       "title": "At",
       "type": "array"
      },
+     "changes": {
+      "description": "Changes to make, one of them when there are several. Left out when there is none.",
+      "items": {
+       "$ref": "#/components/schemas/GraphStudyChange"
+      },
+      "title": "Changes",
+      "type": "array"
+     },
      "fill": {
-      "description": "The fields still to fill in; `why` says which of them.",
+      "description": "The fields still to fill in; `why` says which of them. None when only a change will do.",
       "items": {
        "type": "string"
       },
@@ -25764,6 +25812,18 @@
      "column": {
       "title": "Column",
       "type": "string"
+     },
+     "digits": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Records whose value, as it is compared, is digits alone. Left out of a test made before they were counted.",
+      "title": "Digits"
      },
      "matched": {
       "anyOf": [
