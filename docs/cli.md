@@ -18,6 +18,17 @@ uv tool upgrade databurst-cli   # later
 
 Once it is published, `pip install databurst-cli` installs it and `pip install -U databurst-cli` upgrades it.
 
+### Upgrading from 0.24 or earlier
+
+The server says warehouse where it said data hub, so a client older than 0.25 fails on most calls. Upgrade, then change
+your scripts; no old name is kept:
+
+- **Commands:** `databurst data-hub ...` is `databurst warehouse ...`, and so are the other `data-hub-*` commands.
+- **Flags:** `--data-hub`, `--data-hub-id` and `--data-hub-uuid` are `--warehouse`, `--warehouse-id` and
+  `--warehouse-db-uuid`.
+- **SDK:** `client.data_hub*` is `client.warehouse*`, and the `data_hub*` fields and error codes are `warehouse*`.
+- **Graph files:** one pulled before holds the old key. Pull it again.
+
 ## Sign in
 
 ```bash
