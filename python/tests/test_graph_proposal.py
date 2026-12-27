@@ -30,7 +30,7 @@ COUNTS = f"{PROPOSALS}/counts/{DONE['id']}"
 RUNNING = {**DONE, "status": "running", "complete": False, "finished_at": None, "metrics": [], "records": []}
 SOURCE = '{"kind": "person", "words": "We call it turnover"}'
 STUDY_OF_THE_HUB = {
-    "study": f"gs_{'0' * 32}", "data_hub": "hub-2", "state": "open", "started_at": "2026-12-26T09:00:00Z",
+    "study": f"gs_{'0' * 32}", "warehouse": "hub-2", "state": "open", "started_at": "2026-12-26T09:00:00Z",
     "ended_at": None, "ended_how": None, "kept_until": None, "parts": [], "part": None, "gone": [], "old_tests": [],
     "counts": {"to_do": 0, "saved": 0, "nothing_to_add": 0, "later": 0}, "tests_not_shown": 0, "new_tables": 0,
     "needs_someone_else": [], "others": [], "member_names": None, "next": "Count it.",
@@ -39,7 +39,7 @@ SAID = ("--title", "Turnover means revenue", "--source", SOURCE)
 VERSION = {
     "cause": None,
     "change_kind": "breaking",
-    "data_hub": "public",
+    "warehouse": "public",
     "deadline_at": "2026-12-22T15:00:00Z",
     "ended_at": None,
     "failed_items": [],
@@ -69,7 +69,7 @@ def _file(profile_env, proposal: str | None = None) -> str:
     held = {
         "version": 12,
         "proposal": proposal,
-        "data_hub": "public",
+        "warehouse": "public",
         "schema_version": 1,
         "nodes": [SENT["items"][0]["after"]],
         "edges": [],
@@ -106,7 +106,7 @@ def test_a_save_sends_the_file_with_its_source_and_says_what_goes_and_what_comes
     assert said["result"]["link"] == (
         f"{SERVER}/business-graph/proposals?show=all&proposal=gp_7f3a&hub=public&project={PROJECT}"
     )
-    assert said["next"] == f"databurst graph-proposal count gp_7f3a --project {PROJECT} --data-hub public"
+    assert said["next"] == f"databurst graph-proposal count gp_7f3a --project {PROJECT} --warehouse public"
 
 
 def test_a_save_as_a_table_names_everything_it_takes_away_whole(cli, server, profile_env):
@@ -278,8 +278,8 @@ def test_a_study_is_counted_by_its_id_and_its_own_proposals_are_sent_next(cli, s
     assert [each["id"] for each in _next_send(said)[1]] == ["gp_7f3a"]
     (asked,) = server.calls("GET", f"{GRAPH}/studies/own")
     assert dict(asked.url.params) == {"study": study}
-    assert dict(server.calls("POST", COUNT)[0].url.params) == {"data_hub": "hub-2"}, "the study says which data hub"
-    assert said["next"].endswith("--data-hub hub-2")
+    assert dict(server.calls("POST", COUNT)[0].url.params) == {"warehouse": "hub-2"}, "the study says which warehouse"
+    assert said["next"].endswith("--warehouse hub-2")
 
 
 @pytest.mark.usefixtures("_study_of_the_hub")
@@ -596,7 +596,7 @@ def _pulled(proposal: str | None = None) -> dict:
     vip = {"id": "vip", "kind": "concept", "name": "VIP", "origin": "piece"}
     link = {"id": "st_vip", "subject": "vip", "relation": "relates_to", "object": "revenue", "valid_from": "2026-01-01"}
     return {
-        "data_hub": "public",
+        "warehouse": "public",
         "version": 12,
         "proposal": proposal,
         "token": "dG9rZW4=",

@@ -47,7 +47,7 @@
    "edit",
    "withdraw"
   ],
-  "data_hub": "public",
+  "warehouse": "public",
   "live_version": 12,
   "edit_digest": "a2a081b9973e090d022414637930ed995cb78e8677c4a7d8ba18b1df2e38d648",
   "note": null,
@@ -304,7 +304,7 @@
    "publish",
    "dismiss"
   ],
-  "data_hub": "public",
+  "warehouse": "public",
   "live_version": 12,
   "edit_digest": "4e79dd31522eabf099e095afb7d713de2751e8b1e9421af7ebf0d5835d0d647c",
   "note": null,
@@ -549,7 +549,7 @@
    "publish",
    "dismiss"
   ],
-  "data_hub": "public",
+  "warehouse": "public",
   "live_version": 13,
   "edit_digest": "aeb9f8b7357d814769dedd33cec1ad284d2eed566075b9dd192c7d7c9400a123",
   "note": null,

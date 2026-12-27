@@ -27,7 +27,7 @@ def _part(number: int, name: str, state: str, to_settle: list[str]) -> dict:
 
 OPEN = {
     "study": STUDY,
-    "data_hub": "public",
+    "warehouse": "public",
     "state": "open",
     "started_at": "2026-12-26T09:00:00Z",
     "ended_at": None,

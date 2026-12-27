@@ -9,7 +9,7 @@ count what it would change on real data, and send it. A publisher publishes it, 
 as a new version. Everybody's proposals are apart, so nobody's unfinished work goes live with yours.
 
 Every command acts in the profile's active project (`databurst project use <project_id>`), or in the one
-`--project` names. Add `--data-hub <id>` when the project has more than one data hub.
+`--project` names. Add `--warehouse <id>` when the project has more than one warehouse.
 
 ## One change, start to end
 
@@ -77,7 +77,7 @@ databurst graph lookup                 # the graph's vocabulary
 `lookup` reads the live version. It answers each item whose id, name or words equal the term: its definition,
 what it excludes and requires, and the metrics that answer it. A term is matched whole. When nothing is named
 so, it lists the graph's vocabulary instead and exits 0: pick the item you mean and look up its id. Without
-`--data-hub` it reads every data hub of the project. Each statement comes with its `id`.
+`--warehouse` it reads every warehouse of the project. Each statement comes with its `id`.
 
 ## Read an item whole
 
@@ -98,7 +98,7 @@ replace it whole.
 ```yaml
 version: 12          # the live version it holds
 proposal: null       # the proposal on it, when pulled with --proposal
-data_hub: 7c1e...
+warehouse: 7c1e...
 schema_version: 1
 nodes:               # entities, attributes, relationships, segments, events, metrics, concepts
 - id: person
@@ -307,7 +307,7 @@ databurst graph study --output json              # the same for a coding agent, 
 
 A study works out what your tables mean and how your sources fit together, part by part, and ends in proposals. You do it
 with an agent that asks you what the data cannot say: the one in your web chat, or a coding agent that runs these
-commands. It is yours alone, and one is open for each data hub, so either agent goes on where the other stopped. Tell the
+commands. It is yours alone, and one is open for each warehouse, so either agent goes on where the other stopped. Tell the
 agent "continue my study". An API key has no study (`graph_study_needs_person`).
 
 With JSON output the command never asks anything. An agent then does the work with these:

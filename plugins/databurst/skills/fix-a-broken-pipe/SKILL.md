@@ -5,7 +5,7 @@ description: Find out why data stopped syncing into Databurst (stale numbers, a 
 
 # Fix a broken data sync
 
-A pipe copies one table from a source (an app or a database) into a data hub. The task tools diagnose pipes. Most
+A pipe copies one table from a source (an app or a database) into a warehouse. The task tools diagnose pipes. Most
 fixes (signing in to an app again, finishing setup) happen in Databurst, so this skill ends with the user on the right
 screen.
 
@@ -16,8 +16,8 @@ screen.
    - `sources`: each source's `status`, `needs_action`, `blocking_requirements` and freshness (`worst_freshness`,
      `max_lag_seconds`);
    - `schema_changes_waiting`: column changes in a source waiting for someone to decide.
-2. If the user asks where data flows, or which source feeds a data hub, call `show_pipelines`: its nodes are sources
-   and data hubs, its edges which feeds which, and `url` opens the map in Databurst.
+2. If the user asks where data flows, or which source feeds a warehouse, call `show_pipelines`: its nodes are sources
+   and warehouses, its edges which feeds which, and `url` opens the map in Databurst.
 
 ## Telling the user
 

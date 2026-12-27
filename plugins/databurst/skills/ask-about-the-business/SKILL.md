@@ -5,7 +5,7 @@ description: Answer a question about the user's business (sales, orders, ad spen
 
 # Ask about the business
 
-The user's apps (store, ads, analytics, databases) sync into a Databurst data hub. Answer from that data, as the user:
+The user's apps (store, ads, analytics, databases) sync into a Databurst warehouse. Answer from that data, as the user:
 every tool sees only what their role allows.
 
 1. Call `whoami` once to learn the user and their projects. Without `project`, tools read the General project; pass a
@@ -19,7 +19,7 @@ every tool sees only what their role allows.
 4. With no metric for the question, write one read-only SQL query and run it with `run_sql`. Find tables and columns
    first (`run_sql` on `information_schema.columns`, filtered to the likely table names) rather than guessing them.
    One query per question; aggregate in SQL, not in the chat.
-5. If the user names a dashboard, page, source or data hub, look it up with `find` and use its id.
+5. If the user names a dashboard, page, source or warehouse, look it up with `find` and use its id.
 
 ## Reading the answer
 

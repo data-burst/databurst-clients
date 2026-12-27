@@ -259,7 +259,7 @@ def test_a_create_takes_no_wait_flag_and_sends_nothing(cli, server, create, flag
     assert [r for r in server.requests if r.method == "POST"] == []
 
 
-def test_a_data_hub_create_answers_at_once_and_names_the_wait_as_next(cli, server):
+def test_a_warehouse_create_answers_at_once_and_names_the_wait_as_next(cli, server):
     accepted = {
         "uuid": "w1",
         "name": "sales",
@@ -269,10 +269,10 @@ def test_a_data_hub_create_answers_at_once_and_names_the_wait_as_next(cli, serve
     }
     server.on("POST", "/api/configstore/databases", answer(202, accepted))
 
-    run = cli("data-hub", "create", "--name", "sales")
+    run = cli("warehouse", "create", "--name", "sales")
 
     assert run.code == 0, run.stderr
-    assert run.json()["next"] == "databurst data-hub get w1 --wait --project proj-active"
+    assert run.json()["next"] == "databurst warehouse get w1 --wait --project proj-active"
     assert server.calls("GET", "/api/configstore/databases/w1") == []
 
 
@@ -428,15 +428,15 @@ def test_a_ready_verdict_exits_0(cli, server, monkeypatch):
     assert cli(*PRECHECK_ARGS, "--password-env", "PGPASSWORD").code == 0
 
 
-DATA_HUB = "22222222-3333-4444-5555-666666666666"
-DATA_HUB_PATH = f"/api/configstore/databases/{DATA_HUB}"
+WAREHOUSE = "22222222-3333-4444-5555-666666666666"
+WAREHOUSE_PATH = f"/api/configstore/databases/{WAREHOUSE}"
 
 
-def _data_hub(status: str) -> httpx.Response:
+def _warehouse(status: str) -> httpx.Response:
     return answer(
         200,
         {
-            "uuid": DATA_HUB,
+            "uuid": WAREHOUSE,
             "name": "w",
             "host": "h",
             "port": 1,
@@ -449,37 +449,37 @@ def _data_hub(status: str) -> httpx.Response:
 
 
 def test_a_project_scoped_wait_polls_in_the_project_and_its_next_names_it(cli, server):
-    server.on("POST", f"{DATA_HUB_PATH}/retry", _data_hub("provisioning"))
-    server.on("GET", DATA_HUB_PATH, _data_hub("provisioning"))
+    server.on("POST", f"{WAREHOUSE_PATH}/retry", _warehouse("provisioning"))
+    server.on("GET", WAREHOUSE_PATH, _warehouse("provisioning"))
 
-    run = cli("data-hub", "retry", DATA_HUB, "--project", "proj-other", "--wait", "--timeout", "0.001")
+    run = cli("warehouse", "retry", WAREHOUSE, "--project", "proj-other", "--wait", "--timeout", "0.001")
 
     assert run.code == 4
-    assert {r.headers["x-databay-project-id"] for r in server.calls("GET", DATA_HUB_PATH)} == {"proj-other"}
-    assert run.json()["next"] == f"databurst data-hub get {DATA_HUB} --wait --timeout 0.001 --project proj-other"
+    assert {r.headers["x-databay-project-id"] for r in server.calls("GET", WAREHOUSE_PATH)} == {"proj-other"}
+    assert run.json()["next"] == f"databurst warehouse get {WAREHOUSE} --wait --timeout 0.001 --project proj-other"
 
 
 def test_resuming_a_project_scoped_wait_sends_the_project(cli, server):
-    server.on("GET", DATA_HUB_PATH, _data_hub("ready"))
+    server.on("GET", WAREHOUSE_PATH, _warehouse("ready"))
 
-    run = cli("data-hub", "get", DATA_HUB, "--wait", "--project", "proj-other")
+    run = cli("warehouse", "get", WAREHOUSE, "--wait", "--project", "proj-other")
 
     assert run.code == 0, run.stderr
     assert run.json()["project"] == "proj-other"
-    assert server.calls("GET", DATA_HUB_PATH)[0].headers["x-databay-project-id"] == "proj-other"
+    assert server.calls("GET", WAREHOUSE_PATH)[0].headers["x-databay-project-id"] == "proj-other"
 
 
 def test_the_sdk_resumes_a_project_scoped_wait_in_the_active_project(server):
     from databurst_cli import Databurst
     from databurst_cli.tokens import StaticToken
 
-    server.on("GET", DATA_HUB_PATH, _data_hub("ready"))
+    server.on("GET", WAREHOUSE_PATH, _warehouse("ready"))
     with server.client() as http, Databurst(SERVER, StaticToken(TOKEN), project="proj-sdk", http=http) as client:
-        done = client.data_hub.get(db_uuid=DATA_HUB, wait=True)
+        done = client.warehouse.get(db_uuid=WAREHOUSE, wait=True)
 
     assert done.wait.outcome == "success"
     assert done.result.status == "ready"
-    assert server.calls("GET", DATA_HUB_PATH)[0].headers["x-databay-project-id"] == "proj-sdk"
+    assert server.calls("GET", WAREHOUSE_PATH)[0].headers["x-databay-project-id"] == "proj-sdk"
 
 
 def test_a_wait_refreshes_the_token_once_on_401(server):

@@ -184,7 +184,7 @@ CANONICAL = {
 def _file(document: dict) -> dict:
     """``graph pull`` answering ``document``."""
     held = {key: copy.deepcopy(document[key]) for key in ("schema_version", "nodes", "edges")}
-    return {"data_hub": "hub-1", "version": 4, "proposal": None, "token": "t", "hidden_parts": False, "document": held}
+    return {"warehouse": "hub-1", "version": 4, "proposal": None, "token": "t", "hidden_parts": False, "document": held}
 
 
 def _empty() -> GraphBuilder:
@@ -414,7 +414,7 @@ READ = _as_read(
     {
         "email": {
             "check_ids": ["chk_email"],
-            "evidence_tables": [{"kind": "landed", "name": "users", "data_hub": None}],
+            "evidence_tables": [{"kind": "landed", "name": "users", "warehouse": None}],
             "origin": "agent_step",
         },
         "customer": {"proposed_by": "u-2", "private_to": "u-2", "learning_id": "5b0f0c1e-0000-4000-8000-000000000001"},
@@ -450,7 +450,7 @@ class TestTheGraphAsTheServerAnswersIt:
 
         (sent,) = server.calls("POST", PROPOSALS)
         assert json.loads(sent.content)["file"]["document"] == _file(read)["document"]
-        assert sent.url.params["data_hub"] == "hub-1", "the data hub the pull resolved"
+        assert sent.url.params["warehouse"] == "hub-1", "the warehouse the pull resolved"
 
     def test_a_saved_builder_refuses_every_further_write(self, server):
         server.on("GET", FILE, answer(200, _file(READ)))
@@ -543,7 +543,7 @@ class TestTheDocumentCheck:
         email = document["nodes"][1]
         email["origin"] = "import"
         email["state"] = "archived"
-        email["evidence_tables"] = [{"kind": "federated", "name": "users", "data_hub": None, "region": "eu"}]
+        email["evidence_tables"] = [{"kind": "federated", "name": "users", "warehouse": None, "region": "eu"}]
         server.on("GET", FILE, answer(200, _file(document)))
 
         with _client(server) as client:
