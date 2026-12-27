@@ -20,6 +20,24 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.22.0 (2026-12-27)
+
+### Chores
+
+- **contract**: Sync the contract from databay 477a77031f65
+  ([`d441e8b`](https://github.com/data-burst/databurst-clients/commit/d441e8b4b4194cb36ce55532fc6d4a3dfd712c3c))
+
+### Documentation
+
+- **sdk**: How a link names the column it holds
+  ([`e357d7f`](https://github.com/data-burst/databurst-clients/commit/e357d7fc189613c0b22ed52cc9b6ef6b426b5381))
+
+### Features
+
+- **sdk**: The graph builder links by another column than the key
+  ([`c0e510a`](https://github.com/data-burst/databurst-clients/commit/c0e510a2b2ff35cd8d36cb2d532c51fb9fdf71b1))
+
+
 ## v0.21.1 (2026-12-26)
 
 ### Bug Fixes
