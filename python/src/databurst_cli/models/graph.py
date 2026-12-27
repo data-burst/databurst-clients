@@ -1106,6 +1106,7 @@ class GraphStudyMissingTestsBody(RequestModel):
 class GraphStudyOpen(ResponseModel):
     at: list[str | int]
     changes: list[GraphStudyChange] | None = None
+    example: dict[str, Any] | None = None
     fill: list[str]
     why: str
 
@@ -1224,6 +1225,7 @@ class GraphStudyOut(ResponseModel):
     data_hub: str
     ended_at: datetime | None
     ended_how: GraphStudyEndedHow | None
+    found: list[str] | None = None
     gone: list[GraphStudyPartGone]
     kept_until: datetime | None
     member_names: dict[str, str | None] | None
@@ -1295,6 +1297,7 @@ class GraphStudyStartedOut(ResponseModel):
     data_hub: str
     ended_at: datetime | None
     ended_how: GraphStudyEndedHow | None
+    found: list[str] | None = None
     gone: list[GraphStudyPartGone]
     kept_until: datetime | None
     member_names: dict[str, str | None] | None
@@ -1322,6 +1325,7 @@ class GraphStudyTestBody(RequestModel):
 class GraphStudyTestOut(ResponseModel):
     against: list[GraphMatchTestSide]
     figures: GraphStudyTestFigures | None
+    found: list[str] | None = None
     is_current: bool
     next: str
     part: str
