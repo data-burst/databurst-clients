@@ -8956,7 +8956,7 @@
     "type": "object"
    },
    "DestinationPreviewResponse": {
-    "description": "What DataBay would create in the data hub for one source table, before creating it.\n\nBuilt by the same planner that creates the table, from one reflection of the source,\nso the preview cannot disagree with what is created.\n\n``engine`` names the destination table engine: it is a property of the customer's own\ndata hub and they need it to query correctly (``SELECT ... FINAL``). It names no\nreplication engine.",
+    "description": "What DataBay would create in the data hub for one source table, before creating it.\n\nBuilt by the same planner that creates the table, from one reflection of the source,\nso the preview cannot disagree with what is created.\n\n``engine`` names the destination table engine: it is a property of the customer's own\ndata hub. It names no replication engine.",
     "properties": {
      "columns": {
       "items": {
@@ -9071,7 +9071,7 @@
      },
      "requires_final": {
       "default": false,
-      "description": "Whether consumer queries must use SELECT ... FINAL to collapse tombstones.",
+      "description": "Whether the table keeps each change of a row until the data hub merges them. SQL run in DataBay, its notebooks and the logins it makes for BI tools reads the newest version by itself; any other connection needs SELECT ... FINAL.",
       "title": "requires FINAL",
       "type": "boolean"
      },
@@ -10440,6 +10440,7 @@
      "graph_preview_outdated",
      "graph_version_not_revertable",
      "graph_publish_blocked",
+     "graph_link_column_repeats",
      "graph_rebuild_drops_items",
      "graph_rebuild_nothing_to_build",
      "graph_stock_metric_over_time",
@@ -12695,8 +12696,20 @@
     "type": "object"
    },
    "GraphDuplicateKeys": {
-    "description": "A mapping whose key repeats with no ``one_per`` order: nobody has said which row is the entity.",
+    "description": "A mapping whose key repeats with no ``one_per`` order: nobody has said which row is the entity.\n\nWith ``column``, one whose values repeat though a link refers to it: a value several records hold names none.",
     "properties": {
+     "column": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The column a link's to_column names, when it is that column's values that repeat; left out for the key.",
+      "title": "Column"
+     },
      "duplicate_rows": {
       "title": "Duplicate Rows",
       "type": "integer"
@@ -12704,6 +12717,18 @@
      "entity": {
       "title": "Entity",
       "type": "string"
+     },
+     "link": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "With column: the relationship or event that refers to it.",
+      "title": "Link"
      },
      "mapping": {
       "title": "Mapping",
@@ -17109,6 +17134,19 @@
       "title": "Role",
       "type": "string"
      },
+     "to_column": {
+      "anyOf": [
+       {
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The column of the refers_to mapping whose value it holds, when that is not the mapping's key: one whose values never repeat. Null: the key.",
+      "title": "To Column"
+     },
      "value": {
       "$ref": "#/components/schemas/GraphValue",
       "description": "The column holding the participant's key."
@@ -17284,7 +17322,7 @@
       "type": "array"
      },
      "publish_blocked_by": {
-      "description": "Duplicate keys with no order: the one publish block.",
+      "description": "Duplicate keys with no order, and repeated values of a column a link refers to: what blocks a publish.",
       "items": {
        "$ref": "#/components/schemas/GraphDuplicateKeys"
       },
@@ -22095,6 +22133,19 @@
       "pattern": "^[a-z][a-z0-9_]{0,63}$",
       "title": "Refers To",
       "type": "string"
+     },
+     "to_column": {
+      "anyOf": [
+       {
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The column of the refers_to mapping whose value it holds, when that is not the mapping's key: one whose values never repeat. Null: the key.",
+      "title": "To Column"
      },
      "value": {
       "$ref": "#/components/schemas/GraphValue",
@@ -35756,7 +35807,7 @@
         "type": "null"
        }
       ],
-      "description": "Physical rows on disk, INCLUDING superseded versions and delete tombstones. Not a deduplicated count and not a count of rows transferred: the documented consumer query (``FINAL`` plus ``__deleted = 'false'``) will return a smaller number, and both are correct. Null means not measured; 0 means zero.",
+      "description": "Physical rows on disk, INCLUDING superseded versions and delete tombstones. Not a deduplicated count and not a count of rows transferred: a query with ``WHERE __deleted = 'false'`` returns a smaller number, and both are correct. Null means not measured; 0 means zero.",
       "title": "stored rows"
      },
      "support_ref": {
@@ -71700,7 +71751,7 @@
       "description": "resource_not_visible: no such data hub, or no such proposal you may read"
      },
      "409": {
-      "description": "graph_proposal_not_counted (status, count_id): the count named is not a done, complete and current one of exactly these; graph_confirmation_required (change_kind, largest_group, largest_group_counted_at, live_version); graph_version_building (version, started_at, deadline_at); graph_proposal_changed (edit_digest); graph_proposal_conflict (conflicts); graph_proposal_outdated (errors); graph_item_in_use; graph_proposals_overlap (proposals, items); graph_proposal_needs_other (proposals, reason); graph_person_full (proposals, count, limit); graph_history_mismatch; graph_no_role_reads (cubes, hidden); graph_metric_not_calculated (metrics, hidden); graph_publish_blocked (mappings, hidden); model_name_taken (names, hidden); graph_preview_unavailable (cause); graph_study_part_unsettled (parts): a part of your study is not settled as its proposal stands; graph_study_reads_undecided (proposals: proposal, tables, not_seen, unknown): the agent read tables a study's proposal does not name, and nobody decided about each; graph_proposal_building (version): a version that carries it is building; graph_proposal_ended (state, reason): it was published, taken back or dismissed"
+      "description": "graph_proposal_not_counted (status, count_id): the count named is not a done, complete and current one of exactly these; graph_confirmation_required (change_kind, largest_group, largest_group_counted_at, live_version); graph_version_building (version, started_at, deadline_at); graph_proposal_changed (edit_digest); graph_proposal_conflict (conflicts); graph_proposal_outdated (errors); graph_item_in_use; graph_proposals_overlap (proposals, items); graph_proposal_needs_other (proposals, reason); graph_person_full (proposals, count, limit); graph_history_mismatch; graph_no_role_reads (cubes, hidden); graph_metric_not_calculated (metrics, hidden); graph_publish_blocked (mappings, hidden); graph_link_column_repeats (links, hidden); model_name_taken (names, hidden); graph_preview_unavailable (cause); graph_study_part_unsettled (parts): a part of your study is not settled as its proposal stands; graph_study_reads_undecided (proposals: proposal, tables, not_seen, unknown): the agent read tables a study's proposal does not name, and nobody decided about each; graph_proposal_building (version): a version that carries it is building; graph_proposal_ended (state, reason): it was published, taken back or dismissed"
      },
      "422": {
       "description": "graph_invalid (errors): one holds words and no edits, or nothing of them is left to publish; request_invalid; or ambiguous_data_hub"
@@ -74144,7 +74195,7 @@
       "description": "resource_not_visible (version): the graph has no such version"
      },
      "409": {
-      "description": "graph_version_state_invalid (version, state): it is not the live version; graph_version_building (version, started_at, deadline_at); graph_preview_running (preview_id, started_at); graph_preview_unavailable (cause: missing, expired, failed, incomplete); graph_preview_outdated (preview_version, version, cause: other_version, not_built_changed); graph_rebuild_nothing_to_build; graph_rebuild_drops_items (items, hidden); graph_publish_blocked (mappings, hidden); model_name_taken (names, hidden); idempotency_key_reused"
+      "description": "graph_version_state_invalid (version, state): it is not the live version; graph_version_building (version, started_at, deadline_at); graph_preview_running (preview_id, started_at); graph_preview_unavailable (cause: missing, expired, failed, incomplete); graph_preview_outdated (preview_version, version, cause: other_version, not_built_changed); graph_rebuild_nothing_to_build; graph_rebuild_drops_items (items, hidden); graph_publish_blocked (mappings, hidden); graph_link_column_repeats (links, hidden); model_name_taken (names, hidden); idempotency_key_reused"
      },
      "422": {
       "description": "graph_invalid (errors): the body is outside its schema; or graph_invalid (version, errors): the live version does not fit the current grammar, so it cannot be built again"

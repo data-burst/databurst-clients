@@ -413,10 +413,17 @@ class GraphBuilder:
         mapping: str | HasId | None = None,
         value: GraphValue | None = None,
         refers_to: str | HasId | None = None,
+        to_column: str | None = None,
         cardinality: GraphCardinality | str | None = None,
     ) -> GraphRelationshipNode:
+        """Add a link; ``to_column`` is the column of ``refers_to`` that ``value`` holds when it is not its key."""
         binding = _given(
-            of=_ref(of), mapping=_ref(mapping), value=value, refers_to=_ref(refers_to), cardinality=cardinality
+            of=_ref(of),
+            mapping=_ref(mapping),
+            value=value,
+            refers_to=_ref(refers_to),
+            to_column=to_column,
+            cardinality=cardinality,
         )
         return self._node(GraphRelationshipNode, GraphRelationshipBinding, binding, id, name, description, words, gaps)
 
