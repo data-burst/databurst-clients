@@ -20,6 +20,25 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.23.0 (2026-12-27)
+
+### Chores
+
+- **contract**: Sync the contract from databay 128a9a2dfd5d
+  ([`e684053`](https://github.com/data-burst/databurst-clients/commit/e684053053463940a3f5b33fd5ba96e27d26a999))
+
+- **contract**: Sync the contract from databay 20d919664cbf
+  ([`08cca6e`](https://github.com/data-burst/databurst-clients/commit/08cca6e77f136ea9d656c55e0795d19cae909d04))
+
+### Features
+
+- **cli**: A refused settle says which change to make first
+  ([`f81dd39`](https://github.com/data-burst/databurst-clients/commit/f81dd39574c5e874791e0233f0056430de8c418f))
+
+- **cli**: Sql reads the rows deleted in the source with --include-deleted
+  ([`e14c9cc`](https://github.com/data-burst/databurst-clients/commit/e14c9cc50fcf42b86735397ba2332acdae8ce44d))
+
+
 ## v0.22.0 (2026-12-27)
 
 ### Chores
