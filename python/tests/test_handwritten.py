@@ -146,7 +146,7 @@ SQL_ANSWER = {
     "elapsed_ms": 4,
     "truncated": False,
     "project_id": PROJECT,
-    "data_hub_uuid": "wh-1",
+    "warehouse_uuid": "wh-1",
     "warnings": [],
 }
 SQL_PATH = "/api/configstore/sql/execute"

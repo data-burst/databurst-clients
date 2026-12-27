@@ -30,11 +30,11 @@ class Advice(ResponseModel):
 
 
 class CreateModelRequest(RequestModel):
-    data_hub_uuid: str
     folder: str = ''
     name: str
     refresh: Refresh = 'manual'
     sql: str
+    warehouse_db_uuid: str
 
 
 class LineageSource(ResponseModel):
@@ -75,10 +75,10 @@ class PreviewOut(ResponseModel):
 
 
 class PreviewRequest(RequestModel):
-    data_hub_uuid: str
     folder: str = ''
     name: str
     sql: str
+    warehouse_db_uuid: str
 
 
 class ProjectLineage(ResponseModel):

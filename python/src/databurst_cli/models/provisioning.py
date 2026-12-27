@@ -8,13 +8,13 @@ from __future__ import annotations
 from databurst_cli.model_base import OpenStrEnum, ResponseModel
 
 
-class ProvisioningStatusResponseDefaultDataHub(OpenStrEnum):
+class ProvisioningStatusResponseDefaultWarehouseDb(OpenStrEnum):
     PENDING = 'pending'
     READY = 'ready'
     FAILED = 'failed'
 
 
 class ProvisioningStatusResponse(ResponseModel):
-    default_data_hub: ProvisioningStatusResponseDefaultDataHub
+    default_warehouse_db: ProvisioningStatusResponseDefaultWarehouseDb
     errors: dict[str, str]
     ready: bool

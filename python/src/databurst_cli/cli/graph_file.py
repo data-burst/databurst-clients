@@ -23,10 +23,10 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
 
 #: The keys a pull writes around the graph.
-_PULLED_KEYS = ("version", "proposal", "data_hub", "token")
+_PULLED_KEYS = ("version", "proposal", "warehouse", "token")
 _GRAPH_KEYS = ("schema_version", "nodes", "edges")
 _PROJECT_HELP = "the project to act in (default: the active project)"
-_DATA_HUB_HELP = "the data hub's id; required when the project has several"
+_WAREHOUSE_HELP = "the warehouse's id; required when the project has several"
 #: The only plain values read as something other than text: YAML 1.2's JSON schema. YAML 1.1 would also read
 #: ``0042`` as 34, ``10:30`` as 630, ``1_000`` as 1000 and ``yes`` as true, with no error.
 _RESOLVED = (
@@ -155,7 +155,7 @@ def _invalid(message: str, found: list[str] | None = None) -> Exception:
 
 
 def pulled_file(path: str) -> tuple[str, dict[str, Any]]:
-    """The data hub and the ``{"token", "document"}`` of a file ``graph pull`` wrote, changed or not."""
+    """The warehouse and the ``{"token", "document"}`` of a file ``graph pull`` wrote, changed or not."""
     data = read_file(path)
     if "token" not in data:
         raise _invalid(
@@ -168,11 +168,11 @@ def pulled_file(path: str) -> tuple[str, dict[str, Any]]:
     found += _not_json(data, "")
     if found:
         raise _invalid(f"{path} is not a file `graph pull` wrote: {'; '.join(found)}. Nothing was sent.", found)
-    return data["data_hub"], {"token": data["token"], "document": {key: data[key] for key in _GRAPH_KEYS}}
+    return data["warehouse"], {"token": data["token"], "document": {key: data[key] for key in _GRAPH_KEYS}}
 
 
-def _query(data_hub: str | None) -> dict[str, Any]:
-    return {"data_hub": data_hub} if data_hub is not None else {}
+def _query(warehouse: str | None) -> dict[str, Any]:
+    return {"warehouse": warehouse} if warehouse is not None else {}
 
 
 PULL_HELP = """Write the live business graph, or a proposal on it, to a YAML file.
@@ -197,7 +197,7 @@ Examples:
 @click.option("--file", "path", required=True, metavar="PATH", help="the YAML file to write")
 @click.option("--proposal", default=None, metavar="ID", help="lay this proposal on the live graph")
 @click.option("--replace", is_flag=True, default=False, help="overwrite the file when it exists")
-@click.option("--data-hub", "data_hub", default=None, help=_DATA_HUB_HELP)
+@click.option("--warehouse", "warehouse", default=None, help=_WAREHOUSE_HELP)
 @click.option("--project", default=None, help=_PROJECT_HELP)
 @common_options
 @click.pass_context
@@ -206,7 +206,7 @@ def pull(
     path: str,
     proposal: str | None,
     replace: bool,
-    data_hub: str | None,
+    warehouse: str | None,
     project: str | None,
     **values: Any,  # noqa: ANN401
 ) -> None:
@@ -218,7 +218,7 @@ def pull(
     target = Path(path)
     if target.exists() and not replace:
         raise DataburstUsageError(f"{path} exists; pass --replace to overwrite it")
-    query = _query(data_hub) | ({"proposal": proposal} if proposal is not None else {})
+    query = _query(warehouse) | ({"proposal": proposal} if proposal is not None else {})
     console, result = call_once(ctx, values, GRAPH_PULL, CallValues(query=query, project_flag=project))
     raw = result.raw
     document = raw["document"]
@@ -226,7 +226,7 @@ def pull(
     file = {
         "version": raw["version"],
         "proposal": raw["proposal"],
-        "data_hub": raw["data_hub"],
+        "warehouse": raw["warehouse"],
         **{key: document[key] for key in _GRAPH_KEYS},
         "token": raw["token"],
     }
@@ -239,7 +239,7 @@ def pull(
         "file": str(target),
         "version": raw["version"],
         "proposal": raw["proposal"],
-        "data_hub": raw["data_hub"],
+        "warehouse": raw["warehouse"],
         "nodes": len(document["nodes"]),
         "edges": len(document["edges"]),
         "hidden_parts": raw["hidden_parts"],

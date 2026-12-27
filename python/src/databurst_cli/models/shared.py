@@ -116,30 +116,12 @@ class DBStatus(OpenStrEnum):
     DELETING = 'deleting'
 
 
-class DataHubErrorCode(OpenStrEnum):
-    DATA_HUB_UNREACHABLE = 'data_hub_unreachable'
-    DATA_HUB_TIMEOUT = 'data_hub_timeout'
-    DATA_HUB_DDL_TIMEOUT = 'data_hub_ddl_timeout'
-    DATA_HUB_ACCESS_DENIED = 'data_hub_access_denied'
-    NAME_COLLISION = 'name_collision'
-    OUTBOX_FULL = 'outbox_full'
-    PIPES_PRESENT = 'pipes_present'
-    QUOTA_REACHED = 'quota_reached'
-    NAME_TAKEN = 'name_taken'
-    NAME_RESERVED = 'name_reserved'
-    SINK_NOT_READY = 'sink_not_ready'
-    NOT_RETRYABLE = 'not_retryable'
-    RETRY_COOLDOWN = 'retry_cooldown'
-    IMPACT_UNAVAILABLE = 'impact_unavailable'
-    UNKNOWN = 'unknown'
-
-
 class DeliveryOutcome(OpenStrEnum):
     DELIVERED = 'delivered'
     REFUSED = 'refused'
     PENDING = 'pending'
     TABLES_UNKNOWN = 'tables_unknown'
-    HUBS_SPAN = 'hubs_span'
+    WAREHOUSES_SPAN = 'warehouses_span'
 
 
 class ErrorCode(OpenStrEnum):
@@ -167,7 +149,7 @@ class ErrorCode(OpenStrEnum):
     PIPE_ALREADY_EXISTS = 'pipe_already_exists'
     DESTINATION_TABLE_INCOMPATIBLE = 'destination_table_incompatible'
     DESTINATION_CHECK_REFUSED = 'destination_check_refused'
-    MANAGED_DATA_HUB_SINK_LOCKED = 'managed_data_hub_sink_locked'
+    MANAGED_WAREHOUSE_SINK_LOCKED = 'managed_warehouse_sink_locked'
     SINK_NOT_READY = 'sink_not_ready'
     IDEMPOTENCY_KEY_REUSED = 'idempotency_key_reused'
     IDEMPOTENCY_KEY_REQUIRED = 'idempotency_key_required'
@@ -248,9 +230,9 @@ class ErrorCode(OpenStrEnum):
     METRIC_CARDS_UNAVAILABLE = 'metric_cards_unavailable'
     METRIC_CARD_INVALID = 'metric_card_invalid'
     POLICY_APPLY_FAILED = 'policy_apply_failed'
-    AMBIGUOUS_DATA_HUB = 'ambiguous_data_hub'
+    AMBIGUOUS_WAREHOUSE = 'ambiguous_warehouse'
     METRIC_QUERY_FAILED = 'metric_query_failed'
-    DATA_HUB_CREDENTIAL_REJECTED = 'data_hub_credential_rejected'
+    WAREHOUSE_CREDENTIAL_REJECTED = 'warehouse_credential_rejected'
     MODEL_REJECTED = 'model_rejected'
     MODEL_NOT_PUBLISHED = 'model_not_published'
     DRAFT_CHANGED = 'draft_changed'
@@ -282,16 +264,16 @@ class ErrorCode(OpenStrEnum):
     NOT_HOME = 'not_home'
     ORG_VISIBLE_DESTINATION = 'org_visible_destination'
     BINDING_REMOVING = 'binding_removing'
-    DATA_HUB_ACCESS_UNAVAILABLE = 'data_hub_access_unavailable'
-    DATA_HUB_NOT_VISIBLE = 'data_hub_not_visible'
-    DATA_HUB_NOT_QUERYABLE = 'data_hub_not_queryable'
-    DATA_HUB_ADMIN_REFUSED = 'data_hub_admin_refused'
+    WAREHOUSE_ACCESS_UNAVAILABLE = 'warehouse_access_unavailable'
+    WAREHOUSE_NOT_VISIBLE = 'warehouse_not_visible'
+    WAREHOUSE_NOT_QUERYABLE = 'warehouse_not_queryable'
+    WAREHOUSE_ADMIN_REFUSED = 'warehouse_admin_refused'
     READER_CONFLICT = 'reader_conflict'
     READER_PASSWORD_MISSING = 'reader_password_missing'
-    DATA_HUB_NAME_UNSAFE = 'data_hub_name_unsafe'
-    DATA_HUB_ENGINE_GRANTS_OFF = 'data_hub_engine_grants_off'
-    DATA_HUB_SYSTEM_TABLES_OPEN = 'data_hub_system_tables_open'
-    DATA_HUB_CLUSTER_UNSUPPORTED = 'data_hub_cluster_unsupported'
+    WAREHOUSE_NAME_UNSAFE = 'warehouse_name_unsafe'
+    WAREHOUSE_ENGINE_GRANTS_OFF = 'warehouse_engine_grants_off'
+    WAREHOUSE_SYSTEM_TABLES_OPEN = 'warehouse_system_tables_open'
+    WAREHOUSE_CLUSTER_UNSUPPORTED = 'warehouse_cluster_unsupported'
     MODEL_BUILDER_BUSY = 'model_builder_busy'
     BUILDER_NAME_REFUSED = 'builder_name_refused'
     BUILDER_TARGET_REFUSED = 'builder_target_refused'
@@ -299,10 +281,10 @@ class ErrorCode(OpenStrEnum):
     LINEAGE_WINDOW_TOO_LARGE = 'lineage_window_too_large'
     LINEAGE_UNREADABLE = 'lineage_unreadable'
     FEATURE_NOT_IN_PLAN = 'feature_not_in_plan'
-    DATA_HUBS_NOT_READY = 'data_hubs_not_ready'
-    DATA_HUB_SETUP_INVALID = 'data_hub_setup_invalid'
+    WAREHOUSES_NOT_READY = 'warehouses_not_ready'
+    WAREHOUSE_SETUP_INVALID = 'warehouse_setup_invalid'
     QUALIFIER_REWRITE_FAILED = 'qualifier_rewrite_failed'
-    UNKNOWN_DATA_HUB = 'unknown_data_hub'
+    UNKNOWN_WAREHOUSE = 'unknown_warehouse'
     CHANGE_EVENT_NOT_FOUND = 'change_event_not_found'
     ENDPOINT_REMOVED = 'endpoint_removed'
     LOGOUT_FAILED = 'logout_failed'
@@ -503,7 +485,7 @@ class ErrorCode(OpenStrEnum):
     FOLDER_TOO_DEEP = 'folder_too_deep'
     FOLDER_CYCLE = 'folder_cycle'
     FOLDER_NOT_IN_PROJECT = 'folder_not_in_project'
-    DATA_HUB_NOT_IN_PROJECT = 'data_hub_not_in_project'
+    WAREHOUSE_NOT_IN_PROJECT = 'warehouse_not_in_project'
     INVALID_LAYOUT = 'invalid_layout'
     INVALID_SPEC = 'invalid_spec'
     MISSING_PARAM = 'missing_param'
@@ -512,10 +494,10 @@ class ErrorCode(OpenStrEnum):
     HOME_BOARD_NOT_DELETABLE = 'home_board_not_deletable'
     CARD_REVISION_CONFLICT = 'card_revision_conflict'
     FILTER_TYPE_CONFLICT = 'filter_type_conflict'
-    NO_DATA_HUB_ACCESS = 'no_data_hub_access'
+    NO_WAREHOUSE_ACCESS = 'no_warehouse_access'
     COLUMN_NOT_GRANTED = 'column_not_granted'
     INVALID_CARD_SQL = 'invalid_card_sql'
-    CROSS_DATA_HUB_REFERENCE = 'cross_data_hub_reference'
+    CROSS_WAREHOUSE_REFERENCE = 'cross_warehouse_reference'
     UNKNOWN_DATASET = 'unknown_dataset'
     RESULT_TOO_LARGE = 'result_too_large'
     INVALID_FILTER_VALUE = 'invalid_filter_value'
@@ -529,7 +511,7 @@ class ErrorCode(OpenStrEnum):
     ACCESS_PENDING = 'access_pending'
     CONSOLE_UNAVAILABLE = 'console_unavailable'
     BUILTIN_NOT_FOUND = 'builtin_not_found'
-    DATA_HUB_REQUIRED = 'data_hub_required'
+    WAREHOUSE_REQUIRED = 'warehouse_required'
     DATASET_VERSION_RETIRED = 'dataset_version_retired'
     CATALOGUE_UNAVAILABLE = 'catalogue_unavailable'
     CONNECTOR_MISSING = 'connector_missing'
@@ -538,7 +520,7 @@ class ErrorCode(OpenStrEnum):
     SOURCE_CURRENCY_UNKNOWN = 'source_currency_unknown'
     FX_RATE_MISSING = 'fx_rate_missing'
     TOO_MANY_CURRENCIES = 'too_many_currencies'
-    ORGANIZATION_DATA_HUB_UNMAPPED = 'organization_data_hub_unmapped'
+    ORGANIZATION_WAREHOUSE_UNMAPPED = 'organization_warehouse_unmapped'
     FX_UNAVAILABLE = 'fx_unavailable'
     CURRENCY_CODES_CHANGED = 'currency_codes_changed'
     QUESTION_FAILED = 'question_failed'
@@ -577,7 +559,7 @@ class ErrorCode(OpenStrEnum):
     SHEET_PIPES_EXIST = 'sheet_pipes_exist'
     SHEET_REQUEST_REFUSED = 'sheet_request_refused'
     INTERNAL_SINK_NOT_FOUND = 'internal_sink_not_found'
-    UNKNOWN_DATA_HUB_SCHEMA = 'unknown_data_hub_schema'
+    UNKNOWN_WAREHOUSE_SCHEMA = 'unknown_warehouse_schema'
     USERNAME_MISSING = 'username_missing'
     SINK_USER_EXISTS = 'sink_user_exists'
     INSTANCE_NAME_TAKEN = 'instance_name_taken'
@@ -710,7 +692,7 @@ class ErrorCode(OpenStrEnum):
     REQUIRES_SUPPORT = 'requires_support'
     SOURCE_OVERRIDE_NOT_OFFERED = 'source_override_not_offered'
     NOT_BLOCKING = 'not_blocking'
-    DATA_HUB_UNAVAILABLE = 'data_hub_unavailable'
+    WAREHOUSE_UNAVAILABLE = 'warehouse_unavailable'
     QUERY_REJECTED = 'query_rejected'
     INVALID_PARAM = 'invalid_param'
     NOTIFICATION_NOT_FOUND = 'notification_not_found'
@@ -722,12 +704,12 @@ class ErrorCode(OpenStrEnum):
     PERSONAL_LOGIN_EXISTS = 'personal_login_exists'
     PERSONAL_LOGIN_DROPPING = 'personal_login_dropping'
     PRINCIPAL_DISABLED = 'principal_disabled'
-    CREDENTIAL_DATA_HUB_NOT_GRANTED = 'credential_data_hub_not_granted'
+    CREDENTIAL_WAREHOUSE_NOT_GRANTED = 'credential_warehouse_not_granted'
     ACCESS_MANAGEMENT_UNSUPPORTED = 'access_management_unsupported'
     ACCESS_CAPABILITY_UNSUPPORTED = 'access_capability_unsupported'
     RULE_DUPLICATE_TABLE = 'rule_duplicate_table'
-    RULE_DATA_HUB_NOT_MANAGED = 'rule_data_hub_not_managed'
-    RULE_DATA_HUB_NOT_VISIBLE = 'rule_data_hub_not_visible'
+    RULE_WAREHOUSE_NOT_MANAGED = 'rule_warehouse_not_managed'
+    RULE_WAREHOUSE_NOT_VISIBLE = 'rule_warehouse_not_visible'
     RULE_SCOPE_INVALID = 'rule_scope_invalid'
     RULE_OVERLAP = 'rule_overlap'
     RULE_TABLE_UNKNOWN = 'rule_table_unknown'
@@ -750,7 +732,7 @@ class ErrorCode(OpenStrEnum):
     MODEL_NAME_TAKEN = 'model_name_taken'
     MODEL_CHECK_UNAVAILABLE = 'model_check_unavailable'
     MODEL_SOURCES_UNAVAILABLE = 'model_sources_unavailable'
-    MODEL_DATA_HUB_UNUSABLE = 'model_data_hub_unusable'
+    MODEL_WAREHOUSE_UNUSABLE = 'model_warehouse_unusable'
     MODEL_REFRESH_UNSUPPORTED = 'model_refresh_unsupported'
     MODEL_NAME_RESERVED = 'model_name_reserved'
     PROJECT_MODELS_BROKEN = 'project_models_broken'
@@ -813,7 +795,7 @@ class ErrorCode(OpenStrEnum):
     LEARNING_WITHOUT_TABLES = 'learning_without_tables'
     LEARNING_IN_GRAPH = 'learning_in_graph'
     LEARNING_REJECTED = 'learning_rejected'
-    LEARNING_DATA_HUBS = 'learning_data_hubs'
+    LEARNING_WAREHOUSES = 'learning_warehouses'
     LEARNING_CONFIRM_UNAVAILABLE = 'learning_confirm_unavailable'
     LEARNING_GRAPH_REFUSED = 'learning_graph_refused'
     SHARE_LINK_UNAVAILABLE = 'share_link_unavailable'
@@ -826,7 +808,7 @@ class ErrorCode(OpenStrEnum):
     GRAPH_LEARNING_TABLES_UNKNOWN = 'graph_learning_tables_unknown'
     GRAPH_LEARNING_KNOWN = 'graph_learning_known'
     GRAPH_ITEM_IN_USE = 'graph_item_in_use'
-    GRAPH_DATA_HUB_MISMATCH = 'graph_data_hub_mismatch'
+    GRAPH_WAREHOUSE_MISMATCH = 'graph_warehouse_mismatch'
     GRAPH_VERSION_BUILDING = 'graph_version_building'
     GRAPH_BUILD_FAILED = 'graph_build_failed'
     GRAPH_BUILD_TIMED_OUT = 'graph_build_timed_out'
@@ -866,7 +848,7 @@ class ErrorCode(OpenStrEnum):
     GRAPH_MATCH_TEST_FAILED = 'graph_match_test_failed'
     GRAPH_PERSON_FULL = 'graph_person_full'
     GRAPH_PUBLISH_NEEDS_REVIEW = 'graph_publish_needs_review'
-    GRAPH_STUDY_NO_DATA_HUB = 'graph_study_no_data_hub'
+    GRAPH_STUDY_NO_WAREHOUSE = 'graph_study_no_warehouse'
     GRAPH_STUDY_NEEDS_PERSON = 'graph_study_needs_person'
     GRAPH_STUDY_NOTHING_TO_STUDY = 'graph_study_nothing_to_study'
     GRAPH_STUDY_PART_GONE = 'graph_study_part_gone'
@@ -1039,7 +1021,7 @@ class MenuKey(OpenStrEnum):
     HOME = 'home'
     WORKFLOWS = 'workflows'
     SOURCES = 'sources'
-    DATA_HUBS = 'data-hubs'
+    WAREHOUSES = 'warehouses'
     BUSINESS_GRAPH = 'business-graph'
     PIPELINES = 'pipelines'
     SCHEMA = 'schema'
@@ -1061,7 +1043,7 @@ class Meter(OpenStrEnum):
     PIPES = 'pipes'
     SOURCES_DB = 'sources_db'
     SOURCES_SAAS = 'sources_saas'
-    DATA_HUBS_MANAGED = 'data_hubs_managed'
+    WAREHOUSES_MANAGED = 'warehouses_managed'
     PROJECTS = 'projects'
     SEATS_EDITOR = 'seats_editor'
     API_KEYS = 'api_keys'
@@ -1085,13 +1067,13 @@ class Meter(OpenStrEnum):
     SEMANTIC_CH_ERRORS = 'semantic_ch_errors'
     SEMANTIC_CH_READ_ROWS = 'semantic_ch_read_rows'
     SEMANTIC_CH_EXECUTION_TIME = 'semantic_ch_execution_time'
-    DATA_HUB_CPU_SECONDS = 'data_hub_cpu_seconds'
-    DATA_HUB_READ_BYTES = 'data_hub_read_bytes'
-    DATA_HUB_PRINCIPALS = 'data_hub_principals'
-    DATA_HUB_LOGIN_CH_QUERIES = 'data_hub_login_ch_queries'
-    DATA_HUB_LOGIN_CH_ERRORS = 'data_hub_login_ch_errors'
-    DATA_HUB_LOGIN_CH_READ_ROWS = 'data_hub_login_ch_read_rows'
-    DATA_HUB_LOGIN_CH_EXECUTION_TIME = 'data_hub_login_ch_execution_time'
+    WAREHOUSE_CPU_SECONDS = 'warehouse_cpu_seconds'
+    WAREHOUSE_READ_BYTES = 'warehouse_read_bytes'
+    WAREHOUSE_PRINCIPALS = 'warehouse_principals'
+    WAREHOUSE_LOGIN_CH_QUERIES = 'warehouse_login_ch_queries'
+    WAREHOUSE_LOGIN_CH_ERRORS = 'warehouse_login_ch_errors'
+    WAREHOUSE_LOGIN_CH_READ_ROWS = 'warehouse_login_ch_read_rows'
+    WAREHOUSE_LOGIN_CH_EXECUTION_TIME = 'warehouse_login_ch_execution_time'
     AGENT_SPEND = 'agent_spend'
 
 
@@ -1151,7 +1133,7 @@ class PipeBlockReason(OpenStrEnum):
 class PipeDestinationUnavailableCode(OpenStrEnum):
     NOT_PROVISIONED = 'not_provisioned'
     NOT_SUPPORTED = 'not_supported'
-    DATA_HUB_UNREACHABLE = 'data_hub_unreachable'
+    WAREHOUSE_UNREACHABLE = 'warehouse_unreachable'
     CONFIG_UNAVAILABLE = 'config_unavailable'
     INVALID_IDENTIFIER = 'invalid_identifier'
     INTERNAL = 'internal'
@@ -1371,6 +1353,24 @@ class UnservedReason(OpenStrEnum):
     RULES_PENDING = 'rules_pending'
     NO_ROLE_READS = 'no_role_reads'
     CUBE_REFUSED = 'cube_refused'
+
+
+class WarehouseErrorCode(OpenStrEnum):
+    WAREHOUSE_UNREACHABLE = 'warehouse_unreachable'
+    WAREHOUSE_TIMEOUT = 'warehouse_timeout'
+    WAREHOUSE_DDL_TIMEOUT = 'warehouse_ddl_timeout'
+    WAREHOUSE_ACCESS_DENIED = 'warehouse_access_denied'
+    NAME_COLLISION = 'name_collision'
+    OUTBOX_FULL = 'outbox_full'
+    PIPES_PRESENT = 'pipes_present'
+    QUOTA_REACHED = 'quota_reached'
+    NAME_TAKEN = 'name_taken'
+    NAME_RESERVED = 'name_reserved'
+    SINK_NOT_READY = 'sink_not_ready'
+    NOT_RETRYABLE = 'not_retryable'
+    RETRY_COOLDOWN = 'retry_cooldown'
+    IMPACT_UNAVAILABLE = 'impact_unavailable'
+    UNKNOWN = 'unknown'
 
 
 class CardChartFormat(OpenStrEnum):
@@ -1719,9 +1719,9 @@ class Fact(ResponseModel):
 
 
 class TableRead(ResponseModel):
-    data_hub_id: str
     database: str | None = None
     name: str
+    warehouse_id: str
 
 
 class ProjectTables(ResponseModel):
@@ -1897,7 +1897,6 @@ class CardOut(ResponseModel):
     boards: list[BoardRef]
     broken_mappings: list[BrokenMapping] | None = None
     created_by: str
-    data_hub_id: str
     id: str
     project_id: str
     revision: int
@@ -1905,13 +1904,7 @@ class CardOut(ResponseModel):
     title: str
     updated_at: datetime
     updated_by: str
-
-
-class DataHubFilter(ResponseModel):
-    default: str
-    key: str
-    label: str
-    type: Literal['data_hub']
+    warehouse_id: str
 
 
 class DateRangeFilter(ResponseModel):
@@ -1987,12 +1980,19 @@ class TextVariable(ResponseModel):
     type: Literal['text']
 
 
+class WarehouseFilter(ResponseModel):
+    default: str
+    key: str
+    label: str
+    type: Literal['warehouse']
+
+
 class BoardOut(ResponseModel):
     cards: list[CardOut]
     created_at: datetime
     created_by: str
     description: str | None
-    filters: list[Annotated[DateRangeFilter | RelativeDateVariable | SelectFilter | SingleSelectVariable | TextVariable | NumberVariable | DataHubFilter, Field(discriminator='type')]]
+    filters: list[Annotated[DateRangeFilter | RelativeDateVariable | SelectFilter | SingleSelectVariable | TextVariable | NumberVariable | WarehouseFilter, Field(discriminator='type')]]
     folder_id: str | None
     id: str
     name: str
@@ -2019,11 +2019,11 @@ class CardResult(ResponseModel):
     column_types: list[str]
     columns: list[str]
     computed_at: datetime
-    data_hub_id: str
     elapsed_ms: int
     row_count: int
     rows: list[list[Any]]
     sources: list[PickedSource] | None = None
+    warehouse_id: str
 
 
 class CardRunRequest(RequestModel):
@@ -2110,20 +2110,6 @@ class ConnectedSourceResponse(ResponseModel):
     uuid: str
 
 
-class DataHubAcceptedResponse(ResponseModel):
-    name: str
-    pending_home_project_id: str | None = None
-    status: DBStatus
-    status_changed_at: datetime | None = None
-    uuid: str
-
-
-class DataHubAccessCapabilities(ResponseModel):
-    column_grants: bool
-    logins: bool
-    row_filters: bool
-
-
 class DeliveryOut(ResponseModel):
     node_id: str
     outcome: DeliveryOutcome
@@ -2180,9 +2166,9 @@ class GraphReadItem(ResponseModel):
 
 
 class GraphTable(ResponseModel):
-    data_hub: str | None = None
     kind: GraphTableKind
     name: str
+    warehouse: str | None = None
 
 
 class GraphAlsoReadTable(ResponseModel):
@@ -2795,7 +2781,6 @@ class GraphProposalOut(ResponseModel):
     count: GraphProposalCountOut
     counted: GraphProposalCountMark
     created_at: datetime
-    data_hub: str
     decided_at: datetime | None
     decided_by: str | None
     digest: str
@@ -2829,6 +2814,7 @@ class GraphProposalOut(ResponseModel):
     title: str
     undone_in: int | None
     updated_at: datetime
+    warehouse: str
 
 
 class GraphProposalReverse(RequestModel):
@@ -2838,7 +2824,6 @@ class GraphProposalReverse(RequestModel):
 class GraphVersionOut(ResponseModel):
     cause: str | None
     change_kind: ChangeKind | None
-    data_hub: str
     deadline_at: datetime
     ended_at: datetime | None
     failed_items: list[str]
@@ -2855,11 +2840,11 @@ class GraphVersionOut(ResponseModel):
     unserved: list[GraphUnservedCube] = []
     unserved_cubes: list[str]
     version: int
+    warehouse: str
 
 
 class IssuedLoginOut(ResponseModel):
     allowed_hosts: list[str] | None
-    data_hub_name: str
     database: str
     db_uuid: str
     host: str
@@ -2870,6 +2855,7 @@ class IssuedLoginOut(ResponseModel):
     principal_id: str
     protocol: str
     valid_until: datetime | None
+    warehouse_name: str
 
 
 class LastRun(ResponseModel):
@@ -2888,7 +2874,6 @@ class ReconcileOut(ResponseModel):
 class LoginOut(ResponseModel):
     allowed_hosts: list[str] | None
     created_at: datetime
-    data_hub_name: str | None
     database: str | None
     db_uuid: str
     disabled_at: datetime | None
@@ -2900,9 +2885,11 @@ class LoginOut(ResponseModel):
     native_username: str
     principal_id: str
     project_id: str
+    purpose: str | None
     reconcile: ReconcileOut
     state: PrincipalState
     valid_until: datetime | None
+    warehouse_name: str | None
 
 
 class LoginPatch(RequestModel):
@@ -2947,7 +2934,6 @@ class MenuOut(ResponseModel):
 
 class ModelOut(ResponseModel):
     created_at: datetime
-    data_hub_uuid: str
     depends_on: list[str]
     folder: str
     git: GitOrigin | None
@@ -2961,6 +2947,7 @@ class ModelOut(ResponseModel):
     storage: Storage
     updated_at: datetime
     version: int
+    warehouse_db_uuid: str
 
 
 class ModelSaved(ResponseModel):
@@ -3017,13 +3004,19 @@ class PlacementCreate(RequestModel):
     card_id: str
 
 
+class WarehouseAccessCapabilities(ResponseModel):
+    column_grants: bool
+    logins: bool
+    row_filters: bool
+
+
 class PublicDBResponse(ResponseModel):
-    access_capabilities: DataHubAccessCapabilities
+    access_capabilities: WarehouseAccessCapabilities
     binding_status: str | None = None
     created_at: datetime | None = None
     created_by: str | None = None
     db_name: str | None = None
-    error_code: DataHubErrorCode | None = None
+    error_code: WarehouseErrorCode | None = None
     home_project_id: str | None = None
     host: str
     last_error: str | None = None
@@ -3145,3 +3138,11 @@ class ShareWarning(ResponseModel):
     count: int
     item_ids: list[str]
     message: str
+
+
+class WarehouseAcceptedResponse(ResponseModel):
+    name: str
+    pending_home_project_id: str | None = None
+    status: DBStatus
+    status_changed_at: datetime | None = None
+    uuid: str

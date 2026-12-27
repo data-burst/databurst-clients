@@ -18,7 +18,6 @@ class GraphRebuildRequest(RequestModel):
 class GraphVersionRead(ResponseModel):
     cause: str | None
     change_kind: ChangeKind | None
-    data_hub: str
     deadline_at: datetime
     ended_at: datetime | None
     failed_items: list[str]
@@ -36,3 +35,4 @@ class GraphVersionRead(ResponseModel):
     unserved: list[GraphUnservedCube] = []
     unserved_cubes: list[str]
     version: int
+    warehouse: str

@@ -12,7 +12,7 @@ from databurst_cli.models.shared import ShareWarning
 
 
 class HomeTransferResultResourceType(OpenStrEnum):
-    DATA_HUB = 'data_hub'
+    WAREHOUSE = 'warehouse'
     SOURCE = 'source'
 
 

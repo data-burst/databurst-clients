@@ -1,7 +1,7 @@
 # Databurst
 
 Connect your apps and ask, with no warehouse to set up. Databurst syncs your business apps (Google Ads, GA4,
-Instagram, LinkedIn pages, X and more) and your databases into a data hub it runs for you, so you can ask about
+Instagram, LinkedIn pages, X and more) and your databases into a warehouse it runs for you, so you can ask about
 sales, ad spend, traffic and customers in plain words and get answers from your own data.
 
 What you can do:

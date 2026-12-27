@@ -12,7 +12,7 @@ from databurst_cli.resource import Resource
 
 if TYPE_CHECKING:
     from databurst_cli.models.db import DbListResponse
-    from databurst_cli.models.shared import DataHubAcceptedResponse, PublicDBResponse
+    from databurst_cli.models.shared import PublicDBResponse, WarehouseAcceptedResponse
 
 
 class DbResource(Resource):
@@ -22,8 +22,8 @@ class DbResource(Resource):
         *,
         db_uuid: str,
         project: str | None = None,
-    ) -> DataHubAcceptedResponse:
-        """Delete an unused data hub. ``databurst db delete``."""
+    ) -> WarehouseAcceptedResponse:
+        """Delete an unused warehouse. ``databurst db delete``."""
         return self._call(_ops.DB_DELETE, {'db_uuid': db_uuid}, project=project)
 
     def get(

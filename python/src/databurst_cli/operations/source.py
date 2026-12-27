@@ -59,7 +59,7 @@ SOURCE_CREATE = Operation(
                 location='body',
                 kind='boolean',
                 required=False,
-                description='For a SaaS source created in a restricted project, allow the automatic pipelines to land in the organization-wide data hub, whose tables every organization member can see. Without it no automatic pipeline is created.',
+                description='For a SaaS source created in a restricted project, allow the automatic pipelines to land in the organization-wide warehouse, whose tables every organization member can see. Without it no automatic pipeline is created.',
             ),
             Param(
                 name='allow_incomplete',
@@ -1580,7 +1580,7 @@ SOURCE_SYNC_APP = Operation(
     method='post',
     path='/api/cdc/app-sync/{project_id}/sources/{source_id}/sync',
     summary='Sync an app source now',
-    description="Set up an app source's reports again, into this project, for you: after a data hub is picked or an upgrade.",
+    description="Set up an app source's reports again, into this project, for you: after a warehouse is picked or an upgrade.",
     project='path:project_id',
     destructive=False,
     idempotent=False,
@@ -1609,7 +1609,7 @@ SOURCE_SYNC_APP = Operation(
                 location='body',
                 kind='boolean',
                 required=True,
-                description="Consent to land a restricted project's tables in the organization-wide data hub, where every member can see them. Without it such a project answers `app_sync_needs_destination`.",
+                description="Consent to land a restricted project's tables in the organization-wide warehouse, where every member can see them. Without it such a project answers `app_sync_needs_destination`.",
             ),
             Param(
                 name='consent',

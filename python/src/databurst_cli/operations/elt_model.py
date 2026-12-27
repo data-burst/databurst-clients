@@ -55,13 +55,6 @@ ELT_MODEL_CREATE = Operation(
         schema='CreateModelRequest',
         fields=(
             Param(
-                name='data_hub_uuid',
-                location='body',
-                kind='string',
-                required=True,
-                description='Data Hub Uuid',
-            ),
-            Param(
                 name='folder',
                 location='body',
                 kind='string',
@@ -95,6 +88,13 @@ ELT_MODEL_CREATE = Operation(
                 required=True,
                 description='Sql',
             ),
+            Param(
+                name='warehouse_db_uuid',
+                location='body',
+                kind='string',
+                required=True,
+                description='Warehouse Db Uuid',
+            ),
         ),
     ),
     response=Response(
@@ -103,7 +103,7 @@ ELT_MODEL_CREATE = Operation(
         shape='object',
     ),
     examples=(
-        "databurst elt-model create --data-hub-uuid <uuid> --name orders_daily --sql 'select 1 as id'",
+        "databurst elt-model create --warehouse-db-uuid <uuid> --name orders_daily --sql 'select 1 as id'",
     ),
 )
 
@@ -295,13 +295,6 @@ ELT_MODEL_PREVIEW = Operation(
         schema='PreviewRequest',
         fields=(
             Param(
-                name='data_hub_uuid',
-                location='body',
-                kind='string',
-                required=True,
-                description='Data Hub Uuid',
-            ),
-            Param(
                 name='folder',
                 location='body',
                 kind='string',
@@ -322,6 +315,13 @@ ELT_MODEL_PREVIEW = Operation(
                 required=True,
                 description='Sql',
             ),
+            Param(
+                name='warehouse_db_uuid',
+                location='body',
+                kind='string',
+                required=True,
+                description='Warehouse Db Uuid',
+            ),
         ),
     ),
     response=Response(
@@ -330,7 +330,7 @@ ELT_MODEL_PREVIEW = Operation(
         shape='object',
     ),
     examples=(
-        "databurst elt-model preview --data-hub-uuid <uuid> --name orders_daily --sql 'select 1 as id'",
+        "databurst elt-model preview --warehouse-db-uuid <uuid> --name orders_daily --sql 'select 1 as id'",
     ),
 )
 
@@ -416,7 +416,7 @@ ELT_MODEL_RUN = Operation(
     method='post',
     path='/api/elt/models/{model_id}/run',
     summary='Run a model',
-    description="Build the model's data hub now; join the build already running or queued.",
+    description="Build the model's warehouse now; join the build already running or queued.",
     project=None,
     destructive=False,
     idempotent=False,

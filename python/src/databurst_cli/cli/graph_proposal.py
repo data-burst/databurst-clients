@@ -30,7 +30,7 @@ if TYPE_CHECKING:
 
 COUNT_COMMAND = f"{CLI_COMMAND} graph-proposal count"
 _PROJECT_HELP = "the project to act in (default: the active project)"
-_DATA_HUB_HELP = "the data hub's id; required when the project has several"
+_WAREHOUSE_HELP = "the warehouse's id; required when the project has several"
 #: The parts of a count's preview that ask for something before a publish; the rest is every item's own counts.
 _PREVIEW_WARNINGS = ("publish_blocked_by", "names_taken", "role_losses", "unreached_cubes")
 _CONFLICT_FIELDS = ("item", "path", "yours", "live")
@@ -54,23 +54,23 @@ _BRIEF_FIELDS = (
 
 @dataclass(frozen=True)
 class _Acting:
-    """One command's session, and the project, data hub and profile every request and ``next`` command names."""
+    """One command's session, and the project, warehouse and profile every request and ``next`` command names."""
 
     console: Console
     state: dict[str, Any]
     session: Session
     server: str
     project: str
-    data_hub: str | None
+    warehouse: str | None
     profile: str | None
 
     @property
     def query(self) -> dict[str, Any]:
-        return {} if self.data_hub is None else {"data_hub": self.data_hub}
+        return {} if self.warehouse is None else {"warehouse": self.warehouse}
 
     def command(self, *words: str) -> str:
-        """``databurst <words>`` for the same data hub and profile."""
-        where = [] if self.data_hub is None else ["--data-hub", self.data_hub]
+        """``databurst <words>`` for the same warehouse and profile."""
+        where = [] if self.warehouse is None else ["--warehouse", self.warehouse]
         where += [] if self.profile is None else ["--profile", self.profile]
         return shlex.join([CLI_COMMAND, *words, *where])
 
@@ -85,13 +85,13 @@ class _Acting:
         return self.session.call(op, call)
 
     def of_study(self, study: str) -> _Acting:
-        """The same in the data hub ``study`` is of, which a project with several hubs has to be told."""
+        """The same in the warehouse ``study`` is of, which a project with several has to be told."""
         from databurst_cli.invoke import CallValues  # noqa: PLC0415
         from databurst_cli.operations.graph import GRAPH_STUDY_PROGRESS  # noqa: PLC0415
 
         self.state["reading"] = True
         found = self.session.call(GRAPH_STUDY_PROGRESS, CallValues(query={"study": study}, project_flag=self.project))
-        return replace(self, data_hub=found.raw["data_hub"])
+        return replace(self, warehouse=found.raw["warehouse"])
 
     def proposal(self, proposal_id: str) -> dict[str, Any]:
         from databurst_cli.operations.graph_proposal import GRAPH_PROPOSAL_GET  # noqa: PLC0415
@@ -101,7 +101,7 @@ class _Acting:
 
 @contextmanager
 def _acting(
-    ctx: click.Context, values: dict[str, Any], op: Operation, project: str | None, data_hub: str | None
+    ctx: click.Context, values: dict[str, Any], op: Operation, project: str | None, warehouse: str | None
 ) -> Iterator[_Acting]:
     from databurst_cli.cli.runner import open_session  # noqa: PLC0415
     from databurst_cli.invoke import CallValues, resolve_project  # noqa: PLC0415
@@ -118,7 +118,7 @@ def _acting(
             "request_id": session.transport.request_id,
         }
         session.ensure_compatible(op)
-        yield _Acting(console, state, session, profile.server, project_id, data_hub, values.get("profile"))
+        yield _Acting(console, state, session, profile.server, project_id, warehouse, values.get("profile"))
     finally:
         session.transport.close()
 
@@ -206,7 +206,7 @@ Examples:
 @click.option("--note", default=None, help="your own words, for a publisher; required without a file")
 @click.option("--source", "sources", multiple=True, metavar="JSON", help="where it comes from; required for a new one")
 @click.option("--study-part", "study_part", default=None, metavar="STUDY/PART", help="the part of your study it is for")
-@click.option("--data-hub", "data_hub", default=None, help="the data hub's id (default: the file's)")
+@click.option("--warehouse", "warehouse", default=None, help="the warehouse's id (default: the file's)")
 @click.option("--project", default=None, help=_PROJECT_HELP)
 @common_options
 @click.pass_context
@@ -219,7 +219,7 @@ def save(
     note: str | None,
     sources: tuple[str, ...],
     study_part: str | None,
-    data_hub: str | None,
+    warehouse: str | None,
     project: str | None,
     **values: Any,  # noqa: ANN401
 ) -> None:
@@ -242,12 +242,12 @@ def save(
             raise DataburstUsageError(f"a new proposal needs {' and '.join(missing)}")
     if path is not None:
         file_hub, given["file"] = pulled_file(path)
-        data_hub = data_hub if data_hub is not None else file_hub
+        warehouse = warehouse if warehouse is not None else file_hub
     body = {key: value for key, value in given.items() if value is not None}
     if edits is not None:
         body |= _edits(edits)
     op = GRAPH_PROPOSAL_SAVE if proposal is None else GRAPH_PROPOSAL_REPLACE
-    with _acting(ctx, values, op, project, data_hub) as acting:
+    with _acting(ctx, values, op, project, warehouse) as acting:
         where = {}
         if proposal is not None:
             held = acting.proposal(proposal)
@@ -290,7 +290,7 @@ def _print_saved(acting: _Acting, raw: dict[str, Any]) -> None:
     from databurst_cli.cli.output import emit  # noqa: PLC0415
 
     proposal_id = raw["id"]
-    link = {"show": "all", "proposal": proposal_id, "hub": raw["data_hub"], "project": acting.project}
+    link = {"show": "all", "proposal": proposal_id, "hub": raw["warehouse"], "project": acting.project}
     saved = {**brief(raw), "link": f"{acting.server}/business-graph/proposals?{urlencode(link)}"}
     envelope: dict[str, Any] = {"result": saved, "project": acting.project}
     if saved["conflicts"]:
@@ -405,7 +405,7 @@ Examples:
     metavar="S",
     help=f"seconds to wait before exit 4, resumable (default: {SETTINGS.wait.default_timeout_s:g})",
 )
-@click.option("--data-hub", "data_hub", default=None, help=_DATA_HUB_HELP)
+@click.option("--warehouse", "warehouse", default=None, help=_WAREHOUSE_HELP)
 @click.option("--project", default=None, help=_PROJECT_HELP)
 @common_options
 @click.pass_context
@@ -416,7 +416,7 @@ def count(
     without: tuple[str, ...],
     choices: tuple[str, ...],
     timeout: float | None,
-    data_hub: str | None,
+    warehouse: str | None,
     project: str | None,
     **values: Any,  # noqa: ANN401
 ) -> None:
@@ -429,8 +429,8 @@ def count(
     if without and study is None:
         raise DataburstUsageError("--without leaves out parts of a study: pass --study")
     chosen = _json_objects("--choice", choices)
-    with _acting(ctx, values, GRAPH_PROPOSAL_COUNT, project, data_hub) as acting:
-        if study is not None and data_hub is None:
+    with _acting(ctx, values, GRAPH_PROPOSAL_COUNT, project, warehouse) as acting:
+        if study is not None and warehouse is None:
             acting = acting.of_study(study)  # noqa: PLW2901 — the same session
         held = [acting.proposal(each) for each in proposals]
         body: dict[str, Any] = {"choices": chosen}
@@ -680,7 +680,7 @@ Examples:
 )
 @click.option("--wait", is_flag=True, default=False, help="wait until the version is live, polling its status")
 @click.option("--timeout", type=float, default=None, metavar="S", help="seconds --wait may take before exit 4")
-@click.option("--data-hub", "data_hub", default=None, help=_DATA_HUB_HELP)
+@click.option("--warehouse", "warehouse", default=None, help=_WAREHOUSE_HELP)
 @click.option("--project", default=None, help=_PROJECT_HELP)
 @common_options
 @click.pass_context
@@ -690,7 +690,7 @@ def publish(
     confirm_breaking: bool,
     wait: bool,
     timeout: float | None,
-    data_hub: str | None,
+    warehouse: str | None,
     project: str | None,
     **values: Any,  # noqa: ANN401
 ) -> None:
@@ -704,7 +704,7 @@ def publish(
 
     if timeout is not None and not wait:
         raise DataburstUsageError("--timeout applies to --wait only")
-    with _acting(ctx, values, GRAPH_PROPOSAL_PUBLISH, project, data_hub) as acting:
+    with _acting(ctx, values, GRAPH_PROPOSAL_PUBLISH, project, warehouse) as acting:
         counted = acting.send(GRAPH_PROPOSAL_COUNT_GET, path={"count_id": count_id}).raw
         body: dict[str, Any] = {"proposals": counted["proposals"], "count_id": count_id}
         # Without a group to echo the server says itself what the count lacks.

@@ -17,6 +17,7 @@ class AnnouncementResponseLocale(OpenStrEnum):
     ES = 'es'
     DE = 'de'
     JA = 'ja'
+    ZH = 'zh'
 
 
 class AnnouncementResponseSeverity(OpenStrEnum):

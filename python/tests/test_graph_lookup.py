@@ -7,7 +7,7 @@ from conftest import PROJECT, answer
 
 LOOKUP = f"/api/semantic/projects/{PROJECT}/graph/lookup"
 HUB = {
-    "data_hub": "hub-1",
+    "warehouse": "hub-1",
     "name": "shop",
     "live_version": 2,
     "reporting_zone": "Europe/Istanbul",
@@ -43,14 +43,14 @@ REVENUE = {
     "metrics_withheld": False,
     "metrics_not_built": [],
     "proposals": [],
-    "data_hub": "hub-1",
+    "warehouse": "hub-1",
 }
 ENTRY = {
     "id": "net_revenue",
     "kind": "metric",
     "name": "revenue",
     "words": ["müşteri", "turnover"],
-    "data_hub": "hub-1",
+    "warehouse": "hub-1",
 }
 
 
@@ -60,7 +60,13 @@ def _server_with_lookup(server):
 
 
 def _answer(**fields: object) -> dict:
-    empty = {"matches": [], "vocabulary": None, "vocabulary_total": None, "vocabulary_truncated": False, "hubs": [HUB]}
+    empty = {
+        "matches": [],
+        "vocabulary": None,
+        "vocabulary_total": None,
+        "vocabulary_truncated": False,
+        "warehouses": [HUB],
+    }
     return {**empty, **fields}
 
 
@@ -68,12 +74,12 @@ def test_the_argument_is_the_term_and_the_project_is_the_active_one(cli, server)
     body = _answer(matches=[REVENUE])
     server.on("GET", LOOKUP, answer(200, body))
 
-    run = cli("graph", "lookup", "net sales", "--data-hub", "hub-1")
+    run = cli("graph", "lookup", "net sales", "--warehouse", "hub-1")
 
     assert run.code == 0, run.stderr
     assert run.json() == {"result": body, "project": PROJECT}
     [sent] = server.calls("GET", LOOKUP)
-    assert dict(sent.url.params) == {"term": "net sales", "data_hub": "hub-1"}
+    assert dict(sent.url.params) == {"term": "net sales", "warehouse": "hub-1"}
 
 
 def test_csv_reads_each_statement_in_its_own_direction(cli, server):
@@ -111,7 +117,7 @@ def test_no_term_lists_the_vocabulary_without_a_no_match(cli, server):
 
 
 def test_a_project_with_no_live_graph_says_so(cli, server):
-    body = _answer(vocabulary=[], vocabulary_total=0, hubs=[{**HUB, "live_version": None}])
+    body = _answer(vocabulary=[], vocabulary_total=0, warehouses=[{**HUB, "live_version": None}])
     server.on("GET", LOOKUP, answer(200, body))
 
     run = cli("graph", "lookup", "revenue")
@@ -166,7 +172,7 @@ def test_items_asks_for_every_id_and_answers_only_the_fields_an_item_has(cli, se
     server.client_config["api_version"] = "1.3"
     path = f"/api/semantic/projects/{PROJECT}/graph/items"
     body = {
-        "data_hub": "hub-1",
+        "warehouse": "hub-1",
         "live_version": 2,
         "items": [{"id": "gift_card", "kind": "concept", "name": "gift card", "proposals": []}],
         "statements": [{"id": "st_gift", "subject": "gift_card", "relation": "excludes", "object": "net_revenue"}],

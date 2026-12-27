@@ -17,7 +17,7 @@ The task tools read dashboards; the dashboard tools (below) change them, and onl
      `last_month`, `this_quarter`, `last_quarter`, `this_year`, `last_year`) or
      `{"start": "2026-11-01", "end": "2026-11-30"}`;
    - a select: a list of strings;
-   - a data hub: its id.
+   - a warehouse: its id.
    A bad value is refused with `invalid_filter_value`, naming the filter: fix that one value and run again.
    These filters change only this run; the saved dashboard keeps its own.
 
@@ -32,7 +32,7 @@ The task tools read dashboards; the dashboard tools (below) change them, and onl
 
 1. Answer the question behind it first (the `ask-about-the-business` skill), so each card's query is known to work.
 2. Say what you will build, and ask. Then `create_dashboard` with its name and an `idempotency_key`.
-3. For each card, try it with `preview_card`, then `add_card` with the card's `data_hub_id`, the new dashboard's id
+3. For each card, try it with `preview_card`, then `add_card` with the card's `warehouse_id`, the new dashboard's id
    as `board_id`, and its own `idempotency_key`; reuse a key only to retry the same call.
 4. Run it with `show_dashboard` and check every card's error.
 

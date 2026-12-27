@@ -35,7 +35,7 @@ class DestinationPreviewResponsePrimaryKeySource(OpenStrEnum):
 
 class PipeDestinationResponseLastChangeAtBasis(OpenStrEnum):
     SOURCE_COMMIT = 'source_commit'
-    DATA_HUB_WRITE = 'data_hub_write'
+    WAREHOUSE_WRITE = 'warehouse_write'
     DLT_LOAD = 'dlt_load'
     EXTRACT_START = 'extract_start'
 

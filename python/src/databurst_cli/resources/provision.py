@@ -17,5 +17,5 @@ if TYPE_CHECKING:
 class ProvisionResource(Resource):
 
     def ensure_defaults(self) -> ProvisionDefaultsResponse:
-        """Set up the default data hub. ``databurst provision ensure-defaults``."""
+        """Set up the default warehouse. ``databurst provision ensure-defaults``."""
         return self._call(_ops.PROVISION_ENSURE_DEFAULTS, {})

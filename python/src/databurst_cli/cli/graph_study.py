@@ -28,7 +28,7 @@ STUDY_HELP = """Open your study of your data, or start one.
 A study works out what your tables mean and how your sources fit together,
 part by part, and ends in proposals to the business graph. You do it with an
 agent: in your web chat, or with a coding agent on this command line. You
-have one open study for each data hub, so this is safe to repeat; --source
+have one open study for each warehouse, so this is safe to repeat; --source
 and --table add to it. Nothing in the graph changes.
 
 \b
@@ -64,7 +64,9 @@ def _study_lines(study: dict[str, Any]) -> list[str]:
 @click.command("study", help=STUDY_HELP, short_help="Open your study of your data, or start one")
 @click.option("--source", "sources", multiple=True, metavar="ID", help="a source to study; repeat for more")
 @click.option("--table", "tables", multiple=True, metavar="NAME", help="a landed table to study; repeat for more")
-@click.option("--data-hub", "data_hub", default=None, help="the data hub's id; required when the project has several")
+@click.option(
+    "--warehouse", "warehouse", default=None, help="the warehouse's id; required when the project has several"
+)
 @click.option("--project", default=None, help="the project to act in (default: the active project)")
 @common_options
 @click.pass_context
@@ -72,7 +74,7 @@ def study(
     ctx: click.Context,
     sources: tuple[str, ...],
     tables: tuple[str, ...],
-    data_hub: str | None,
+    warehouse: str | None,
     project: str | None,
     **values: Any,  # noqa: ANN401
 ) -> None:
@@ -86,7 +88,7 @@ def study(
     body: dict[str, Any] = {"sources": list(sources), "tables": list(tables)}
     if is_for_agent:
         body["with_skill"] = True
-    query = {} if data_hub is None else {"data_hub": data_hub}
+    query = {} if warehouse is None else {"warehouse": warehouse}
     call = CallValues(query=query, body=body, has_body=True, project_flag=project)
     try:
         console, result = call_once(ctx, values, GRAPH_STUDY_START, call, writes=True)
@@ -96,7 +98,7 @@ def study(
                 "This server does not answer how to study yet; upgrade the server", code="server_too_old"
             ) from None
         raise
-    where = {"hub": result.raw["data_hub"], "project": result.project}
+    where = {"hub": result.raw["warehouse"], "project": result.project}
     server = ctx.obj["context"]["server"]
     envelope = result_envelope(result)
     envelope["result"] = {**result.raw, "link": f"{server}/business-graph?{urlencode(where)}"}

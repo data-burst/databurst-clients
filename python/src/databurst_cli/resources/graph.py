@@ -31,22 +31,22 @@ class GraphResource(Resource):
         self,
         *,
         project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
+        warehouse: str | Unset = UNSET,
         project: str | None = None,
     ) -> GraphHistoryOut:
         """Get History. ``databurst graph history``."""
-        return self._call(_ops.GRAPH_HISTORY, {'project_id': project_id, 'data_hub': data_hub}, project=project)
+        return self._call(_ops.GRAPH_HISTORY, {'project_id': project_id, 'warehouse': warehouse}, project=project)
 
     def item_history(
         self,
         *,
         item_id: str,
         project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
+        warehouse: str | Unset = UNSET,
         project: str | None = None,
     ) -> GraphItemHistoryOut:
         """Get Item History. ``databurst graph item-history``."""
-        return self._call(_ops.GRAPH_ITEM_HISTORY, {'project_id': project_id, 'item_id': item_id, 'data_hub': data_hub}, project=project)
+        return self._call(_ops.GRAPH_ITEM_HISTORY, {'project_id': project_id, 'item_id': item_id, 'warehouse': warehouse}, project=project)
 
     def items(
         self,
@@ -54,22 +54,22 @@ class GraphResource(Resource):
         project_id: str | Unset = UNSET,
         id: list[str] | Unset = UNSET,
         table: list[str] | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
+        warehouse: str | Unset = UNSET,
         project: str | None = None,
     ) -> GraphItemsOut:
         """Get Items. ``databurst graph items``."""
-        return self._call(_ops.GRAPH_ITEMS, {'project_id': project_id, 'id': id, 'table': table, 'data_hub': data_hub}, project=project)
+        return self._call(_ops.GRAPH_ITEMS, {'project_id': project_id, 'id': id, 'table': table, 'warehouse': warehouse}, project=project)
 
     def lookup(
         self,
         *,
         project_id: str | Unset = UNSET,
         term: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
+        warehouse: str | Unset = UNSET,
         project: str | None = None,
     ) -> GraphLookupOut:
         """Get Lookup. ``databurst graph lookup``."""
-        return self._call(_ops.GRAPH_LOOKUP, {'project_id': project_id, 'term': term, 'data_hub': data_hub}, project=project)
+        return self._call(_ops.GRAPH_LOOKUP, {'project_id': project_id, 'term': term, 'warehouse': warehouse}, project=project)
 
     def match_test(
         self,
@@ -77,11 +77,11 @@ class GraphResource(Resource):
         left: Any,
         right: Any,
         project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
+        warehouse: str | Unset = UNSET,
         project: str | None = None,
     ) -> GraphMatchTestOut:
         """Test how records match before a graph links them. ``databurst graph match-test``."""
-        return self._call(_ops.GRAPH_MATCH_TEST, {'project_id': project_id, 'data_hub': data_hub, 'left': left, 'right': right}, project=project)
+        return self._call(_ops.GRAPH_MATCH_TEST, {'project_id': project_id, 'warehouse': warehouse, 'left': left, 'right': right}, project=project)
 
     @overload
     def preview(
@@ -89,7 +89,7 @@ class GraphResource(Resource):
         *,
         body: CandidatesPreview | LivePreview | dict[str, Any],
         project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
+        warehouse: str | Unset = UNSET,
         project: str | None = None,
         wait: Literal[False] = False,
         timeout: None = None,
@@ -102,7 +102,7 @@ class GraphResource(Resource):
         *,
         body: CandidatesPreview | LivePreview | dict[str, Any],
         project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
+        warehouse: str | Unset = UNSET,
         project: str | None = None,
         wait: Literal[True],
         timeout: float | None = None,
@@ -113,44 +113,44 @@ class GraphResource(Resource):
         *,
         body: CandidatesPreview | LivePreview | dict[str, Any],
         project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
+        warehouse: str | Unset = UNSET,
         project: str | None = None,
         wait: bool = False,
         timeout: float | None = None,
     ) -> GraphPreviewOut | Waited[GraphPreviewOut]:
         """Post Preview. ``databurst graph preview``."""
-        return self._call(_ops.GRAPH_PREVIEW, {'project_id': project_id, 'data_hub': data_hub}, project=project, body=body, wait=wait, timeout=timeout)
+        return self._call(_ops.GRAPH_PREVIEW, {'project_id': project_id, 'warehouse': warehouse}, project=project, body=body, wait=wait, timeout=timeout)
 
     def pull(
         self,
         *,
         project_id: str | Unset = UNSET,
         proposal: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
+        warehouse: str | Unset = UNSET,
         project: str | None = None,
     ) -> GraphFileOut:
         """Get File. ``databurst graph pull``."""
-        return self._call(_ops.GRAPH_PULL, {'project_id': project_id, 'proposal': proposal, 'data_hub': data_hub}, project=project)
+        return self._call(_ops.GRAPH_PULL, {'project_id': project_id, 'proposal': proposal, 'warehouse': warehouse}, project=project)
 
     def status(
         self,
         *,
         project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
+        warehouse: str | Unset = UNSET,
         project: str | None = None,
     ) -> GraphLiveOut:
         """Get Graph. ``databurst graph status``."""
-        return self._call(_ops.GRAPH_STATUS, {'project_id': project_id, 'data_hub': data_hub}, project=project)
+        return self._call(_ops.GRAPH_STATUS, {'project_id': project_id, 'warehouse': warehouse}, project=project)
 
     def studied(
         self,
         *,
         project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
+        warehouse: str | Unset = UNSET,
         project: str | None = None,
     ) -> StudiedTablesOut:
         """Read what studies of the business graph left out. ``databurst graph studied``."""
-        return self._call(_ops.GRAPH_STUDIED, {'project_id': project_id, 'data_hub': data_hub}, project=project)
+        return self._call(_ops.GRAPH_STUDIED, {'project_id': project_id, 'warehouse': warehouse}, project=project)
 
     def study_end(
         self,
@@ -169,11 +169,11 @@ class GraphResource(Resource):
         project_id: str | Unset = UNSET,
         study: str | Unset = UNSET,
         part: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
+        warehouse: str | Unset = UNSET,
         project: str | None = None,
     ) -> GraphStudyOut:
         """Read where your study stands. ``databurst graph study-progress``."""
-        return self._call(_ops.GRAPH_STUDY_PROGRESS, {'project_id': project_id, 'study': study, 'part': part, 'data_hub': data_hub}, project=project)
+        return self._call(_ops.GRAPH_STUDY_PROGRESS, {'project_id': project_id, 'study': study, 'part': part, 'warehouse': warehouse}, project=project)
 
     def study_settle(
         self,
@@ -198,24 +198,24 @@ class GraphResource(Resource):
         *,
         source_id: str,
         project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
+        warehouse: str | Unset = UNSET,
         project: str | None = None,
     ) -> StudySourceAgainOut:
         """Study a source again. ``databurst graph study-source-again``."""
-        return self._call(_ops.GRAPH_STUDY_SOURCE_AGAIN, {'project_id': project_id, 'source_id': source_id, 'data_hub': data_hub}, project=project)
+        return self._call(_ops.GRAPH_STUDY_SOURCE_AGAIN, {'project_id': project_id, 'source_id': source_id, 'warehouse': warehouse}, project=project)
 
     def study_start(
         self,
         *,
         project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
+        warehouse: str | Unset = UNSET,
         sources: list[str] | Unset = UNSET,
         tables: list[str] | Unset = UNSET,
         with_skill: bool | Unset = UNSET,
         project: str | None = None,
     ) -> GraphStudyStartedOut:
         """Start a study of your data. ``databurst graph study-start``."""
-        return self._call(_ops.GRAPH_STUDY_START, {'project_id': project_id, 'data_hub': data_hub, 'sources': sources, 'tables': tables, 'with_skill': with_skill}, project=project)
+        return self._call(_ops.GRAPH_STUDY_START, {'project_id': project_id, 'warehouse': warehouse, 'sources': sources, 'tables': tables, 'with_skill': with_skill}, project=project)
 
     def study_test(
         self,
@@ -250,18 +250,18 @@ class GraphResource(Resource):
         revision: int,
         schema_version: int,
         project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
+        warehouse: str | Unset = UNSET,
         project: str | None = None,
     ) -> GraphValidationOut:
         """Post Validate."""
-        return self._call(_ops.GRAPH_VALIDATE, {'project_id': project_id, 'data_hub': data_hub, 'edges': edges, 'nodes': nodes, 'revision': revision, 'schema_version': schema_version}, project=project)
+        return self._call(_ops.GRAPH_VALIDATE, {'project_id': project_id, 'warehouse': warehouse, 'edges': edges, 'nodes': nodes, 'revision': revision, 'schema_version': schema_version}, project=project)
 
     def versions(
         self,
         *,
         project_id: str | Unset = UNSET,
-        data_hub: str | Unset = UNSET,
+        warehouse: str | Unset = UNSET,
         project: str | None = None,
     ) -> GraphVersionsOut:
         """Get Versions. ``databurst graph versions``."""
-        return self._call(_ops.GRAPH_VERSIONS, {'project_id': project_id, 'data_hub': data_hub}, project=project)
+        return self._call(_ops.GRAPH_VERSIONS, {'project_id': project_id, 'warehouse': warehouse}, project=project)

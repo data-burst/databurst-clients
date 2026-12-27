@@ -66,7 +66,7 @@ class PipeNewColumnsResponseNewColumnsSource(OpenStrEnum):
 
 
 class PipeRebuildRequestSource(OpenStrEnum):
-    DATA_HUB_COPY = 'data-hub-copy'
+    WAREHOUSE_COPY = 'warehouse-copy'
     RE_EXTRACT = 're-extract'
     SNAPSHOT = 'snapshot'
     RETYPE = 'retype'

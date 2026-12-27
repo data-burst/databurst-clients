@@ -26,7 +26,7 @@ NET_SALES = {
     "reason": None,
     "source": "builtin",
     "customer_model_version": None,
-    "data_hubs": ["wh-1"],
+    "warehouses": ["wh-1"],
     "meaning": None,
     "dimensions": [],
     "time_dimension": "day",
@@ -51,7 +51,7 @@ ROWS = {
     "answer_path": "metric",
     "model_version": 3,
     "policy_revision": "r-1",
-    "data_hub": "wh-1",
+    "warehouse": "wh-1",
     "dry_run": False,
     "explain": None,
     "time_zone": "Europe/Istanbul",
@@ -67,7 +67,7 @@ EXPLAIN = {
         "members": ["gross_sales", "discounts", "returns"],
     },
     "sql": {"text": "SELECT day, sum(net) FROM sales GROUP BY day", "params": []},
-    "lineage": {"data_hub": "wh-1", "views": [{"database": "analytics", "name": "sales"}], "tables": []},
+    "lineage": {"warehouse": "wh-1", "views": [{"database": "analytics", "name": "sales"}], "tables": []},
 }
 
 
@@ -144,7 +144,7 @@ def test_query_sends_every_flag_in_the_body(cli, server):
         "--from", "2026-10-01", "--to", "2026-10-31",
         "--where", "channel=Paid Search", "--where", "day>=2026-10-15",
         "--order", "channel_sessions:desc", "--order", "channel",
-        "--limit", "50", "--data-hub", "wh-2", "--model-version", "3", "--dry-run",
+        "--limit", "50", "--warehouse", "wh-2", "--model-version", "3", "--dry-run",
     )  # fmt: skip
 
     assert run.code == 0, run.stderr
@@ -160,7 +160,7 @@ def test_query_sends_every_flag_in_the_body(cli, server):
         ],
         "order": [{"member": "channel_sessions", "direction": "desc"}, {"member": "channel", "direction": "asc"}],
         "limit": 50,
-        "data_hub": "wh-2",
+        "warehouse": "wh-2",
         "model_version": 3,
     }
 
@@ -342,7 +342,7 @@ def test_a_terminal_sees_no_trace_id_line_for_a_4xx():
 
 
 def test_captured_stderr_carries_the_trace_id_of_a_5xx(cli, server):
-    body = {"detail": "the data hub failed the query", "code": "metric_query_failed", "trace_id": "abc123"}
+    body = {"detail": "the warehouse failed the query", "code": "metric_query_failed", "trace_id": "abc123"}
     server.on("POST", f"{BASE}/query", answer(502, body))
 
     run = cli("metrics", "query", "net_sales", "--no-retry")

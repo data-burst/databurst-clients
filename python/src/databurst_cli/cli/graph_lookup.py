@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 #: The longest term the server takes, once trimmed.
 MAX_TERM_CHARS = 100
-_VOCABULARY_COLUMNS = ("id", "kind", "name", "words", "data_hub")
+_VOCABULARY_COLUMNS = ("id", "kind", "name", "words", "warehouse")
 _MATCH_COLUMNS = (
     "id",
     "kind",
@@ -24,7 +24,7 @@ _MATCH_COLUMNS = (
     "statements",
     "metrics",
     "metrics_not_built",
-    "data_hub",
+    "warehouse",
 )
 
 LOOKUP_HELP = """Look up what a business word means in the project's business graph.
@@ -59,7 +59,7 @@ def _not_built(match: GraphLookupMatch) -> str:
 
 def _block(match: GraphLookupMatch) -> str:
     """One match as text: a table cell is cut short, and the definition is what the command is for."""
-    lines = [f"{match.name} ({match.kind}, {match.state}, id {match.id}, data hub {match.data_hub})"]
+    lines = [f"{match.name} ({match.kind}, {match.state}, id {match.id}, warehouse {match.warehouse})"]
     lines += [f"  {match.description}"] if match.description else []
     lines += [f"  - {statement}" for statement in _statements(match)]
     lines += [f"  metrics: {', '.join(metric.name for metric in match.metrics) or 'none'}"]
@@ -69,15 +69,15 @@ def _block(match: GraphLookupMatch) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _notices(console: Console, answer: GraphLookupOut, term: str | None, data_hub: str | None) -> None:
-    if all(hub.live_version is None for hub in answer.hubs):
-        where = "this project" if data_hub is None else "this data hub (leave out --data-hub to read them all)"
-        console.inform("no_live_graph", {"data_hub": data_hub}, f"no business graph is live in {where}")
+def _notices(console: Console, answer: GraphLookupOut, term: str | None, warehouse: str | None) -> None:
+    if all(hub.live_version is None for hub in answer.warehouses):
+        where = "this project" if warehouse is None else "this warehouse (leave out --warehouse to read them all)"
+        console.inform("no_live_graph", {"warehouse": warehouse}, f"no business graph is live in {where}")
     elif term is not None and not answer.matches:
         console.inform("no_match", {"term": term}, f"no term matches {term!r}; the graph's vocabulary:")
     if answer.vocabulary_truncated:
         shown, total = len(answer.vocabulary or []), answer.vocabulary_total
-        narrow = "; narrow by --data-hub" if data_hub is None else ""
+        narrow = "; narrow by --warehouse" if warehouse is None else ""
         console.inform("vocabulary_truncated", {"shown": shown, "total": total}, f"{shown} of {total} items{narrow}")
     for match in answer.matches:
         if match.statements_truncated:
@@ -90,14 +90,14 @@ def _notices(console: Console, answer: GraphLookupOut, term: str | None, data_hu
 
 @click.command("lookup", help=LOOKUP_HELP, short_help="Look up what a business word means")
 @click.argument("term", metavar="[TERM]", required=False)
-@click.option("--data-hub", "data_hub", default=None, help="the data hub's id; without it, every data hub is read")
+@click.option("--warehouse", "warehouse", default=None, help="the warehouse's id; without it, every warehouse is read")
 @click.option("--project", default=None, help="the project to act in (default: the active project)")
 @common_options
 @click.pass_context
 def lookup(
     ctx: click.Context,
     term: str | None,
-    data_hub: str | None,
+    warehouse: str | None,
     project: str | None,
     **values: Any,  # noqa: ANN401
 ) -> None:
@@ -110,12 +110,12 @@ def lookup(
         raise DataburstUsageError(
             f"the term has {len(term.strip())} characters once trimmed; write 1 to {MAX_TERM_CHARS}"
         )
-    query = {name: value for name, value in (("term", term), ("data_hub", data_hub)) if value is not None}
+    query = {name: value for name, value in (("term", term), ("warehouse", warehouse)) if value is not None}
     console, result = call_once(ctx, values, GRAPH_LOOKUP, CallValues(query=query, project_flag=project))
     envelope, answer = result_envelope(result), result.parsed
-    _notices(console, answer, term, data_hub)
+    _notices(console, answer, term, warehouse)
     if answer.vocabulary is not None:
-        rows = [[v.id, v.kind, v.name, ", ".join(v.words), v.data_hub] for v in answer.vocabulary]
+        rows = [[v.id, v.kind, v.name, ", ".join(v.words), v.warehouse] for v in answer.vocabulary]
         emit_grid(console, envelope, list(_VOCABULARY_COLUMNS), rows)
     elif console.output == "table":
         console.stdout.write("\n".join(_block(match) for match in answer.matches))
@@ -123,7 +123,7 @@ def lookup(
         rows = [
             [
                 m.id, m.kind, m.name, m.state, m.description, "; ".join(_statements(m)),
-                ", ".join(x.name for x in m.metrics), _not_built(m), m.data_hub,
+                ", ".join(x.name for x in m.metrics), _not_built(m), m.warehouse,
             ]
             for m in answer.matches
         ]  # fmt: skip

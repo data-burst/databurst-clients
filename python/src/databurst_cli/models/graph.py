@@ -742,12 +742,12 @@ class GraphEntityNodeOutput(ResponseModel):
 
 
 class GraphFileOut(ResponseModel):
-    data_hub: str
     document: dict[str, Any]
     hidden_parts: bool
     proposal: str | None
     token: str
     version: int | None
+    warehouse: str
 
 
 class GraphHistoryCommit(ResponseModel):
@@ -782,10 +782,10 @@ class GraphHistoryVersion(ResponseModel):
 
 
 class GraphHistoryOut(ResponseModel):
-    data_hub: str
     live_version: int | None
     member_names: dict[str, str | None] | None
     versions: list[GraphHistoryVersion]
+    warehouse: str
 
 
 class GraphItemBuild(ResponseModel):
@@ -810,12 +810,12 @@ class GraphItemHistoryEntry(ResponseModel):
 
 
 class GraphItemHistoryOut(ResponseModel):
-    data_hub: str
     entries: list[GraphItemHistoryEntry]
     item: str
     kind: GraphItemHistoryOutKind
     member_names: dict[str, str | None] | None
     name: str | None
+    warehouse: str
 
 
 class GraphItemProposal(ResponseModel):
@@ -846,13 +846,13 @@ class GraphStatementRead(ResponseModel):
 
 
 class GraphItemsOut(ResponseModel):
-    data_hub: str
     hidden_parts: bool
     items: list[GraphItemRead]
     live_version: int | None
     missing: list[str]
     statements: list[GraphStatementRead]
     truncated: list[str]
+    warehouse: str
 
 
 class GraphKindEdits(ResponseModel):
@@ -924,19 +924,11 @@ class GraphNeedsPublish(ResponseModel):
 
 
 class GraphLiveOut(ResponseModel):
-    data_hub: str
     live: GraphLiveVersion | None
     live_version: int | None
     member_names: dict[str, str | None] | None
     needs_publish: GraphNeedsPublish | None
-
-
-class GraphLookupHub(ResponseModel):
-    data_hub: str
-    hidden_parts: bool
-    live_version: int | None
-    name: str
-    reporting_zone: str | None
+    warehouse: str
 
 
 class GraphLookupMetric(ResponseModel):
@@ -957,7 +949,6 @@ class GraphLookupProposal(ResponseModel):
 
 
 class GraphLookupMatch(ResponseModel):
-    data_hub: str
     description: str | None
     id: str
     kind: str
@@ -969,23 +960,32 @@ class GraphLookupMatch(ResponseModel):
     state: GraphNodeState
     statements: list[GraphLookupStatement]
     statements_truncated: bool
+    warehouse: str
     words: list[str]
 
 
+class GraphLookupWarehouse(ResponseModel):
+    hidden_parts: bool
+    live_version: int | None
+    name: str
+    reporting_zone: str | None
+    warehouse: str
+
+
 class GraphVocabularyEntry(ResponseModel):
-    data_hub: str
     id: str
     kind: str
     name: str
+    warehouse: str
     words: list[str]
 
 
 class GraphLookupOut(ResponseModel):
-    hubs: list[GraphLookupHub]
     matches: list[GraphLookupMatch]
     vocabulary: list[GraphVocabularyEntry] | None
     vocabulary_total: int | None
     vocabulary_truncated: bool
+    warehouses: list[GraphLookupWarehouse]
 
 
 class GraphMatchTestRuleOut(ResponseModel):
@@ -1222,7 +1222,6 @@ class GraphStudySourceRef(ResponseModel):
 
 class GraphStudyOut(ResponseModel):
     counts: GraphStudyPartCounts
-    data_hub: str
     ended_at: datetime | None
     ended_how: GraphStudyEndedHow | None
     found: list[str] | None = None
@@ -1240,6 +1239,7 @@ class GraphStudyOut(ResponseModel):
     state: GraphStudyState
     study: str
     tests_not_shown: int
+    warehouse: str
 
 
 class GraphStudyOverlapAnswer(RequestModel):
@@ -1294,7 +1294,6 @@ class GraphStudyStartBody(RequestModel):
 
 class GraphStudyStartedOut(ResponseModel):
     counts: GraphStudyPartCounts
-    data_hub: str
     ended_at: datetime | None
     ended_how: GraphStudyEndedHow | None
     found: list[str] | None = None
@@ -1313,6 +1312,7 @@ class GraphStudyStartedOut(ResponseModel):
     state: GraphStudyState
     study: str
     tests_not_shown: int
+    warehouse: str
 
 
 class GraphStudyTestBody(RequestModel):
@@ -1338,15 +1338,15 @@ class GraphStudyTestOut(ResponseModel):
 
 
 class GraphValidationOut(ResponseModel):
-    data_hub: str
     nodes: dict[str, GraphNodeState]
+    warehouse: str
 
 
 class GraphVersionsOut(ResponseModel):
-    data_hub: str
     member_names: dict[str, str | None] | None
     preview: GraphPreviewMark | None
     versions: list[GraphVersionOut]
+    warehouse: str
 
 
 class LeftOutColumns(ResponseModel):
@@ -1394,13 +1394,13 @@ class StudiedSourceOut(ResponseModel):
 
 
 class StudiedTablesOut(ResponseModel):
-    data_hub: str
     hidden_parts: bool
     pairs: list[StudiedPairOut]
     sources: list[StudiedSourceOut]
+    warehouse: str
 
 
 class StudySourceAgainOut(ResponseModel):
-    data_hub: str
     opened: bool
     source_id: str
+    warehouse: str
