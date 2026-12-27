@@ -24296,6 +24296,19 @@
       "title": "Changes",
       "type": "array"
      },
+     "example": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The whole entry filled in, `...` where your words go: what it says is an example, not a hint.",
+      "title": "Example"
+     },
      "fill": {
       "description": "The fields still to fill in; `why` says which of them. None when only a change will do.",
       "items": {
@@ -24379,6 +24392,14 @@
         "type": "null"
        }
       ]
+     },
+     "found": {
+      "description": "What the study's current tests show, a sentence each: how many records each table holds, then each two tables compared, the best match first. Figures told to the person come from here. Of two tables that no sentence names nothing is known here: they were not compared, or their test is running, ran out of time, is older than the rows, or had no value to compare.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Found",
+      "type": "array"
      },
      "gone": {
       "description": "Parts that left the study: their tables are gone, or you no longer read them whole.",
@@ -24571,11 +24592,11 @@
         "type": "null"
        }
       ],
-      "description": "The source it is said of, when it is not this part's own: that of another part settled with this one, or, for what it holds, any that is settled.",
+      "description": "The source it is said of, by its id or a table of it, when it is not this part's own: that of another part settled with this one, or, for what it holds, any that is settled.",
       "title": "Source"
      },
      "with": {
-      "description": "The ids of the other sources this is said of.",
+      "description": "The ids of the other sources this is said of. Left out where only two are known.",
       "items": {
        "maxLength": 255,
        "minLength": 1,
@@ -24604,7 +24625,7 @@
         "type": "null"
        }
       ],
-      "description": "What you assume, and why.",
+      "description": "Why you assume it. An answer with neither this, said nor match is kept as assumed with no reason.",
       "title": "Assumed"
      },
      "is": {
@@ -24616,7 +24637,7 @@
         "type": "null"
        }
       ],
-      "description": "same or separate, with what it rests on; none: one of the two holds none. Null: still open."
+      "description": "same or separate; none: one of the two holds none. Null: still open."
      },
      "match": {
       "anyOf": [
@@ -25326,6 +25347,14 @@
        }
       ]
      },
+     "found": {
+      "description": "What the study's current tests show, a sentence each: how many records each table holds, then each two tables compared, the best match first. Figures told to the person come from here. Of two tables that no sentence names nothing is known here: they were not compared, or their test is running, ran out of time, is older than the rows, or had no value to compare.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Found",
+      "type": "array"
+     },
      "gone": {
       "description": "Parts that left the study: their tables are gone, or you no longer read them whole.",
       "items": {
@@ -25697,6 +25726,14 @@
        }
       ],
       "description": "Null when it timed out, or tested nothing."
+     },
+     "found": {
+      "description": "What the study's current tests show, a sentence each: how many records each table holds, then each two tables compared, the best match first. Figures told to the person come from here. Of two tables that no sentence names nothing is known here: they were not compared, or their test is running, ran out of time, is older than the rows, or had no value to compare. Empty when this call counted nothing: no other side carries the value, or the test still runs. The study's status has them then.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Found",
+      "type": "array"
      },
      "is_current": {
       "description": "False once a column it reads changed: make the test again.",
