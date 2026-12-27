@@ -146,7 +146,12 @@ def _settle_lines(details: dict[str, Any]) -> list[str]:
         lines += [f"also settles {each['part']} (“{each['name']}”)" for each in details.get("also_settles") or []]
     for each in details.get("open") or []:
         where = ".".join(str(step) for step in each["at"]) or "the answer"
-        lines.append(f"fill in {where}: {', '.join(each['fill'])} ({each['why']})")
+        changes = each.get("changes") or []
+        first = "make one of these changes first" if len(changes) > 1 else "change first"
+        lines += [f"{first}, for {where}: {change['what']}" for change in changes]
+        # With nothing to fill in, only a change will do.
+        fill = f"fill in {where}: {', '.join(each['fill'])}" if each["fill"] else f"open: {where}"
+        lines.append(f"{fill} ({each['why']})")
     if details.get("answer"):
         lines.append("the next call is in `answer` of the JSON error, which captured output prints")
     return lines

@@ -395,6 +395,8 @@ JSON
   while `tests_left` is not 0, and its answer has `answer` and `open` too.
 - `answer`: the whole body of the next settle. `open` names each place of it to fill in: `at` is the way there
   (`["explained", 0]` is the first entry of `explained`), `fill` the fields to choose from, `why` what is asked.
+  An entry with `changes` comes first: make one of them (`what` it does, and its `call`), then settle again. With an empty
+  `fill`, only a change will do.
 - `connections`: links no test can show, with what to do. `also_settles`: other parts that go along. `wrong`: what did not
   fit in the call you sent.
 
