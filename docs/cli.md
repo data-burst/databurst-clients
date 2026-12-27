@@ -60,6 +60,17 @@ databurst logout
 credential. When the revocation fails (`revoke_failed`), the local credential is still deleted, and
 whoever runs the server can end the session from the identity provider's list of the user's sessions.
 
+## Querying with SQL
+
+```bash
+databurst sql --db <db_uuid> "select count(*) from analytics.orders"
+databurst sql --db <db_uuid> --include-deleted "select id from analytics.orders where __deleted = 'true'"
+```
+
+A data hub can be set to leave out the rows deleted in the source, in one table or more; `databurst db list` then shows it
+with `live_rows`. `--include-deleted`, or `include_deleted=True` on `client.sql.execute`, reads them too, and a table that
+keeps them marks them `__deleted = 'true'`. Elsewhere a query reads them anyway, and the flag changes nothing.
+
 ## Writing the business graph with the SDK
 
 `databurst_cli.graph_builder.GraphBuilder` changes a project's business graph from a program. How you open a builder

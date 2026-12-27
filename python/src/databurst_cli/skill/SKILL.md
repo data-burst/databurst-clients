@@ -158,7 +158,7 @@ Run the steps in this order. Each step's check must pass before the next.
    After `healthy_unmeasured`, 0 rows or a table that does not exist yet means nothing has
    landed yet. Always pass `--db`: without it the statement runs on the org's default data hub,
    which may not be the pipe's. `sql` runs one read-only statement; it can also read
-   `--file <path>`.
+   `--file <path>`. A data hub may leave out the rows deleted in the source: `--include-deleted` reads them too.
 
 ## Look up a business word
 

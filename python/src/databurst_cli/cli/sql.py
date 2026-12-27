@@ -51,6 +51,12 @@ def _statement(argument: str | None, path: str | None) -> str:
 @click.option(
     "--db", "db", default=None, metavar="DB_UUID", help="the data hub to run against (default: the org's default)"
 )
+@click.option(
+    "--include-deleted",
+    is_flag=True,
+    default=False,
+    help="read the rows deleted in the source too, which a data hub set to do so leaves out",
+)
 @click.option("--project", default=None, help="the project to act in (default: the active project)")
 @common_options
 @click.pass_context
@@ -59,6 +65,7 @@ def sql(
     statement: str | None,
     file: str | None,
     db: str | None,
+    include_deleted: bool,
     project: str | None,
     **values: Any,  # noqa: ANN401
 ) -> None:
@@ -70,6 +77,8 @@ def sql(
     body: dict[str, Any] = {"query": query}
     if db is not None:
         body["db_uuid"] = db
+    if include_deleted:
+        body["include_deleted"] = True
     call = CallValues(body=body, has_body=True, project_flag=project)
     console, result = call_once(ctx, values, SQL_EXECUTE, call)
     answer = result.parsed
