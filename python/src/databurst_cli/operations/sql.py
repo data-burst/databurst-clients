@@ -31,6 +31,13 @@ SQL_EXECUTE = Operation(
                 nullable=True,
             ),
             Param(
+                name='include_deleted',
+                location='body',
+                kind='boolean',
+                required=False,
+                description="read the rows deleted in the source too, where the data hub leaves them out by itself; a table that keeps them marks them __deleted = 'true'",
+            ),
+            Param(
                 name='query',
                 location='body',
                 kind='string',

@@ -12,6 +12,7 @@ from databurst_cli.model_base import RequestModel, ResponseModel
 
 class SqlExecuteRequest(RequestModel):
     db_uuid: str | None = None
+    include_deleted: bool = False
     query: str
 
 

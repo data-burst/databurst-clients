@@ -993,6 +993,7 @@ class GraphMatchTestRuleOut(ResponseModel):
     blank: int
     capped: int
     column: str
+    digits: int | None = None
     matched: int
     path: str | None
     shared: int
@@ -1057,6 +1058,11 @@ class GraphPreviewMark(ResponseModel):
     version: int | None
 
 
+class GraphStudyChange(ResponseModel):
+    call: str | None
+    what: str
+
+
 class GraphStudyColumn(ResponseModel):
     name: str
     type: str
@@ -1099,6 +1105,7 @@ class GraphStudyMissingTestsBody(RequestModel):
 
 class GraphStudyOpen(ResponseModel):
     at: list[str | int]
+    changes: list[GraphStudyChange] | None = None
     fill: list[str]
     why: str
 
@@ -1108,6 +1115,7 @@ class GraphStudyTestedRule(ResponseModel):
     blank: int
     capped: int | None
     column: str
+    digits: int | None = None
     matched: int | None
     path: str | None
     rule: str

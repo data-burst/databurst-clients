@@ -1881,6 +1881,7 @@ class CardParam(ResponseModel):
 
 class CardQuery(ResponseModel):
     dataset_versions: dict[str, int] | None = None
+    include_deleted: bool = False
     params: dict[str, CardParam] | None = None
     requires_connectors: list[str] | None = None
     sql: str
@@ -3026,6 +3027,7 @@ class PublicDBResponse(ResponseModel):
     home_project_id: str | None = None
     host: str
     last_error: str | None = None
+    live_rows: bool = False
     name: str
     origin: DBOrigin = 'registered'
     pending_home_project_id: str | None = None

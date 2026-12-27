@@ -164,6 +164,16 @@ def test_sql_prints_the_answer_as_json(cli, server):
     assert sent.headers["x-databay-project-id"] == PROJECT
 
 
+def test_sql_asks_for_deleted_rows_only_with_the_flag(cli, server):
+    server.on("POST", SQL_PATH, answer(200, SQL_ANSWER))
+
+    assert cli("sql", "select 1").code == 0
+    assert cli("sql", "--include-deleted", "select 1").code == 0
+
+    sent = [json.loads(call.content) for call in server.calls("POST", SQL_PATH)]
+    assert sent == [{"query": "select 1"}, {"query": "select 1", "include_deleted": True}]
+
+
 def test_sql_csv_keeps_repeated_columns_and_whole_values(cli, server):
     server.on("POST", SQL_PATH, answer(200, SQL_ANSWER))
 

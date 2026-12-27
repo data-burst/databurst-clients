@@ -158,6 +158,36 @@ def test_a_refused_settle_hands_its_answer_back_whole(cli, server, monkeypatch):
     assert details == {key: said for key, said in MISSING.items() if key not in {"detail", "code"}}
 
 
+@pytest.mark.parametrize(
+    ("changes", "fill", "said"),
+    [
+        (
+            [{"what": "Take crm out of client", "call": "replace(...)"}, {"what": "Point it at code", "call": None}],
+            ["gap"],
+            [
+                "  make one of these changes first, for explained.0: Take crm out of client",
+                "  make one of these changes first, for explained.0: Point it at code",
+                "  fill in explained.0: gap (it joins nobody)",
+            ],
+        ),
+        (
+            [{"what": "Take crm out of client", "call": "replace(...)"}],
+            [],
+            ["  change first, for explained.0: Take crm out of client", "  open: explained.0 (it joins nobody)"],
+        ),
+    ],
+)
+def test_a_terminal_reads_the_changes_a_settle_asks_for_before_what_is_filled_in(changes, fill, said):
+    stderr = io.StringIO()
+    stderr.isatty = lambda: True  # type: ignore[method-assign]
+    place = {"at": ["explained", 0], "fill": fill, "why": "it joins nobody", "changes": changes}
+
+    Console(output="table", stderr=stderr).error({"code": "c", "message": "m", "details": {"open": [place]}})
+
+    lines = stderr.getvalue().splitlines()
+    assert [line for line in lines if "explained.0" in line] == said
+
+
 def test_a_terminal_reads_a_refused_settle_in_short():
     stderr = io.StringIO()
     stderr.isatty = lambda: True  # type: ignore[method-assign]
