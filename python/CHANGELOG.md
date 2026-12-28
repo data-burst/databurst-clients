@@ -20,6 +20,17 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.26.1 (2026-12-28)
+
+### Bug Fixes
+
+- **plugins**: Refine-the-graph names draft_graph_proposal, and is the current text
+  ([`df53e99`](https://github.com/data-burst/databurst-clients/commit/df53e9926e434c5952747a8fec457ff7caf26d34))
+
+- **plugins**: Renaming a dashboard and removing a card ask first
+  ([`65a0159`](https://github.com/data-burst/databurst-clients/commit/65a01593bff6660c730e9d82583084a3b7516e27))
+
+
 ## v0.26.0 (2026-12-28)
 
 ### Bug Fixes
