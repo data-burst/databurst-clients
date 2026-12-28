@@ -218,12 +218,12 @@ def test_pull_writes_the_live_graph_as_yaml_with_its_version_and_token(cli, serv
     }
 
 
-def test_pull_asks_for_the_proposal_and_the_warehouse_it_names(cli, server):
+def test_pull_asks_for_the_proposal_it_names(cli, server):
     server.on("GET", FILE, answer(200, _pulled(proposal="gp_7f3a")))
 
-    assert cli("graph", "pull", "--file", "g.yaml", "--proposal", "gp_7f3a", "--warehouse", "hub-2").code == 0
+    assert cli("graph", "pull", "--file", "g.yaml", "--proposal", "gp_7f3a").code == 0
 
-    assert dict(server.calls("GET", FILE)[0].url.params) == {"warehouse": "hub-2", "proposal": "gp_7f3a"}
+    assert dict(server.calls("GET", FILE)[0].url.params) == {"proposal": "gp_7f3a"}
 
 
 def test_a_pulled_file_saved_with_no_edit_sends_the_document_and_the_token_as_they_were_answered(cli, server):
@@ -241,7 +241,7 @@ def test_a_pulled_file_saved_with_no_edit_sends_the_document_and_the_token_as_th
     assert run.code == 0, run.stderr
     [sent] = server.calls("POST", PROPOSALS)
     assert json.loads(sent.content)["file"] == {"token": "dG9rZW4=", "document": _graph(document)}
-    assert sent.url.params["warehouse"] == "hub-1", "the file says which warehouse it is of"
+    assert dict(sent.url.params) == {}, "the project decides the warehouse, not the file"
 
 
 def test_pull_keeps_an_existing_file_unless_replace_is_given(cli, server, profile_env):
@@ -530,7 +530,7 @@ def _version(state: str) -> object:
 def _wait(server, op, timeout: float | None = None) -> tuple[waits.WaitOutcome, Clock]:
     clock = Clock()
     transport = Transport(server=SERVER, tokens=StaticToken(TOKEN), client_kind="sdk", http=server.client())
-    bound = {"project_id": PROJECT, "version": "3", "warehouse": "hub-1"}
+    bound = {"project_id": PROJECT, "version": "3"}
     outcome = waits.run(
         Session(transport), op.wait, bound, timeout_s=timeout, project=PROJECT, clock=clock, sleep=clock.sleep
     )
@@ -573,7 +573,7 @@ def test_a_version_wait_out_of_time_exits_4_and_names_the_wait_to_resume(cli, se
     assert run.code == 4
     assert run.error()["code"] == "wait_pending"
     assert run.json()["wait"]["state"] == "building"
-    resume = f"databurst graph-version get {PROJECT} 3 --warehouse hub-1 --wait --timeout 0.001 --project {PROJECT}"
+    resume = f"databurst graph-version get {PROJECT} 3 --wait --timeout 0.001 --project {PROJECT}"
     assert run.json()["next"] == resume
 
     server.on("GET", f"{GRAPH}/versions/3", _version("live"))

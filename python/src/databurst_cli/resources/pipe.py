@@ -13,7 +13,7 @@ from databurst_cli.resource import Resource, UNSET, Unset, Waited
 if TYPE_CHECKING:
     from pydantic import SecretStr
 
-    from databurst_cli.models.pipe import PipeDeleteAccepted, PipeListResponse, PipeNewColumnsResponse, PipePauseResponse, PipeRebuildAccepted, PipeRestartAccepted, PipeResumeResponse, PipeRetryAccepted, PipeRollup, PipeV2CreateResponse, PipeV2DetailResponse, PipeV2StatusResponse, PipelineMoved
+    from databurst_cli.models.pipe import PipeDeleteAccepted, PipeListResponse, PipeNewColumnsResponse, PipePauseResponse, PipeRebuildAccepted, PipeRestartAccepted, PipeResumeResponse, PipeRetryAccepted, PipeRollup, PipeV2CreateResponse, PipeV2DetailResponse, PipeV2StatusResponse
 
 
 class PipeResource(Resource):
@@ -41,13 +41,12 @@ class PipeResource(Resource):
         reader_id: str | None | Unset = UNSET,
         schedule_type: str | Unset = UNSET,
         schema_name: str | Unset = UNSET,
-        sink_db_uuid: str | None | Unset = UNSET,
         sync_mode: str | Unset = UNSET,
         project: str | None = None,
         idempotency_key: str | None = None,
     ) -> PipeV2CreateResponse:
         """Create a pipe. ``databurst pipe create``."""
-        return self._call(_ops.PIPE_CREATE, {'acknowledge_org_visible': acknowledge_org_visible, 'backend': backend, 'batch_strategy': batch_strategy, 'column_types': column_types, 'columns': columns, 'cron_expression': cron_expression, 'cursor_column': cursor_column, 'dest_table_name': dest_table_name, 'mask_fields': mask_fields, 'mask_secret': mask_secret, 'new_columns': new_columns, 'nullable_overrides': nullable_overrides, 'primary_key': primary_key, 'project_id': project_id, 'read_mode': read_mode, 'reader_id': reader_id, 'schedule_type': schedule_type, 'schema_name': schema_name, 'sink_db_uuid': sink_db_uuid, 'source_id': source_id, 'sync_mode': sync_mode, 'table_name': table_name}, project=project, idempotency_key=idempotency_key)
+        return self._call(_ops.PIPE_CREATE, {'acknowledge_org_visible': acknowledge_org_visible, 'backend': backend, 'batch_strategy': batch_strategy, 'column_types': column_types, 'columns': columns, 'cron_expression': cron_expression, 'cursor_column': cursor_column, 'dest_table_name': dest_table_name, 'mask_fields': mask_fields, 'mask_secret': mask_secret, 'new_columns': new_columns, 'nullable_overrides': nullable_overrides, 'primary_key': primary_key, 'project_id': project_id, 'read_mode': read_mode, 'reader_id': reader_id, 'schedule_type': schedule_type, 'schema_name': schema_name, 'source_id': source_id, 'sync_mode': sync_mode, 'table_name': table_name}, project=project, idempotency_key=idempotency_key)
 
     def delete(
         self,
@@ -86,16 +85,6 @@ class PipeResource(Resource):
     ) -> PipeListResponse:
         """List Pipes. ``databurst pipe list``."""
         return self._call(_ops.PIPE_LIST, {'project_id': project_id, 'q': q, 'status': status, 'source_id': source_id, 'sink_db_uuid': sink_db_uuid, 'not_landing': not_landing, 'broken': broken, 'uuid': uuid, 'attach_state': attach_state, 'sort': sort, 'order': order, 'page': page, 'page_size': page_size}, project=project)
-
-    def move(
-        self,
-        *,
-        pipe_uuid: str,
-        target_project_id: str,
-        x_realtime_conn_id: str | Unset = UNSET,
-    ) -> PipelineMoved:
-        """Move a pipe to another project. ``databurst pipe move``."""
-        return self._call(_ops.PIPE_MOVE, {'pipe_uuid': pipe_uuid, 'X-Realtime-Conn-Id': x_realtime_conn_id, 'target_project_id': target_project_id})
 
     def pause(
         self,

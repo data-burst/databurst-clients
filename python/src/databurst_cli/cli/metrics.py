@@ -117,7 +117,6 @@ Examples:
 @click.option("--where", "where", multiple=True, metavar="FILTER", help="member=value (or != > >= < <=); repeat")
 @click.option("--order", "order", multiple=True, metavar="MEMBER[:desc]", help="sort by this member; repeat")
 @click.option("--limit", type=click.IntRange(min=1), default=None, help="most rows to answer")
-@click.option("--warehouse", "warehouse", default=None, help="the warehouse, when the metric is in several")
 @click.option("--model-version", "model_version", type=click.IntRange(min=1), default=None, help="pin a model version")
 @click.option("--explain", is_flag=True, default=False, help="add the definition, compiled SQL and lineage")
 @click.option("--dry-run", "dry_run", is_flag=True, default=False, help="answer the explain without running it")
@@ -136,7 +135,6 @@ def query(
     where: tuple[str, ...],
     order: tuple[str, ...],
     limit: int | None,
-    warehouse: str | None,
     model_version: int | None,
     explain: bool,
     dry_run: bool,
@@ -158,7 +156,6 @@ def query(
         "filters": filters or None,
         "order": ordering or None,
         "limit": limit,
-        "warehouse": warehouse,
         "model_version": model_version,
     }
     body.update({k: v for k, v in optional.items() if v is not None})

@@ -144,7 +144,7 @@ def test_query_sends_every_flag_in_the_body(cli, server):
         "--from", "2026-10-01", "--to", "2026-10-31",
         "--where", "channel=Paid Search", "--where", "day>=2026-10-15",
         "--order", "channel_sessions:desc", "--order", "channel",
-        "--limit", "50", "--warehouse", "wh-2", "--model-version", "3", "--dry-run",
+        "--limit", "50", "--model-version", "3", "--dry-run",
     )  # fmt: skip
 
     assert run.code == 0, run.stderr
@@ -160,7 +160,6 @@ def test_query_sends_every_flag_in_the_body(cli, server):
         ],
         "order": [{"member": "channel_sessions", "direction": "desc"}, {"member": "channel", "direction": "asc"}],
         "limit": 50,
-        "warehouse": "wh-2",
         "model_version": 3,
     }
 

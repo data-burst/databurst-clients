@@ -13,7 +13,6 @@ group = noun_group(
         _ops.PIPE_DELETE,
         _ops.PIPE_GET,
         _ops.PIPE_LIST,
-        _ops.PIPE_MOVE,
         _ops.PIPE_PAUSE,
         _ops.PIPE_REBUILD,
         _ops.PIPE_RESTART,

@@ -112,7 +112,7 @@ METRICS_QUERY = Operation(
         ),
     ),
     body=Body(
-        schema='MetricQuery',
+        schema='MetricQueryBody',
         fields=(
             Param(
                 name='dimensions',
@@ -187,14 +187,6 @@ METRICS_QUERY = Operation(
                 location='body',
                 kind='json',
                 required=False,
-                nullable=True,
-            ),
-            Param(
-                name='warehouse',
-                location='body',
-                kind='string',
-                required=False,
-                description='Warehouse',
                 nullable=True,
             ),
         ),

@@ -11,7 +11,9 @@ from databurst_cli.model_base import ResponseModel
 class SourceTablePrefixOut(ResponseModel):
     id: str
     name: str
+    own_tables_only: bool
     prefix: str
+    same_account_as: str | None
     source_type: str
 
 

@@ -18,6 +18,40 @@ uv tool upgrade databurst-cli   # later
 
 Once it is published, `pip install databurst-cli` installs it and `pip install -U databurst-cli` upgrades it.
 
+### Upgrading from 0.25
+
+A project is its own environment: it has one warehouse, made with it, and its own sources. The project decides the
+warehouse, so nothing picks one any more. On your own server, update the server first: an older one answers `sql` from the
+organization's default warehouse when no warehouse is named.
+
+- **Naming a warehouse is gone.** Drop these flags, and pass `--project` to act in another project:
+
+  | Commands | Flag that is gone |
+  |---|---|
+  | `sql` | `--db` |
+  | the `graph`, `graph-version` and `graph-proposal` commands, `metrics query` | `--warehouse` |
+  | `dashboards-card create`, `preview` and `update`, `dashboards-dataset list`, `page pin-answer` and `pin-card` | `--warehouse-id` |
+  | `elt-model create` and `preview` | `--warehouse-db-uuid` |
+  | `warehouse-login create`, `warehouse-service-account-credential create` | `--db-uuid` |
+  | `pipe create`, `pipe-destination check` and `preview` | `--sink-db-uuid` (`pipe list` keeps it as a filter) |
+
+  The same fields go from a `--file` body, and `db_uuid` from each rule of `warehouse-access-role set-rules`.
+- **SQL names a table plainly** (`orders`) in every project. `public.` names only the General project's tables.
+- **Sharing and moving are gone:** `project-share create`, `list` and `revoke`, `resource-home transfer` and `pipe move`.
+  Connect the source again in the project that needs it, under a new name, and create its pipes there.
+- **Managing a warehouse is gone:** `warehouse create`, `rename` and `delete`, `db delete` and `provision ensure-defaults`.
+  Creating a project makes its warehouse, and deleting the project deletes it. `warehouse list`, `get`, `stats`, `retry`
+  and `impact` stay.
+- **`project delete`** deletes what the project holds for good, its warehouse's data included. `--force` takes
+  `--project-name` with `--manifest-version`; `--target-project-id` is refused, because nothing moves to another project.
+- **`pipe wait --until data`** answers a `next` with no `--db` and no database before the table's name.
+- **SDK:** the methods lose the same arguments, `GraphBuilder.propose()` its `warehouse`, and `client.project_share`,
+  `client.resource_home` and `client.provision` are gone, as are the methods of the commands above.
+  `models.metrics.MetricQuery` is `MetricQueryBody`, and `WarehouseAcceptedResponse` is in `models.warehouse`.
+- **Error codes** of what went are no longer answered: `already_org_shared`, `binding_pending`, `name_reserved`,
+  `name_taken`, `not_home`, `pipe_shares_reader`, `share_busy`, `share_in_use`, `share_not_found`, `sink_in_use` and
+  `warehouse_required`.
+
 ### Upgrading from 0.24 or earlier
 
 The server says warehouse where it said data hub, so a client older than 0.25 fails on most calls. Upgrade, then change
@@ -74,11 +108,11 @@ whoever runs the server can end the session from the identity provider's list of
 ## Querying with SQL
 
 ```bash
-databurst sql --db <db_uuid> "select count(*) from analytics.orders"
-databurst sql --db <db_uuid> --include-deleted "select id from analytics.orders where __deleted = 'true'"
+databurst sql "select count(*) from orders"
+databurst sql --include-deleted "select id from orders where __deleted = 'true'"
 ```
 
-A warehouse can be set to leave out the rows deleted in the source, in one table or more; `databurst db list` then shows it
+The statement runs on the warehouse of the active project, or of the one `--project` names. A warehouse can be set to leave out the rows deleted in the source, in one table or more; `databurst db list` then shows it
 with `live_rows`. `--include-deleted`, or `include_deleted=True` on `client.sql.execute`, reads them too, and a table that
 keeps them marks them `__deleted = 'true'`. Elsewhere a query reads them anyway, and the flag changes nothing.
 
@@ -149,7 +183,7 @@ with Databurst.from_profile() as client:
   `get_node(id)` and `get_statement(id)` answer the generated class, whose fields you set;
   `get_entity(id).mappings[id].update(key=[...])` changes a mapping and keeps its rules. Handles look their
   item up each time they are used.
-- Every call names the project and warehouse the builder was opened on.
+- Every call names the project the builder was opened on.
 - What a builder reads is checked before it parses: an item or a value this client does not know stops it with
   `response_invalid`, listing every problem in `details.problems`. Upgrade the client then.
 - The builder asks nothing again on its own. A refusal is raised as the server answered it: its code, its hint and its

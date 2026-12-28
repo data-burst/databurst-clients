@@ -26,13 +26,6 @@ DASHBOARDS_DATASET_LIST = Operation(
             required=True,
             description='Project Id',
         ),
-        Param(
-            name='warehouse_id',
-            location='query',
-            kind='string',
-            required=True,
-            description='A warehouse of the project.',
-        ),
     ),
     body=None,
     response=Response(
@@ -41,7 +34,7 @@ DASHBOARDS_DATASET_LIST = Operation(
         shape='object',
     ),
     examples=(
-        'databurst dashboards-dataset list --warehouse-id <warehouse_id>',
+        'databurst dashboards-dataset list',
     ),
 )
 

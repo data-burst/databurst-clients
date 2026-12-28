@@ -102,10 +102,6 @@ class PipeV2DetailResponseNewColumnsSource(OpenStrEnum):
     PROJECT_DEFAULT = 'project_default'
 
 
-class MovePipeline(RequestModel):
-    target_project_id: str
-
-
 class PipeDeleteAccepted(ResponseModel):
     drop_destination: bool
     pipe_uuid: str
@@ -227,7 +223,6 @@ class PipeV2Create(RequestModel):
     reader_id: str | None = None
     schedule_type: str = 'cron'
     schema_name: str = ''
-    sink_db_uuid: str | None = None
     source_id: str
     sync_mode: SyncMode = 'incremental_deduped_history'
     table_name: str
@@ -341,11 +336,6 @@ class PipeV2StatusResponse(ResponseModel):
     retriable: bool | None = None
     stream_ref: str | None = None
     support_ref: str | None = None
-
-
-class PipelineMoved(ResponseModel):
-    pipeline_id: str
-    project_id: str
 
 
 PipeListResponse = PipeV2Page | list[PipeV2Response]

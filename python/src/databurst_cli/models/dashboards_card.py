@@ -15,7 +15,6 @@ class CardCreate(RequestModel):
     board_id: str | None = None
     spec: dict[str, Any]
     title: str
-    warehouse_id: str
 
 
 class CardList(ResponseModel):
@@ -30,11 +29,9 @@ class CardPatch(RequestModel):
     revision: int
     spec: dict[str, Any] | None = None
     title: str | None = None
-    warehouse_id: str | None = None
 
 
 class CardPreviewRequest(RequestModel):
     board_filters: list[dict[str, Any]] | None = None
     filters: dict[str, Any] | None = None
     spec: dict[str, Any]
-    warehouse_id: str

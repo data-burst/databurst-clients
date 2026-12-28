@@ -259,23 +259,6 @@ def test_a_create_takes_no_wait_flag_and_sends_nothing(cli, server, create, flag
     assert [r for r in server.requests if r.method == "POST"] == []
 
 
-def test_a_warehouse_create_answers_at_once_and_names_the_wait_as_next(cli, server):
-    accepted = {
-        "uuid": "w1",
-        "name": "sales",
-        "status": "pending",
-        "status_changed_at": "2026-10-31T00:00:00Z",
-        "pending_home_project_id": "proj-active",
-    }
-    server.on("POST", "/api/configstore/databases", answer(202, accepted))
-
-    run = cli("warehouse", "create", "--name", "sales")
-
-    assert run.code == 0, run.stderr
-    assert run.json()["next"] == "databurst warehouse get w1 --wait --project proj-active"
-    assert server.calls("GET", "/api/configstore/databases/w1") == []
-
-
 @pytest.mark.parametrize(
     "create",
     [

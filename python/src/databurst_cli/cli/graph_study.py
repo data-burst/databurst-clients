@@ -28,7 +28,7 @@ STUDY_HELP = """Open your study of your data, or start one.
 A study works out what your tables mean and how your sources fit together,
 part by part, and ends in proposals to the business graph. You do it with an
 agent: in your web chat, or with a coding agent on this command line. You
-have one open study for each warehouse, so this is safe to repeat; --source
+have one open study in each project, so this is safe to repeat; --source
 and --table add to it. Nothing in the graph changes.
 
 \b
@@ -64,9 +64,6 @@ def _study_lines(study: dict[str, Any]) -> list[str]:
 @click.command("study", help=STUDY_HELP, short_help="Open your study of your data, or start one")
 @click.option("--source", "sources", multiple=True, metavar="ID", help="a source to study; repeat for more")
 @click.option("--table", "tables", multiple=True, metavar="NAME", help="a landed table to study; repeat for more")
-@click.option(
-    "--warehouse", "warehouse", default=None, help="the warehouse's id; required when the project has several"
-)
 @click.option("--project", default=None, help="the project to act in (default: the active project)")
 @common_options
 @click.pass_context
@@ -74,7 +71,6 @@ def study(
     ctx: click.Context,
     sources: tuple[str, ...],
     tables: tuple[str, ...],
-    warehouse: str | None,
     project: str | None,
     **values: Any,  # noqa: ANN401
 ) -> None:
@@ -88,8 +84,7 @@ def study(
     body: dict[str, Any] = {"sources": list(sources), "tables": list(tables)}
     if is_for_agent:
         body["with_skill"] = True
-    query = {} if warehouse is None else {"warehouse": warehouse}
-    call = CallValues(query=query, body=body, has_body=True, project_flag=project)
+    call = CallValues(body=body, has_body=True, project_flag=project)
     try:
         console, result = call_once(ctx, values, GRAPH_STUDY_START, call, writes=True)
     except DataburstError as exc:

@@ -88,13 +88,6 @@ ELT_MODEL_CREATE = Operation(
                 required=True,
                 description='Sql',
             ),
-            Param(
-                name='warehouse_db_uuid',
-                location='body',
-                kind='string',
-                required=True,
-                description='Warehouse Db Uuid',
-            ),
         ),
     ),
     response=Response(
@@ -103,7 +96,7 @@ ELT_MODEL_CREATE = Operation(
         shape='object',
     ),
     examples=(
-        "databurst elt-model create --warehouse-db-uuid <uuid> --name orders_daily --sql 'select 1 as id'",
+        "databurst elt-model create --name orders_daily --sql 'select 1 as id'",
     ),
 )
 
@@ -315,13 +308,6 @@ ELT_MODEL_PREVIEW = Operation(
                 required=True,
                 description='Sql',
             ),
-            Param(
-                name='warehouse_db_uuid',
-                location='body',
-                kind='string',
-                required=True,
-                description='Warehouse Db Uuid',
-            ),
         ),
     ),
     response=Response(
@@ -330,7 +316,7 @@ ELT_MODEL_PREVIEW = Operation(
         shape='object',
     ),
     examples=(
-        "databurst elt-model preview --warehouse-db-uuid <uuid> --name orders_daily --sql 'select 1 as id'",
+        "databurst elt-model preview --name orders_daily --sql 'select 1 as id'",
     ),
 )
 

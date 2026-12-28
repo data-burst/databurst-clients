@@ -19,12 +19,11 @@ class PipeDestinationResource(Resource):
     def check(
         self,
         *,
-        sink_db_uuid: str,
         source_id: str,
         tables: Any,
     ) -> DestinationCheckResponse:
         """Check Destinations. ``databurst pipe-destination check``."""
-        return self._call(_ops.PIPE_DESTINATION_CHECK, {'sink_db_uuid': sink_db_uuid, 'source_id': source_id, 'tables': tables})
+        return self._call(_ops.PIPE_DESTINATION_CHECK, {'source_id': source_id, 'tables': tables})
 
     def get(
         self,
@@ -41,10 +40,9 @@ class PipeDestinationResource(Resource):
         table_name: str,
         schema_name: str | Unset = UNSET,
         primary_key: list[str] | Unset = UNSET,
-        sink_db_uuid: str | Unset = UNSET,
         dest_table_name: str | Unset = UNSET,
         sync_mode: str | Unset = UNSET,
         read_mode: str | Unset = UNSET,
     ) -> DestinationPreviewResponse:
         """Get Destination Preview. ``databurst pipe-destination preview``."""
-        return self._call(_ops.PIPE_DESTINATION_PREVIEW, {'source_id': source_id, 'table_name': table_name, 'schema_name': schema_name, 'primary_key': primary_key, 'sink_db_uuid': sink_db_uuid, 'dest_table_name': dest_table_name, 'sync_mode': sync_mode, 'read_mode': read_mode})
+        return self._call(_ops.PIPE_DESTINATION_PREVIEW, {'source_id': source_id, 'table_name': table_name, 'schema_name': schema_name, 'primary_key': primary_key, 'dest_table_name': dest_table_name, 'sync_mode': sync_mode, 'read_mode': read_mode})

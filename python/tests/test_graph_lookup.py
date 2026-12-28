@@ -74,12 +74,12 @@ def test_the_argument_is_the_term_and_the_project_is_the_active_one(cli, server)
     body = _answer(matches=[REVENUE])
     server.on("GET", LOOKUP, answer(200, body))
 
-    run = cli("graph", "lookup", "net sales", "--warehouse", "hub-1")
+    run = cli("graph", "lookup", "net sales")
 
     assert run.code == 0, run.stderr
     assert run.json() == {"result": body, "project": PROJECT}
     [sent] = server.calls("GET", LOOKUP)
-    assert dict(sent.url.params) == {"term": "net sales", "warehouse": "hub-1"}
+    assert dict(sent.url.params) == {"term": "net sales"}
 
 
 def test_csv_reads_each_statement_in_its_own_direction(cli, server):
