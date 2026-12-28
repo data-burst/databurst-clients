@@ -20,6 +20,35 @@ the conventional commits since the one before (see `docs/cli.md`). This package'
 
 <!-- version list -->
 
+## v0.26.0 (2026-12-28)
+
+### Bug Fixes
+
+- **cli**: A followed count names no warehouse either
+  ([`a7bbad5`](https://github.com/data-burst/databurst-clients/commit/a7bbad58ea929afeaed67d33d4b33e759af60370))
+
+### Chores
+
+- **contract**: Sync the contract from databay 6d2756f5a08b
+  ([`8c54175`](https://github.com/data-burst/databurst-clients/commit/8c541756fda79425a9b67ad651fe1cebee8248a5))
+
+- **contract**: Sync the contract from databay 75c723c09ad7
+  ([`706eedb`](https://github.com/data-burst/databurst-clients/commit/706eedb57761c4ad86c92fe1d70420c402fdec82))
+
+### Documentation
+
+- A source's name is new in the whole organization, and what 0.26 asks of the server
+  ([`1596edf`](https://github.com/data-burst/databurst-clients/commit/1596edf983799d34fc3f790e03623cf415615abc))
+
+### Features
+
+- **cli**: Sql takes no --db, and sharing, moving and managing warehouses are gone
+  ([`dfedd27`](https://github.com/data-burst/databurst-clients/commit/dfedd27aa3db893fca888edd1d73657f08773997))
+
+- **cli**: The project decides the warehouse, so no hand-written command takes --warehouse
+  ([`2ca0c55`](https://github.com/data-burst/databurst-clients/commit/2ca0c55be46cb00e466d8cbf23c63d3742dedb89))
+
+
 ## v0.25.0 (2026-12-27)
 
 ### Chores
