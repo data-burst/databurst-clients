@@ -41,13 +41,12 @@ class PipeResource(Resource):
         reader_id: str | None | Unset = UNSET,
         schedule_type: str | Unset = UNSET,
         schema_name: str | Unset = UNSET,
-        sink_db_uuid: str | None | Unset = UNSET,
         sync_mode: str | Unset = UNSET,
         project: str | None = None,
         idempotency_key: str | None = None,
     ) -> PipeV2CreateResponse:
         """Create a pipe. ``databurst pipe create``."""
-        return self._call(_ops.PIPE_CREATE, {'acknowledge_org_visible': acknowledge_org_visible, 'backend': backend, 'batch_strategy': batch_strategy, 'column_types': column_types, 'columns': columns, 'cron_expression': cron_expression, 'cursor_column': cursor_column, 'dest_table_name': dest_table_name, 'mask_fields': mask_fields, 'mask_secret': mask_secret, 'new_columns': new_columns, 'nullable_overrides': nullable_overrides, 'primary_key': primary_key, 'project_id': project_id, 'read_mode': read_mode, 'reader_id': reader_id, 'schedule_type': schedule_type, 'schema_name': schema_name, 'sink_db_uuid': sink_db_uuid, 'source_id': source_id, 'sync_mode': sync_mode, 'table_name': table_name}, project=project, idempotency_key=idempotency_key)
+        return self._call(_ops.PIPE_CREATE, {'acknowledge_org_visible': acknowledge_org_visible, 'backend': backend, 'batch_strategy': batch_strategy, 'column_types': column_types, 'columns': columns, 'cron_expression': cron_expression, 'cursor_column': cursor_column, 'dest_table_name': dest_table_name, 'mask_fields': mask_fields, 'mask_secret': mask_secret, 'new_columns': new_columns, 'nullable_overrides': nullable_overrides, 'primary_key': primary_key, 'project_id': project_id, 'read_mode': read_mode, 'reader_id': reader_id, 'schedule_type': schedule_type, 'schema_name': schema_name, 'source_id': source_id, 'sync_mode': sync_mode, 'table_name': table_name}, project=project, idempotency_key=idempotency_key)
 
     def delete(
         self,

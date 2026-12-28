@@ -82,7 +82,6 @@ if TYPE_CHECKING:
     from databurst_cli.resources.project_member import ProjectMemberResource
     from databurst_cli.resources.project_privilege import ProjectPrivilegeResource
     from databurst_cli.resources.project_share import ProjectShareResource
-    from databurst_cli.resources.provision import ProvisionResource
     from databurst_cli.resources.provisioning import ProvisioningResource
     from databurst_cli.resources.registry import RegistryResource
     from databurst_cli.resources.resource_home import ResourceHomeResource
@@ -559,12 +558,6 @@ class Api:
         from databurst_cli.resources.project_share import ProjectShareResource
 
         return ProjectShareResource(self._session)
-
-    @cached_property
-    def provision(self) -> ProvisionResource:
-        from databurst_cli.resources.provision import ProvisionResource
-
-        return ProvisionResource(self._session)
 
     @cached_property
     def provisioning(self) -> ProvisioningResource:

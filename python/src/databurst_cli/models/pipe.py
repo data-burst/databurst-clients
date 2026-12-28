@@ -227,7 +227,6 @@ class PipeV2Create(RequestModel):
     reader_id: str | None = None
     schedule_type: str = 'cron'
     schema_name: str = ''
-    sink_db_uuid: str | None = None
     source_id: str
     sync_mode: SyncMode = 'incremental_deduped_history'
     table_name: str

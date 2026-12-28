@@ -52,7 +52,6 @@ class DestinationCheckTable(RequestModel):
 
 
 class DestinationCheckRequest(RequestModel):
-    sink_db_uuid: str
     source_id: str
     tables: list[DestinationCheckTable]
 
