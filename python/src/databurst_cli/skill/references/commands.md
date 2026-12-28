@@ -1177,7 +1177,6 @@ Usage: `databurst dashboards-card create [PROJECT_ID] [OPTIONS]`
 | `--board-id STRING` |  | A board of the project to place the new card on. |
 | `--spec JSON` | yes | A card spec: {spec_version: 1, query: {sql, ...}, chart: {type, ...}}; 422 invalid_spec when it does not fit. (JSON) |
 | `--title STRING` | yes | Title |
-| `--warehouse-id STRING` | yes | The warehouse of the project the card's query runs in. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--idempotency-key TEXT` |  | repeat an earlier call: the server answers it again and creates nothing (default: a new key) |
@@ -1279,7 +1278,6 @@ Usage: `databurst dashboards-card preview [PROJECT_ID] [OPTIONS]`
 | `--board-filters JSON` |  | Board filters (date_range, select, and at most one warehouse filter whose default is a warehouse of the project); 422 invalid_filters when they do not fit. (JSON) |
 | `--filters JSON` |  | Filter values by filter key; absent filters take their defaults. (JSON) |
 | `--spec JSON` | yes | A card spec: {spec_version: 1, query: {sql, ...}, chart: {type, ...}}; 422 invalid_spec when it does not fit. (JSON) |
-| `--warehouse-id STRING` | yes | The warehouse of the project the card reads. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
@@ -1331,7 +1329,6 @@ Usage: `databurst dashboards-card update CARD_ID [OPTIONS]`
 | `--revision INTEGER` | yes | The card revision this change was made on. |
 | `--spec JSON` |  | A card spec: {spec_version: 1, query: {sql, ...}, chart: {type, ...}}; 422 invalid_spec when it does not fit. (JSON) |
 | `--title STRING` |  | Title |
-| `--warehouse-id STRING` |  | The warehouse of the project the card's query runs in. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -1348,7 +1345,7 @@ Acts in a project, sent as path project_id: --project, else the profile's active
 
 ```
 Examples:
-  databurst dashboards-dataset list --warehouse-id <warehouse_id>
+  databurst dashboards-dataset list
 ```
 
 Usage: `databurst dashboards-dataset list [PROJECT_ID] [OPTIONS]`
@@ -1356,7 +1353,6 @@ Usage: `databurst dashboards-dataset list [PROJECT_ID] [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
-| `--warehouse-id STRING` | yes | A warehouse of the project. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -1612,38 +1608,6 @@ Usage: `databurst dashboards-placement run BOARD_ID CARD_ID [OPTIONS]`
 
 ## db
 
-### databurst db delete
-
-Delete a sink DB that nothing writes into.
-
-In an org that scopes resources only the home project's editors may delete it (403
-``not_home`` for a shared one; an organization-wide warehouse needs an org admin); one
-the caller cannot see is a 404.
-
-Refused while pipes still write into it, so no pipe is left pointing at a missing sink.
-Fails closed: if the pipeline service cannot be reached, nothing is deleted.
-
-Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
-
-Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
-
-```
-Examples:
-  databurst db delete <db_uuid> --yes
-```
-
-Usage: `databurst db delete DB_UUID [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `DB_UUID` | yes | uuid of the db instance |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--yes` |  | confirm: this removes or overwrites state |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
 ### databurst db get
 
 One warehouse, with ``relation`` and ``home_project_id`` in an org that scopes resources.
@@ -1690,11 +1654,7 @@ Usage: `databurst db get-by-name DB_NAME [OPTIONS]`
 
 ### databurst db list
 
-List the org's warehouses; in an org that scopes resources, those usable in the active project.
-
-Home, shared and organization-wide warehouses of ``X-Databay-Project-ID``
-(General with a ``Deprecation`` header when missing), plus ones still pending a home
-there; quarantined ones ("Needs a home") for org admins only.
+List the warehouse of ``X-Databay-Project-ID``'s project; empty while it has none.
 
 Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
 
@@ -1925,7 +1885,7 @@ Acts in a project, sent as the X-Databay-Project-ID header: --project, else the 
 
 ```
 Examples:
-  databurst elt-model create --warehouse-db-uuid <uuid> --name orders_daily --sql 'select 1 as id'
+  databurst elt-model create --name orders_daily --sql 'select 1 as id'
 ```
 
 Usage: `databurst elt-model create [OPTIONS]`
@@ -1936,7 +1896,6 @@ Usage: `databurst elt-model create [OPTIONS]`
 | `--name STRING` | yes | Name |
 | `--refresh STRING` |  | One of: manual, every_15m, every_1h, every_1d, after_sources. |
 | `--sql STRING` | yes | Sql |
-| `--warehouse-db-uuid STRING` | yes | Warehouse Db Uuid |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--idempotency-key TEXT` |  | repeat an earlier call: the server answers it again and creates nothing (default: a new key) |
@@ -2058,7 +2017,7 @@ Acts in a project, sent as the X-Databay-Project-ID header: --project, else the 
 
 ```
 Examples:
-  databurst elt-model preview --warehouse-db-uuid <uuid> --name orders_daily --sql 'select 1 as id'
+  databurst elt-model preview --name orders_daily --sql 'select 1 as id'
 ```
 
 Usage: `databurst elt-model preview [OPTIONS]`
@@ -2068,7 +2027,6 @@ Usage: `databurst elt-model preview [OPTIONS]`
 | `--folder STRING` |  | Folder |
 | `--name STRING` | yes | Name |
 | `--sql STRING` | yes | Sql |
-| `--warehouse-db-uuid STRING` | yes | Warehouse Db Uuid |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
@@ -2438,7 +2396,6 @@ Usage: `databurst graph history [PROJECT_ID] [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -2462,7 +2419,6 @@ Usage: `databurst graph item-history PROJECT_ID ITEM_ID [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `ITEM_ID` | yes | A node's or a statement's id. |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -2489,7 +2445,6 @@ Usage: `databurst graph items [PROJECT_ID] [OPTIONS]`
 | `PROJECT_ID` |  | Project Id |
 | `--id LIST` (repeat) |  | An item's or a statement's id; repeat it for more. |
 | `--table LIST` (repeat) |  | Answer the items computed from this table, `landed:shop_orders` or `built:<name>`; repeat it for more. |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -2520,7 +2475,6 @@ Usage: `databurst graph match-test [PROJECT_ID] [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--left JSON` | yes | The table whose records are matched with every right side. (JSON) |
 | `--right JSON` | yes | The tables the left one is matched with. (JSON) |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
@@ -2551,7 +2505,6 @@ Usage: `databurst graph preview candidates [PROJECT_ID] [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--edges JSON` | yes | Edges (JSON) |
 | `--nodes JSON` | yes | Nodes (JSON) |
 | `--revision INTEGER` | yes | The live version you read; 0 for none. A newer one refuses nothing. |
@@ -2580,7 +2533,6 @@ Usage: `databurst graph preview live [PROJECT_ID] [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--version INTEGER` | yes | Version |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
@@ -2607,7 +2559,6 @@ Usage: `databurst graph status [PROJECT_ID] [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -2633,7 +2584,6 @@ Usage: `databurst graph studied [PROJECT_ID] [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -2660,7 +2610,6 @@ Usage: `databurst graph study-progress [PROJECT_ID] [OPTIONS]`
 | `PROJECT_ID` |  | Project Id |
 | `--study STRING` |  | The study's id; without it, your open one. |
 | `--part STRING` |  | A part's id, such as src_2/1: its tables and columns too. |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -2725,7 +2674,6 @@ Usage: `databurst graph study-source-again PROJECT_ID SOURCE_ID [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `SOURCE_ID` | yes | Source Id |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -2807,7 +2755,6 @@ Usage: `databurst graph versions [PROJECT_ID] [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -2864,7 +2811,6 @@ Usage: `databurst graph-proposal count-get PROJECT_ID COUNT_ID [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `COUNT_ID` | yes | Count Id |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--wait` |  | wait until it is done, polling its status |
 | `--timeout S` |  | seconds --wait may take before exit 4 (resumable) |
@@ -2893,7 +2839,6 @@ Usage: `databurst graph-proposal decide-reads PROJECT_ID PROPOSAL_ID [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `PROPOSAL_ID` | yes | Proposal Id |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--digest STRING` | yes | The `digest` of the proposal you read. |
 | `--items LIST` (repeat) |  | Only for these items; null for every item it waits for that you can see. |
 | `--press STRING` | yes | `add`: each table counts as a source of the items, so only who reads it whole reads them. `keep`: nothing changes, and everyone who may read the graph reads them. One of: add, keep. |
@@ -2925,7 +2870,6 @@ Usage: `databurst graph-proposal dismiss PROJECT_ID PROPOSAL_ID [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `PROPOSAL_ID` | yes | Proposal Id |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--items LIST` (repeat) |  | Leave out only these and keep the rest; null dismisses the whole proposal. |
 | `--reason STRING` | yes | Why; its author reads it. Screened for personal data. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
@@ -2952,7 +2896,6 @@ Usage: `databurst graph-proposal get PROJECT_ID PROPOSAL_ID [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `PROPOSAL_ID` | yes | Proposal Id |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -2977,7 +2920,6 @@ Usage: `databurst graph-proposal list [PROJECT_ID] [OPTIONS]`
 | `PROJECT_ID` |  | Project Id |
 | `--view STRING` |  | `review`: sent and waiting for you; `mine`: yours; `all`: every one you may read. One of: review, mine, all. |
 | `--channel STRING` |  | Only those made through this channel. One of: claude, chatgpt, other_agent, our_chat, app, cli, api_key, study, workflow, learning, databurst. |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -3001,7 +2943,6 @@ Usage: `databurst graph-proposal send PROJECT_ID PROPOSAL_ID [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `PROPOSAL_ID` | yes | Proposal Id |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--digest STRING` | yes | The `digest` of the proposal you read. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
@@ -3029,7 +2970,6 @@ Usage: `databurst graph-proposal send-together [PROJECT_ID] [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--count-id STRING` | yes | The done count of exactly these, with the ones they need. Null only when none of them has edits. (`null` for none) |
 | `--proposals JSON` | yes | Each with the `digest` you read; one alone is a list of one. (JSON) |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
@@ -3056,7 +2996,6 @@ Usage: `databurst graph-proposal split PROJECT_ID PROPOSAL_ID [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `PROPOSAL_ID` | yes | Proposal Id |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--items LIST` (repeat) | yes | Items |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
@@ -3084,7 +3023,6 @@ Usage: `databurst graph-proposal undo PROJECT_ID PROPOSAL_ID [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `PROPOSAL_ID` | yes | Proposal Id |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--note STRING` |  | Why; shown in the history. Screened. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
@@ -3110,7 +3048,6 @@ Usage: `databurst graph-proposal withdraw PROJECT_ID PROPOSAL_ID [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `PROPOSAL_ID` | yes | Proposal Id |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -3138,7 +3075,6 @@ Usage: `databurst graph-version cancel PROJECT_ID VERSION [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `VERSION` | yes | The version's number. |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--yes` |  | confirm: this removes or overwrites state |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
@@ -3165,7 +3101,6 @@ Usage: `databurst graph-version get PROJECT_ID VERSION [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `VERSION` | yes | The version's number. |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--wait` |  | wait until it is done, polling its status |
 | `--timeout S` |  | seconds --wait may take before exit 4 (resumable) |
@@ -3194,7 +3129,6 @@ Usage: `databurst graph-version go-back PROJECT_ID VERSION [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `VERSION` | yes | The version's number. |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--note STRING` |  | Why; shown in the history. Screened. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
@@ -3228,7 +3162,6 @@ Usage: `databurst graph-version rebuild PROJECT_ID VERSION [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` | yes | Project Id |
 | `VERSION` | yes | The version's number. |
-| `--warehouse STRING` |  | The warehouse's id; required when the project has several. |
 | `--preview-id STRING` | yes | The done preview of the live version (`of: live`). |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
@@ -4795,7 +4728,7 @@ Acts in a project, sent as path project_id: --project, else the profile's active
 
 ```
 Examples:
-  databurst page pin-answer <project_id> <page-id> --key u_notes0000001 --question 'Sales by week' --sql 'SELECT ...' --warehouse-id <warehouse-id> --chart '{"type": "table"}' --position '{"x": 0, "y": 0, "w": 6, "h": 8}'
+  databurst page pin-answer <project_id> <page-id> --key u_notes0000001 --question 'Sales by week' --sql 'SELECT ...' --chart '{"type": "table"}' --position '{"x": 0, "y": 0, "w": 6, "h": 8}'
 ```
 
 Usage: `databurst page pin-answer PROJECT_ID PAGE_ID [OPTIONS]`
@@ -4809,7 +4742,6 @@ Usage: `databurst page pin-answer PROJECT_ID PAGE_ID [OPTIONS]`
 | `--position JSON` | yes | Where to put it; blocks it covers move below it, then every block rises to fill gaps. (JSON) |
 | `--question STRING` | yes | The question, shown as the caption. |
 | `--sql STRING` | yes | The answer's query; the card runs it as is. |
-| `--warehouse-id STRING` | yes | A warehouse of the project. |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
@@ -4837,7 +4769,7 @@ Acts in a project, sent as path project_id: --project, else the profile's active
 
 ```
 Examples:
-  databurst page pin-card 1 <project_id> <page-id> --key p_spend0000001 --title Spend --warehouse-id <warehouse-id> --query '{"sql": "SELECT day, sum(spend) AS spend FROM ds.ads_daily GROUP BY day"}' --chart '{"type": "table"}' --position '{"x": 0, "y": 0, "w": 6, "h": 7}'
+  databurst page pin-card 1 <project_id> <page-id> --key p_spend0000001 --title Spend --query '{"sql": "SELECT day, sum(spend) AS spend FROM ds.ads_daily GROUP BY day"}' --chart '{"type": "table"}' --position '{"x": 0, "y": 0, "w": 6, "h": 7}'
 ```
 
 Usage: `databurst page pin-card 1 PROJECT_ID PAGE_ID [OPTIONS]`
@@ -4849,10 +4781,9 @@ Usage: `databurst page pin-card 1 PROJECT_ID PAGE_ID [OPTIONS]`
 | `--acknowledge-external` / `--no-acknowledge-external` |  | True once the person agreed the change reaches people outside the organization through a page's share link; without it such a change answers 409 `shared_externally`. |
 | `--confirmed-pages LIST` (repeat) |  | Shared pages whose link may show the charts this change leaves ignoring one of the link's fixed values, as 422 `share_scope_unconfirmed` lists them under `pages`. |
 | `--consent STRING` |  | An AI connector's yes: the `consent` value of the 409 `shared_externally` or 422 `share_scope_unconfirmed` whose `warning` the person agreed to. A connector's `acknowledge_external` or `confirmed_pages` applies only with it; the web app sends none. |
-| `--key STRING` | yes | A key of the page's project layer for the new `card` block, `p_` and 12 lowercase letters or digits. The same key with the same title, warehouse and spec answers the card it pinned. |
+| `--key STRING` | yes | A key of the page's project layer for the new `card` block, `p_` and 12 lowercase letters or digits. The same key with the same title and spec answers the card it pinned. |
 | `--position JSON` | yes | Where to put it; blocks it covers move below it, then every block rises to fill gaps. (JSON) |
 | `--title STRING` | yes | The card's title. |
-| `--warehouse-id STRING` | yes | A warehouse of the project. |
 | `--chart JSON` | yes | (JSON) |
 | `--query JSON` | yes | (JSON) |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
@@ -4882,7 +4813,7 @@ Acts in a project, sent as path project_id: --project, else the profile's active
 
 ```
 Examples:
-  databurst page pin-card 2 <project_id> <page-id> --key p_sales0000001 --title 'Net sales' --warehouse-id <warehouse-id> --query '{"metrics": ["net_sales"], "time": {"grain": "week"}}' --chart '{"type": "line", "x": "week", "y": ["net_sales"]}' --position '{"x": 0, "y": 0, "w": 6, "h": 7}'
+  databurst page pin-card 2 <project_id> <page-id> --key p_sales0000001 --title 'Net sales' --query '{"metrics": ["net_sales"], "time": {"grain": "week"}}' --chart '{"type": "line", "x": "week", "y": ["net_sales"]}' --position '{"x": 0, "y": 0, "w": 6, "h": 7}'
 ```
 
 Usage: `databurst page pin-card 2 PROJECT_ID PAGE_ID [OPTIONS]`
@@ -4894,10 +4825,9 @@ Usage: `databurst page pin-card 2 PROJECT_ID PAGE_ID [OPTIONS]`
 | `--acknowledge-external` / `--no-acknowledge-external` |  | True once the person agreed the change reaches people outside the organization through a page's share link; without it such a change answers 409 `shared_externally`. |
 | `--confirmed-pages LIST` (repeat) |  | Shared pages whose link may show the charts this change leaves ignoring one of the link's fixed values, as 422 `share_scope_unconfirmed` lists them under `pages`. |
 | `--consent STRING` |  | An AI connector's yes: the `consent` value of the 409 `shared_externally` or 422 `share_scope_unconfirmed` whose `warning` the person agreed to. A connector's `acknowledge_external` or `confirmed_pages` applies only with it; the web app sends none. |
-| `--key STRING` | yes | A key of the page's project layer for the new `card` block, `p_` and 12 lowercase letters or digits. The same key with the same title, warehouse and spec answers the card it pinned. |
+| `--key STRING` | yes | A key of the page's project layer for the new `card` block, `p_` and 12 lowercase letters or digits. The same key with the same title and spec answers the card it pinned. |
 | `--position JSON` | yes | Where to put it; blocks it covers move below it, then every block rises to fill gaps. (JSON) |
 | `--title STRING` | yes | The card's title. |
-| `--warehouse-id STRING` | yes | A warehouse of the project. |
 | `--chart JSON` | yes | (JSON) |
 | `--query JSON` | yes | (JSON) |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
@@ -5495,31 +5425,6 @@ Usage: `databurst pipe list [OPTIONS]`
 | `--page INTEGER` |  | 1-based page index. |
 | `--page-size INTEGER` |  | Rows per page. OMIT to receive every pipe as a bare list. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-### databurst pipe move
-
-Move a pipe to ``target_project_id``; admin on both projects. Its drafts leave the source canvas.
-
-Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
-
-```
-Examples:
-  databurst pipe move <pipe_uuid> --target-project-id <project_id> --yes
-```
-
-Usage: `databurst pipe move PIPE_UUID [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `PIPE_UUID` | yes | pipe uuid |
-| `--x-realtime-conn-id STRING` |  | X-Realtime-Conn-Id |
-| `--target-project-id STRING` | yes | Target Project Id |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
-| `--yes` |  | confirm: this removes or overwrites state |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
 | `--verbose` |  | log each request on stderr, secrets redacted |
@@ -6545,77 +6450,6 @@ Usage: `databurst project-privilege revoke PROJECT_ID USER_ID PRIVILEGE [OPTIONS
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
-## project-share
-
-### databurst project-share create
-
-Share into ``target_project_id``: home project editor + target visible. 201, or 200 when already shared.
-
-A repeated key returns the first answer and its status, even when the share no longer exists.
-
-```
-Examples:
-  databurst project-share create source <resource_id> --target-project-id <target_project_id>
-```
-
-Usage: `databurst project-share create RESOURCE_TYPE RESOURCE_ID [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `RESOURCE_TYPE` | yes | Resource Type |
-| `RESOURCE_ID` | yes | Resource Id |
-| `--target-project-id STRING` | yes | Target Project Id |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
-| `--idempotency-key TEXT` |  | repeat an earlier call: the server answers it again and creates nothing (default: a new key) |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-### databurst project-share list
-
-List the home, org-wide flag and shares (projects the caller cannot see are masked).
-
-```
-Examples:
-  databurst project-share list source <resource_id>
-```
-
-Usage: `databurst project-share list RESOURCE_TYPE RESOURCE_ID [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `RESOURCE_TYPE` | yes | Resource Type |
-| `RESOURCE_ID` | yes | Resource Id |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-### databurst project-share revoke
-
-Unshare: 409 ``share_in_use`` while pipes there use it; canvas drafts come back as a warning.
-
-Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
-
-```
-Examples:
-  databurst project-share revoke source <resource_id> <target_project_id>
-```
-
-Usage: `databurst project-share revoke RESOURCE_TYPE RESOURCE_ID TARGET_PROJECT_ID [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `RESOURCE_TYPE` | yes | Resource Type |
-| `RESOURCE_ID` | yes | Resource Id |
-| `TARGET_PROJECT_ID` | yes | Target Project Id |
-| `--yes` |  | confirm: this removes or overwrites state |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
 ## provisioning
 
 ### databurst provisioning status
@@ -6661,33 +6495,6 @@ Usage: `databurst registry get [OPTIONS]`
 
 | Argument or flag | Required | Description |
 |---|---|---|
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-## resource-home
-
-### databurst resource-home transfer
-
-Org admins: move (or assign) a source's home project; ``dry_run`` previews it. A warehouse is never moved.
-
-```
-Examples:
-  databurst resource-home transfer source <resource_id> --target-project-id <target_project_id> --dry-run
-  databurst resource-home transfer source <resource_id> --target-project-id <target_project_id>
-```
-
-Usage: `databurst resource-home transfer RESOURCE_TYPE RESOURCE_ID [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `RESOURCE_TYPE` | yes | Resource Type |
-| `RESOURCE_ID` | yes | Resource Id |
-| `--dry-run` / `--no-dry-run` |  | Dry Run |
-| `--keep-previous-as-share` / `--no-keep-previous-as-share` |  | Keep Previous As Share |
-| `--target-project-id STRING` | yes | Target Project Id |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
 | `--verbose` |  | log each request on stderr, secrets redacted |
@@ -7982,8 +7789,7 @@ Usage: `databurst source create woocommerce [OPTIONS]`
 
 Delete a source that nothing depends on; never cascades.
 
-In an org that scopes resources only its home project's editors may delete it
-(403 ``not_home`` for a shared source). 204 when the source is unused, 409 (with the
+Only its project's editors may delete it. 204 when the source is unused, 409 (with the
 dependent list) when it is not; ``POST /source/{uuid}/cascade-delete`` tears down
 dependents. The source is resolved (404) before the dependency check, so a 409 never
 leaks another tenant's source. ``DELETING`` is set before the check so a concurrent
@@ -8067,11 +7873,7 @@ Usage: `databurst source get SOURCE_UUID [OPTIONS]`
 
 ### databurst source list
 
-List the org's sources; in an org that scopes resources, those usable in the active project.
-
-Home and shared sources of ``X-Databay-Project-ID`` (General with a
-``Deprecation`` header when missing) plus ones pending a home there; quarantined ones
-("Needs a home") for org admins only.
+List the sources of ``X-Databay-Project-ID``'s project.
 
 Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
 
@@ -9120,62 +8922,6 @@ Usage: `databurst view select [OPTIONS]`
 
 ## warehouse
 
-### databurst warehouse create
-
-Reserve a warehouse and provision it in the background: 202 with ``Location``.
-
-The warehouse starts ``pending``, homed in the active project.
-
-Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
-
-Answers at once: `next` names the command that waits for it.
-
-```
-Examples:
-  databurst warehouse create --name <name>
-```
-
-Usage: `databurst warehouse create [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `--name STRING` | yes | the warehouse's chosen name, 1-64 characters, unique per organization (any case) |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--idempotency-key TEXT` |  | repeat an earlier call: the server answers it again and creates nothing (default: a new key) |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-### databurst warehouse delete
-
-Start deleting a ``ready`` or ``failed`` warehouse: 202, then ``deleting`` until it is dropped.
-
-409 ``pipes_present`` while pipelines in any project use it (only the ones the caller
-can see are listed). 502 when the pipelines using it cannot be read (fails closed).
-
-Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
-
-Removes or overwrites state: asks on a terminal, and needs --yes when output is captured.
-
-```
-Examples:
-  databurst warehouse delete <db_uuid> --yes
-```
-
-Usage: `databurst warehouse delete DB_UUID [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `DB_UUID` | yes | UUID of the warehouse |
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--yes` |  | confirm: this removes or overwrites state |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
 ### databurst warehouse get
 
 Get warehouse
@@ -9239,30 +8985,6 @@ Usage: `databurst warehouse list [OPTIONS]`
 
 | Argument or flag | Required | Description |
 |---|---|---|
-| `--project TEXT` |  | the project to act in (default: the active project) |
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
-### databurst warehouse rename
-
-Change the chosen name only; the old one stays held for 30 days.
-
-Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
-
-```
-Examples:
-  databurst warehouse rename <db_uuid> --name marketing
-```
-
-Usage: `databurst warehouse rename DB_UUID [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `DB_UUID` | yes | UUID of the warehouse |
-| `--name STRING` | yes | the warehouse's chosen name, 1-64 characters, unique per organization (any case) |
-| `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -9766,7 +9488,7 @@ Usage: `databurst warehouse-access-settings set-default-role [PROJECT_ID] [OPTIO
 
 ### databurst warehouse-login create
 
-Create the caller's login for one warehouse and return its password, once.
+Create the caller's login for the project's warehouse and return its password, once.
 
 403 ``personal_logins_disabled`` while the project's personal logins are off; a replay of the same
 ``Idempotency-Key`` is 409 ``credential_already_issued``, since the password is not stored.
@@ -9775,7 +9497,7 @@ Acts in a project, sent as path project_id: --project, else the profile's active
 
 ```
 Examples:
-  databurst warehouse-login create <project_id> --db-uuid <db_uuid>
+  databurst warehouse-login create <project_id>
 ```
 
 Usage: `databurst warehouse-login create [PROJECT_ID] [OPTIONS]`
@@ -9785,7 +9507,6 @@ Usage: `databurst warehouse-login create [PROJECT_ID] [OPTIONS]`
 | `PROJECT_ID` |  | Project Id |
 | `--agent-block-id STRING` |  | Agent Block Id |
 | `--allowed-hosts LIST` (repeat) |  | IP addresses or networks; null: any |
-| `--db-uuid STRING` | yes | Db Uuid |
 | `--purpose STRING` |  | What the login is for, such as the report or tool that uses it; admins see it |
 | `--valid-until STRING` |  | null: the login does not expire |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
@@ -10139,13 +9860,13 @@ Usage: `databurst warehouse-service-account update PROJECT_ID SERVICE_ACCOUNT_ID
 
 ### databurst warehouse-service-account-credential create
 
-Create the account's credential for one warehouse its roles read, and return its password, once.
+Create the account's credential for the project's warehouse and return its password, once.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
 ```
 Examples:
-  databurst warehouse-service-account-credential create <project_id> <service_account_id> --db-uuid <db_uuid>
+  databurst warehouse-service-account-credential create <project_id> <service_account_id>
 ```
 
 Usage: `databurst warehouse-service-account-credential create PROJECT_ID SERVICE_ACCOUNT_ID [OPTIONS]`
@@ -10155,7 +9876,6 @@ Usage: `databurst warehouse-service-account-credential create PROJECT_ID SERVICE
 | `PROJECT_ID` | yes | Project Id |
 | `SERVICE_ACCOUNT_ID` | yes | Service Account Id |
 | `--allowed-hosts LIST` (repeat) |  | IP addresses or networks; null: any |
-| `--db-uuid STRING` | yes | Db Uuid |
 | `--purpose STRING` |  | What the login is for, such as the report or tool that uses it; admins see it |
 | `--valid-until STRING` |  | null: the login does not expire |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |

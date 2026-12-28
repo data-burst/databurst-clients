@@ -19,9 +19,8 @@ class DashboardsDatasetResource(Resource):
     def list(
         self,
         *,
-        warehouse_id: str,
         project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> DatasetList:
         """List the datasets cards can read. ``databurst dashboards-dataset list``."""
-        return self._call(_ops.DASHBOARDS_DATASET_LIST, {'project_id': project_id, 'warehouse_id': warehouse_id}, project=project)
+        return self._call(_ops.DASHBOARDS_DATASET_LIST, {'project_id': project_id}, project=project)

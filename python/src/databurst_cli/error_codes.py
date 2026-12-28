@@ -38,7 +38,6 @@ REGISTRY: dict[str, ErrorInfo] = {
     'allowed_hosts_invalid': ErrorInfo('List IP addresses or networks, or leave allowed hosts empty for any host.', 'fix_and_retry', 'none', None),
     'already_connected': ErrorInfo('Use the connected source; this type allows one per organization.', 'fix_and_retry', 'none', None),
     'already_member': ErrorInfo('Change their role instead.', 'fix_and_retry', 'none', None),
-    'already_org_shared': ErrorInfo('Skip the share; the resource is already available in every project of the organization.', 'fix_and_retry', 'none', None),
     'ambiguous_org': ErrorInfo('Sign in again; if this persists, an operator must remove the extra organization.', 'do_first', 'none', None),
     'ambiguous_warehouse': ErrorInfo('Name one of the listed warehouses and ask again.', 'fix_and_retry', 'none', None),
     'announcement_not_found': ErrorInfo('Check the announcement uuid.', 'fix_and_retry', 'none', None),
@@ -74,7 +73,6 @@ REGISTRY: dict[str, ErrorInfo] = {
     'billing_refused': ErrorInfo('Update your payment method under Manage billing, then try again; contact us if it persists.', 'ask_human', 'none', None),
     'billing_unavailable': ErrorInfo('Payments are briefly unavailable; try again in a few minutes.', 'retry', 'none', 3),
     'binding_not_found': ErrorInfo("List the resource's bindings and pick one of them.", 'fix_and_retry', 'none', None),
-    'binding_pending': ErrorInfo('Retry in a few seconds; a resource that cannot be placed is listed under Needs a home.', 'retry', 'none', 5),
     'binding_removing': ErrorInfo('Retry after the Retry-After interval.', 'retry', 'none', 3),
     'block_not_open': ErrorInfo('Open the conversation again to see how this step ended.', 'fix_and_retry', 'none', None),
     'board_not_found': ErrorInfo('List the dashboards and pick one you can see.', 'fix_and_retry', 'none', None),
@@ -380,8 +378,6 @@ REGISTRY: dict[str, ErrorInfo] = {
     'model_warehouse_unusable': ErrorInfo('Pick a warehouse this project uses and that is ready, then save again.', 'do_first', 'none', None),
     'multi_property_off': ErrorInfo('Connect one property per connection.', 'fix_and_retry', 'none', None),
     'name_collision': ErrorInfo("Contact support; the warehouse's analytics server name belongs to another warehouse.", 'ask_human', 'none', None),
-    'name_reserved': ErrorInfo('Pick another warehouse name.', 'fix_and_retry', 'none', None),
-    'name_taken': ErrorInfo('Pick another warehouse name.', 'fix_and_retry', 'none', None),
     'new_columns_unsupported': ErrorInfo('Use add for new columns; asking first is not available for this pipe or organization.', 'fix_and_retry', 'none', None),
     'no_draft': ErrorInfo('Create a draft of the plan first.', 'do_first', 'none', None),
     'no_meter_override': ErrorInfo('The organization already follows its plan for that meter; nothing to clear.', 'fix_and_retry', 'none', None),
@@ -393,7 +389,6 @@ REGISTRY: dict[str, ErrorInfo] = {
     'not_blocking': ErrorInfo('Name only checks that block the source.', 'fix_and_retry', 'none', None),
     'not_checked': ErrorInfo('Check the source first.', 'do_first', 'none', None),
     'not_dlt': ErrorInfo('Pick a source type this deployment syncs.', 'fix_and_retry', 'none', None),
-    'not_home': ErrorInfo('Open the project that manages it, or ask its editors.', 'ask_human', 'none', None),
     'not_retryable': ErrorInfo('Read status; only a failed warehouse can be retried.', 'fix_and_retry', 'none', None),
     'notice_missing': ErrorInfo('Send a notice with the change that lowers the limit.', 'fix_and_retry', 'none', None),
     'notice_window': ErrorInfo('Schedule the change for earliest or later.', 'fix_and_retry', 'none', None),
@@ -464,7 +459,6 @@ REGISTRY: dict[str, ErrorInfo] = {
     'pipe_not_scheduled': ErrorInfo('Resume the pipe or give it a run schedule first.', 'do_first', 'none', None),
     'pipe_restart_unsupported': ErrorInfo("Wait for the pipe's next scheduled run instead; this engine retries on its own schedule.", 'do_first', 'none', None),
     'pipe_retry_too_soon': ErrorInfo('Wait retry_after_seconds, then retry the pipe.', 'retry', 'none', 1),
-    'pipe_shares_reader': ErrorInfo('Delete or move the other pipes of the reader first.', 'do_first', 'none', None),
     'pipe_warehouse_mismatch': ErrorInfo('Create the pipeline again in this project; contact support if you did not expect this.', 'ask_human', 'none', None),
     'pipeline_editor_required': ErrorInfo('Ask for Project Editor on every pipeline that uses the source, or delete those pipelines first.', 'ask_human', 'none', None),
     'pipes_present': ErrorInfo('Delete the pipelines that use the warehouse first.', 'do_first', 'none', None),
@@ -489,7 +483,6 @@ REGISTRY: dict[str, ErrorInfo] = {
     'project_conflict': ErrorInfo('Send one project: X-Databay-Project-ID must match the route and the body.', 'fix_and_retry', 'none', None),
     'project_forbidden': ErrorInfo('Pick another project or ask a project admin for access.', 'ask_human', 'none', None),
     'project_general_immutable': ErrorInfo('Use another project; General cannot be renamed, deleted, restricted or have its members changed.', 'fix_and_retry', 'none', None),
-    'project_has_warehouse': ErrorInfo("Use the project's warehouse, or create a new project, which comes with its own.", 'fix_and_retry', 'none', None),
     'project_live_graph_immutable': ErrorInfo('Leave the items that have live pipelines unchanged, or delete those pipelines first.', 'fix_and_retry', 'none', None),
     'project_member_not_found': ErrorInfo('Add them to the project as a member first.', 'do_first', 'none', None),
     'project_models_broken': ErrorInfo('Fix the models listed in broken_models first, then save again.', 'do_first', 'none', None),
@@ -540,7 +533,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'requires_support': ErrorInfo('Contact support to accept this check.', 'ask_human', 'none', None),
     'reset_mail_unavailable': ErrorInfo("Ask an operator to set the realm's mail server, then reset the password again.", 'ask_human', 'none', None),
     'resource_not_found': ErrorInfo('Check the resource id; it is not in your organization.', 'fix_and_retry', 'none', None),
-    'resource_not_shared': ErrorInfo('Share it into the project from the project that manages it.', 'do_first', 'none', None),
+    'resource_not_shared': ErrorInfo('Use a source or warehouse of this project.', 'fix_and_retry', 'none', None),
     'resource_not_visible': ErrorInfo('Check the id and the active project; the resource does not exist or is not visible to you.', 'fix_and_retry', 'none', None),
     'result_too_large': ErrorInfo('Narrow the range or aggregate.', 'fix_and_retry', 'none', None),
     'resync_required': ErrorInfo('Resync the pipe with the call named in next; resuming cannot bring back the missing changes.', 'do_first', 'none', None),
@@ -556,7 +549,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'rule_scope_invalid': ErrorInfo('Name a table for a rule with columns or a row filter, and switch the role to rules before editing them.', 'fix_and_retry', 'none', None),
     'rule_table_unknown': ErrorInfo('Pick a table the warehouse has.', 'fix_and_retry', 'none', None),
     'rule_warehouse_not_managed': ErrorInfo('Pick a managed warehouse of your organization.', 'fix_and_retry', 'none', None),
-    'rule_warehouse_not_visible': ErrorInfo('Share the warehouse with this project first, or pick one it can see.', 'do_first', 'none', None),
+    'rule_warehouse_not_visible': ErrorInfo("Name a warehouse of the role's own project.", 'fix_and_retry', 'none', None),
     'run_as_caller_not_allowed': ErrorInfo('Call without a run-as context; only the workflows engine may act as another person.', 'fix_and_retry', 'none', None),
     'run_as_context_invalid': ErrorInfo('Send the run-as context as the workflows engine builds it, with known permissions only.', 'fix_and_retry', 'none', None),
     'run_as_disabled': ErrorInfo('Ask an admin to give the workflow a run-as person whose account is active.', 'ask_human', 'none', None),
@@ -588,12 +581,9 @@ REGISTRY: dict[str, ErrorInfo] = {
     'session_revoke_failed': ErrorInfo('Retry in a moment; the change is completed automatically once sign-out succeeds.', 'retry', 'partial', 3),
     'setup_script_not_found': ErrorInfo('Set the source up by hand; this type has no setup script.', 'fix_and_retry', 'none', None),
     'setup_step_unknown': ErrorInfo('Ask for one of the steps the answer lists.', 'fix_and_retry', 'none', None),
-    'share_busy': ErrorInfo('Retry after the Retry-After interval.', 'retry', 'none', 3),
-    'share_in_use': ErrorInfo('Delete or move those pipelines first; paused pipelines count too.', 'do_first', 'none', None),
     'share_link_copy_unavailable': ErrorInfo('Change the link to get a new one; the old link stops working.', 'do_first', 'none', None),
     'share_link_not_live': ErrorInfo('The link already stopped working, so there is nothing to revoke.', 'ask_human', 'none', None),
     'share_link_unavailable': ErrorInfo('Ask the person who sent the link for a new one.', 'ask_human', 'none', None),
-    'share_not_found': ErrorInfo("List the resource's shares and pick one of them.", 'fix_and_retry', 'none', None),
     'share_numbers_unavailable': ErrorInfo('Try again later.', 'retry', 'none', 1),
     'share_rate_limited': ErrorInfo('Wait for the Retry-After interval, then try again.', 'retry', 'none', 1),
     'share_scope_unconfirmed': ErrorInfo('Show the person the warning, ask, then send it confirmed.', 'ask_human', 'none', None),
@@ -624,7 +614,6 @@ REGISTRY: dict[str, ErrorInfo] = {
     'sibling_being_removed': ErrorInfo('Retry in a few minutes; another account of this type is still being removed.', 'retry', 'none', 3),
     'sign_in_rate_limited': ErrorInfo("Check the key's secret, then retry after the Retry-After interval.", 'retry', 'none', 1),
     'sink_column_type_required': ErrorInfo('Retry without sink_column_type; the warehouse picks the column type.', 'fix_and_retry', 'none', None),
-    'sink_in_use': ErrorInfo('Delete the pipelines listed in pipes first.', 'do_first', 'none', None),
     'sink_not_found': ErrorInfo('List the warehouses and pick one you can see.', 'fix_and_retry', 'none', None),
     'sink_not_ready': ErrorInfo('Wait until the destination warehouse is ready (retry it if it failed), then create the pipe again.', 'do_first', 'none', None),
     'sink_provision_failed': ErrorInfo('Connect again; contact support if it keeps failing.', 'retry', 'unknown', 2),
@@ -749,10 +738,8 @@ REGISTRY: dict[str, ErrorInfo] = {
     'warehouse_engine_grants_off': ErrorInfo('Ask your administrator to turn on engine grants on the analytics server.', 'ask_human', 'none', None),
     'warehouse_name_unsafe': ErrorInfo("Ask your administrator to check this warehouse's database name.", 'ask_human', 'none', None),
     'warehouse_not_in_project': ErrorInfo('Pick a warehouse available in this project.', 'fix_and_retry', 'none', None),
-    'warehouse_not_movable': ErrorInfo('Leave the warehouse in its project; only sources can be moved.', 'fix_and_retry', 'none', None),
     'warehouse_not_queryable': ErrorInfo("Pick a managed warehouse on your organization's analytics server; only those can be queried.", 'fix_and_retry', 'none', None),
     'warehouse_not_visible': ErrorInfo("Pick a warehouse from this project's list.", 'fix_and_retry', 'none', None),
-    'warehouse_required': ErrorInfo("Name one of the project's warehouses.", 'fix_and_retry', 'none', None),
     'warehouse_setup_invalid': ErrorInfo('Ask your administrator to fix the warehouse settings; retrying will not help.', 'ask_human', 'none', None),
     'warehouse_system_tables_open': ErrorInfo("Ask your administrator to close the analytics server's system tables.", 'ask_human', 'none', None),
     'warehouse_unavailable': ErrorInfo('Retry after the Retry-After interval.', 'retry', 'none', 3),
@@ -910,10 +897,6 @@ class AlreadyMemberError(DataburstApiError):
     code = 'already_member'
 
 
-class AlreadyOrgSharedError(DataburstApiError):
-    code = 'already_org_shared'
-
-
 class AmbiguousOrgError(DataburstApiError):
     code = 'ambiguous_org'
 
@@ -1052,10 +1035,6 @@ class BillingUnavailableError(DataburstApiError):
 
 class BindingNotFoundError(DataburstApiError):
     code = 'binding_not_found'
-
-
-class BindingPendingError(DataburstApiError):
-    code = 'binding_pending'
 
 
 class BindingRemovingError(DataburstApiError):
@@ -2278,14 +2257,6 @@ class NameCollisionError(DataburstApiError):
     code = 'name_collision'
 
 
-class NameReservedError(DataburstApiError):
-    code = 'name_reserved'
-
-
-class NameTakenError(DataburstApiError):
-    code = 'name_taken'
-
-
 class NewColumnsUnsupportedError(DataburstApiError):
     code = 'new_columns_unsupported'
 
@@ -2328,10 +2299,6 @@ class NotCheckedError(DataburstApiError):
 
 class NotDltError(DataburstApiError):
     code = 'not_dlt'
-
-
-class NotHomeError(DataburstApiError):
-    code = 'not_home'
 
 
 class NotRetryableError(DataburstApiError):
@@ -2614,10 +2581,6 @@ class PipeRetryTooSoonError(DataburstApiError):
     code = 'pipe_retry_too_soon'
 
 
-class PipeSharesReaderError(DataburstApiError):
-    code = 'pipe_shares_reader'
-
-
 class PipeWarehouseMismatchError(DataburstApiError):
     code = 'pipe_warehouse_mismatch'
 
@@ -2712,10 +2675,6 @@ class ProjectForbiddenError(DataburstApiError):
 
 class ProjectGeneralImmutableError(DataburstApiError):
     code = 'project_general_immutable'
-
-
-class ProjectHasWarehouseError(DataburstApiError):
-    code = 'project_has_warehouse'
 
 
 class ProjectLiveGraphImmutableError(DataburstApiError):
@@ -3110,14 +3069,6 @@ class SetupStepUnknownError(DataburstApiError):
     code = 'setup_step_unknown'
 
 
-class ShareBusyError(DataburstApiError):
-    code = 'share_busy'
-
-
-class ShareInUseError(DataburstApiError):
-    code = 'share_in_use'
-
-
 class ShareLinkCopyUnavailableError(DataburstApiError):
     code = 'share_link_copy_unavailable'
 
@@ -3128,10 +3079,6 @@ class ShareLinkNotLiveError(DataburstApiError):
 
 class ShareLinkUnavailableError(DataburstApiError):
     code = 'share_link_unavailable'
-
-
-class ShareNotFoundError(DataburstApiError):
-    code = 'share_not_found'
 
 
 class ShareNumbersUnavailableError(DataburstApiError):
@@ -3252,10 +3199,6 @@ class SignInRateLimitedError(DataburstApiError):
 
 class SinkColumnTypeRequiredError(DataburstApiError):
     code = 'sink_column_type_required'
-
-
-class SinkInUseError(DataburstApiError):
-    code = 'sink_in_use'
 
 
 class SinkNotFoundError(DataburstApiError):
@@ -3754,20 +3697,12 @@ class WarehouseNotInProjectError(DataburstApiError):
     code = 'warehouse_not_in_project'
 
 
-class WarehouseNotMovableError(DataburstApiError):
-    code = 'warehouse_not_movable'
-
-
 class WarehouseNotQueryableError(DataburstApiError):
     code = 'warehouse_not_queryable'
 
 
 class WarehouseNotVisibleError(DataburstApiError):
     code = 'warehouse_not_visible'
-
-
-class WarehouseRequiredError(DataburstApiError):
-    code = 'warehouse_required'
 
 
 class WarehouseSetupInvalidError(DataburstApiError):
@@ -3907,7 +3842,6 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'allowed_hosts_invalid': AllowedHostsInvalidError,
     'already_connected': AlreadyConnectedError,
     'already_member': AlreadyMemberError,
-    'already_org_shared': AlreadyOrgSharedError,
     'ambiguous_org': AmbiguousOrgError,
     'ambiguous_warehouse': AmbiguousWarehouseError,
     'announcement_not_found': AnnouncementNotFoundError,
@@ -3943,7 +3877,6 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'billing_refused': BillingRefusedError,
     'billing_unavailable': BillingUnavailableError,
     'binding_not_found': BindingNotFoundError,
-    'binding_pending': BindingPendingError,
     'binding_removing': BindingRemovingError,
     'block_not_open': BlockNotOpenError,
     'board_not_found': BoardNotFoundError,
@@ -4249,8 +4182,6 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'model_warehouse_unusable': ModelWarehouseUnusableError,
     'multi_property_off': MultiPropertyOffError,
     'name_collision': NameCollisionError,
-    'name_reserved': NameReservedError,
-    'name_taken': NameTakenError,
     'new_columns_unsupported': NewColumnsUnsupportedError,
     'no_draft': NoDraftError,
     'no_meter_override': NoMeterOverrideError,
@@ -4262,7 +4193,6 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'not_blocking': NotBlockingError,
     'not_checked': NotCheckedError,
     'not_dlt': NotDltError,
-    'not_home': NotHomeError,
     'not_retryable': NotRetryableError,
     'notice_missing': NoticeMissingError,
     'notice_window': NoticeWindowError,
@@ -4333,7 +4263,6 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'pipe_not_scheduled': PipeNotScheduledError,
     'pipe_restart_unsupported': PipeRestartUnsupportedError,
     'pipe_retry_too_soon': PipeRetryTooSoonError,
-    'pipe_shares_reader': PipeSharesReaderError,
     'pipe_warehouse_mismatch': PipeWarehouseMismatchError,
     'pipeline_editor_required': PipelineEditorRequiredError,
     'pipes_present': PipesPresentError,
@@ -4358,7 +4287,6 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'project_conflict': ProjectConflictError,
     'project_forbidden': ProjectForbiddenError,
     'project_general_immutable': ProjectGeneralImmutableError,
-    'project_has_warehouse': ProjectHasWarehouseError,
     'project_live_graph_immutable': ProjectLiveGraphImmutableError,
     'project_member_not_found': ProjectMemberNotFoundError,
     'project_models_broken': ProjectModelsBrokenError,
@@ -4457,12 +4385,9 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'session_revoke_failed': SessionRevokeFailedError,
     'setup_script_not_found': SetupScriptNotFoundError,
     'setup_step_unknown': SetupStepUnknownError,
-    'share_busy': ShareBusyError,
-    'share_in_use': ShareInUseError,
     'share_link_copy_unavailable': ShareLinkCopyUnavailableError,
     'share_link_not_live': ShareLinkNotLiveError,
     'share_link_unavailable': ShareLinkUnavailableError,
-    'share_not_found': ShareNotFoundError,
     'share_numbers_unavailable': ShareNumbersUnavailableError,
     'share_rate_limited': ShareRateLimitedError,
     'share_scope_unconfirmed': ShareScopeUnconfirmedError,
@@ -4493,7 +4418,6 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'sibling_being_removed': SiblingBeingRemovedError,
     'sign_in_rate_limited': SignInRateLimitedError,
     'sink_column_type_required': SinkColumnTypeRequiredError,
-    'sink_in_use': SinkInUseError,
     'sink_not_found': SinkNotFoundError,
     'sink_not_ready': SinkNotReadyError,
     'sink_provision_failed': SinkProvisionFailedError,
@@ -4618,10 +4542,8 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'warehouse_engine_grants_off': WarehouseEngineGrantsOffError,
     'warehouse_name_unsafe': WarehouseNameUnsafeError,
     'warehouse_not_in_project': WarehouseNotInProjectError,
-    'warehouse_not_movable': WarehouseNotMovableError,
     'warehouse_not_queryable': WarehouseNotQueryableError,
     'warehouse_not_visible': WarehouseNotVisibleError,
-    'warehouse_required': WarehouseRequiredError,
     'warehouse_setup_invalid': WarehouseSetupInvalidError,
     'warehouse_system_tables_open': WarehouseSystemTablesOpenError,
     'warehouse_unavailable': WarehouseUnavailableError,

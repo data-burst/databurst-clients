@@ -22,14 +22,13 @@ class DashboardsCardResource(Resource):
         *,
         spec: Any,
         title: str,
-        warehouse_id: str,
         project_id: str | Unset = UNSET,
         board_id: str | None | Unset = UNSET,
         project: str | None = None,
         idempotency_key: str | None = None,
     ) -> CardOut:
         """Add a card. ``databurst dashboards-card create``."""
-        return self._call(_ops.DASHBOARDS_CARD_CREATE, {'project_id': project_id, 'board_id': board_id, 'spec': spec, 'title': title, 'warehouse_id': warehouse_id}, project=project, idempotency_key=idempotency_key)
+        return self._call(_ops.DASHBOARDS_CARD_CREATE, {'project_id': project_id, 'board_id': board_id, 'spec': spec, 'title': title}, project=project, idempotency_key=idempotency_key)
 
     def delete(
         self,
@@ -65,14 +64,13 @@ class DashboardsCardResource(Resource):
         self,
         *,
         spec: Any,
-        warehouse_id: str,
         project_id: str | Unset = UNSET,
         board_filters: Any | Unset = UNSET,
         filters: Any | Unset = UNSET,
         project: str | None = None,
     ) -> CardResult:
         """Run an unsaved card. ``databurst dashboards-card preview``."""
-        return self._call(_ops.DASHBOARDS_CARD_PREVIEW, {'project_id': project_id, 'board_filters': board_filters, 'filters': filters, 'spec': spec, 'warehouse_id': warehouse_id}, project=project)
+        return self._call(_ops.DASHBOARDS_CARD_PREVIEW, {'project_id': project_id, 'board_filters': board_filters, 'filters': filters, 'spec': spec}, project=project)
 
     def run(
         self,
@@ -96,7 +94,6 @@ class DashboardsCardResource(Resource):
         consent: str | None | Unset = UNSET,
         spec: Any | None | Unset = UNSET,
         title: str | None | Unset = UNSET,
-        warehouse_id: str | None | Unset = UNSET,
     ) -> CardOut:
         """Change a card. ``databurst dashboards-card update``."""
-        return self._call(_ops.DASHBOARDS_CARD_UPDATE, {'card_id': card_id, 'acknowledge_external': acknowledge_external, 'confirmed_pages': confirmed_pages, 'consent': consent, 'revision': revision, 'spec': spec, 'title': title, 'warehouse_id': warehouse_id})
+        return self._call(_ops.DASHBOARDS_CARD_UPDATE, {'card_id': card_id, 'acknowledge_external': acknowledge_external, 'confirmed_pages': confirmed_pages, 'consent': consent, 'revision': revision, 'spec': spec, 'title': title})

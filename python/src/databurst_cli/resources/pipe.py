@@ -13,7 +13,7 @@ from databurst_cli.resource import Resource, UNSET, Unset, Waited
 if TYPE_CHECKING:
     from pydantic import SecretStr
 
-    from databurst_cli.models.pipe import PipeDeleteAccepted, PipeListResponse, PipeNewColumnsResponse, PipePauseResponse, PipeRebuildAccepted, PipeRestartAccepted, PipeResumeResponse, PipeRetryAccepted, PipeRollup, PipeV2CreateResponse, PipeV2DetailResponse, PipeV2StatusResponse, PipelineMoved
+    from databurst_cli.models.pipe import PipeDeleteAccepted, PipeListResponse, PipeNewColumnsResponse, PipePauseResponse, PipeRebuildAccepted, PipeRestartAccepted, PipeResumeResponse, PipeRetryAccepted, PipeRollup, PipeV2CreateResponse, PipeV2DetailResponse, PipeV2StatusResponse
 
 
 class PipeResource(Resource):
@@ -85,16 +85,6 @@ class PipeResource(Resource):
     ) -> PipeListResponse:
         """List Pipes. ``databurst pipe list``."""
         return self._call(_ops.PIPE_LIST, {'project_id': project_id, 'q': q, 'status': status, 'source_id': source_id, 'sink_db_uuid': sink_db_uuid, 'not_landing': not_landing, 'broken': broken, 'uuid': uuid, 'attach_state': attach_state, 'sort': sort, 'order': order, 'page': page, 'page_size': page_size}, project=project)
-
-    def move(
-        self,
-        *,
-        pipe_uuid: str,
-        target_project_id: str,
-        x_realtime_conn_id: str | Unset = UNSET,
-    ) -> PipelineMoved:
-        """Move a pipe to another project. ``databurst pipe move``."""
-        return self._call(_ops.PIPE_MOVE, {'pipe_uuid': pipe_uuid, 'X-Realtime-Conn-Id': x_realtime_conn_id, 'target_project_id': target_project_id})
 
     def pause(
         self,

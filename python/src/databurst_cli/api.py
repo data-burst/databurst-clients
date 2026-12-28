@@ -81,10 +81,8 @@ if TYPE_CHECKING:
     from databurst_cli.resources.project_budget import ProjectBudgetResource
     from databurst_cli.resources.project_member import ProjectMemberResource
     from databurst_cli.resources.project_privilege import ProjectPrivilegeResource
-    from databurst_cli.resources.project_share import ProjectShareResource
     from databurst_cli.resources.provisioning import ProvisioningResource
     from databurst_cli.resources.registry import RegistryResource
-    from databurst_cli.resources.resource_home import ResourceHomeResource
     from databurst_cli.resources.schema_change import SchemaChangeResource
     from databurst_cli.resources.schema_history import SchemaHistoryResource
     from databurst_cli.resources.schema_version import SchemaVersionResource
@@ -554,12 +552,6 @@ class Api:
         return ProjectPrivilegeResource(self._session)
 
     @cached_property
-    def project_share(self) -> ProjectShareResource:
-        from databurst_cli.resources.project_share import ProjectShareResource
-
-        return ProjectShareResource(self._session)
-
-    @cached_property
     def provisioning(self) -> ProvisioningResource:
         from databurst_cli.resources.provisioning import ProvisioningResource
 
@@ -570,12 +562,6 @@ class Api:
         from databurst_cli.resources.registry import RegistryResource
 
         return RegistryResource(self._session)
-
-    @cached_property
-    def resource_home(self) -> ResourceHomeResource:
-        from databurst_cli.resources.resource_home import ResourceHomeResource
-
-        return ResourceHomeResource(self._session)
 
     @cached_property
     def schema_change(self) -> SchemaChangeResource:

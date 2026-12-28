@@ -384,12 +384,6 @@
    "side_effects": "unknown",
    "max_retries": 5
   },
-  "pipe_shares_reader": {
-   "hint": "Delete or move the other pipes of the reader first.",
-   "action": "do_first",
-   "side_effects": "none",
-   "max_retries": null
-  },
   "pipe_warehouse_mismatch": {
    "hint": "Create the pipe again in this project; contact support if you did not expect this.",
    "action": "ask_human",
@@ -932,12 +926,6 @@
    "side_effects": "none",
    "max_retries": null
   },
-  "already_org_shared": {
-   "hint": "Skip the share; the resource is already available in every project of the organization.",
-   "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
   "ambiguous_org": {
    "hint": "Sign in again; if this persists, an operator must remove the extra organization.",
    "action": "do_first",
@@ -1147,12 +1135,6 @@
    "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
-  },
-  "binding_pending": {
-   "hint": "Retry in a few seconds; a resource that cannot be placed is listed under Needs a home.",
-   "action": "retry",
-   "side_effects": "none",
-   "max_retries": 5
   },
   "binding_removing": {
    "hint": "Retry after the Retry-After interval.",
@@ -2984,18 +2966,6 @@
    "side_effects": "none",
    "max_retries": null
   },
-  "name_reserved": {
-   "hint": "Pick another warehouse name.",
-   "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "name_taken": {
-   "hint": "Pick another warehouse name.",
-   "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
   "new_columns_unsupported": {
    "hint": "Use add for new columns; asking first is not available for this pipe or organization.",
    "action": "fix_and_retry",
@@ -3059,12 +3029,6 @@
   "not_dlt": {
    "hint": "Pick a source type this deployment syncs.",
    "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "not_home": {
-   "hint": "Open the project that manages it, or ask its editors.",
-   "action": "ask_human",
    "side_effects": "none",
    "max_retries": null
   },
@@ -3488,12 +3452,6 @@
    "side_effects": "none",
    "max_retries": 1
   },
-  "pipe_shares_reader": {
-   "hint": "Delete or move the other pipes of the reader first.",
-   "action": "do_first",
-   "side_effects": "none",
-   "max_retries": null
-  },
   "pipe_warehouse_mismatch": {
    "hint": "Create the pipeline again in this project; contact support if you did not expect this.",
    "action": "ask_human",
@@ -3634,12 +3592,6 @@
   },
   "project_general_immutable": {
    "hint": "Use another project; General cannot be renamed, deleted, restricted or have its members changed.",
-   "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "project_has_warehouse": {
-   "hint": "Use the project's warehouse, or create a new project, which comes with its own.",
    "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
@@ -3945,8 +3897,8 @@
    "max_retries": null
   },
   "resource_not_shared": {
-   "hint": "Share it into the project from the project that manages it.",
-   "action": "do_first",
+   "hint": "Use a source or warehouse of this project.",
+   "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
   },
@@ -4041,8 +3993,8 @@
    "max_retries": null
   },
   "rule_warehouse_not_visible": {
-   "hint": "Share the warehouse with this project first, or pick one it can see.",
-   "action": "do_first",
+   "hint": "Name a warehouse of the role's own project.",
+   "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
   },
@@ -4232,18 +4184,6 @@
    "side_effects": "none",
    "max_retries": null
   },
-  "share_busy": {
-   "hint": "Retry after the Retry-After interval.",
-   "action": "retry",
-   "side_effects": "none",
-   "max_retries": 3
-  },
-  "share_in_use": {
-   "hint": "Delete or move those pipelines first; paused pipelines count too.",
-   "action": "do_first",
-   "side_effects": "none",
-   "max_retries": null
-  },
   "share_link_copy_unavailable": {
    "hint": "Change the link to get a new one; the old link stops working.",
    "action": "do_first",
@@ -4259,12 +4199,6 @@
   "share_link_unavailable": {
    "hint": "Ask the person who sent the link for a new one.",
    "action": "ask_human",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "share_not_found": {
-   "hint": "List the resource's shares and pick one of them.",
-   "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null
   },
@@ -4445,12 +4379,6 @@
   "sink_column_type_required": {
    "hint": "Retry without sink_column_type; the warehouse picks the column type.",
    "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "sink_in_use": {
-   "hint": "Delete the pipelines listed in pipes first.",
-   "action": "do_first",
    "side_effects": "none",
    "max_retries": null
   },
@@ -5198,12 +5126,6 @@
    "side_effects": "none",
    "max_retries": null
   },
-  "warehouse_not_movable": {
-   "hint": "Leave the warehouse in its project; only sources can be moved.",
-   "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
   "warehouse_not_queryable": {
    "hint": "Pick a managed warehouse on your organization's analytics server; only those can be queried.",
    "action": "fix_and_retry",
@@ -5212,12 +5134,6 @@
   },
   "warehouse_not_visible": {
    "hint": "Pick a warehouse from this project's list.",
-   "action": "fix_and_retry",
-   "side_effects": "none",
-   "max_retries": null
-  },
-  "warehouse_required": {
-   "hint": "Name one of the project's warehouses.",
    "action": "fix_and_retry",
    "side_effects": "none",
    "max_retries": null

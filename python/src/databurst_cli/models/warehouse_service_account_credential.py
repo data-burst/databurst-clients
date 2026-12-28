@@ -13,7 +13,6 @@ from databurst_cli.models.shared import LoginOut
 
 class LoginCreate(RequestModel):
     allowed_hosts: list[str] | None = None
-    db_uuid: str
     purpose: str | None = None
     valid_until: datetime | None = None
 

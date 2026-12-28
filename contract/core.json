@@ -274,7 +274,7 @@
    },
    "AccessRuleIn": {
     "additionalProperties": false,
-    "description": "One rule: a managed warehouse, optionally one table, its columns and a row filter.",
+    "description": "One rule: the project's warehouse, optionally one table, its columns and a row filter.",
     "properties": {
      "built_database": {
       "anyOf": [
@@ -307,12 +307,6 @@
       ],
       "description": "null: every column",
       "title": "Columns"
-     },
-     "db_uuid": {
-      "maxLength": 255,
-      "minLength": 1,
-      "title": "Db Uuid",
-      "type": "string"
      },
      "row_filter": {
       "anyOf": [
@@ -347,9 +341,6 @@
       "title": "Table Name"
      }
     },
-    "required": [
-     "db_uuid"
-    ],
     "title": "AccessRuleIn",
     "type": "object"
    },
@@ -3145,69 +3136,6 @@
     "title": "BatchStrategy",
     "type": "string"
    },
-   "Binding": {
-    "properties": {
-     "id": {
-      "title": "Id",
-      "type": "string"
-     },
-     "project_id": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Project Id"
-     },
-     "relation": {
-      "enum": [
-       "home",
-       "shared",
-       "org_shared"
-      ],
-      "title": "Relation",
-      "type": "string"
-     },
-     "resource_id": {
-      "title": "Resource Id",
-      "type": "string"
-     },
-     "resource_type": {
-      "enum": [
-       "warehouse",
-       "source"
-      ],
-      "title": "Resource Type",
-      "type": "string"
-     },
-     "revision": {
-      "title": "Revision",
-      "type": "integer"
-     },
-     "state": {
-      "enum": [
-       "active",
-       "removing"
-      ],
-      "title": "State",
-      "type": "string"
-     }
-    },
-    "required": [
-     "id",
-     "resource_type",
-     "resource_id",
-     "project_id",
-     "relation",
-     "state",
-     "revision"
-    ],
-    "title": "Binding",
-    "type": "object"
-   },
    "BlockCatalogOut": {
     "properties": {
      "blocks": {
@@ -4614,18 +4542,10 @@
       "minLength": 1,
       "title": "Title",
       "type": "string"
-     },
-     "warehouse_id": {
-      "description": "The warehouse of the project the card's query runs in.",
-      "maxLength": 36,
-      "minLength": 1,
-      "title": "Warehouse Id",
-      "type": "string"
      }
     },
     "required": [
      "title",
-     "warehouse_id",
      "spec"
     ],
     "title": "CardCreate",
@@ -4985,20 +4905,6 @@
        }
       ],
       "title": "Title"
-     },
-     "warehouse_id": {
-      "anyOf": [
-       {
-        "maxLength": 36,
-        "minLength": 1,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "The warehouse of the project the card's query runs in.",
-      "title": "Warehouse Id"
      }
     },
     "required": [
@@ -5018,7 +4924,7 @@
    },
    "CardPreviewRequest": {
     "additionalProperties": false,
-    "description": "An unsaved card on a warehouse of the project, with the board's filters as they stand in the editor.",
+    "description": "An unsaved card of the project, with the board's filters as they stand in the editor.",
     "properties": {
      "board_filters": {
       "description": "Board filters (date_range, select, and at most one warehouse filter whose default is a warehouse of the project); 422 invalid_filters when they do not fit.",
@@ -5041,17 +4947,9 @@
       "description": "A card spec: {spec_version: 1, query: {sql, ...}, chart: {type, ...}}; 422 invalid_spec when it does not fit.",
       "title": "Spec",
       "type": "object"
-     },
-     "warehouse_id": {
-      "description": "The warehouse of the project the card reads.",
-      "maxLength": 36,
-      "minLength": 1,
-      "title": "Warehouse Id",
-      "type": "string"
      }
     },
     "required": [
-     "warehouse_id",
      "spec"
     ],
     "title": "CardPreviewRequest",
@@ -7576,15 +7474,9 @@
       "minLength": 1,
       "title": "Sql",
       "type": "string"
-     },
-     "warehouse_db_uuid": {
-      "minLength": 1,
-      "title": "Warehouse Db Uuid",
-      "type": "string"
      }
     },
     "required": [
-     "warehouse_db_uuid",
      "name",
      "sql"
     ],
@@ -9669,7 +9561,6 @@
      "reader_full",
      "reader_partition_conflict",
      "reader_scope_required",
-     "pipe_shares_reader",
      "pipe_deleting",
      "pipe_busy",
      "leftover_not_found",
@@ -9759,7 +9650,6 @@
      "run_as_route_not_allowed",
      "organization_required",
      "resource_not_shared",
-     "not_home",
      "org_visible_destination",
      "binding_removing",
      "warehouse_access_unavailable",
@@ -9852,12 +9742,6 @@
      "resource_not_found",
      "home_conflict",
      "binding_not_found",
-     "binding_pending",
-     "already_org_shared",
-     "warehouse_not_movable",
-     "share_not_found",
-     "share_busy",
-     "share_in_use",
      "pipe_not_found",
      "completeness_rule_exists",
      "completeness_rule_invalid",
@@ -10012,7 +9896,6 @@
      "access_pending",
      "console_unavailable",
      "builtin_not_found",
-     "warehouse_required",
      "dataset_version_retired",
      "catalogue_unavailable",
      "connector_missing",
@@ -10062,7 +9945,6 @@
      "internal_sink_not_found",
      "project_warehouse_missing",
      "project_warehouse_deleting",
-     "project_has_warehouse",
      "project_warehouse_ambiguous",
      "unknown_warehouse_schema",
      "username_missing",
@@ -10080,11 +9962,8 @@
      "immutable_source_field",
      "oauth_source_field_not_editable",
      "pipe_lookup_failed",
-     "sink_in_use",
      "source_has_live_pipes",
      "name_collision",
-     "name_reserved",
-     "name_taken",
      "not_retryable",
      "retry_cooldown",
      "pipes_present",
@@ -26921,115 +26800,6 @@
     "title": "HomePinBatchOut",
     "type": "object"
    },
-   "HomeTransferRequest": {
-    "properties": {
-     "dry_run": {
-      "default": false,
-      "title": "Dry Run",
-      "type": "boolean"
-     },
-     "keep_previous_as_share": {
-      "default": true,
-      "title": "Keep Previous As Share",
-      "type": "boolean"
-     },
-     "target_project_id": {
-      "maxLength": 64,
-      "minLength": 1,
-      "title": "Target Project Id",
-      "type": "string"
-     }
-    },
-    "required": [
-     "target_project_id"
-    ],
-    "title": "HomeTransferRequest",
-    "type": "object"
-   },
-   "HomeTransferResult": {
-    "properties": {
-     "blocking_pipes": {
-      "items": {
-       "additionalProperties": true,
-       "type": "object"
-      },
-      "title": "Blocking Pipes",
-      "type": "array"
-     },
-     "from_project_id": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "From Project Id"
-     },
-     "gains_count": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "default": 0,
-      "title": "Gains Count"
-     },
-     "keep_previous_as_share": {
-      "title": "Keep Previous As Share",
-      "type": "boolean"
-     },
-     "moved": {
-      "title": "Moved",
-      "type": "boolean"
-     },
-     "resource_id": {
-      "title": "Resource Id",
-      "type": "string"
-     },
-     "resource_type": {
-      "enum": [
-       "warehouse",
-       "source"
-      ],
-      "title": "Resource Type",
-      "type": "string"
-     },
-     "to_project_id": {
-      "title": "To Project Id",
-      "type": "string"
-     },
-     "users_losing_access": {
-      "items": {
-       "type": "string"
-      },
-      "title": "Users Losing Access",
-      "type": "array"
-     },
-     "warnings": {
-      "items": {
-       "$ref": "#/components/schemas/ShareWarning"
-      },
-      "title": "Warnings",
-      "type": "array"
-     }
-    },
-    "required": [
-     "resource_type",
-     "resource_id",
-     "from_project_id",
-     "to_project_id",
-     "keep_previous_as_share",
-     "moved",
-     "warnings"
-    ],
-    "title": "HomeTransferResult",
-    "type": "object"
-   },
    "InputSpec": {
     "additionalProperties": false,
     "properties": {
@@ -27799,12 +27569,6 @@
       "description": "IP addresses or networks; null: any",
       "title": "Allowed Hosts"
      },
-     "db_uuid": {
-      "maxLength": 255,
-      "minLength": 1,
-      "title": "Db Uuid",
-      "type": "string"
-     },
      "purpose": {
       "anyOf": [
        {
@@ -27833,9 +27597,6 @@
       "title": "Valid Until"
      }
     },
-    "required": [
-     "db_uuid"
-    ],
     "title": "LoginCreate",
     "type": "object"
    },
@@ -30566,8 +30327,9 @@
     "title": "MetricOut",
     "type": "object"
    },
-   "MetricQuery": {
+   "MetricQueryBody": {
     "additionalProperties": false,
+    "description": "A metric query as a caller sends it: it runs in the project's own warehouse, so none can be named.",
     "properties": {
      "dimensions": {
       "items": {
@@ -30664,22 +30426,9 @@
         "type": "null"
        }
       ]
-     },
-     "warehouse": {
-      "anyOf": [
-       {
-        "maxLength": 64,
-        "minLength": 1,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Warehouse"
      }
     },
-    "title": "MetricQuery",
+    "title": "MetricQueryBody",
     "type": "object"
    },
    "MetricQueryOut": {
@@ -32006,20 +31755,6 @@
      "folder"
     ],
     "title": "MoveModelRequest",
-    "type": "object"
-   },
-   "MovePipeline": {
-    "additionalProperties": false,
-    "properties": {
-     "target_project_id": {
-      "title": "Target Project Id",
-      "type": "string"
-     }
-    },
-    "required": [
-     "target_project_id"
-    ],
-    "title": "MovePipeline",
     "type": "object"
    },
    "MyAccess": {
@@ -35349,12 +35084,6 @@
       "description": "IP addresses or networks; null: any",
       "title": "Allowed Hosts"
      },
-     "db_uuid": {
-      "maxLength": 255,
-      "minLength": 1,
-      "title": "Db Uuid",
-      "type": "string"
-     },
      "purpose": {
       "anyOf": [
        {
@@ -35383,9 +35112,6 @@
       "title": "Valid Until"
      }
     },
-    "required": [
-     "db_uuid"
-    ],
     "title": "PersonalLoginCreate",
     "type": "object"
    },
@@ -35473,13 +35199,6 @@
       "minLength": 1,
       "title": "Sql",
       "type": "string"
-     },
-     "warehouse_id": {
-      "description": "A warehouse of the project.",
-      "maxLength": 36,
-      "minLength": 1,
-      "title": "Warehouse Id",
-      "type": "string"
      }
     },
     "required": [
@@ -35487,7 +35206,6 @@
      "position",
      "question",
      "sql",
-     "warehouse_id",
      "chart"
     ],
     "title": "PinAnswerRequest",
@@ -35552,7 +35270,7 @@
       "title": "Consent"
      },
      "key": {
-      "description": "A key of the page's project layer for the new `card` block, `p_` and 12 lowercase letters or digits. The same key with the same title, warehouse and spec answers the card it pinned.",
+      "description": "A key of the page's project layer for the new `card` block, `p_` and 12 lowercase letters or digits. The same key with the same title and spec answers the card it pinned.",
       "maxLength": 32,
       "minLength": 1,
       "pattern": "^([a-z][a-z_]{0,31}|p_[a-z0-9]{12}|u_[a-z0-9]{12})$",
@@ -35588,20 +35306,12 @@
       "minLength": 1,
       "title": "Title",
       "type": "string"
-     },
-     "warehouse_id": {
-      "description": "A warehouse of the project.",
-      "maxLength": 36,
-      "minLength": 1,
-      "title": "Warehouse Id",
-      "type": "string"
      }
     },
     "required": [
      "key",
      "position",
      "title",
-     "warehouse_id",
      "spec"
     ],
     "title": "PinCardRequest",
@@ -38490,25 +38200,6 @@
     "title": "PipedriveConnectedConfig",
     "type": "object"
    },
-   "PipelineMoved": {
-    "additionalProperties": false,
-    "properties": {
-     "pipeline_id": {
-      "title": "Pipeline Id",
-      "type": "string"
-     },
-     "project_id": {
-      "title": "Project Id",
-      "type": "string"
-     }
-    },
-    "required": [
-     "pipeline_id",
-     "project_id"
-    ],
-    "title": "PipelineMoved",
-    "type": "object"
-   },
    "PlaceBlockRequest": {
     "additionalProperties": false,
     "properties": {
@@ -39230,15 +38921,9 @@
       "minLength": 1,
       "title": "Sql",
       "type": "string"
-     },
-     "warehouse_db_uuid": {
-      "minLength": 1,
-      "title": "Warehouse Db Uuid",
-      "type": "string"
      }
     },
     "required": [
-     "warehouse_db_uuid",
      "name",
      "sql"
     ],
@@ -43309,133 +42994,6 @@
     "title": "SetupStepView",
     "type": "object"
    },
-   "Share": {
-    "properties": {
-     "hidden": {
-      "title": "Hidden",
-      "type": "boolean"
-     },
-     "project_id": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Project Id"
-     },
-     "state": {
-      "enum": [
-       "active",
-       "removing"
-      ],
-      "title": "State",
-      "type": "string"
-     }
-    },
-    "required": [
-     "project_id",
-     "hidden",
-     "state"
-    ],
-    "title": "Share",
-    "type": "object"
-   },
-   "ShareRequest": {
-    "properties": {
-     "target_project_id": {
-      "maxLength": 64,
-      "minLength": 1,
-      "title": "Target Project Id",
-      "type": "string"
-     }
-    },
-    "required": [
-     "target_project_id"
-    ],
-    "title": "ShareRequest",
-    "type": "object"
-   },
-   "ShareWarning": {
-    "properties": {
-     "code": {
-      "title": "Code",
-      "type": "string"
-     },
-     "count": {
-      "title": "Count",
-      "type": "integer"
-     },
-     "item_ids": {
-      "items": {
-       "type": "string"
-      },
-      "title": "Item Ids",
-      "type": "array"
-     },
-     "message": {
-      "title": "Message",
-      "type": "string"
-     }
-    },
-    "required": [
-     "code",
-     "message",
-     "count",
-     "item_ids"
-    ],
-    "title": "ShareWarning",
-    "type": "object"
-   },
-   "Shares": {
-    "properties": {
-     "home_project_id": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Home Project Id"
-     },
-     "org_shared": {
-      "title": "Org Shared",
-      "type": "boolean"
-     },
-     "resource_id": {
-      "title": "Resource Id",
-      "type": "string"
-     },
-     "resource_type": {
-      "enum": [
-       "warehouse",
-       "source"
-      ],
-      "title": "Resource Type",
-      "type": "string"
-     },
-     "shares": {
-      "items": {
-       "$ref": "#/components/schemas/Share"
-      },
-      "title": "Shares",
-      "type": "array"
-     }
-    },
-    "required": [
-     "resource_type",
-     "resource_id",
-     "home_project_id",
-     "org_shared",
-     "shares"
-    ],
-    "title": "Shares",
-    "type": "object"
-   },
    "ShopifyConnectedConfig": {
     "properties": {
      "access_token": {
@@ -44291,19 +43849,6 @@
     "additionalProperties": false,
     "description": "One read-only statement for the SQL editor.\n\nThe connection is resolved server-side from the caller's organization, never accepted\nfrom the client: a client-chosen host or credential would let this endpoint reach any\ndatabase the API can see.",
     "properties": {
-     "db_uuid": {
-      "anyOf": [
-       {
-        "maxLength": 36,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "The warehouse to run against, which is the active project's own: may be omitted. Any other is refused (404 ``warehouse_not_visible``), and so is one that is not set up (409 ``warehouse_not_queryable``).",
-      "title": "warehouse uuid"
-     },
      "include_deleted": {
       "default": false,
       "description": "read the rows deleted in the source too, where the warehouse leaves them out by itself; a table that keeps them marks them __deleted = 'true'",
@@ -45921,46 +45466,6 @@
     "title": "UnservedReason",
     "type": "string"
    },
-   "UnshareResult": {
-    "properties": {
-     "project_id": {
-      "title": "Project Id",
-      "type": "string"
-     },
-     "removed": {
-      "title": "Removed",
-      "type": "boolean"
-     },
-     "resource_id": {
-      "title": "Resource Id",
-      "type": "string"
-     },
-     "resource_type": {
-      "enum": [
-       "warehouse",
-       "source"
-      ],
-      "title": "Resource Type",
-      "type": "string"
-     },
-     "warnings": {
-      "items": {
-       "$ref": "#/components/schemas/ShareWarning"
-      },
-      "title": "Warnings",
-      "type": "array"
-     }
-    },
-    "required": [
-     "resource_type",
-     "resource_id",
-     "project_id",
-     "removed",
-     "warnings"
-    ],
-    "title": "UnshareResult",
-    "type": "object"
-   },
    "Usage": {
     "additionalProperties": false,
     "properties": {
@@ -47212,7 +46717,7 @@
     "type": "string"
    },
    "WarehouseAcceptedResponse": {
-    "description": "202 body of create and retry: poll ``GET /databases/{uuid}`` (``Location``) until ``ready`` or ``failed``.",
+    "description": "202 body of retry: poll ``GET /databases/{uuid}`` (``Location``) until ``ready`` or ``failed``.",
     "properties": {
      "name": {
       "title": "Name",
@@ -47383,21 +46888,6 @@
      }
     },
     "title": "WarehouseImpactResponse",
-    "type": "object"
-   },
-   "WarehouseNameBody": {
-    "description": "``POST /databases`` and ``PATCH /databases/{uuid}`` body: the chosen name (label only).",
-    "properties": {
-     "name": {
-      "description": "the warehouse's chosen name, 1-64 characters, unique per organization (any case)",
-      "title": "Name",
-      "type": "string"
-     }
-    },
-    "required": [
-     "name"
-    ],
-    "title": "WarehouseNameBody",
     "type": "object"
    },
    "WarehouseSchemaOut": {
@@ -52256,99 +51746,6 @@
     ]
    }
   },
-  "/api/cdc/pipe/{pipe_uuid}/move": {
-   "post": {
-    "description": "Move a pipe to ``target_project_id``; admin on both projects. Its drafts leave the source canvas.",
-    "operationId": "pipe_move",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "pipe_uuid",
-      "required": true,
-      "schema": {
-       "title": "pipe uuid",
-       "type": "string"
-      }
-     },
-     {
-      "in": "header",
-      "name": "X-Realtime-Conn-Id",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "title": "X-Realtime-Conn-Id"
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/MovePipeline"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/PipelineMoved"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "Move a pipe to another project",
-    "tags": [
-     "cdc-v2",
-     "pipe"
-    ],
-    "x-databay-client": {
-     "agent": "shared",
-     "agent_shape": "direct",
-     "columns": [],
-     "destructive": true,
-     "examples": [
-      "databurst pipe move <pipe_uuid> --target-project-id <project_id> --yes"
-     ],
-     "idempotent": false,
-     "kind": "exposed",
-     "noun": "pipe",
-     "verb": "move"
-    },
-    "x-databay-roles": [
-     [
-      "editor"
-     ]
-    ]
-   }
-  },
   "/api/cdc/pipe/{pipe_uuid}/pause": {
    "put": {
     "operationId": "pipe_pause",
@@ -54028,115 +53425,6 @@
       "reader"
      ]
     ]
-   },
-   "post": {
-    "description": "Reserve a warehouse and provision it in the background: 202 with ``Location``.\n\nThe warehouse starts ``pending``, homed in the active project.",
-    "operationId": "warehouse_create",
-    "parameters": [
-     {
-      "description": "On a create, repeating a request with the same key within 24 hours returns the first answer and creates nothing, and the same key with a different request is a 409 `idempotency_key_reused`. Any other route says what the key does in its own description.",
-      "in": "header",
-      "name": "Idempotency-Key",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 100,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "On a create, repeating a request with the same key within 24 hours returns the first answer and creates nothing, and the same key with a different request is a 409 `idempotency_key_reused`. Any other route says what the key does in its own description.",
-       "title": "Idempotency-Key"
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/WarehouseNameBody"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/WarehouseAcceptedResponse"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "Create warehouse",
-    "tags": [
-     "warehouses"
-    ],
-    "x-databay-client": {
-     "agent": "shared",
-     "agent_shape": "direct",
-     "columns": [],
-     "destructive": false,
-     "examples": [
-      "databurst warehouse create --name <name>"
-     ],
-     "idempotent": true,
-     "kind": "exposed",
-     "noun": "warehouse",
-     "project": "header",
-     "verb": "create",
-     "wait": {
-      "bind": {
-       "db_uuid": "/uuid"
-      },
-      "conditional": {},
-      "error_field": "/last_error",
-      "failure": [
-       "failed",
-       "deleting"
-      ],
-      "field": "/status",
-      "pending": [
-       "pending",
-       "provisioning"
-      ],
-      "status_operation": "warehouse_get",
-      "success": [
-       "ready"
-      ]
-     }
-    },
-    "x-databay-roles": [
-     [
-      "editor"
-     ],
-     [
-      "reader"
-     ]
-    ]
    }
   },
   "/api/configstore/databases/stats": {
@@ -54210,76 +53498,6 @@
    }
   },
   "/api/configstore/databases/{db_uuid}": {
-   "delete": {
-    "description": "Start deleting a ``ready`` or ``failed`` warehouse: 202, then ``deleting`` until it is dropped.\n\n409 ``pipes_present`` while pipelines in any project use it (only the ones the caller\ncan see are listed). 502 when the pipelines using it cannot be read (fails closed).",
-    "operationId": "warehouse_delete",
-    "parameters": [
-     {
-      "description": "UUID of the warehouse",
-      "in": "path",
-      "name": "db_uuid",
-      "required": true,
-      "schema": {
-       "description": "UUID of the warehouse",
-       "title": "warehouse uuid",
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/WarehouseAcceptedResponse"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "Delete warehouse",
-    "tags": [
-     "warehouses"
-    ],
-    "x-databay-client": {
-     "agent": "shared",
-     "agent_shape": "direct",
-     "columns": [],
-     "destructive": true,
-     "examples": [
-      "databurst warehouse delete <db_uuid> --yes"
-     ],
-     "idempotent": false,
-     "kind": "exposed",
-     "noun": "warehouse",
-     "project": "header",
-     "verb": "delete"
-    },
-    "x-databay-roles": [
-     [
-      "editor"
-     ],
-     [
-      "reader"
-     ]
-    ]
-   },
    "get": {
     "operationId": "warehouse_get",
     "parameters": [
@@ -54341,86 +53559,6 @@
      "verb": "get"
     },
     "x-databay-roles": [
-     [
-      "reader"
-     ]
-    ]
-   },
-   "patch": {
-    "description": "Change the chosen name only; the old one stays held for 30 days.",
-    "operationId": "warehouse_rename",
-    "parameters": [
-     {
-      "description": "UUID of the warehouse",
-      "in": "path",
-      "name": "db_uuid",
-      "required": true,
-      "schema": {
-       "description": "UUID of the warehouse",
-       "title": "warehouse uuid",
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/WarehouseNameBody"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/PublicDBResponse"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "Rename warehouse",
-    "tags": [
-     "warehouses"
-    ],
-    "x-databay-client": {
-     "agent": "shared",
-     "agent_shape": "direct",
-     "columns": [],
-     "destructive": false,
-     "examples": [
-      "databurst warehouse rename <db_uuid> --name marketing"
-     ],
-     "idempotent": false,
-     "kind": "exposed",
-     "noun": "warehouse",
-     "project": "header",
-     "verb": "rename"
-    },
-    "x-databay-roles": [
-     [
-      "editor"
-     ],
      [
       "reader"
      ]
@@ -54590,7 +53728,7 @@
   },
   "/api/configstore/db": {
    "get": {
-    "description": "List the org's warehouses; in an org that scopes resources, those usable in the active project.\n\nHome, shared and organization-wide warehouses of ``X-Databay-Project-ID``\n(General with a ``Deprecation`` header when missing), plus ones still pending a home\nthere; quarantined ones (\"Needs a home\") for org admins only.",
+    "description": "List the warehouse of ``X-Databay-Project-ID``'s project; empty while it has none.",
     "operationId": "db_list",
     "responses": {
      "200": {
@@ -54714,80 +53852,6 @@
    }
   },
   "/api/configstore/db/{db_uuid}": {
-   "delete": {
-    "description": "Delete a sink DB that nothing writes into.\n\nIn an org that scopes resources only the home project's editors may delete it (403\n``not_home`` for a shared one; an organization-wide warehouse needs an org admin); one\nthe caller cannot see is a 404.\n\nRefused while pipes still write into it, so no pipe is left pointing at a missing sink.\nFails closed: if the pipeline service cannot be reached, nothing is deleted.",
-    "operationId": "db_delete",
-    "parameters": [
-     {
-      "description": "uuid of the db instance",
-      "in": "path",
-      "name": "db_uuid",
-      "required": true,
-      "schema": {
-       "description": "uuid of the db instance",
-       "title": "db uuid",
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "202": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/WarehouseAcceptedResponse"
-        }
-       }
-      },
-      "description": "A provisioned warehouse is deleting."
-     },
-     "204": {
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "Delete an unused warehouse",
-    "tags": [
-     "configstore",
-     "db"
-    ],
-    "x-databay-client": {
-     "agent": "shared",
-     "agent_shape": "direct",
-     "columns": [],
-     "destructive": true,
-     "examples": [
-      "databurst db delete <db_uuid> --yes"
-     ],
-     "idempotent": false,
-     "kind": "exposed",
-     "noun": "db",
-     "project": "header",
-     "verb": "delete"
-    },
-    "x-databay-roles": [
-     [
-      "editor"
-     ],
-     [
-      "reader"
-     ]
-    ]
-   },
    "get": {
     "description": "One warehouse, with ``relation`` and ``home_project_id`` in an org that scopes resources.",
     "operationId": "db_get",
@@ -56432,7 +55496,7 @@
     ]
    },
    "post": {
-    "description": "Create the caller's login for one warehouse and return its password, once.\n\n403 ``personal_logins_disabled`` while the project's personal logins are off; a replay of the same\n``Idempotency-Key`` is 409 ``credential_already_issued``, since the password is not stored.",
+    "description": "Create the caller's login for the project's warehouse and return its password, once.\n\n403 ``personal_logins_disabled`` while the project's personal logins are off; a replay of the same\n``Idempotency-Key`` is 409 ``credential_already_issued``, since the password is not stored.",
     "operationId": "warehouse_login_create",
     "parameters": [
      {
@@ -56517,7 +55581,7 @@
      "columns": [],
      "destructive": false,
      "examples": [
-      "databurst warehouse-login create <project_id> --db-uuid <db_uuid>"
+      "databurst warehouse-login create <project_id>"
      ],
      "idempotent": true,
      "kind": "exposed",
@@ -58184,7 +57248,7 @@
     ]
    },
    "post": {
-    "description": "Create the account's credential for one warehouse its roles read, and return its password, once.",
+    "description": "Create the account's credential for the project's warehouse and return its password, once.",
     "operationId": "warehouse_service_account_credential_create",
     "parameters": [
      {
@@ -58280,7 +57344,7 @@
      "columns": [],
      "destructive": false,
      "examples": [
-      "databurst warehouse-service-account-credential create <project_id> <service_account_id> --db-uuid <db_uuid>"
+      "databurst warehouse-service-account-credential create <project_id> <service_account_id>"
      ],
      "idempotent": true,
      "kind": "exposed",
@@ -58906,7 +57970,7 @@
   },
   "/api/configstore/source": {
    "get": {
-    "description": "List the org's sources; in an org that scopes resources, those usable in the active project.\n\nHome and shared sources of ``X-Databay-Project-ID`` (General with a\n``Deprecation`` header when missing) plus ones pending a home there; quarantined ones\n(\"Needs a home\") for org admins only.",
+    "description": "List the sources of ``X-Databay-Project-ID``'s project.",
     "operationId": "source_list",
     "responses": {
      "200": {
@@ -59771,7 +58835,7 @@
   },
   "/api/configstore/source/{source_uuid}": {
    "delete": {
-    "description": "Delete a source that nothing depends on; never cascades.\n\nIn an org that scopes resources only its home project's editors may delete it\n(403 ``not_home`` for a shared source). 204 when the source is unused, 409 (with the\ndependent list) when it is not; ``POST /source/{uuid}/cascade-delete`` tears down\ndependents. The source is resolved (404) before the dependency check, so a 409 never\nleaks another tenant's source. ``DELETING`` is set before the check so a concurrent\npipe create sees it; a failed lookup restores ``CONNECTED`` and answers 502.\nRe-issuing DELETE on a source stranded in ``DELETING`` re-checks and finalizes it.",
+    "description": "Delete a source that nothing depends on; never cascades.\n\nOnly its project's editors may delete it. 204 when the source is unused, 409 (with the\ndependent list) when it is not; ``POST /source/{uuid}/cascade-delete`` tears down\ndependents. The source is resolved (404) before the dependency check, so a 409 never\nleaks another tenant's source. ``DELETING`` is set before the check so a concurrent\npipe create sees it; a failed lookup restores ``CONNECTED`` and answers 502.\nRe-issuing DELETE on a source stranded in ``DELETING`` re-checks and finalizes it.",
     "operationId": "source_delete",
     "parameters": [
      {
@@ -61671,7 +60735,7 @@
      "columns": [],
      "destructive": false,
      "examples": [
-      "databurst sql --db <db_uuid> \"select count(*) from analytics.orders\""
+      "databurst sql \"select count(*) from orders\""
      ],
      "idempotent": false,
      "kind": "exposed",
@@ -62503,7 +61567,7 @@
      "columns": [],
      "destructive": false,
      "examples": [
-      "databurst elt-model preview --warehouse-db-uuid <uuid> --name orders_daily --sql 'select 1 as id'"
+      "databurst elt-model preview --name orders_daily --sql 'select 1 as id'"
      ],
      "idempotent": false,
      "kind": "exposed",
@@ -62690,7 +61754,7 @@
      "columns": [],
      "destructive": false,
      "examples": [
-      "databurst elt-model create --warehouse-db-uuid <uuid> --name orders_daily --sql 'select 1 as id'"
+      "databurst elt-model create --name orders_daily --sql 'select 1 as id'"
      ],
      "idempotent": true,
      "kind": "exposed",
@@ -66692,19 +65756,6 @@
        "title": "Project Id",
        "type": "string"
       }
-     },
-     {
-      "description": "A warehouse of the project.",
-      "in": "query",
-      "name": "warehouse_id",
-      "required": true,
-      "schema": {
-       "description": "A warehouse of the project.",
-       "maxLength": 36,
-       "minLength": 1,
-       "title": "Warehouse Id",
-       "type": "string"
-      }
      }
     ],
     "responses": {
@@ -66744,7 +65795,7 @@
      "columns": [],
      "destructive": false,
      "examples": [
-      "databurst dashboards-dataset list --warehouse-id <warehouse_id>"
+      "databurst dashboards-dataset list"
      ],
      "idempotent": false,
      "kind": "exposed",
@@ -68000,8 +67051,8 @@
      "columns": [],
      "destructive": false,
      "examples": [
-      "databurst page pin-card 2 <project_id> <page-id> --key p_sales0000001 --title 'Net sales' --warehouse-id <warehouse-id> --query '{\"metrics\": [\"net_sales\"], \"time\": {\"grain\": \"week\"}}' --chart '{\"type\": \"line\", \"x\": \"week\", \"y\": [\"net_sales\"]}' --position '{\"x\": 0, \"y\": 0, \"w\": 6, \"h\": 7}'",
-      "databurst page pin-card 1 <project_id> <page-id> --key p_spend0000001 --title Spend --warehouse-id <warehouse-id> --query '{\"sql\": \"SELECT day, sum(spend) AS spend FROM ds.ads_daily GROUP BY day\"}' --chart '{\"type\": \"table\"}' --position '{\"x\": 0, \"y\": 0, \"w\": 6, \"h\": 7}'"
+      "databurst page pin-card 2 <project_id> <page-id> --key p_sales0000001 --title 'Net sales' --query '{\"metrics\": [\"net_sales\"], \"time\": {\"grain\": \"week\"}}' --chart '{\"type\": \"line\", \"x\": \"week\", \"y\": [\"net_sales\"]}' --position '{\"x\": 0, \"y\": 0, \"w\": 6, \"h\": 7}'",
+      "databurst page pin-card 1 <project_id> <page-id> --key p_spend0000001 --title Spend --query '{\"sql\": \"SELECT day, sum(spend) AS spend FROM ds.ads_daily GROUP BY day\"}' --chart '{\"type\": \"table\"}' --position '{\"x\": 0, \"y\": 0, \"w\": 6, \"h\": 7}'"
      ],
      "idempotent": false,
      "kind": "exposed",
@@ -68288,7 +67339,7 @@
      "columns": [],
      "destructive": false,
      "examples": [
-      "databurst page pin-answer <project_id> <page-id> --key u_notes0000001 --question 'Sales by week' --sql 'SELECT ...' --warehouse-id <warehouse-id> --chart '{\"type\": \"table\"}' --position '{\"x\": 0, \"y\": 0, \"w\": 6, \"h\": 8}'"
+      "databurst page pin-answer <project_id> <page-id> --key u_notes0000001 --question 'Sales by week' --sql 'SELECT ...' --chart '{\"type\": \"table\"}' --position '{\"x\": 0, \"y\": 0, \"w\": 6, \"h\": 8}'"
      ],
      "idempotent": false,
      "kind": "exposed",
@@ -70328,26 +69379,6 @@
        "title": "Project Id",
        "type": "string"
       }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
-      }
      }
     ],
     "responses": {
@@ -70418,26 +69449,6 @@
        "minLength": 1,
        "title": "Project Id",
        "type": "string"
-      }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
       }
      }
     ],
@@ -70540,26 +69551,6 @@
        "description": "Lay this proposal on the live graph.",
        "title": "Proposal"
       }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
-      }
      }
     ],
     "responses": {
@@ -70634,26 +69625,6 @@
        "minLength": 1,
        "title": "Project Id",
        "type": "string"
-      }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
       }
      }
     ],
@@ -70778,26 +69749,6 @@
        "description": "Answer the items computed from this table, `landed:shop_orders` or `built:<name>`; repeat it for more.",
        "title": "Table"
       }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
-      }
      }
     ],
     "responses": {
@@ -70883,26 +69834,6 @@
        "pattern": "^[a-z][a-z0-9_]{0,63}$",
        "title": "Item Id",
        "type": "string"
-      }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
       }
      }
     ],
@@ -71087,26 +70018,6 @@
        "description": "A word or phrase, matched whole; without it, the graph's vocabulary is answered.",
        "title": "Term"
       }
-     },
-     {
-      "description": "The warehouse's id; without it, every warehouse is read.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; without it, every warehouse is read.",
-       "title": "Warehouse"
-      }
      }
     ],
     "responses": {
@@ -71177,26 +70088,6 @@
        "minLength": 1,
        "title": "Project Id",
        "type": "string"
-      }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
       }
      }
     ],
@@ -71287,26 +70178,6 @@
        "minLength": 1,
        "title": "Project Id",
        "type": "string"
-      }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
       }
      }
     ],
@@ -71547,26 +70418,6 @@
        "description": "Only those made through this channel.",
        "title": "Channel"
       }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
-      }
      }
     ],
     "responses": {
@@ -71638,26 +70489,6 @@
        "minLength": 1,
        "title": "Project Id",
        "type": "string"
-      }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
       }
      }
     ],
@@ -71745,26 +70576,6 @@
        "minLength": 1,
        "title": "Project Id",
        "type": "string"
-      }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
       }
      }
     ],
@@ -71884,26 +70695,6 @@
        "title": "Count Id",
        "type": "string"
       }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
-      }
      }
     ],
     "responses": {
@@ -71978,26 +70769,6 @@
        "title": "Project Id",
        "type": "string"
       }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
-      }
      }
     ],
     "requestBody": {
@@ -72065,8 +70836,7 @@
      "wait": {
       "bind": {
        "project_id": "path:project_id",
-       "version": "/version",
-       "warehouse": "/warehouse"
+       "version": "/version"
       },
       "conditional": {},
       "error_field": "/failure_code",
@@ -72107,26 +70877,6 @@
        "minLength": 1,
        "title": "Project Id",
        "type": "string"
-      }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
       }
      }
     ],
@@ -72226,26 +70976,6 @@
        "title": "Proposal Id",
        "type": "string"
       }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
-      }
      }
     ],
     "responses": {
@@ -72328,26 +71058,6 @@
        "minLength": 1,
        "title": "Proposal Id",
        "type": "string"
-      }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
       }
      }
     ],
@@ -72447,26 +71157,6 @@
        "title": "Proposal Id",
        "type": "string"
       }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
-      }
      }
     ],
     "requestBody": {
@@ -72564,26 +71254,6 @@
        "minLength": 1,
        "title": "Proposal Id",
        "type": "string"
-      }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
       }
      }
     ],
@@ -72683,26 +71353,6 @@
        "title": "Proposal Id",
        "type": "string"
       }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
-      }
      }
     ],
     "requestBody": {
@@ -72800,26 +71450,6 @@
        "minLength": 1,
        "title": "Proposal Id",
        "type": "string"
-      }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
       }
      }
     ],
@@ -72919,26 +71549,6 @@
        "title": "Proposal Id",
        "type": "string"
       }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
-      }
      }
     ],
     "requestBody": {
@@ -73037,26 +71647,6 @@
        "title": "Proposal Id",
        "type": "string"
       }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
-      }
      }
     ],
     "responses": {
@@ -73145,26 +71735,6 @@
        "title": "Source Id",
        "type": "string"
       }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
-      }
      }
     ],
     "responses": {
@@ -73235,26 +71805,6 @@
        "minLength": 1,
        "title": "Project Id",
        "type": "string"
-      }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
       }
      }
     ],
@@ -73329,26 +71879,6 @@
        "minLength": 1,
        "title": "Project Id",
        "type": "string"
-      }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
       }
      }
     ],
@@ -73477,26 +72007,6 @@
        ],
        "description": "A part's id, such as src_2/1: its tables and columns too.",
        "title": "Part"
-      }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
       }
      }
     ],
@@ -73971,26 +72481,6 @@
        "title": "Project Id",
        "type": "string"
       }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
-      }
      }
     ],
     "responses": {
@@ -74074,26 +72564,6 @@
        "title": "Version",
        "type": "integer"
       }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
-      }
      }
     ],
     "responses": {
@@ -74176,26 +72646,6 @@
        "minimum": 1,
        "title": "Version",
        "type": "integer"
-      }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
       }
      }
     ],
@@ -74282,26 +72732,6 @@
        "minimum": 1,
        "title": "Version",
        "type": "integer"
-      }
-     },
-     {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
       }
      }
     ],
@@ -74404,26 +72834,6 @@
       }
      },
      {
-      "description": "The warehouse's id; required when the project has several.",
-      "in": "query",
-      "name": "warehouse",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "The warehouse's id; required when the project has several.",
-       "title": "Warehouse"
-      }
-     },
-     {
       "description": "On a create, repeating a request with the same key within 24 hours returns the first answer and creates nothing, and the same key with a different request is a 409 `idempotency_key_reused`. Any other route says what the key does in its own description.",
       "in": "header",
       "name": "Idempotency-Key",
@@ -74506,8 +72916,7 @@
      "wait": {
       "bind": {
        "project_id": "path:project_id",
-       "version": "/version",
-       "warehouse": "/warehouse"
+       "version": "/version"
       },
       "conditional": {},
       "error_field": "/failure_code",
@@ -74645,7 +73054,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/MetricQuery"
+        "$ref": "#/components/schemas/MetricQueryBody"
        }
       }
      },
@@ -78726,370 +77135,6 @@
      "noun": "project-privilege",
      "project": "path:project_id",
      "verb": "list"
-    }
-   }
-  },
-  "/api/workspace/resources/{resource_type}/{resource_id}/home": {
-   "post": {
-    "description": "Org admins: move (or assign) a source's home project; ``dry_run`` previews it. A warehouse is never moved.",
-    "operationId": "resource_home_transfer",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "resource_type",
-      "required": true,
-      "schema": {
-       "enum": [
-        "warehouse",
-        "source"
-       ],
-       "title": "Resource Type",
-       "type": "string"
-      }
-     },
-     {
-      "in": "path",
-      "name": "resource_id",
-      "required": true,
-      "schema": {
-       "maxLength": 64,
-       "minLength": 1,
-       "title": "Resource Id",
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/HomeTransferRequest"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HomeTransferResult"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "Move to another home project",
-    "tags": [
-     "workspace"
-    ],
-    "x-databay-client": {
-     "agent": "shared",
-     "agent_shape": "direct",
-     "columns": [],
-     "destructive": false,
-     "examples": [
-      "databurst resource-home transfer source <resource_id> --target-project-id <target_project_id> --dry-run",
-      "databurst resource-home transfer source <resource_id> --target-project-id <target_project_id>"
-     ],
-     "idempotent": false,
-     "kind": "exposed",
-     "noun": "resource-home",
-     "verb": "transfer"
-    }
-   }
-  },
-  "/api/workspace/resources/{resource_type}/{resource_id}/shares": {
-   "get": {
-    "description": "List the home, org-wide flag and shares (projects the caller cannot see are masked).",
-    "operationId": "project_share_list",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "resource_type",
-      "required": true,
-      "schema": {
-       "enum": [
-        "warehouse",
-        "source"
-       ],
-       "title": "Resource Type",
-       "type": "string"
-      }
-     },
-     {
-      "in": "path",
-      "name": "resource_id",
-      "required": true,
-      "schema": {
-       "maxLength": 64,
-       "minLength": 1,
-       "title": "Resource Id",
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Shares"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "List Resource Shares",
-    "tags": [
-     "workspace"
-    ],
-    "x-databay-client": {
-     "agent": "read",
-     "agent_shape": "direct",
-     "columns": [],
-     "destructive": false,
-     "examples": [
-      "databurst project-share list source <resource_id>"
-     ],
-     "idempotent": false,
-     "kind": "exposed",
-     "noun": "project-share",
-     "verb": "list"
-    }
-   },
-   "post": {
-    "description": "Share into ``target_project_id``: home project editor + target visible. 201, or 200 when already shared.\n\nA repeated key returns the first answer and its status, even when the share no longer exists.",
-    "operationId": "project_share_create",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "resource_type",
-      "required": true,
-      "schema": {
-       "enum": [
-        "warehouse",
-        "source"
-       ],
-       "title": "Resource Type",
-       "type": "string"
-      }
-     },
-     {
-      "in": "path",
-      "name": "resource_id",
-      "required": true,
-      "schema": {
-       "maxLength": 64,
-       "minLength": 1,
-       "title": "Resource Id",
-       "type": "string"
-      }
-     },
-     {
-      "description": "On a create, repeating a request with the same key within 24 hours returns the first answer and creates nothing, and the same key with a different request is a 409 `idempotency_key_reused`. Any other route says what the key does in its own description.",
-      "in": "header",
-      "name": "Idempotency-Key",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 100,
-         "minLength": 1,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "On a create, repeating a request with the same key within 24 hours returns the first answer and creates nothing, and the same key with a different request is a 409 `idempotency_key_reused`. Any other route says what the key does in its own description.",
-       "title": "Idempotency-Key"
-      }
-     }
-    ],
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/ShareRequest"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Binding"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "201": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Binding"
-        }
-       }
-      },
-      "description": "Shared into the project now"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "Share with another project",
-    "tags": [
-     "workspace"
-    ],
-    "x-databay-client": {
-     "agent": "shared",
-     "agent_shape": "direct",
-     "columns": [],
-     "destructive": false,
-     "examples": [
-      "databurst project-share create source <resource_id> --target-project-id <target_project_id>"
-     ],
-     "idempotent": true,
-     "kind": "exposed",
-     "noun": "project-share",
-     "verb": "create"
-    }
-   }
-  },
-  "/api/workspace/resources/{resource_type}/{resource_id}/shares/{target_project_id}": {
-   "delete": {
-    "description": "Unshare: 409 ``share_in_use`` while pipes there use it; canvas drafts come back as a warning.",
-    "operationId": "project_share_revoke",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "resource_type",
-      "required": true,
-      "schema": {
-       "enum": [
-        "warehouse",
-        "source"
-       ],
-       "title": "Resource Type",
-       "type": "string"
-      }
-     },
-     {
-      "in": "path",
-      "name": "resource_id",
-      "required": true,
-      "schema": {
-       "maxLength": 64,
-       "minLength": 1,
-       "title": "Resource Id",
-       "type": "string"
-      }
-     },
-     {
-      "in": "path",
-      "name": "target_project_id",
-      "required": true,
-      "schema": {
-       "maxLength": 64,
-       "minLength": 1,
-       "title": "Target Project Id",
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/UnshareResult"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "Stop sharing with a project",
-    "tags": [
-     "workspace"
-    ],
-    "x-databay-client": {
-     "agent": "shared",
-     "agent_shape": "direct",
-     "columns": [],
-     "destructive": true,
-     "examples": [
-      "databurst project-share revoke source <resource_id> <target_project_id>"
-     ],
-     "idempotent": false,
-     "kind": "exposed",
-     "noun": "project-share",
-     "verb": "revoke"
     }
    }
   }

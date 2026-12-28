@@ -471,57 +471,6 @@ PIPE_LIST = Operation(
     ),
 )
 
-PIPE_MOVE = Operation(
-    operation_id='pipe_move',
-    noun='pipe',
-    verb='move',
-    method='post',
-    path='/api/cdc/pipe/{pipe_uuid}/move',
-    summary='Move a pipe to another project',
-    description='Move a pipe to ``target_project_id``; admin on both projects. Its drafts leave the source canvas.',
-    project=None,
-    destructive=True,
-    idempotent=False,
-    since='1.0',
-    params=(
-        Param(
-            name='pipe_uuid',
-            location='path',
-            kind='string',
-            required=True,
-            description='pipe uuid',
-        ),
-        Param(
-            name='X-Realtime-Conn-Id',
-            location='header',
-            kind='string',
-            required=False,
-            description='X-Realtime-Conn-Id',
-            nullable=True,
-        ),
-    ),
-    body=Body(
-        schema='MovePipeline',
-        fields=(
-            Param(
-                name='target_project_id',
-                location='body',
-                kind='string',
-                required=True,
-                description='Target Project Id',
-            ),
-        ),
-    ),
-    response=Response(
-        kind='json',
-        model='pipe:PipelineMoved',
-        shape='object',
-    ),
-    examples=(
-        'databurst pipe move <pipe_uuid> --target-project-id <project_id> --yes',
-    ),
-)
-
 PIPE_PAUSE = Operation(
     operation_id='pipe_pause',
     noun='pipe',
@@ -895,7 +844,6 @@ OPERATIONS = (
     PIPE_DELETE,
     PIPE_GET,
     PIPE_LIST,
-    PIPE_MOVE,
     PIPE_PAUSE,
     PIPE_REBUILD,
     PIPE_RESTART,

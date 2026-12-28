@@ -475,13 +475,6 @@ PAGE_PIN_ANSWER = Operation(
                 required=True,
                 description="The answer's query; the card runs it as is.",
             ),
-            Param(
-                name='warehouse_id',
-                location='body',
-                kind='string',
-                required=True,
-                description='A warehouse of the project.',
-            ),
         ),
     ),
     response=Response(
@@ -490,7 +483,7 @@ PAGE_PIN_ANSWER = Operation(
         shape='object',
     ),
     examples=(
-        'databurst page pin-answer <project_id> <page-id> --key u_notes0000001 --question \'Sales by week\' --sql \'SELECT ...\' --warehouse-id <warehouse-id> --chart \'{"type": "table"}\' --position \'{"x": 0, "y": 0, "w": 6, "h": 8}\'',
+        'databurst page pin-answer <project_id> <page-id> --key u_notes0000001 --question \'Sales by week\' --sql \'SELECT ...\' --chart \'{"type": "table"}\' --position \'{"x": 0, "y": 0, "w": 6, "h": 8}\'',
     ),
 )
 
@@ -553,7 +546,7 @@ PAGE_PIN_CARD = Operation(
                 location='body',
                 kind='string',
                 required=True,
-                description="A key of the page's project layer for the new `card` block, `p_` and 12 lowercase letters or digits. The same key with the same title, warehouse and spec answers the card it pinned.",
+                description="A key of the page's project layer for the new `card` block, `p_` and 12 lowercase letters or digits. The same key with the same title and spec answers the card it pinned.",
             ),
             Param(
                 name='position',
@@ -568,13 +561,6 @@ PAGE_PIN_CARD = Operation(
                 kind='string',
                 required=True,
                 description="The card's title.",
-            ),
-            Param(
-                name='warehouse_id',
-                location='body',
-                kind='string',
-                required=True,
-                description='A warehouse of the project.',
             ),
         ),
         discriminator='spec_version',
@@ -624,8 +610,8 @@ PAGE_PIN_CARD = Operation(
         shape='object',
     ),
     examples=(
-        'databurst page pin-card 2 <project_id> <page-id> --key p_sales0000001 --title \'Net sales\' --warehouse-id <warehouse-id> --query \'{"metrics": ["net_sales"], "time": {"grain": "week"}}\' --chart \'{"type": "line", "x": "week", "y": ["net_sales"]}\' --position \'{"x": 0, "y": 0, "w": 6, "h": 7}\'',
-        'databurst page pin-card 1 <project_id> <page-id> --key p_spend0000001 --title Spend --warehouse-id <warehouse-id> --query \'{"sql": "SELECT day, sum(spend) AS spend FROM ds.ads_daily GROUP BY day"}\' --chart \'{"type": "table"}\' --position \'{"x": 0, "y": 0, "w": 6, "h": 7}\'',
+        'databurst page pin-card 2 <project_id> <page-id> --key p_sales0000001 --title \'Net sales\' --query \'{"metrics": ["net_sales"], "time": {"grain": "week"}}\' --chart \'{"type": "line", "x": "week", "y": ["net_sales"]}\' --position \'{"x": 0, "y": 0, "w": 6, "h": 7}\'',
+        'databurst page pin-card 1 <project_id> <page-id> --key p_spend0000001 --title Spend --query \'{"sql": "SELECT day, sum(spend) AS spend FROM ds.ads_daily GROUP BY day"}\' --chart \'{"type": "table"}\' --position \'{"x": 0, "y": 0, "w": 6, "h": 7}\'',
     ),
 )
 

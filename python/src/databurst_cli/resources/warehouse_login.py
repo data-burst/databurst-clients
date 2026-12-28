@@ -20,7 +20,6 @@ class WarehouseLoginResource(Resource):
     def create(
         self,
         *,
-        db_uuid: str,
         project_id: str | Unset = UNSET,
         agent_block_id: str | None | Unset = UNSET,
         allowed_hosts: list[str] | None | Unset = UNSET,
@@ -30,7 +29,7 @@ class WarehouseLoginResource(Resource):
         idempotency_key: str | None = None,
     ) -> IssuedLoginOut:
         """Create Personal Login. ``databurst warehouse-login create``."""
-        return self._call(_ops.WAREHOUSE_LOGIN_CREATE, {'project_id': project_id, 'agent_block_id': agent_block_id, 'allowed_hosts': allowed_hosts, 'db_uuid': db_uuid, 'purpose': purpose, 'valid_until': valid_until}, project=project, idempotency_key=idempotency_key)
+        return self._call(_ops.WAREHOUSE_LOGIN_CREATE, {'project_id': project_id, 'agent_block_id': agent_block_id, 'allowed_hosts': allowed_hosts, 'purpose': purpose, 'valid_until': valid_until}, project=project, idempotency_key=idempotency_key)
 
     def delete(
         self,

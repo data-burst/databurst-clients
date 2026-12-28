@@ -9,12 +9,9 @@ from databurst_cli.operations import warehouse as _ops
 group = noun_group(
     'warehouse',
     (
-        _ops.WAREHOUSE_CREATE,
-        _ops.WAREHOUSE_DELETE,
         _ops.WAREHOUSE_GET,
         _ops.WAREHOUSE_IMPACT,
         _ops.WAREHOUSE_LIST,
-        _ops.WAREHOUSE_RENAME,
         _ops.WAREHOUSE_RETRY,
         _ops.WAREHOUSE_STATS,
     ),

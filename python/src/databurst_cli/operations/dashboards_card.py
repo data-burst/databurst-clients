@@ -52,13 +52,6 @@ DASHBOARDS_CARD_CREATE = Operation(
                 required=True,
                 description='Title',
             ),
-            Param(
-                name='warehouse_id',
-                location='body',
-                kind='string',
-                required=True,
-                description="The warehouse of the project the card's query runs in.",
-            ),
         ),
     ),
     response=Response(
@@ -259,13 +252,6 @@ DASHBOARDS_CARD_PREVIEW = Operation(
                 required=True,
                 description='A card spec: {spec_version: 1, query: {sql, ...}, chart: {type, ...}}; 422 invalid_spec when it does not fit.',
             ),
-            Param(
-                name='warehouse_id',
-                location='body',
-                kind='string',
-                required=True,
-                description='The warehouse of the project the card reads.',
-            ),
         ),
     ),
     response=Response(
@@ -413,14 +399,6 @@ DASHBOARDS_CARD_UPDATE = Operation(
                 kind='string',
                 required=False,
                 description='Title',
-                nullable=True,
-            ),
-            Param(
-                name='warehouse_id',
-                location='body',
-                kind='string',
-                required=False,
-                description="The warehouse of the project the card's query runs in.",
                 nullable=True,
             ),
         ),

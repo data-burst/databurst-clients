@@ -23,14 +23,6 @@ SQL_EXECUTE = Operation(
         schema='SqlExecuteRequest',
         fields=(
             Param(
-                name='db_uuid',
-                location='body',
-                kind='string',
-                required=False,
-                description="The warehouse to run against, which is the active project's own: may be omitted. Any other is refused (404 ``warehouse_not_visible``), and so is one that is not set up (409 ``warehouse_not_queryable``).",
-                nullable=True,
-            ),
-            Param(
                 name='include_deleted',
                 location='body',
                 kind='boolean',
@@ -52,7 +44,7 @@ SQL_EXECUTE = Operation(
         shape='object',
     ),
     examples=(
-        'databurst sql --db <db_uuid> "select count(*) from analytics.orders"',
+        'databurst sql "select count(*) from orders"',
     ),
 )
 

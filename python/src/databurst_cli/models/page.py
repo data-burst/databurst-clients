@@ -349,7 +349,6 @@ class PinAnswerRequest(RequestModel):
     position: BlockPosition
     question: str
     sql: str
-    warehouse_id: str
 
 
 class PinCardOut(ResponseModel):
@@ -366,7 +365,6 @@ class PinCardRequest(RequestModel):
     position: BlockPosition
     spec: Annotated[SqlCardSpec | MetricCardSpec, Field(discriminator='spec_version')]
     title: str
-    warehouse_id: str
 
 
 class PlaceBlockRequest(RequestModel):
