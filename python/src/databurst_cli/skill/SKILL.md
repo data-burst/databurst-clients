@@ -160,7 +160,8 @@ Run the steps in this order. Each step's check must pass before the next.
 
    After `healthy_unmeasured`, 0 rows or a table that does not exist yet means nothing has
    landed yet. `sql` runs on the active project's warehouse, so pass `--project <project_id>` when
-   the pipe is in another one; `next` already does. It runs one read-only statement; it can also read
+   the pipe is in another one; `next` already does. Name a table plainly (`orders`) in every
+   project: `public.` names only the General project's tables. It runs one read-only statement; it can also read
    `--file <path>`. A warehouse may leave out the rows deleted in the source: `--include-deleted` reads them too.
 
 ## Look up a business word
@@ -439,13 +440,12 @@ what somebody reported: say it as reported, with its `reason`, `said` and `settl
 ## Dashboards
 
 Use the `dashboards`, `dashboards-card`, `dashboards-placement`, `dashboards-folder` and
-`dashboards-dataset` nouns. A card belongs to the project and runs in its warehouse, whose id a card
-takes (`uuid` in `databurst warehouse list --output json`); a dashboard shows the cards placed on it. Create a
-dashboard, create a card placed on it, then run it:
+`dashboards-dataset` nouns. A card belongs to the project and runs on its warehouse; a dashboard shows
+the cards placed on it. Create a dashboard, create a card placed on it, then run it:
 
 ```
 databurst dashboards create --name <name> --output json
-databurst dashboards-card create --board-id <board_id> --warehouse-id <warehouse_id> --title <title> --spec '{"spec_version": 1, "query": {"sql": "select count(*) as n from <dest_table_name>"}, "chart": {"type": "kpi", "y": ["n"]}}' --output json
+databurst dashboards-card create --board-id <board_id> --title <title> --spec '{"spec_version": 1, "query": {"sql": "select count(*) as n from <dest_table_name>"}, "chart": {"type": "kpi", "y": ["n"]}}' --output json
 databurst dashboards run <board_id> --output json
 ```
 
@@ -453,7 +453,7 @@ A metric card shows metrics of the project's model instead of SQL, so its number
 query`. Its spec is `spec_version` 2:
 
 ```
-databurst dashboards-card create --board-id <board_id> --warehouse-id <warehouse_id> --title "Net sales by channel" --spec '{"spec_version": 2, "query": {"metrics": ["net_sales"], "dimensions": ["channel"], "time": {"grain": "week", "default": "last_90_days"}, "order": [{"member": "net_sales", "direction": "desc"}], "limit": 10}, "chart": {"type": "bar", "x": "channel", "y": ["net_sales"]}}' --output json
+databurst dashboards-card create --board-id <board_id> --title "Net sales by channel" --spec '{"spec_version": 2, "query": {"metrics": ["net_sales"], "dimensions": ["channel"], "time": {"grain": "week", "default": "last_90_days"}, "order": [{"member": "net_sales", "direction": "desc"}], "limit": 10}, "chart": {"type": "bar", "x": "channel", "y": ["net_sales"]}}' --output json
 ```
 
 `time.from_filter` and a filter's `from_filter` read a board filter by its key, like a SQL card's
@@ -462,7 +462,7 @@ variables. `metric_card_invalid` names the part of the spec to fix.
 - **`run` exits 0 even when a card fails.** Check `error` on every entry of `cards`, and report
   any that is set instead of saying the dashboard works.
 - A card's SQL names a table of the warehouse without its database, or a dataset as `ds.<name>`
-  (`databurst dashboards-dataset list --warehouse-id <warehouse_id> --output json` lists them).
+  (`databurst dashboards-dataset list --output json` lists them).
 - A create is safe to repeat only with the `--idempotency-key` it printed.
 - Each change to a dashboard or a card takes the `--revision` its last answer gave. `revision_conflict`
   means it changed since: run `databurst dashboards get <board_id> --output json` (or

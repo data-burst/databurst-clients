@@ -530,7 +530,7 @@ def _version(state: str) -> object:
 def _wait(server, op, timeout: float | None = None) -> tuple[waits.WaitOutcome, Clock]:
     clock = Clock()
     transport = Transport(server=SERVER, tokens=StaticToken(TOKEN), client_kind="sdk", http=server.client())
-    bound = {"project_id": PROJECT, "version": "3", "warehouse": "hub-1"}
+    bound = {"project_id": PROJECT, "version": "3"}
     outcome = waits.run(
         Session(transport), op.wait, bound, timeout_s=timeout, project=PROJECT, clock=clock, sleep=clock.sleep
     )
@@ -573,7 +573,7 @@ def test_a_version_wait_out_of_time_exits_4_and_names_the_wait_to_resume(cli, se
     assert run.code == 4
     assert run.error()["code"] == "wait_pending"
     assert run.json()["wait"]["state"] == "building"
-    resume = f"databurst graph-version get {PROJECT} 3 --warehouse hub-1 --wait --timeout 0.001 --project {PROJECT}"
+    resume = f"databurst graph-version get {PROJECT} 3 --wait --timeout 0.001 --project {PROJECT}"
     assert run.json()["next"] == resume
 
     server.on("GET", f"{GRAPH}/versions/3", _version("live"))

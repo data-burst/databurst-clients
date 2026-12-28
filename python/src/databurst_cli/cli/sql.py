@@ -49,9 +49,6 @@ def _statement(argument: str | None, path: str | None) -> str:
 @click.argument("statement", required=False)
 @click.option("--file", "file", default=None, metavar="PATH", help="read the statement from a file, or - for stdin")
 @click.option(
-    "--db", "db", default=None, metavar="DB_UUID", help="the project's own warehouse, which it runs on anyway"
-)
-@click.option(
     "--include-deleted",
     is_flag=True,
     default=False,
@@ -64,7 +61,6 @@ def sql(
     ctx: click.Context,
     statement: str | None,
     file: str | None,
-    db: str | None,
     include_deleted: bool,
     project: str | None,
     **values: Any,  # noqa: ANN401
@@ -75,8 +71,6 @@ def sql(
 
     query = _statement(statement, file)
     body: dict[str, Any] = {"query": query}
-    if db is not None:
-        body["db_uuid"] = db
     if include_deleted:
         body["include_deleted"] = True
     call = CallValues(body=body, has_body=True, project_flag=project)

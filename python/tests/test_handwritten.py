@@ -155,12 +155,12 @@ SQL_PATH = "/api/configstore/sql/execute"
 def test_sql_prints_the_answer_as_json(cli, server):
     server.on("POST", SQL_PATH, answer(200, SQL_ANSWER))
 
-    run = cli("sql", "--db", "wh-1", "select 1")
+    run = cli("sql", "select 1")
 
     assert run.code == 0, run.stderr
     assert run.json() == {"result": SQL_ANSWER, "project": PROJECT}
     sent = server.calls("POST", SQL_PATH)[0]
-    assert json.loads(sent.content) == {"query": "select 1", "db_uuid": "wh-1"}
+    assert json.loads(sent.content) == {"query": "select 1"}
     assert sent.headers["x-databay-project-id"] == PROJECT
 
 
@@ -248,4 +248,12 @@ def test_no_command_takes_a_warehouse_since_the_project_decides_it(cli, server, 
 
     assert run.code == 2, run.stderr
     assert "--warehouse" in run.error()["message"]
+    assert not server.requests
+
+
+def test_sql_takes_no_database_since_the_project_decides_it(cli, server):
+    run = cli("sql", "--db", "wh-1", "select 1")
+
+    assert run.code == 2, run.stderr
+    assert "--db" in run.error()["message"]
     assert not server.requests
