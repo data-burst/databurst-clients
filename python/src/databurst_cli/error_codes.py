@@ -142,7 +142,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'database_health_check_failed': ErrorInfo("Ask the database's administrator to check its health, then try again.", 'ask_human', 'none', None),
     'dataset_unavailable': ErrorInfo("Contact support; the dataset's tables are in a shape no dataset reads.", 'ask_human', 'none', None),
     'dataset_version_retired': ErrorInfo('Update the card to current_version.', 'fix_and_retry', 'none', None),
-    'delete_blocked': ErrorInfo("Pick another target project, or first move what the answer's hint names.", 'fix_and_retry', 'none', None),
+    'delete_blocked': ErrorInfo("Stop sharing what the answer's hint names, or wait until its move ends, then delete the project again.", 'fix_and_retry', 'none', None),
     'demo_request_too_soon': ErrorInfo('Retry after the Retry-After interval.', 'retry', 'none', 1),
     'demo_request_unavailable': ErrorInfo('Retry shortly, or email us.', 'retry', 'none', 2),
     'dest_schema_rejected': ErrorInfo('Point the pipe at a new destination table, or drop the existing table if you no longer need its data.', 'fix_and_retry', 'none', None),
@@ -465,6 +465,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'pipe_restart_unsupported': ErrorInfo("Wait for the pipe's next scheduled run instead; this engine retries on its own schedule.", 'do_first', 'none', None),
     'pipe_retry_too_soon': ErrorInfo('Wait retry_after_seconds, then retry the pipe.', 'retry', 'none', 1),
     'pipe_shares_reader': ErrorInfo('Delete or move the other pipes of the reader first.', 'do_first', 'none', None),
+    'pipe_warehouse_mismatch': ErrorInfo('Create the pipeline again in this project; contact support if you did not expect this.', 'ask_human', 'none', None),
     'pipeline_editor_required': ErrorInfo('Ask for Project Editor on every pipeline that uses the source, or delete those pipelines first.', 'ask_human', 'none', None),
     'pipes_present': ErrorInfo('Delete the pipelines that use the warehouse first.', 'do_first', 'none', None),
     'pipes_unavailable': ErrorInfo('Retry in a moment.', 'retry', 'none', 3),
@@ -488,14 +489,18 @@ REGISTRY: dict[str, ErrorInfo] = {
     'project_conflict': ErrorInfo('Send one project: X-Databay-Project-ID must match the route and the body.', 'fix_and_retry', 'none', None),
     'project_forbidden': ErrorInfo('Pick another project or ask a project admin for access.', 'ask_human', 'none', None),
     'project_general_immutable': ErrorInfo('Use another project; General cannot be renamed, deleted, restricted or have its members changed.', 'fix_and_retry', 'none', None),
+    'project_has_warehouse': ErrorInfo("Use the project's warehouse, or create a new project, which comes with its own.", 'fix_and_retry', 'none', None),
     'project_live_graph_immutable': ErrorInfo('Leave the items that have live pipelines unchanged, or delete those pipelines first.', 'fix_and_retry', 'none', None),
     'project_member_not_found': ErrorInfo('Add them to the project as a member first.', 'do_first', 'none', None),
     'project_models_broken': ErrorInfo('Fix the models listed in broken_models first, then save again.', 'do_first', 'none', None),
     'project_not_deleting': ErrorInfo("Check the project's state; this call applies only to a project being deleted.", 'fix_and_retry', 'none', None),
-    'project_not_empty': ErrorInfo('Move or delete its pipelines and resources, or ask an org admin for a forced delete.', 'do_first', 'none', None),
+    'project_not_empty': ErrorInfo('Delete what the project holds, or ask an org admin to delete it with everything in it.', 'do_first', 'none', None),
     'project_not_found': ErrorInfo('Pick a project you can see; this one does not exist, is being deleted, or is not visible to you.', 'fix_and_retry', 'none', None),
     'project_required': ErrorInfo('Send the X-Databay-Project-ID header (databurst --project).', 'fix_and_retry', 'none', None),
     'project_revision_conflict': ErrorInfo('Reload the canvas to get the current revision, reapply your change, then save again.', 'do_first', 'none', None),
+    'project_warehouse_ambiguous': ErrorInfo('Contact support with the listed warehouses: a project may have only one.', 'ask_human', 'none', None),
+    'project_warehouse_deleting': ErrorInfo("Pick another project; this one's warehouse is being deleted.", 'fix_and_retry', 'none', None),
+    'project_warehouse_missing': ErrorInfo('Pick another project, or contact support: this one has no warehouse.', 'ask_human', 'none', None),
     'property_id_invalid': ErrorInfo('Send the numeric GA4 property id.', 'fix_and_retry', 'none', None),
     'property_not_readable': ErrorInfo('Grant the key Viewer access on the property, then try again.', 'ask_human', 'none', None),
     'proposed_workflow_unreadable': ErrorInfo("Read the change's summary instead, or ask the agent to propose the workflow again.", 'ask_human', 'none', None),
@@ -641,6 +646,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'source_no_stored_pass': ErrorInfo('Check the source with its active probes, on its Connect step or with the CLI, then create the pipe.', 'do_first', 'none', None),
     'source_not_an_app': ErrorInfo('Name an app source; set up a database or file source on a canvas.', 'fix_and_retry', 'none', None),
     'source_not_connected': ErrorInfo('Reconnect the source first.', 'do_first', 'none', None),
+    'source_not_in_project': ErrorInfo("Connect the source in this project, or use one of this project's sources.", 'fix_and_retry', 'none', None),
     'source_not_renewable': ErrorInfo('Wait until the source finishes updating; a deleting or uninstalled source cannot be renewed.', 'do_first', 'none', None),
     'source_not_visible': ErrorInfo('Ask a project admin for access to the projects of these sources.', 'ask_human', 'none', None),
     'source_operation_unsupported': ErrorInfo('Skip this operation; this source or warehouse type cannot do it.', 'fix_and_retry', 'none', None),
@@ -743,6 +749,7 @@ REGISTRY: dict[str, ErrorInfo] = {
     'warehouse_engine_grants_off': ErrorInfo('Ask your administrator to turn on engine grants on the analytics server.', 'ask_human', 'none', None),
     'warehouse_name_unsafe': ErrorInfo("Ask your administrator to check this warehouse's database name.", 'ask_human', 'none', None),
     'warehouse_not_in_project': ErrorInfo('Pick a warehouse available in this project.', 'fix_and_retry', 'none', None),
+    'warehouse_not_movable': ErrorInfo('Leave the warehouse in its project; only sources can be moved.', 'fix_and_retry', 'none', None),
     'warehouse_not_queryable': ErrorInfo("Pick a managed warehouse on your organization's analytics server; only those can be queried.", 'fix_and_retry', 'none', None),
     'warehouse_not_visible': ErrorInfo("Pick a warehouse from this project's list.", 'fix_and_retry', 'none', None),
     'warehouse_required': ErrorInfo("Name one of the project's warehouses.", 'fix_and_retry', 'none', None),
@@ -2611,6 +2618,10 @@ class PipeSharesReaderError(DataburstApiError):
     code = 'pipe_shares_reader'
 
 
+class PipeWarehouseMismatchError(DataburstApiError):
+    code = 'pipe_warehouse_mismatch'
+
+
 class PipelineEditorRequiredError(DataburstApiError):
     code = 'pipeline_editor_required'
 
@@ -2703,6 +2714,10 @@ class ProjectGeneralImmutableError(DataburstApiError):
     code = 'project_general_immutable'
 
 
+class ProjectHasWarehouseError(DataburstApiError):
+    code = 'project_has_warehouse'
+
+
 class ProjectLiveGraphImmutableError(DataburstApiError):
     code = 'project_live_graph_immutable'
 
@@ -2733,6 +2748,18 @@ class ProjectRequiredError(DataburstApiError):
 
 class ProjectRevisionConflictError(DataburstApiError):
     code = 'project_revision_conflict'
+
+
+class ProjectWarehouseAmbiguousError(DataburstApiError):
+    code = 'project_warehouse_ambiguous'
+
+
+class ProjectWarehouseDeletingError(DataburstApiError):
+    code = 'project_warehouse_deleting'
+
+
+class ProjectWarehouseMissingError(DataburstApiError):
+    code = 'project_warehouse_missing'
 
 
 class PropertyIdInvalidError(DataburstApiError):
@@ -3315,6 +3342,10 @@ class SourceNotConnectedError(DataburstApiError):
     code = 'source_not_connected'
 
 
+class SourceNotInProjectError(DataburstApiError):
+    code = 'source_not_in_project'
+
+
 class SourceNotRenewableError(DataburstApiError):
     code = 'source_not_renewable'
 
@@ -3721,6 +3752,10 @@ class WarehouseNameUnsafeError(DataburstApiError):
 
 class WarehouseNotInProjectError(DataburstApiError):
     code = 'warehouse_not_in_project'
+
+
+class WarehouseNotMovableError(DataburstApiError):
+    code = 'warehouse_not_movable'
 
 
 class WarehouseNotQueryableError(DataburstApiError):
@@ -4299,6 +4334,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'pipe_restart_unsupported': PipeRestartUnsupportedError,
     'pipe_retry_too_soon': PipeRetryTooSoonError,
     'pipe_shares_reader': PipeSharesReaderError,
+    'pipe_warehouse_mismatch': PipeWarehouseMismatchError,
     'pipeline_editor_required': PipelineEditorRequiredError,
     'pipes_present': PipesPresentError,
     'pipes_unavailable': PipesUnavailableError,
@@ -4322,6 +4358,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'project_conflict': ProjectConflictError,
     'project_forbidden': ProjectForbiddenError,
     'project_general_immutable': ProjectGeneralImmutableError,
+    'project_has_warehouse': ProjectHasWarehouseError,
     'project_live_graph_immutable': ProjectLiveGraphImmutableError,
     'project_member_not_found': ProjectMemberNotFoundError,
     'project_models_broken': ProjectModelsBrokenError,
@@ -4330,6 +4367,9 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'project_not_found': ProjectNotFoundError,
     'project_required': ProjectRequiredError,
     'project_revision_conflict': ProjectRevisionConflictError,
+    'project_warehouse_ambiguous': ProjectWarehouseAmbiguousError,
+    'project_warehouse_deleting': ProjectWarehouseDeletingError,
+    'project_warehouse_missing': ProjectWarehouseMissingError,
     'property_id_invalid': PropertyIdInvalidError,
     'property_not_readable': PropertyNotReadableError,
     'proposed_workflow_unreadable': ProposedWorkflowUnreadableError,
@@ -4475,6 +4515,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'source_no_stored_pass': SourceNoStoredPassError,
     'source_not_an_app': SourceNotAnAppError,
     'source_not_connected': SourceNotConnectedError,
+    'source_not_in_project': SourceNotInProjectError,
     'source_not_renewable': SourceNotRenewableError,
     'source_not_visible': SourceNotVisibleError,
     'source_operation_unsupported': SourceOperationUnsupportedError,
@@ -4577,6 +4618,7 @@ EXCEPTIONS: dict[str, type[DataburstApiError]] = {
     'warehouse_engine_grants_off': WarehouseEngineGrantsOffError,
     'warehouse_name_unsafe': WarehouseNameUnsafeError,
     'warehouse_not_in_project': WarehouseNotInProjectError,
+    'warehouse_not_movable': WarehouseNotMovableError,
     'warehouse_not_queryable': WarehouseNotQueryableError,
     'warehouse_not_visible': WarehouseNotVisibleError,
     'warehouse_required': WarehouseRequiredError,

@@ -11,3 +11,4 @@ from databurst_cli.model_base import ResponseModel
 class HiddenSourceTypesResponse(ResponseModel):
     enforced: bool
     hidden_types: list[str] | None = None
+    own_table_types: list[str]

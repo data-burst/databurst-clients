@@ -13,7 +13,7 @@ PIPE_CREATE = Operation(
     method='post',
     path='/api/cdc/pipe',
     summary='Create a pipe',
-    description="Create a pipe asynchronously for any registered source type.\n\nThe request validates the source (404 missing, 412 needs re-auth, 409 uninstalled),\nresolves the sink (``sink_db_uuid`` or the organization's default), runs the\ndestination guards, and stores the pipe. A database pipe returns ``status=pending`` at once;\nprovisioning continues in the background until the pipe is ACTIVE or FAILED with\n``last_error``. Poll ``GET /pipe/{uuid}/status`` for progress. A pipe on an API source that\nloads on demand has nothing to provision: it returns ACTIVE and its first load is queued.",
+    description="Create a pipe asynchronously for any registered source type.\n\nThe request validates the source (404 missing, 412 needs re-auth, 409 uninstalled),\ntakes the project's warehouse as the destination, runs the destination guards, and stores\nthe pipe. A database pipe returns ``status=pending`` at once; provisioning continues in the\nbackground until the pipe is ACTIVE or FAILED with ``last_error``. Poll\n``GET /pipe/{uuid}/status`` for progress. A pipe on an API source that loads on demand has\nnothing to provision: it returns ACTIVE and its first load is queued.",
     project='body:project_id',
     destructive=False,
     idempotent=True,
@@ -178,14 +178,6 @@ PIPE_CREATE = Operation(
                 kind='string',
                 required=False,
                 description="Source schema / stream namespace (e.g. '' for Shopify, 'public' for Postgres)",
-            ),
-            Param(
-                name='sink_db_uuid',
-                location='body',
-                kind='string',
-                required=False,
-                description="UUID of the destination warehouse (defaults to the organization's default warehouse)",
-                nullable=True,
             ),
             Param(
                 name='source_id',

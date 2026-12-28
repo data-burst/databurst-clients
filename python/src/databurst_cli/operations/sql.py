@@ -13,7 +13,7 @@ SQL_EXECUTE = Operation(
     method='post',
     path='/api/configstore/sql/execute',
     summary='Execute Sql',
-    description="Run one read-only statement for the SQL editor.\n\nRuns server-side, so the warehouse need not be reachable from the browser and its\ncredentials stay on the server. ``db_uuid`` picks the warehouse (the org default when\nomitted). On a project-scoped console the statement runs as the caller's console\nreader in the active project (``X-Databay-Project-ID``), which can read only the\nproject's visible managed warehouses; 404 ``warehouse_not_visible`` / 409\n``warehouse_not_queryable``. Every request runs read-only.",
+    description="Run one read-only statement for the SQL editor.\n\nRuns server-side, so the warehouse need not be reachable from the browser and its\ncredentials stay on the server. The statement runs on the warehouse of the active\nproject (``X-Databay-Project-ID``; 422 ``project_required`` without it) as the caller's\nconsole reader there, which reads no other project's. ``db_uuid`` may name that warehouse;\nany other is 404 ``warehouse_not_visible``. 409 ``warehouse_not_queryable`` while it is not\nset up. Every request runs read-only.",
     project='header',
     destructive=False,
     idempotent=False,
@@ -27,7 +27,7 @@ SQL_EXECUTE = Operation(
                 location='body',
                 kind='string',
                 required=False,
-                description="The warehouse to run against: the request's default database. Omitted: the organization default warehouse. When the console is project-scoped it must be a managed warehouse visible in the active project (404 ``warehouse_not_visible``, 409 ``warehouse_not_queryable``).",
+                description="The warehouse to run against, which is the active project's own: may be omitted. Any other is refused (404 ``warehouse_not_visible``), and so is one that is not set up (409 ``warehouse_not_queryable``).",
                 nullable=True,
             ),
             Param(

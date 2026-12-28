@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Literal, overload
 
 from databurst_cli.operations import warehouse as _ops
-from databurst_cli.resource import Resource, Waited
+from databurst_cli.resource import Resource, UNSET, Unset, Waited
 
 if TYPE_CHECKING:
     from databurst_cli.models.shared import PublicDBResponse, WarehouseAcceptedResponse
@@ -130,7 +130,8 @@ class WarehouseResource(Resource):
     def stats(
         self,
         *,
+        fresh: bool | Unset = UNSET,
         project: str | None = None,
     ) -> WarehouseStatsResponse:
         """Warehouse stats. ``databurst warehouse stats``."""
-        return self._call(_ops.WAREHOUSE_STATS, {}, project=project)
+        return self._call(_ops.WAREHOUSE_STATS, {'fresh': fresh}, project=project)

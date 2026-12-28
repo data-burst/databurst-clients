@@ -8075,7 +8075,7 @@
     "type": "object"
    },
    "DeleteManifest": {
-    "description": "What a forced delete moves. Pass ``version`` back as ``manifest_version`` to confirm it.",
+    "description": "What deleting the project deletes for good.\n\nPass ``version`` back as ``manifest_version`` to confirm it: it changes when anything listed here does.\n\nA null count was not asked for on this server, so it says nothing: what it would count (data models, Git\nconnection, metrics, business graph, warehouse logins, service accounts) is deleted or lost with the project too.\n\nA pipeline whose ``sink_db_uuid`` is not among ``owned_resources`` writes to a warehouse the project does\nnot own: the pipeline goes and its table stays.",
     "properties": {
      "blockers": {
       "items": {
@@ -8084,13 +8084,19 @@
       "title": "Blockers",
       "type": "array"
      },
+     "cards": {
+      "title": "Cards",
+      "type": "integer"
+     },
+     "chats": {
+      "title": "Chats",
+      "type": "integer"
+     },
      "dashboard_folders": {
-      "default": 0,
       "title": "Dashboard Folders",
       "type": "integer"
      },
      "dashboards": {
-      "default": 0,
       "title": "Dashboards",
       "type": "integer"
      },
@@ -8110,8 +8116,84 @@
         "type": "null"
        }
       ],
-      "default": 0,
       "title": "Gains Count"
+     },
+     "git_connections": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Git Connections"
+     },
+     "graph_proposals": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Graph Proposals"
+     },
+     "graph_studies": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Graph Studies"
+     },
+     "graph_versions": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Graph Versions"
+     },
+     "metric_versions": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metric Versions"
+     },
+     "model_versions": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Versions"
+     },
+     "models": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Models"
      },
      "owned_resources": {
       "items": {
@@ -8119,6 +8201,10 @@
       },
       "title": "Owned Resources",
       "type": "array"
+     },
+     "pages": {
+      "title": "Pages",
+      "type": "integer"
      },
      "pipes": {
       "items": {
@@ -8137,6 +8223,28 @@
       },
       "title": "Required Services",
       "type": "array"
+     },
+     "scheduled_models": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scheduled Models"
+     },
+     "service_accounts": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Service Accounts"
      },
      "target_project_id": {
       "anyOf": [
@@ -8160,20 +8268,52 @@
       "title": "Version",
       "type": "integer"
      },
+     "warehouse_logins": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Warehouse Logins"
+     },
      "webhooks": {
-      "default": 0,
       "title": "Webhooks",
+      "type": "integer"
+     },
+     "workflows": {
+      "title": "Workflows",
       "type": "integer"
      }
     },
     "required": [
      "project_id",
-     "target_project_id",
      "version",
      "pipes",
      "drafts",
      "owned_resources",
+     "webhooks",
+     "warehouse_logins",
+     "service_accounts",
+     "dashboards",
+     "dashboard_folders",
+     "cards",
+     "pages",
+     "workflows",
+     "chats",
+     "models",
+     "model_versions",
+     "scheduled_models",
+     "git_connections",
+     "graph_versions",
+     "graph_proposals",
+     "graph_studies",
+     "metric_versions",
      "required_services",
+     "target_project_id",
+     "gains_count",
      "users_losing_access",
      "blockers"
     ],
@@ -8444,12 +8584,9 @@
     "type": "object"
    },
    "DestinationCheckRequest": {
-    "description": "The draft tables of one source and warehouse pair, checked against the warehouse as it is now.",
+    "additionalProperties": false,
+    "description": "One source's draft tables, checked against its project's warehouse as it is now.",
     "properties": {
-     "sink_db_uuid": {
-      "title": "warehouse uuid",
-      "type": "string"
-     },
      "source_id": {
       "title": "connected source uuid",
       "type": "string"
@@ -8466,7 +8603,6 @@
     },
     "required": [
      "source_id",
-     "sink_db_uuid",
      "tables"
     ],
     "title": "DestinationCheckRequest",
@@ -9308,8 +9444,7 @@
         "type": "null"
        }
       ],
-      "description": "UUID of the destination warehouse (defaults to the organization's default warehouse)",
-      "title": "sink db uuid"
+      "title": "warehouse uuid"
      },
      "source_id": {
       "description": "UUID of the connected source",
@@ -9719,6 +9854,7 @@
      "binding_not_found",
      "binding_pending",
      "already_org_shared",
+     "warehouse_not_movable",
      "share_not_found",
      "share_busy",
      "share_in_use",
@@ -9849,6 +9985,8 @@
      "folder_cycle",
      "folder_not_in_project",
      "warehouse_not_in_project",
+     "source_not_in_project",
+     "pipe_warehouse_mismatch",
      "invalid_layout",
      "invalid_spec",
      "missing_param",
@@ -9922,6 +10060,10 @@
      "sheet_pipes_exist",
      "sheet_request_refused",
      "internal_sink_not_found",
+     "project_warehouse_missing",
+     "project_warehouse_deleting",
+     "project_has_warehouse",
+     "project_warehouse_ambiguous",
      "unknown_warehouse_schema",
      "username_missing",
      "sink_user_exists",
@@ -26699,10 +26841,19 @@
       },
       "title": "Hidden Types",
       "type": "array"
+     },
+     "own_table_types": {
+      "description": "types with a source the caller sees that has a table prefix; a read limited to such sources shows no data of the others",
+      "items": {
+       "type": "string"
+      },
+      "title": "Own Table Types",
+      "type": "array"
      }
     },
     "required": [
-     "enforced"
+     "enforced",
+     "own_table_types"
     ],
     "title": "HiddenSourceTypesResponse",
     "type": "object"
@@ -36720,18 +36871,6 @@
       "title": "schema name",
       "type": "string"
      },
-     "sink_db_uuid": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "UUID of the destination warehouse (defaults to the organization's default warehouse)",
-      "title": "sink db uuid"
-     },
      "source_id": {
       "description": "UUID of the connected source",
       "title": "source id",
@@ -40042,20 +40181,6 @@
     ],
     "title": "Provider",
     "type": "string"
-   },
-   "ProvisionDefaultsResponse": {
-    "description": "``POST /provision/defaults``.",
-    "properties": {
-     "warehouse": {
-      "title": "Warehouse",
-      "type": "boolean"
-     }
-    },
-    "required": [
-     "warehouse"
-    ],
-    "title": "ProvisionDefaultsResponse",
-    "type": "object"
    },
    "ProvisioningStatusResponse": {
     "description": "Workspace provisioning after sign-up, one key per provisioned part.",
@@ -43933,10 +44058,27 @@
       "title": "Name",
       "type": "string"
      },
+     "own_tables_only": {
+      "description": "whether the source's data is only in the tables under its prefix; false for a source older than its prefix, whose data stays in the unprefixed tables until they are renamed",
+      "title": "Own Tables Only",
+      "type": "boolean"
+     },
      "prefix": {
       "description": "its tables land as <prefix>_<table>",
       "title": "Prefix",
       "type": "string"
+     },
+     "same_account_as": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "the source in this answer that stands for the account when several read it: one of the request's project first, then one that works, then the oldest; null for that one",
+      "title": "Same Account As"
      },
      "source_type": {
       "title": "Source Type",
@@ -43947,7 +44089,9 @@
      "id",
      "name",
      "source_type",
-     "prefix"
+     "prefix",
+     "same_account_as",
+     "own_tables_only"
     ],
     "title": "SourceTablePrefixOut",
     "type": "object"
@@ -44157,7 +44301,7 @@
         "type": "null"
        }
       ],
-      "description": "The warehouse to run against: the request's default database. Omitted: the organization default warehouse. When the console is project-scoped it must be a managed warehouse visible in the active project (404 ``warehouse_not_visible``, 409 ``warehouse_not_queryable``).",
+      "description": "The warehouse to run against, which is the active project's own: may be omitted. Any other is refused (404 ``warehouse_not_visible``), and so is one that is not set up (409 ``warehouse_not_queryable``).",
       "title": "warehouse uuid"
      },
      "include_deleted": {
@@ -47154,6 +47298,7 @@
      "not_retryable",
      "retry_cooldown",
      "impact_unavailable",
+     "general_warehouse_not_ready",
      "unknown"
     ],
     "title": "WarehouseErrorCode",
@@ -50725,7 +50870,7 @@
     ]
    },
    "post": {
-    "description": "Create a pipe asynchronously for any registered source type.\n\nThe request validates the source (404 missing, 412 needs re-auth, 409 uninstalled),\nresolves the sink (``sink_db_uuid`` or the organization's default), runs the\ndestination guards, and stores the pipe. A database pipe returns ``status=pending`` at once;\nprovisioning continues in the background until the pipe is ACTIVE or FAILED with\n``last_error``. Poll ``GET /pipe/{uuid}/status`` for progress. A pipe on an API source that\nloads on demand has nothing to provision: it returns ACTIVE and its first load is queued.",
+    "description": "Create a pipe asynchronously for any registered source type.\n\nThe request validates the source (404 missing, 412 needs re-auth, 409 uninstalled),\ntakes the project's warehouse as the destination, runs the destination guards, and stores\nthe pipe. A database pipe returns ``status=pending`` at once; provisioning continues in the\nbackground until the pipe is ACTIVE or FAILED with ``last_error``. Poll\n``GET /pipe/{uuid}/status`` for progress. A pipe on an API source that loads on demand has\nnothing to provision: it returns ACTIVE and its first load is queued.",
     "operationId": "pipe_create",
     "parameters": [
      {
@@ -51287,7 +51432,7 @@
   },
   "/api/cdc/pipe/destination-check": {
    "post": {
-    "description": "Check draft tables against the warehouse as it is now, without creating anything.\n\nFor each table: whether its destination name is taken, by another pipeline or an existing\ntable, and if so whether its first batch could land there. Reads only.",
+    "description": "Check draft tables against the source's project's warehouse as it is now, without creating anything.\n\nFor each table: whether its destination name is taken, by another pipeline or an existing\ntable, and if so whether its first batch could land there. Reads only.",
     "operationId": "pipe_destination_check",
     "requestBody": {
      "content": {
@@ -51354,7 +51499,7 @@
   },
   "/api/cdc/pipe/destination-preview": {
    "get": {
-    "description": "Show what DataBay would create in the warehouse for one source table.\n\nOne read of the source table returns the columns with their recommended destination\ntypes, the source's primary key, and the destination table's engine, sort key and\ncontrol columns. It uses the same planner as pipe creation, so the preview matches\nwhat is created. Pass ``primary_key`` (repeated) to preview a chosen key instead.\n\nA keyless table returns 200 with a blocking warning so the wizard can offer a key\npicker; pipe creation still rejects it.",
+    "description": "Show what DataBay would create in the source's project's warehouse for one source table.\n\nOne read of the source table returns the columns with their recommended destination\ntypes, the source's primary key, and the destination table's engine, sort key and\ncontrol columns. It uses the same planner as pipe creation, so the preview matches\nwhat is created. Pass ``primary_key`` (repeated) to preview a chosen key instead.\n\nA keyless table returns 200 with a blocking warning so the wizard can offer a key\npicker; pipe creation still rejects it.",
     "operationId": "pipe_destination_preview",
     "parameters": [
      {
@@ -51402,22 +51547,6 @@
         }
        ],
        "title": "replication key to preview"
-      }
-     },
-     {
-      "in": "query",
-      "name": "sink_db_uuid",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "title": "sink db uuid"
       }
      },
      {
@@ -53849,7 +53978,7 @@
   },
   "/api/configstore/databases": {
    "get": {
-    "description": "List the default warehouse first, then home and shared ones of the active project, newest first.",
+    "description": "List the warehouses usable in the active project, newest first.",
     "operationId": "warehouse_list",
     "responses": {
      "200": {
@@ -54012,8 +54141,22 @@
   },
   "/api/configstore/databases/stats": {
    "get": {
-    "description": "Size and table count per visible warehouse (one warehouse query, cached 20 s per org).",
+    "description": "Size and table count of the active project's own warehouse (one warehouse query, cached 20 s per org).\n\n422 ``project_required`` when the request names no project.",
     "operationId": "warehouse_stats",
+    "parameters": [
+     {
+      "description": "Take an answer at most 2 s old instead of up to 20 s",
+      "in": "query",
+      "name": "fresh",
+      "required": false,
+      "schema": {
+       "default": false,
+       "description": "Take an answer at most 2 s old instead of up to 20 s",
+       "title": "Fresh",
+       "type": "boolean"
+      }
+     }
+    ],
     "responses": {
      "200": {
       "content": {
@@ -54024,6 +54167,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
      }
     },
     "security": [
@@ -54706,7 +54859,7 @@
   },
   "/api/configstore/db/{db_uuid}/schema/{schema_name}/table/{table_name}/columns": {
    "get": {
-    "description": "Return column details of one table.\n\nService accounts name the physical database; people name a provisioned warehouse by\nits chosen name, and the warehouse must be ready. A person may name a model of the\nwarehouse their access roles grant, as the SQL console reads it.",
+    "description": "Return column details of one table.\n\nService accounts name the physical database; people name a provisioned warehouse by\nits chosen name, and the warehouse must be ready. A person reads the active project's own\nwarehouse (``X-Databay-Project-ID``; 422 ``project_required`` without it) and may name a\nmodel of it their access roles grant, as the SQL console reads it.",
     "operationId": "db_column_list",
     "parameters": [
      {
@@ -58661,52 +58814,6 @@
     ]
    }
   },
-  "/api/configstore/provision/defaults": {
-   "post": {
-    "description": "Manual default-DB provisioning trigger.\n\nEnsures the org's default warehouse exists.",
-    "operationId": "provision_ensure_defaults",
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ProvisionDefaultsResponse"
-        }
-       }
-      },
-      "description": "Successful Response"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ],
-    "summary": "Set up the default warehouse",
-    "tags": [
-     "configstore",
-     "provisioning"
-    ],
-    "x-databay-client": {
-     "agent": "shared",
-     "agent_shape": "direct",
-     "columns": [],
-     "destructive": false,
-     "examples": [
-      "databurst provision ensure-defaults"
-     ],
-     "idempotent": false,
-     "kind": "exposed",
-     "noun": "provision",
-     "verb": "ensure-defaults"
-    },
-    "x-databay-roles": [
-     [
-      "editor"
-     ]
-    ]
-   }
-  },
   "/api/configstore/registry": {
    "get": {
     "description": "Return which product this deployment is: its enabled plugins and auth providers.\n\nPublic for the same reason as ``/features``: the login page must know whether to\nrender the email form or \"Sign in with Shopify\" before anyone has signed in.\n\nIt also says which source types sync on a schedule here (``dlt_source_types``, the ones\nwith \"Sync now\" and backfill ceilings) and how many GA4 properties one connection may sync.",
@@ -59387,6 +59494,7 @@
     },
     "x-databay-roles": [
      [
+      "editor",
       "reader"
      ]
     ]
@@ -59655,6 +59763,7 @@
     },
     "x-databay-roles": [
      [
+      "editor",
       "reader"
      ]
     ]
@@ -61510,7 +61619,7 @@
   },
   "/api/configstore/sql/execute": {
    "post": {
-    "description": "Run one read-only statement for the SQL editor.\n\nRuns server-side, so the warehouse need not be reachable from the browser and its\ncredentials stay on the server. ``db_uuid`` picks the warehouse (the org default when\nomitted). On a project-scoped console the statement runs as the caller's console\nreader in the active project (``X-Databay-Project-ID``), which can read only the\nproject's visible managed warehouses; 404 ``warehouse_not_visible`` / 409\n``warehouse_not_queryable``. Every request runs read-only.",
+    "description": "Run one read-only statement for the SQL editor.\n\nRuns server-side, so the warehouse need not be reachable from the browser and its\ncredentials stay on the server. The statement runs on the warehouse of the active\nproject (``X-Databay-Project-ID``; 422 ``project_required`` without it) as the caller's\nconsole reader there, which reads no other project's. ``db_uuid`` may name that warehouse;\nany other is 404 ``warehouse_not_visible``. 409 ``warehouse_not_queryable`` while it is not\nset up. Every request runs read-only.",
     "operationId": "sql_execute",
     "requestBody": {
      "content": {
@@ -67232,7 +67341,7 @@
     ]
    },
    "post": {
-    "description": "Make an empty page only the caller sees, to fill and share later; `menu_view` also pins it to their menu there.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 403 `feature_not_in_plan`: the plan has no custom pages;\n- 404 `project_not_found` / `resource_not_visible`: no such project for the caller / no such `menu_view`;\n- 409 `idempotency_key_reused`: the `Idempotency-Key` was used for a different request;\n- 422 `request_invalid` (`pages` `cap`): the project has as many pages as it can have;\n- 422 `warehouse_not_in_project`: the subject is not a warehouse the project sees;\n- 503 `workspace_unavailable`: the subject cannot be checked now; retry.",
+    "description": "Make an empty page only the caller sees, to fill and share later; `menu_view` also pins it to their menu there.\n\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 403 `feature_not_in_plan`: the plan has no custom pages;\n- 404 `project_not_found` / `resource_not_visible`: no such project for the caller / no such `menu_view`;\n- 409 `idempotency_key_reused`: the `Idempotency-Key` was used for a different request;\n- 422 `request_invalid` (`pages` `cap`): the project has as many pages as it can have;\n- 422 `warehouse_not_in_project`: the subject is not a warehouse the project sees;\n- 503 `workspace_unavailable`, 502 `configstore_unavailable`, 504 `configstore_timeout`: the subject cannot be checked now; retry.",
     "operationId": "page_create",
     "parameters": [
      {
@@ -67725,7 +67834,7 @@
     ]
    },
    "put": {
-    "description": "Save the page for everyone in the project, as \"Edit for everyone\" drafted it: its name (null for a Home or tool page), subject, filters and whole project layer, at the revision read. People's own layouts stay on top. Saves by the same person and client within ten minutes extend one version.\n\n- 403 `project_forbidden`: only people who can edit the project, or a private page's creator, save it;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is not a persona Home;\n- 422 `request_invalid`: `name`, `key_layer`, `key_taken`, `not_on_page`, `unknown_block`, `retired_block`, `missing_input`, `invalid_input`, `too_large`, `outside_grid`, `below_min_width`, `below_min_height`, `card_not_usable`, `tool_block_on_page`, `own_tool_block`, `tool_block_not_here`, `blocks` `cap`, `tool_page_subject` (a tool page takes no subject), `agent_built_in`, `agent_personal_only` (only a person hides the agent block);\n- 403 `feature_not_in_plan`: a block it adds or changes needs a feature the plan withholds (`feature`);\n- 422 `warehouse_not_in_project`: the subject is not a warehouse the project sees;\n- 503 `workspace_unavailable`: the subject cannot be checked now; retry;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 409 `layout_revision_conflict`: someone changed the page since `revision`; `current_revision` says to what.",
+    "description": "Save the page for everyone in the project, as \"Edit for everyone\" drafted it: its name (null for a Home or tool page), subject, filters and whole project layer, at the revision read. People's own layouts stay on top. Saves by the same person and client within ten minutes extend one version.\n\n- 403 `project_forbidden`: only people who can edit the project, or a private page's creator, save it;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is not a persona Home;\n- 422 `request_invalid`: `name`, `key_layer`, `key_taken`, `not_on_page`, `unknown_block`, `retired_block`, `missing_input`, `invalid_input`, `too_large`, `outside_grid`, `below_min_width`, `below_min_height`, `card_not_usable`, `tool_block_on_page`, `own_tool_block`, `tool_block_not_here`, `blocks` `cap`, `tool_page_subject` (a tool page takes no subject), `agent_built_in`, `agent_personal_only` (only a person hides the agent block);\n- 403 `feature_not_in_plan`: a block it adds or changes needs a feature the plan withholds (`feature`);\n- 422 `warehouse_not_in_project`: the subject is not a warehouse the project sees;\n- 503 `workspace_unavailable`, 502 `configstore_unavailable`, 504 `configstore_timeout`: the subject cannot be checked now; retry;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 409 `layout_revision_conflict`: someone changed the page since `revision`; `current_revision` says to what.",
     "operationId": "page_save",
     "parameters": [
      {
@@ -68831,7 +68940,7 @@
   },
   "/api/insights/projects/{project_id}/pages/{page_id}/restore": {
    "post": {
-    "description": "Restore a version's name, subject, filters and blocks as the page's next revision; a deleted page comes back. Who sees the page does not change.\n\n- 403 `project_forbidden`: only people who can edit the project, or a private page's creator, restore it;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is not a persona Home;\n- 404 `resource_not_visible`: no such version, or the purge removed it;\n- 422 `request_invalid`: `card_not_usable` (a card the version shows is gone or private), or `pages` `cap` (restoring a deleted page into a full project);\n- 422 `warehouse_not_in_project`: the version's subject is no longer a warehouse the project sees;\n- 503 `workspace_unavailable`: the subject cannot be checked now; retry;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 409 `layout_revision_conflict`: someone changed the page since `revision`; `current_revision` says to what.",
+    "description": "Restore a version's name, subject, filters and blocks as the page's next revision; a deleted page comes back. Who sees the page does not change.\n\n- 403 `project_forbidden`: only people who can edit the project, or a private page's creator, restore it;\n- 403 `feature_not_in_plan`: the plan has no custom pages, and this is not a persona Home;\n- 404 `resource_not_visible`: no such version, or the purge removed it;\n- 422 `request_invalid`: `card_not_usable` (a card the version shows is gone or private), or `pages` `cap` (restoring a deleted page into a full project);\n- 422 `warehouse_not_in_project`: the version's subject is no longer a warehouse the project sees;\n- 503 `workspace_unavailable`, 502 `configstore_unavailable`, 504 `configstore_timeout`: the subject cannot be checked now; retry;\n- 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;\n- 404 `project_not_found`: no such project, or the caller cannot view it;\n- 404 `resource_not_visible`: no such page in the project, or another person's private page;\n- 409 `layout_revision_conflict`: someone changed the page since `revision`; `current_revision` says to what.",
     "operationId": "page_restore",
     "parameters": [
      {
@@ -77409,7 +77518,7 @@
   },
   "/api/workspace/projects/{project_id}": {
    "delete": {
-    "description": "Empty projects (any project admin), or ``force=true`` into a target (org admins).",
+    "description": "Delete a project and everything in it for good: pipelines, sources, dashboards and its warehouse's data.\n\nIts warehouse logins and service accounts stop working, other people's included, and so do the tools that use them.\n\nA project admin may delete an empty one. An org admin may delete any but General with ``force=true``, the\n``version`` of its delete preview as ``manifest_version``, and its name as ``project_name``. 409\n``manifest_stale`` when anything the preview listed changed since, and ``delete_blocked`` while another project\nuses its warehouse or a source of it; the hint names each and says what to do.",
     "operationId": "project_delete",
     "parameters": [
      {
@@ -77432,23 +77541,7 @@
       }
      },
      {
-      "in": "query",
-      "name": "target_project_id",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "maxLength": 64,
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "title": "Target Project Id"
-      }
-     },
-     {
+      "description": "The delete preview's version",
       "in": "query",
       "name": "manifest_version",
       "required": false,
@@ -77462,7 +77555,45 @@
          "type": "null"
         }
        ],
+       "description": "The delete preview's version",
        "title": "Manifest Version"
+      }
+     },
+     {
+      "description": "The project's name, typed exactly; required with force=true",
+      "in": "query",
+      "name": "project_name",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "The project's name, typed exactly; required with force=true",
+       "title": "Project Name"
+      }
+     },
+     {
+      "description": "Retired, and refused: a delete no longer moves anything to another project.",
+      "in": "query",
+      "name": "target_project_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Retired, and refused: a delete no longer moves anything to another project.",
+       "title": "Target Project Id"
       }
      }
     ],
@@ -77491,13 +77622,13 @@
      "workspace"
     ],
     "x-databay-client": {
-     "agent": "shared",
+     "agent": "denied",
      "agent_shape": "direct",
      "columns": [],
      "destructive": true,
      "examples": [
       "databurst project delete <project_id>",
-      "databurst project delete <project_id> --force --target-project-id <target> --manifest-version <version>"
+      "databurst project delete <project_id> --force --manifest-version <version> --project-name <name>"
      ],
      "idempotent": false,
      "kind": "exposed",
@@ -77701,7 +77832,7 @@
   },
   "/api/workspace/projects/{project_id}/delete-preview": {
    "get": {
-    "description": "Build the versioned manifest of a forced delete into ``target_project_id`` (org admins).",
+    "description": "List what deleting the project deletes for good, with the version to confirm (org admins).\n\n``warehouse_logins`` and ``service_accounts`` count the logins that stop working, whoever made them: a BI tool that\nconnects with one loses access.",
     "operationId": "project_delete_preview",
     "parameters": [
      {
@@ -77714,14 +77845,22 @@
       }
      },
      {
+      "description": "Retired, and refused: a delete no longer moves anything to another project.",
       "in": "query",
       "name": "target_project_id",
-      "required": true,
+      "required": false,
       "schema": {
-       "maxLength": 64,
-       "minLength": 1,
-       "title": "Target Project Id",
-       "type": "string"
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Retired, and refused: a delete no longer moves anything to another project.",
+       "title": "Target Project Id"
       }
      }
     ],
@@ -77762,7 +77901,7 @@
      "columns": [],
      "destructive": false,
      "examples": [
-      "databurst project delete-preview <project_id> --target-project-id <target_project_id>"
+      "databurst project delete-preview <project_id>"
      ],
      "idempotent": false,
      "kind": "exposed",
@@ -78592,7 +78731,7 @@
   },
   "/api/workspace/resources/{resource_type}/{resource_id}/home": {
    "post": {
-    "description": "Org admins: move (or assign) the resource's home project; ``dry_run`` previews it.",
+    "description": "Org admins: move (or assign) a source's home project; ``dry_run`` previews it. A warehouse is never moved.",
     "operationId": "resource_home_transfer",
     "parameters": [
      {
@@ -78668,7 +78807,7 @@
      "destructive": false,
      "examples": [
       "databurst resource-home transfer source <resource_id> --target-project-id <target_project_id> --dry-run",
-      "databurst resource-home transfer warehouse <resource_id> --target-project-id <target_project_id>"
+      "databurst resource-home transfer source <resource_id> --target-project-id <target_project_id>"
      ],
      "idempotent": false,
      "kind": "exposed",

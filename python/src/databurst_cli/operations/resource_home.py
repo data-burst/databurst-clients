@@ -13,7 +13,7 @@ RESOURCE_HOME_TRANSFER = Operation(
     method='post',
     path='/api/workspace/resources/{resource_type}/{resource_id}/home',
     summary='Move to another home project',
-    description="Org admins: move (or assign) the resource's home project; ``dry_run`` previews it.",
+    description="Org admins: move (or assign) a source's home project; ``dry_run`` previews it. A warehouse is never moved.",
     project=None,
     destructive=False,
     idempotent=False,
@@ -71,7 +71,7 @@ RESOURCE_HOME_TRANSFER = Operation(
     ),
     examples=(
         'databurst resource-home transfer source <resource_id> --target-project-id <target_project_id> --dry-run',
-        'databurst resource-home transfer warehouse <resource_id> --target-project-id <target_project_id>',
+        'databurst resource-home transfer source <resource_id> --target-project-id <target_project_id>',
     ),
 )
 

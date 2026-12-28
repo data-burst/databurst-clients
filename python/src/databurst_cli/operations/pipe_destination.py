@@ -13,7 +13,7 @@ PIPE_DESTINATION_CHECK = Operation(
     method='post',
     path='/api/cdc/pipe/destination-check',
     summary='Check Destinations',
-    description='Check draft tables against the warehouse as it is now, without creating anything.\n\nFor each table: whether its destination name is taken, by another pipeline or an existing\ntable, and if so whether its first batch could land there. Reads only.',
+    description="Check draft tables against the source's project's warehouse as it is now, without creating anything.\n\nFor each table: whether its destination name is taken, by another pipeline or an existing\ntable, and if so whether its first batch could land there. Reads only.",
     project=None,
     destructive=False,
     idempotent=False,
@@ -22,13 +22,6 @@ PIPE_DESTINATION_CHECK = Operation(
     body=Body(
         schema='DestinationCheckRequest',
         fields=(
-            Param(
-                name='sink_db_uuid',
-                location='body',
-                kind='string',
-                required=True,
-                description='warehouse uuid',
-            ),
             Param(
                 name='source_id',
                 location='body',
@@ -94,7 +87,7 @@ PIPE_DESTINATION_PREVIEW = Operation(
     method='get',
     path='/api/cdc/pipe/destination-preview',
     summary='Get Destination Preview',
-    description="Show what DataBay would create in the warehouse for one source table.\n\nOne read of the source table returns the columns with their recommended destination\ntypes, the source's primary key, and the destination table's engine, sort key and\ncontrol columns. It uses the same planner as pipe creation, so the preview matches\nwhat is created. Pass ``primary_key`` (repeated) to preview a chosen key instead.\n\nA keyless table returns 200 with a blocking warning so the wizard can offer a key\npicker; pipe creation still rejects it.",
+    description="Show what DataBay would create in the source's project's warehouse for one source table.\n\nOne read of the source table returns the columns with their recommended destination\ntypes, the source's primary key, and the destination table's engine, sort key and\ncontrol columns. It uses the same planner as pipe creation, so the preview matches\nwhat is created. Pass ``primary_key`` (repeated) to preview a chosen key instead.\n\nA keyless table returns 200 with a blocking warning so the wizard can offer a key\npicker; pipe creation still rejects it.",
     project=None,
     destructive=False,
     idempotent=False,
@@ -128,14 +121,6 @@ PIPE_DESTINATION_PREVIEW = Operation(
             required=False,
             description='replication key to preview',
             item_kind='string',
-            nullable=True,
-        ),
-        Param(
-            name='sink_db_uuid',
-            location='query',
-            kind='string',
-            required=False,
-            description='sink db uuid',
             nullable=True,
         ),
         Param(

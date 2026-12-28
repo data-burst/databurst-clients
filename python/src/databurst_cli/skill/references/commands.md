@@ -1720,8 +1720,9 @@ Usage: `databurst db list [OPTIONS]`
 Return column details of one table.
 
 Service accounts name the physical database; people name a provisioned warehouse by
-its chosen name, and the warehouse must be ready. A person may name a model of the
-warehouse their access roles grant, as the SQL console reads it.
+its chosen name, and the warehouse must be ready. A person reads the active project's own
+warehouse (``X-Databay-Project-ID``; 422 ``project_required`` without it) and may name a
+model of it their access roles grant, as the SQL console reads it.
 
 Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
 
@@ -4563,7 +4564,7 @@ Make an empty page only the caller sees, to fill and share later; `menu_view` al
 - 409 `idempotency_key_reused`: the `Idempotency-Key` was used for a different request;
 - 422 `request_invalid` (`pages` `cap`): the project has as many pages as it can have;
 - 422 `warehouse_not_in_project`: the subject is not a warehouse the project sees;
-- 503 `workspace_unavailable`: the subject cannot be checked now; retry.
+- 503 `workspace_unavailable`, 502 `configstore_unavailable`, 504 `configstore_timeout`: the subject cannot be checked now; retry.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -5048,7 +5049,7 @@ Restore a version's name, subject, filters and blocks as the page's next revisio
 - 404 `resource_not_visible`: no such version, or the purge removed it;
 - 422 `request_invalid`: `card_not_usable` (a card the version shows is gone or private), or `pages` `cap` (restoring a deleted page into a full project);
 - 422 `warehouse_not_in_project`: the version's subject is no longer a warehouse the project sees;
-- 503 `workspace_unavailable`: the subject cannot be checked now; retry;
+- 503 `workspace_unavailable`, 502 `configstore_unavailable`, 504 `configstore_timeout`: the subject cannot be checked now; retry;
 - 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;
 - 404 `project_not_found`: no such project, or the caller cannot view it;
 - 404 `resource_not_visible`: no such page in the project, or another person's private page;
@@ -5126,7 +5127,7 @@ Save the page for everyone in the project, as "Edit for everyone" drafted it: it
 - 422 `request_invalid`: `name`, `key_layer`, `key_taken`, `not_on_page`, `unknown_block`, `retired_block`, `missing_input`, `invalid_input`, `too_large`, `outside_grid`, `below_min_width`, `below_min_height`, `card_not_usable`, `tool_block_on_page`, `own_tool_block`, `tool_block_not_here`, `blocks` `cap`, `tool_page_subject` (a tool page takes no subject), `agent_built_in`, `agent_personal_only` (only a person hides the agent block);
 - 403 `feature_not_in_plan`: a block it adds or changes needs a feature the plan withholds (`feature`);
 - 422 `warehouse_not_in_project`: the subject is not a warehouse the project sees;
-- 503 `workspace_unavailable`: the subject cannot be checked now; retry;
+- 503 `workspace_unavailable`, 502 `configstore_unavailable`, 504 `configstore_timeout`: the subject cannot be checked now; retry;
 - 403 `api_key_not_allowed` / `ambiguous_org`: an org API key, or a token naming several organizations;
 - 404 `project_not_found`: no such project, or the caller cannot view it;
 - 404 `resource_not_visible`: no such page in the project, or another person's private page;
@@ -5363,11 +5364,11 @@ Usage: `databurst page visibility-impact PROJECT_ID PAGE_ID [OPTIONS]`
 Create a pipe asynchronously for any registered source type.
 
 The request validates the source (404 missing, 412 needs re-auth, 409 uninstalled),
-resolves the sink (``sink_db_uuid`` or the organization's default), runs the
-destination guards, and stores the pipe. A database pipe returns ``status=pending`` at once;
-provisioning continues in the background until the pipe is ACTIVE or FAILED with
-``last_error``. Poll ``GET /pipe/{uuid}/status`` for progress. A pipe on an API source that
-loads on demand has nothing to provision: it returns ACTIVE and its first load is queued.
+takes the project's warehouse as the destination, runs the destination guards, and stores
+the pipe. A database pipe returns ``status=pending`` at once; provisioning continues in the
+background until the pipe is ACTIVE or FAILED with ``last_error``. Poll
+``GET /pipe/{uuid}/status`` for progress. A pipe on an API source that loads on demand has
+nothing to provision: it returns ACTIVE and its first load is queued.
 
 Acts in a project, sent as body project_id: --project, else the profile's active project.
 
@@ -5401,7 +5402,6 @@ Usage: `databurst pipe create [OPTIONS]`
 | `--reader-id STRING` |  | The reader to join: the new pipe reads its table through that reader's engine and replication slot instead of its own. Omit it to give the pipe a reader of its own. |
 | `--schedule-type STRING` |  | Schedule type (manual, cron, basic). Defaults to cron. |
 | `--schema-name STRING` |  | Source schema / stream namespace (e.g. '' for Shopify, 'public' for Postgres) |
-| `--sink-db-uuid STRING` |  | UUID of the destination warehouse (defaults to the organization's default warehouse) |
 | `--source-id STRING` | yes | UUID of the connected source |
 | `--sync-mode STRING` |  | Requested sync mode; the pipe stores the mode its engine resolved. One of: incremental_deduped_history, incremental_append, full_refresh_overwrite, full_refresh_append. |
 | `--table-name STRING` | yes | Source table / stream to replicate |
@@ -5799,7 +5799,7 @@ Usage: `databurst pipe-config-option get [OPTIONS]`
 
 ### databurst pipe-destination check
 
-Check draft tables against the warehouse as it is now, without creating anything.
+Check draft tables against the source's project's warehouse as it is now, without creating anything.
 
 For each table: whether its destination name is taken, by another pipeline or an existing
 table, and if so whether its first batch could land there. Reads only.
@@ -5813,7 +5813,6 @@ Usage: `databurst pipe-destination check [OPTIONS]`
 
 | Argument or flag | Required | Description |
 |---|---|---|
-| `--sink-db-uuid STRING` | yes | warehouse uuid |
 | `--source-id STRING` | yes | connected source uuid |
 | `--tables JSON` | yes | tables (JSON) |
 | `--file TEXT` |  | read the whole body as JSON from a file, or - for stdin |
@@ -5847,7 +5846,7 @@ Usage: `databurst pipe-destination get PIPE_UUID [OPTIONS]`
 
 ### databurst pipe-destination preview
 
-Show what DataBay would create in the warehouse for one source table.
+Show what DataBay would create in the source's project's warehouse for one source table.
 
 One read of the source table returns the columns with their recommended destination
 types, the source's primary key, and the destination table's engine, sort key and
@@ -5870,7 +5869,6 @@ Usage: `databurst pipe-destination preview [OPTIONS]`
 | `--table-name STRING` | yes | source table |
 | `--schema-name STRING` |  | source schema |
 | `--primary-key LIST` (repeat) |  | replication key to preview |
-| `--sink-db-uuid STRING` |  | sink db uuid |
 | `--dest-table-name STRING` |  | destination table name |
 | `--sync-mode STRING` |  | The draft's sync mode; a streamed Postgres table is previewed at the types the CDC engine lands it as. One of: incremental_deduped_history, incremental_append, full_refresh_overwrite, full_refresh_append. |
 | `--read-mode STRING` |  | The draft's read mode, as its create would send it. One of: realtime, batch. |
@@ -6065,7 +6063,14 @@ Usage: `databurst project create [OPTIONS]`
 
 ### databurst project delete
 
-Empty projects (any project admin), or ``force=true`` into a target (org admins).
+Delete a project and everything in it for good: pipelines, sources, dashboards and its warehouse's data.
+
+Its warehouse logins and service accounts stop working, other people's included, and so do the tools that use them.
+
+A project admin may delete an empty one. An org admin may delete any but General with ``force=true``, the
+``version`` of its delete preview as ``manifest_version``, and its name as ``project_name``. 409
+``manifest_stale`` when anything the preview listed changed since, and ``delete_blocked`` while another project
+uses its warehouse or a source of it; the hint names each and says what to do.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
@@ -6074,7 +6079,7 @@ Removes or overwrites state: asks on a terminal, and needs --yes when output is 
 ```
 Examples:
   databurst project delete <project_id>
-  databurst project delete <project_id> --force --target-project-id <target> --manifest-version <version>
+  databurst project delete <project_id> --force --manifest-version <version> --project-name <name>
 ```
 
 Usage: `databurst project delete [PROJECT_ID] [OPTIONS]`
@@ -6083,8 +6088,9 @@ Usage: `databurst project delete [PROJECT_ID] [OPTIONS]`
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
 | `--force` / `--no-force` |  | Force |
-| `--target-project-id STRING` |  | Target Project Id |
-| `--manifest-version INTEGER` |  | Manifest Version |
+| `--manifest-version INTEGER` |  | The delete preview's version |
+| `--project-name STRING` |  | The project's name, typed exactly; required with force=true |
+| `--target-project-id STRING` |  | Retired, and refused: a delete no longer moves anything to another project. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--yes` |  | confirm: this removes or overwrites state |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
@@ -6094,13 +6100,16 @@ Usage: `databurst project delete [PROJECT_ID] [OPTIONS]`
 
 ### databurst project delete-preview
 
-Build the versioned manifest of a forced delete into ``target_project_id`` (org admins).
+List what deleting the project deletes for good, with the version to confirm (org admins).
+
+``warehouse_logins`` and ``service_accounts`` count the logins that stop working, whoever made them: a BI tool that
+connects with one loses access.
 
 Acts in a project, sent as path project_id: --project, else the profile's active project.
 
 ```
 Examples:
-  databurst project delete-preview <project_id> --target-project-id <target_project_id>
+  databurst project delete-preview <project_id>
 ```
 
 Usage: `databurst project delete-preview [PROJECT_ID] [OPTIONS]`
@@ -6108,7 +6117,7 @@ Usage: `databurst project delete-preview [PROJECT_ID] [OPTIONS]`
 | Argument or flag | Required | Description |
 |---|---|---|
 | `PROJECT_ID` |  | Project Id |
-| `--target-project-id STRING` | yes | Target Project Id |
+| `--target-project-id STRING` |  | Retired, and refused: a delete no longer moves anything to another project. |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
@@ -6607,28 +6616,6 @@ Usage: `databurst project-share revoke RESOURCE_TYPE RESOURCE_ID TARGET_PROJECT_
 | `--verbose` |  | log each request on stderr, secrets redacted |
 | `--no-retry` |  | send each request once |
 
-## provision
-
-### databurst provision ensure-defaults
-
-Manual default-DB provisioning trigger.
-
-Ensures the org's default warehouse exists.
-
-```
-Examples:
-  databurst provision ensure-defaults
-```
-
-Usage: `databurst provision ensure-defaults [OPTIONS]`
-
-| Argument or flag | Required | Description |
-|---|---|---|
-| `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
-| `--profile TEXT` |  | the profile to use (default: current_profile) |
-| `--verbose` |  | log each request on stderr, secrets redacted |
-| `--no-retry` |  | send each request once |
-
 ## provisioning
 
 ### databurst provisioning status
@@ -6683,12 +6670,12 @@ Usage: `databurst registry get [OPTIONS]`
 
 ### databurst resource-home transfer
 
-Org admins: move (or assign) the resource's home project; ``dry_run`` previews it.
+Org admins: move (or assign) a source's home project; ``dry_run`` previews it. A warehouse is never moved.
 
 ```
 Examples:
   databurst resource-home transfer source <resource_id> --target-project-id <target_project_id> --dry-run
-  databurst resource-home transfer warehouse <resource_id> --target-project-id <target_project_id>
+  databurst resource-home transfer source <resource_id> --target-project-id <target_project_id>
 ```
 
 Usage: `databurst resource-home transfer RESOURCE_TYPE RESOURCE_ID [OPTIONS]`
@@ -9239,7 +9226,7 @@ Usage: `databurst warehouse impact DB_UUID [OPTIONS]`
 
 ### databurst warehouse list
 
-List the default warehouse first, then home and shared ones of the active project, newest first.
+List the warehouses usable in the active project, newest first.
 
 Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
 
@@ -9310,7 +9297,9 @@ Usage: `databurst warehouse retry DB_UUID [OPTIONS]`
 
 ### databurst warehouse stats
 
-Size and table count per visible warehouse (one warehouse query, cached 20 s per org).
+Size and table count of the active project's own warehouse (one warehouse query, cached 20 s per org).
+
+422 ``project_required`` when the request names no project.
 
 Acts in a project, sent as the X-Databay-Project-ID header: --project, else the profile's active project.
 
@@ -9323,6 +9312,7 @@ Usage: `databurst warehouse stats [OPTIONS]`
 
 | Argument or flag | Required | Description |
 |---|---|---|
+| `--fresh` / `--no-fresh` |  | Take an answer at most 2 s old instead of up to 20 s |
 | `--project TEXT` |  | the project to act in (default: the active project) |
 | `--output TEXT` |  | json, table or csv. One of: json, table, csv. |
 | `--profile TEXT` |  | the profile to use (default: current_profile) |
