@@ -21,7 +21,8 @@ Once it is published, `pip install databurst-cli` installs it and `pip install -
 ### Upgrading from 0.25
 
 A project is its own environment: it has one warehouse, made with it, and its own sources. The project decides the
-warehouse, so nothing picks one any more:
+warehouse, so nothing picks one any more. On your own server, update the server first: an older one answers `sql` from the
+organization's default warehouse when no warehouse is named.
 
 - **Naming a warehouse is gone.** Drop these flags, and pass `--project` to act in another project:
 
@@ -37,7 +38,7 @@ warehouse, so nothing picks one any more:
   The same fields go from a `--file` body, and `db_uuid` from each rule of `warehouse-access-role set-rules`.
 - **SQL names a table plainly** (`orders`) in every project. `public.` names only the General project's tables.
 - **Sharing and moving are gone:** `project-share create`, `list` and `revoke`, `resource-home transfer` and `pipe move`.
-  Connect the source again in the project that needs it, and create its pipes there.
+  Connect the source again in the project that needs it, under a new name, and create its pipes there.
 - **Managing a warehouse is gone:** `warehouse create`, `rename` and `delete`, `db delete` and `provision ensure-defaults`.
   Creating a project makes its warehouse, and deleting the project deletes it. `warehouse list`, `get`, `stats`, `retry`
   and `impact` stay.
@@ -46,6 +47,7 @@ warehouse, so nothing picks one any more:
 - **`pipe wait --until data`** answers a `next` with no `--db` and no database before the table's name.
 - **SDK:** the methods lose the same arguments, `GraphBuilder.propose()` its `warehouse`, and `client.project_share`,
   `client.resource_home` and `client.provision` are gone, as are the methods of the commands above.
+  `models.metrics.MetricQuery` is `MetricQueryBody`, and `WarehouseAcceptedResponse` is in `models.warehouse`.
 - **Error codes** of what went are no longer answered: `already_org_shared`, `binding_pending`, `name_reserved`,
   `name_taken`, `not_home`, `pipe_shares_reader`, `share_busy`, `share_in_use`, `share_not_found`, `sink_in_use` and
   `warehouse_required`.

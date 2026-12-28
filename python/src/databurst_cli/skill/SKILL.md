@@ -98,8 +98,9 @@ Run the steps in this order. Each step's check must pass before the next.
      `databurst source-readiness-override set <source_uuid> --reason "<what they checked>" --output json`.
      PostgreSQL has guided setup and takes no override (`source_override_not_offered`): the
      check has to pass.
-2. **Add the source.** Its name must be new in this project. A database that another project
-   already uses is connected here again, as a source of this project. Precheck the connection first
+2. **Add the source.** Its name must be new in the whole organization, also among the sources of
+   projects you cannot see. A database that another project already uses is connected here again, as a source of
+   this project under a name of its own. Precheck the connection first
    (the password comes from a variable the user set). Exit 9 with a `fail` item means the same as in step 1. With only `unknown` or
    `not_run` items, ask the user whether to save it anyway. Then create it:
 
