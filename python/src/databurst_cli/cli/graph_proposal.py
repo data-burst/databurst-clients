@@ -548,9 +548,7 @@ def _follow_count(
         GRAPH_PROPOSAL_COUNT_GET,
     )
 
-    start = build_request(
-        GRAPH_PROPOSAL_COUNT, CallValues(query=acting.query, body=body, has_body=True), acting.project
-    )
+    start = build_request(GRAPH_PROPOSAL_COUNT, CallValues(body=body, has_body=True), acting.project)
     latest: dict[str, Any] | None = None
 
     def step(fetch: Fetch) -> Reading:
@@ -558,7 +556,7 @@ def _follow_count(
         if latest is None:
             latest = started
         elif latest["status"] == "running":
-            read = CallValues(path={"count_id": latest["id"]}, query=acting.query)
+            read = CallValues(path={"count_id": latest["id"]})
             read_again = fetch(GRAPH_PROPOSAL_COUNT_GET, build_request(GRAPH_PROPOSAL_COUNT_GET, read, acting.project))
             # Only the answer to the count itself says which parts it left out.
             latest = {**read_again, "left_out_parts": latest.get("left_out_parts", [])}
