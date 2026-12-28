@@ -21,7 +21,6 @@ class WarehouseServiceAccountCredentialResource(Resource):
         self,
         *,
         service_account_id: str,
-        db_uuid: str,
         project_id: str | Unset = UNSET,
         allowed_hosts: list[str] | None | Unset = UNSET,
         purpose: str | None | Unset = UNSET,
@@ -30,7 +29,7 @@ class WarehouseServiceAccountCredentialResource(Resource):
         idempotency_key: str | None = None,
     ) -> IssuedLoginOut:
         """Create Service Credential. ``databurst warehouse-service-account-credential create``."""
-        return self._call(_ops.WAREHOUSE_SERVICE_ACCOUNT_CREDENTIAL_CREATE, {'project_id': project_id, 'service_account_id': service_account_id, 'allowed_hosts': allowed_hosts, 'db_uuid': db_uuid, 'purpose': purpose, 'valid_until': valid_until}, project=project, idempotency_key=idempotency_key)
+        return self._call(_ops.WAREHOUSE_SERVICE_ACCOUNT_CREDENTIAL_CREATE, {'project_id': project_id, 'service_account_id': service_account_id, 'allowed_hosts': allowed_hosts, 'purpose': purpose, 'valid_until': valid_until}, project=project, idempotency_key=idempotency_key)
 
     def delete(
         self,

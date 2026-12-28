@@ -8,33 +8,14 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Literal, overload
 
 from databurst_cli.operations import warehouse as _ops
-from databurst_cli.resource import Resource, Waited
+from databurst_cli.resource import Resource, UNSET, Unset, Waited
 
 if TYPE_CHECKING:
-    from databurst_cli.models.shared import PublicDBResponse, WarehouseAcceptedResponse
-    from databurst_cli.models.warehouse import WarehouseImpactResponse, WarehouseListResponse, WarehouseStatsResponse
+    from databurst_cli.models.shared import PublicDBResponse
+    from databurst_cli.models.warehouse import WarehouseAcceptedResponse, WarehouseImpactResponse, WarehouseListResponse, WarehouseStatsResponse
 
 
 class WarehouseResource(Resource):
-
-    def create(
-        self,
-        *,
-        name: str,
-        project: str | None = None,
-        idempotency_key: str | None = None,
-    ) -> WarehouseAcceptedResponse:
-        """Create warehouse. ``databurst warehouse create``."""
-        return self._call(_ops.WAREHOUSE_CREATE, {'name': name}, project=project, idempotency_key=idempotency_key)
-
-    def delete(
-        self,
-        *,
-        db_uuid: str,
-        project: str | None = None,
-    ) -> WarehouseAcceptedResponse:
-        """Delete warehouse. ``databurst warehouse delete``."""
-        return self._call(_ops.WAREHOUSE_DELETE, {'db_uuid': db_uuid}, project=project)
 
     @overload
     def get(
@@ -85,16 +66,6 @@ class WarehouseResource(Resource):
         """List warehouses. ``databurst warehouse list``."""
         return self._call(_ops.WAREHOUSE_LIST, {}, project=project)
 
-    def rename(
-        self,
-        *,
-        db_uuid: str,
-        name: str,
-        project: str | None = None,
-    ) -> PublicDBResponse:
-        """Rename warehouse. ``databurst warehouse rename``."""
-        return self._call(_ops.WAREHOUSE_RENAME, {'db_uuid': db_uuid, 'name': name}, project=project)
-
     @overload
     def retry(
         self,
@@ -130,7 +101,8 @@ class WarehouseResource(Resource):
     def stats(
         self,
         *,
+        fresh: bool | Unset = UNSET,
         project: str | None = None,
     ) -> WarehouseStatsResponse:
         """Warehouse stats. ``databurst warehouse stats``."""
-        return self._call(_ops.WAREHOUSE_STATS, {}, project=project)
+        return self._call(_ops.WAREHOUSE_STATS, {'fresh': fresh}, project=project)

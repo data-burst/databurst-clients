@@ -13,7 +13,7 @@ WAREHOUSE_LOGIN_CREATE = Operation(
     method='post',
     path='/api/configstore/projects/{project_id}/warehouse-access/personal-logins',
     summary='Create Personal Login',
-    description="Create the caller's login for one warehouse and return its password, once.\n\n403 ``personal_logins_disabled`` while the project's personal logins are off; a replay of the same\n``Idempotency-Key`` is 409 ``credential_already_issued``, since the password is not stored.",
+    description="Create the caller's login for the project's warehouse and return its password, once.\n\n403 ``personal_logins_disabled`` while the project's personal logins are off; a replay of the same\n``Idempotency-Key`` is 409 ``credential_already_issued``, since the password is not stored.",
     project='path:project_id',
     destructive=False,
     idempotent=True,
@@ -48,13 +48,6 @@ WAREHOUSE_LOGIN_CREATE = Operation(
                 nullable=True,
             ),
             Param(
-                name='db_uuid',
-                location='body',
-                kind='string',
-                required=True,
-                description='Db Uuid',
-            ),
-            Param(
                 name='purpose',
                 location='body',
                 kind='string',
@@ -78,7 +71,7 @@ WAREHOUSE_LOGIN_CREATE = Operation(
         shape='object',
     ),
     examples=(
-        'databurst warehouse-login create <project_id> --db-uuid <db_uuid>',
+        'databurst warehouse-login create <project_id>',
     ),
 )
 

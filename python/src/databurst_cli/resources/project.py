@@ -31,18 +31,19 @@ class ProjectResource(Resource):
         *,
         project_id: str | Unset = UNSET,
         force: bool | Unset = UNSET,
-        target_project_id: str | Unset = UNSET,
         manifest_version: int | Unset = UNSET,
+        project_name: str | Unset = UNSET,
+        target_project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> None:
         """Delete a project. ``databurst project delete``."""
-        return self._call(_ops.PROJECT_DELETE, {'project_id': project_id, 'force': force, 'target_project_id': target_project_id, 'manifest_version': manifest_version}, project=project)
+        return self._call(_ops.PROJECT_DELETE, {'project_id': project_id, 'force': force, 'manifest_version': manifest_version, 'project_name': project_name, 'target_project_id': target_project_id}, project=project)
 
     def delete_preview(
         self,
         *,
-        target_project_id: str,
         project_id: str | Unset = UNSET,
+        target_project_id: str | Unset = UNSET,
         project: str | None = None,
     ) -> DeleteManifest:
         """Delete Preview. ``databurst project delete-preview``."""

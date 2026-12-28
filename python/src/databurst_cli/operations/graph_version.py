@@ -33,14 +33,6 @@ GRAPH_VERSION_CANCEL = Operation(
             required=True,
             description="The version's number.",
         ),
-        Param(
-            name='warehouse',
-            location='query',
-            kind='string',
-            required=False,
-            description="The warehouse's id; required when the project has several.",
-            nullable=True,
-        ),
     ),
     body=None,
     response=Response(
@@ -80,14 +72,6 @@ GRAPH_VERSION_GET = Operation(
             required=True,
             description="The version's number.",
         ),
-        Param(
-            name='warehouse',
-            location='query',
-            kind='string',
-            required=False,
-            description="The warehouse's id; required when the project has several.",
-            nullable=True,
-        ),
     ),
     body=None,
     response=Response(
@@ -108,10 +92,6 @@ GRAPH_VERSION_GET = Operation(
             (
                 'version',
                 'path:version',
-            ),
-            (
-                'warehouse',
-                'path:warehouse',
             ),
         ),
         field='/state',
@@ -157,14 +137,6 @@ GRAPH_VERSION_GO_BACK = Operation(
             kind='integer',
             required=True,
             description="The version's number.",
-        ),
-        Param(
-            name='warehouse',
-            location='query',
-            kind='string',
-            required=False,
-            description="The warehouse's id; required when the project has several.",
-            nullable=True,
         ),
     ),
     body=Body(
@@ -217,14 +189,6 @@ GRAPH_VERSION_REBUILD = Operation(
             required=True,
             description="The version's number.",
         ),
-        Param(
-            name='warehouse',
-            location='query',
-            kind='string',
-            required=False,
-            description="The warehouse's id; required when the project has several.",
-            nullable=True,
-        ),
     ),
     body=Body(
         schema='GraphRebuildRequest',
@@ -256,10 +220,6 @@ GRAPH_VERSION_REBUILD = Operation(
             (
                 'version',
                 '/version',
-            ),
-            (
-                'warehouse',
-                '/warehouse',
             ),
         ),
         field='/state',

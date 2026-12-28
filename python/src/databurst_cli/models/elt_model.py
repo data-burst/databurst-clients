@@ -34,7 +34,6 @@ class CreateModelRequest(RequestModel):
     name: str
     refresh: Refresh = 'manual'
     sql: str
-    warehouse_db_uuid: str
 
 
 class LineageSource(ResponseModel):
@@ -78,7 +77,6 @@ class PreviewRequest(RequestModel):
     folder: str = ''
     name: str
     sql: str
-    warehouse_db_uuid: str
 
 
 class ProjectLineage(ResponseModel):

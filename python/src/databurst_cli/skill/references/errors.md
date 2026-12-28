@@ -109,7 +109,6 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `allowed_hosts_invalid` | 1 | fix_and_retry | none |  | List IP addresses or networks, or leave allowed hosts empty for any host. |
 | `already_connected` | 1 | fix_and_retry | none |  | Use the connected source; this type allows one per organization. |
 | `already_member` | 1 | fix_and_retry | none |  | Change their role instead. |
-| `already_org_shared` | 1 | fix_and_retry | none |  | Skip the share; the resource is already available in every project of the organization. |
 | `ambiguous_org` | 1 | do_first | none |  | Sign in again; if this persists, an operator must remove the extra organization. |
 | `ambiguous_warehouse` | 1 | fix_and_retry | none |  | Name one of the listed warehouses and ask again. |
 | `announcement_not_found` | 1 | fix_and_retry | none |  | Check the announcement uuid. |
@@ -145,7 +144,6 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `billing_refused` | 1 | ask_human | none |  | Update your payment method under Manage billing, then try again; contact us if it persists. |
 | `billing_unavailable` | 6 | retry | none | 3 | Payments are briefly unavailable; try again in a few minutes. |
 | `binding_not_found` | 1 | fix_and_retry | none |  | List the resource's bindings and pick one of them. |
-| `binding_pending` | 6 | retry | none | 5 | Retry in a few seconds; a resource that cannot be placed is listed under Needs a home. |
 | `binding_removing` | 6 | retry | none | 3 | Retry after the Retry-After interval. |
 | `block_not_open` | 1 | fix_and_retry | none |  | Open the conversation again to see how this step ended. |
 | `board_not_found` | 1 | fix_and_retry | none |  | List the dashboards and pick one you can see. |
@@ -213,7 +211,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `database_health_check_failed` | 1 | ask_human | none |  | Ask the database's administrator to check its health, then try again. |
 | `dataset_unavailable` | 1 | ask_human | none |  | Contact support; the dataset's tables are in a shape no dataset reads. |
 | `dataset_version_retired` | 1 | fix_and_retry | none |  | Update the card to current_version. |
-| `delete_blocked` | 1 | fix_and_retry | none |  | Pick another target project, or first move what the answer's hint names. |
+| `delete_blocked` | 1 | fix_and_retry | none |  | Stop sharing what the answer's hint names, or wait until its move ends, then delete the project again. |
 | `demo_request_too_soon` | 6 | retry | none | 1 | Retry after the Retry-After interval. |
 | `demo_request_unavailable` | 6 | retry | none | 2 | Retry shortly, or email us. |
 | `dest_schema_rejected` | 1 | fix_and_retry | none |  | Point the pipe at a new destination table, or drop the existing table if you no longer need its data. |
@@ -451,8 +449,6 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `model_warehouse_unusable` | 1 | do_first | none |  | Pick a warehouse this project uses and that is ready, then save again. |
 | `multi_property_off` | 1 | fix_and_retry | none |  | Connect one property per connection. |
 | `name_collision` | 1 | ask_human | none |  | Contact support; the warehouse's analytics server name belongs to another warehouse. |
-| `name_reserved` | 1 | fix_and_retry | none |  | Pick another warehouse name. |
-| `name_taken` | 1 | fix_and_retry | none |  | Pick another warehouse name. |
 | `new_columns_unsupported` | 1 | fix_and_retry | none |  | Use add for new columns; asking first is not available for this pipe or organization. |
 | `no_draft` | 1 | do_first | none |  | Create a draft of the plan first. |
 | `no_meter_override` | 1 | fix_and_retry | none |  | The organization already follows its plan for that meter; nothing to clear. |
@@ -464,7 +460,6 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `not_blocking` | 1 | fix_and_retry | none |  | Name only checks that block the source. |
 | `not_checked` | 1 | do_first | none |  | Check the source first. |
 | `not_dlt` | 1 | fix_and_retry | none |  | Pick a source type this deployment syncs. |
-| `not_home` | 1 | ask_human | none |  | Open the project that manages it, or ask its editors. |
 | `not_retryable` | 1 | fix_and_retry | none |  | Read status; only a failed warehouse can be retried. |
 | `notice_missing` | 1 | fix_and_retry | none |  | Send a notice with the change that lowers the limit. |
 | `notice_window` | 1 | fix_and_retry | none |  | Schedule the change for earliest or later. |
@@ -535,7 +530,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `pipe_not_scheduled` | 1 | do_first | none |  | Resume the pipe or give it a run schedule first. |
 | `pipe_restart_unsupported` | 1 | do_first | none |  | Wait for the pipe's next scheduled run instead; this engine retries on its own schedule. |
 | `pipe_retry_too_soon` | 6 | retry | none | 1 | Wait retry_after_seconds, then retry the pipe. |
-| `pipe_shares_reader` | 1 | do_first | none |  | Delete or move the other pipes of the reader first. |
+| `pipe_warehouse_mismatch` | 1 | ask_human | none |  | Create the pipeline again in this project; contact support if you did not expect this. |
 | `pipeline_editor_required` | 1 | ask_human | none |  | Ask for Project Editor on every pipeline that uses the source, or delete those pipelines first. |
 | `pipes_present` | 1 | do_first | none |  | Delete the pipelines that use the warehouse first. |
 | `pipes_unavailable` | 6 | retry | none | 3 | Retry in a moment. |
@@ -563,10 +558,13 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `project_member_not_found` | 1 | do_first | none |  | Add them to the project as a member first. |
 | `project_models_broken` | 1 | do_first | none |  | Fix the models listed in broken_models first, then save again. |
 | `project_not_deleting` | 1 | fix_and_retry | none |  | Check the project's state; this call applies only to a project being deleted. |
-| `project_not_empty` | 1 | do_first | none |  | Move or delete its pipelines and resources, or ask an org admin for a forced delete. |
+| `project_not_empty` | 1 | do_first | none |  | Delete what the project holds, or ask an org admin to delete it with everything in it. |
 | `project_not_found` | 1 | fix_and_retry | none |  | Pick a project you can see; this one does not exist, is being deleted, or is not visible to you. |
 | `project_required` | 1 | fix_and_retry | none |  | Send the X-Databay-Project-ID header (databurst --project). |
 | `project_revision_conflict` | 1 | do_first | none |  | Reload the canvas to get the current revision, reapply your change, then save again. |
+| `project_warehouse_ambiguous` | 1 | ask_human | none |  | Contact support with the listed warehouses: a project may have only one. |
+| `project_warehouse_deleting` | 1 | fix_and_retry | none |  | Pick another project; this one's warehouse is being deleted. |
+| `project_warehouse_missing` | 1 | ask_human | none |  | Pick another project, or contact support: this one has no warehouse. |
 | `property_id_invalid` | 1 | fix_and_retry | none |  | Send the numeric GA4 property id. |
 | `property_not_readable` | 1 | ask_human | none |  | Grant the key Viewer access on the property, then try again. |
 | `proposed_workflow_unreadable` | 1 | ask_human | none |  | Read the change's summary instead, or ask the agent to propose the workflow again. |
@@ -606,7 +604,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `requires_support` | 1 | ask_human | none |  | Contact support to accept this check. |
 | `reset_mail_unavailable` | 1 | ask_human | none |  | Ask an operator to set the realm's mail server, then reset the password again. |
 | `resource_not_found` | 1 | fix_and_retry | none |  | Check the resource id; it is not in your organization. |
-| `resource_not_shared` | 1 | do_first | none |  | Share it into the project from the project that manages it. |
+| `resource_not_shared` | 1 | fix_and_retry | none |  | Use a source or warehouse of this project. |
 | `resource_not_visible` | 1 | fix_and_retry | none |  | Check the id and the active project; the resource does not exist or is not visible to you. |
 | `result_too_large` | 1 | fix_and_retry | none |  | Narrow the range or aggregate. |
 | `resync_required` | 1 | do_first | none |  | Resync the pipe with the call named in next; resuming cannot bring back the missing changes. |
@@ -622,7 +620,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `rule_scope_invalid` | 1 | fix_and_retry | none |  | Name a table for a rule with columns or a row filter, and switch the role to rules before editing them. |
 | `rule_table_unknown` | 1 | fix_and_retry | none |  | Pick a table the warehouse has. |
 | `rule_warehouse_not_managed` | 1 | fix_and_retry | none |  | Pick a managed warehouse of your organization. |
-| `rule_warehouse_not_visible` | 1 | do_first | none |  | Share the warehouse with this project first, or pick one it can see. |
+| `rule_warehouse_not_visible` | 1 | fix_and_retry | none |  | Name a warehouse of the role's own project. |
 | `run_as_caller_not_allowed` | 1 | fix_and_retry | none |  | Call without a run-as context; only the workflows engine may act as another person. |
 | `run_as_context_invalid` | 1 | fix_and_retry | none |  | Send the run-as context as the workflows engine builds it, with known permissions only. |
 | `run_as_disabled` | 1 | ask_human | none |  | Ask an admin to give the workflow a run-as person whose account is active. |
@@ -654,12 +652,9 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `session_revoke_failed` | 6 | retry | partial | 3 | Retry in a moment; the change is completed automatically once sign-out succeeds. |
 | `setup_script_not_found` | 1 | fix_and_retry | none |  | Set the source up by hand; this type has no setup script. |
 | `setup_step_unknown` | 1 | fix_and_retry | none |  | Ask for one of the steps the answer lists. |
-| `share_busy` | 6 | retry | none | 3 | Retry after the Retry-After interval. |
-| `share_in_use` | 1 | do_first | none |  | Delete or move those pipelines first; paused pipelines count too. |
 | `share_link_copy_unavailable` | 1 | do_first | none |  | Change the link to get a new one; the old link stops working. |
 | `share_link_not_live` | 1 | ask_human | none |  | The link already stopped working, so there is nothing to revoke. |
 | `share_link_unavailable` | 1 | ask_human | none |  | Ask the person who sent the link for a new one. |
-| `share_not_found` | 1 | fix_and_retry | none |  | List the resource's shares and pick one of them. |
 | `share_numbers_unavailable` | 6 | retry | none | 1 | Try again later. |
 | `share_rate_limited` | 6 | retry | none | 1 | Wait for the Retry-After interval, then try again. |
 | `share_scope_unconfirmed` | 1 | ask_human | none |  | Show the person the warning, ask, then send it confirmed. |
@@ -690,7 +685,6 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `sibling_being_removed` | 6 | retry | none | 3 | Retry in a few minutes; another account of this type is still being removed. |
 | `sign_in_rate_limited` | 6 | retry | none | 1 | Check the key's secret, then retry after the Retry-After interval. |
 | `sink_column_type_required` | 1 | fix_and_retry | none |  | Retry without sink_column_type; the warehouse picks the column type. |
-| `sink_in_use` | 1 | do_first | none |  | Delete the pipelines listed in pipes first. |
 | `sink_not_found` | 1 | fix_and_retry | none |  | List the warehouses and pick one you can see. |
 | `sink_not_ready` | 1 | do_first | none |  | Wait until the destination warehouse is ready (retry it if it failed), then create the pipe again. |
 | `sink_provision_failed` | 6 | retry | unknown | 2 | Connect again; contact support if it keeps failing. |
@@ -712,6 +706,7 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `source_no_stored_pass` | 1 | do_first | none |  | Check the source with its active probes, on its Connect step or with the CLI, then create the pipe. |
 | `source_not_an_app` | 1 | fix_and_retry | none |  | Name an app source; set up a database or file source on a canvas. |
 | `source_not_connected` | 1 | do_first | none |  | Reconnect the source first. |
+| `source_not_in_project` | 1 | fix_and_retry | none |  | Connect the source in this project, or use one of this project's sources. |
 | `source_not_renewable` | 1 | do_first | none |  | Wait until the source finishes updating; a deleting or uninstalled source cannot be renewed. |
 | `source_not_visible` | 1 | ask_human | none |  | Ask a project admin for access to the projects of these sources. |
 | `source_operation_unsupported` | 1 | fix_and_retry | none |  | Skip this operation; this source or warehouse type cannot do it. |
@@ -816,7 +811,6 @@ Read `recovery.action` first; the exit code is the coarse class.
 | `warehouse_not_in_project` | 1 | fix_and_retry | none |  | Pick a warehouse available in this project. |
 | `warehouse_not_queryable` | 1 | fix_and_retry | none |  | Pick a managed warehouse on your organization's analytics server; only those can be queried. |
 | `warehouse_not_visible` | 1 | fix_and_retry | none |  | Pick a warehouse from this project's list. |
-| `warehouse_required` | 1 | fix_and_retry | none |  | Name one of the project's warehouses. |
 | `warehouse_setup_invalid` | 1 | ask_human | none |  | Ask your administrator to fix the warehouse settings; retrying will not help. |
 | `warehouse_system_tables_open` | 1 | ask_human | none |  | Ask your administrator to close the analytics server's system tables. |
 | `warehouse_unavailable` | 6 | retry | none | 3 | Retry after the Retry-After interval. |
@@ -914,8 +908,11 @@ A pipe that fails records one of these in `error_code`; a wait that ends on the 
 | `mask_failed` | fix_and_retry | partial |  | Check that the masked columns still exist at the source, then restart the pipe. |
 | `new_columns_untracked` | fix_and_retry | none |  | Set the pipe to add new columns automatically, or turn schema change tracking on, then restart it. |
 | `pipe_not_provisioned` | retry | unknown | 5 | Wait for provisioning to finish and retry; if the pipe stays in this state, delete and re-create it. |
-| `pipe_shares_reader` | do_first | none |  | Delete or move the other pipes of the reader first. |
+| `pipe_warehouse_mismatch` | ask_human | none |  | Create the pipe again in this project; contact support if you did not expect this. |
 | `pipeline_row_too_large` | ask_human | partial |  | Leave the widest columns out of the pipe's selection, then restart the pipe. |
+| `project_warehouse_ambiguous` | ask_human | none |  | Contact support: the pipe's project has several warehouses and may have only one. |
+| `project_warehouse_deleting` | fix_and_retry | none |  | Create the pipe again in another project if you still need its data. |
+| `project_warehouse_missing` | ask_human | none |  | Contact support to find out why the pipe's project has no warehouse. |
 | `publication_drift` | ask_human | partial |  | Have the database admin add the table back to the publication, then resync the pipe to fill the gap. |
 | `publication_missing` | do_first | partial |  | Re-create the pipe so the source can be set up again. |
 | `reader_engine_mismatch` | fix_and_retry | none |  | Create the pipe without reader_id, or switch the reader to this pipe's engine first. |

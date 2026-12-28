@@ -95,7 +95,6 @@ class AllOfInput(RequestModel):
 class AccessRuleIn(RequestModel):
     built_database: str | None = None
     columns: list[str] | None = None
-    db_uuid: str
     row_filter: RowCondition | AllOfInput | AnyOfInput | None = None
     table_name: str | None = None
 

@@ -23,7 +23,6 @@ class LoginRotate(RequestModel):
 class PersonalLoginCreate(RequestModel):
     agent_block_id: str | None = None
     allowed_hosts: list[str] | None = None
-    db_uuid: str
     purpose: str | None = None
     valid_until: datetime | None = None
 

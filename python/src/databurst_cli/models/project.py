@@ -148,18 +148,32 @@ class OwnedResource(ResponseModel):
 
 class DeleteManifest(ResponseModel):
     blockers: list[str]
-    dashboard_folders: int = 0
-    dashboards: int = 0
+    cards: int
+    chats: int
+    dashboard_folders: int
+    dashboards: int
     drafts: list[ManifestDraft]
-    gains_count: int | None = 0
+    gains_count: int | None
+    git_connections: int | None
+    graph_proposals: int | None
+    graph_studies: int | None
+    graph_versions: int | None
+    metric_versions: int | None
+    model_versions_: int | None = Field(alias='model_versions')
+    models: int | None
     owned_resources: list[OwnedResource]
+    pages: int
     pipes: list[ManifestPipe]
     project_id: str
     required_services: list[str]
+    scheduled_models: int | None
+    service_accounts: int | None
     target_project_id: str | None
     users_losing_access: list[str]
     version: int
-    webhooks: int = 0
+    warehouse_logins: int | None
+    webhooks: int
+    workflows: int
 
 
 class DeleteRetry(ResponseModel):

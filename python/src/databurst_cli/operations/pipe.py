@@ -13,7 +13,7 @@ PIPE_CREATE = Operation(
     method='post',
     path='/api/cdc/pipe',
     summary='Create a pipe',
-    description="Create a pipe asynchronously for any registered source type.\n\nThe request validates the source (404 missing, 412 needs re-auth, 409 uninstalled),\nresolves the sink (``sink_db_uuid`` or the organization's default), runs the\ndestination guards, and stores the pipe. A database pipe returns ``status=pending`` at once;\nprovisioning continues in the background until the pipe is ACTIVE or FAILED with\n``last_error``. Poll ``GET /pipe/{uuid}/status`` for progress. A pipe on an API source that\nloads on demand has nothing to provision: it returns ACTIVE and its first load is queued.",
+    description="Create a pipe asynchronously for any registered source type.\n\nThe request validates the source (404 missing, 412 needs re-auth, 409 uninstalled),\ntakes the project's warehouse as the destination, runs the destination guards, and stores\nthe pipe. A database pipe returns ``status=pending`` at once; provisioning continues in the\nbackground until the pipe is ACTIVE or FAILED with ``last_error``. Poll\n``GET /pipe/{uuid}/status`` for progress. A pipe on an API source that loads on demand has\nnothing to provision: it returns ACTIVE and its first load is queued.",
     project='body:project_id',
     destructive=False,
     idempotent=True,
@@ -178,14 +178,6 @@ PIPE_CREATE = Operation(
                 kind='string',
                 required=False,
                 description="Source schema / stream namespace (e.g. '' for Shopify, 'public' for Postgres)",
-            ),
-            Param(
-                name='sink_db_uuid',
-                location='body',
-                kind='string',
-                required=False,
-                description="UUID of the destination warehouse (defaults to the organization's default warehouse)",
-                nullable=True,
             ),
             Param(
                 name='source_id',
@@ -476,57 +468,6 @@ PIPE_LIST = Operation(
     examples=(
         'databurst pipe list',
         'databurst pipe list --status error',
-    ),
-)
-
-PIPE_MOVE = Operation(
-    operation_id='pipe_move',
-    noun='pipe',
-    verb='move',
-    method='post',
-    path='/api/cdc/pipe/{pipe_uuid}/move',
-    summary='Move a pipe to another project',
-    description='Move a pipe to ``target_project_id``; admin on both projects. Its drafts leave the source canvas.',
-    project=None,
-    destructive=True,
-    idempotent=False,
-    since='1.0',
-    params=(
-        Param(
-            name='pipe_uuid',
-            location='path',
-            kind='string',
-            required=True,
-            description='pipe uuid',
-        ),
-        Param(
-            name='X-Realtime-Conn-Id',
-            location='header',
-            kind='string',
-            required=False,
-            description='X-Realtime-Conn-Id',
-            nullable=True,
-        ),
-    ),
-    body=Body(
-        schema='MovePipeline',
-        fields=(
-            Param(
-                name='target_project_id',
-                location='body',
-                kind='string',
-                required=True,
-                description='Target Project Id',
-            ),
-        ),
-    ),
-    response=Response(
-        kind='json',
-        model='pipe:PipelineMoved',
-        shape='object',
-    ),
-    examples=(
-        'databurst pipe move <pipe_uuid> --target-project-id <project_id> --yes',
     ),
 )
 
@@ -903,7 +844,6 @@ OPERATIONS = (
     PIPE_DELETE,
     PIPE_GET,
     PIPE_LIST,
-    PIPE_MOVE,
     PIPE_PAUSE,
     PIPE_REBUILD,
     PIPE_RESTART,

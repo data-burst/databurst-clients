@@ -13,7 +13,7 @@ WAREHOUSE_SERVICE_ACCOUNT_CREDENTIAL_CREATE = Operation(
     method='post',
     path='/api/configstore/projects/{project_id}/warehouse-access/service-accounts/{service_account_id}/credentials',
     summary='Create Service Credential',
-    description="Create the account's credential for one warehouse its roles read, and return its password, once.",
+    description="Create the account's credential for the project's warehouse and return its password, once.",
     project='path:project_id',
     destructive=False,
     idempotent=True,
@@ -47,13 +47,6 @@ WAREHOUSE_SERVICE_ACCOUNT_CREDENTIAL_CREATE = Operation(
                 nullable=True,
             ),
             Param(
-                name='db_uuid',
-                location='body',
-                kind='string',
-                required=True,
-                description='Db Uuid',
-            ),
-            Param(
                 name='purpose',
                 location='body',
                 kind='string',
@@ -77,7 +70,7 @@ WAREHOUSE_SERVICE_ACCOUNT_CREDENTIAL_CREATE = Operation(
         shape='object',
     ),
     examples=(
-        'databurst warehouse-service-account-credential create <project_id> <service_account_id> --db-uuid <db_uuid>',
+        'databurst warehouse-service-account-credential create <project_id> <service_account_id>',
     ),
 )
 

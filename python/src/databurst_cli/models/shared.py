@@ -171,7 +171,6 @@ class ErrorCode(OpenStrEnum):
     READER_FULL = 'reader_full'
     READER_PARTITION_CONFLICT = 'reader_partition_conflict'
     READER_SCOPE_REQUIRED = 'reader_scope_required'
-    PIPE_SHARES_READER = 'pipe_shares_reader'
     PIPE_DELETING = 'pipe_deleting'
     PIPE_BUSY = 'pipe_busy'
     LEFTOVER_NOT_FOUND = 'leftover_not_found'
@@ -261,7 +260,6 @@ class ErrorCode(OpenStrEnum):
     RUN_AS_ROUTE_NOT_ALLOWED = 'run_as_route_not_allowed'
     ORGANIZATION_REQUIRED = 'organization_required'
     RESOURCE_NOT_SHARED = 'resource_not_shared'
-    NOT_HOME = 'not_home'
     ORG_VISIBLE_DESTINATION = 'org_visible_destination'
     BINDING_REMOVING = 'binding_removing'
     WAREHOUSE_ACCESS_UNAVAILABLE = 'warehouse_access_unavailable'
@@ -354,11 +352,6 @@ class ErrorCode(OpenStrEnum):
     RESOURCE_NOT_FOUND = 'resource_not_found'
     HOME_CONFLICT = 'home_conflict'
     BINDING_NOT_FOUND = 'binding_not_found'
-    BINDING_PENDING = 'binding_pending'
-    ALREADY_ORG_SHARED = 'already_org_shared'
-    SHARE_NOT_FOUND = 'share_not_found'
-    SHARE_BUSY = 'share_busy'
-    SHARE_IN_USE = 'share_in_use'
     PIPE_NOT_FOUND = 'pipe_not_found'
     COMPLETENESS_RULE_EXISTS = 'completeness_rule_exists'
     COMPLETENESS_RULE_INVALID = 'completeness_rule_invalid'
@@ -486,6 +479,8 @@ class ErrorCode(OpenStrEnum):
     FOLDER_CYCLE = 'folder_cycle'
     FOLDER_NOT_IN_PROJECT = 'folder_not_in_project'
     WAREHOUSE_NOT_IN_PROJECT = 'warehouse_not_in_project'
+    SOURCE_NOT_IN_PROJECT = 'source_not_in_project'
+    PIPE_WAREHOUSE_MISMATCH = 'pipe_warehouse_mismatch'
     INVALID_LAYOUT = 'invalid_layout'
     INVALID_SPEC = 'invalid_spec'
     MISSING_PARAM = 'missing_param'
@@ -511,7 +506,6 @@ class ErrorCode(OpenStrEnum):
     ACCESS_PENDING = 'access_pending'
     CONSOLE_UNAVAILABLE = 'console_unavailable'
     BUILTIN_NOT_FOUND = 'builtin_not_found'
-    WAREHOUSE_REQUIRED = 'warehouse_required'
     DATASET_VERSION_RETIRED = 'dataset_version_retired'
     CATALOGUE_UNAVAILABLE = 'catalogue_unavailable'
     CONNECTOR_MISSING = 'connector_missing'
@@ -559,6 +553,9 @@ class ErrorCode(OpenStrEnum):
     SHEET_PIPES_EXIST = 'sheet_pipes_exist'
     SHEET_REQUEST_REFUSED = 'sheet_request_refused'
     INTERNAL_SINK_NOT_FOUND = 'internal_sink_not_found'
+    PROJECT_WAREHOUSE_MISSING = 'project_warehouse_missing'
+    PROJECT_WAREHOUSE_DELETING = 'project_warehouse_deleting'
+    PROJECT_WAREHOUSE_AMBIGUOUS = 'project_warehouse_ambiguous'
     UNKNOWN_WAREHOUSE_SCHEMA = 'unknown_warehouse_schema'
     USERNAME_MISSING = 'username_missing'
     SINK_USER_EXISTS = 'sink_user_exists'
@@ -575,11 +572,8 @@ class ErrorCode(OpenStrEnum):
     IMMUTABLE_SOURCE_FIELD = 'immutable_source_field'
     OAUTH_SOURCE_FIELD_NOT_EDITABLE = 'oauth_source_field_not_editable'
     PIPE_LOOKUP_FAILED = 'pipe_lookup_failed'
-    SINK_IN_USE = 'sink_in_use'
     SOURCE_HAS_LIVE_PIPES = 'source_has_live_pipes'
     NAME_COLLISION = 'name_collision'
-    NAME_RESERVED = 'name_reserved'
-    NAME_TAKEN = 'name_taken'
     NOT_RETRYABLE = 'not_retryable'
     RETRY_COOLDOWN = 'retry_cooldown'
     PIPES_PRESENT = 'pipes_present'
@@ -1370,6 +1364,7 @@ class WarehouseErrorCode(OpenStrEnum):
     NOT_RETRYABLE = 'not_retryable'
     RETRY_COOLDOWN = 'retry_cooldown'
     IMPACT_UNAVAILABLE = 'impact_unavailable'
+    GENERAL_WAREHOUSE_NOT_READY = 'general_warehouse_not_ready'
     UNKNOWN = 'unknown'
 
 
@@ -3131,18 +3126,3 @@ class SchemaHistoryResponse(ResponseModel):
     pipe_uuid: str
     uuid: str
     version: int
-
-
-class ShareWarning(ResponseModel):
-    code: str
-    count: int
-    item_ids: list[str]
-    message: str
-
-
-class WarehouseAcceptedResponse(ResponseModel):
-    name: str
-    pending_home_project_id: str | None = None
-    status: DBStatus
-    status_changed_at: datetime | None = None
-    uuid: str

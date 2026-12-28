@@ -168,7 +168,7 @@ class TimeRange(RequestModel):
     to: date | None = None
 
 
-class MetricQuery(RequestModel):
+class MetricQueryBody(RequestModel):
     dimensions: list[str] | None = None
     dry_run: bool = False
     explain: bool = False
@@ -179,7 +179,6 @@ class MetricQuery(RequestModel):
     model_version_: int | None = Field(default=None, alias='model_version')
     order: list[MetricOrder] | None = None
     time: TimeRange | None = None
-    warehouse: str | None = None
 
 
 class MetricQueryOut(ResponseModel):
