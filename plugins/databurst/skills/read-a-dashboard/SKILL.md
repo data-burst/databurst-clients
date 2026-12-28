@@ -36,8 +36,7 @@ The task tools read dashboards; the dashboard tools (below) change them, and onl
    own `idempotency_key`; reuse a key only to retry the same call.
 4. Run it with `show_dashboard` and check every card's error.
 
-`rename_dashboard`, `pin_to_home` and `remove_card` (which takes a card off one dashboard and keeps the
-card) change a dashboard the same way. `delete_dashboard` and `edit_card` (a card keeps no earlier version) cannot be
-undone: each first changes nothing and asks you to check with the user, then runs only when called again with
+`pin_to_home` changes a dashboard the same way. `delete_dashboard`, `edit_card`, `rename_dashboard` and `remove_card`
+(which takes a card off one dashboard and keeps the card) keep nothing of what was there before: each first changes nothing and asks you to check with the user, then runs only when called again with
 `confirm: true` after they said yes. A `layout_revision_conflict` refusal means someone changed it first: read it
 again with `show_dashboard` and retry.
