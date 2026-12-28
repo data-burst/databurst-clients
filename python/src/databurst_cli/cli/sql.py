@@ -10,7 +10,7 @@ import click
 
 from databurst_cli.cli.common import call_once, common_options, result_envelope
 
-SQL_HELP = """Run one read-only statement and print its rows.
+SQL_HELP = """Run one read-only statement on the project's warehouse and print its rows.
 
 \b
 The statement is the argument, or the text of --file PATH (--file - reads
@@ -21,7 +21,7 @@ warnings); a table or CSV prints the rows under their column names.
 
 \b
 Example:
-  databurst sql --db <db_uuid> "select count(*) from analytics.orders\""""
+  databurst sql "select count(*) from orders\""""
 
 
 def _statement(argument: str | None, path: str | None) -> str:
@@ -49,7 +49,7 @@ def _statement(argument: str | None, path: str | None) -> str:
 @click.argument("statement", required=False)
 @click.option("--file", "file", default=None, metavar="PATH", help="read the statement from a file, or - for stdin")
 @click.option(
-    "--db", "db", default=None, metavar="DB_UUID", help="the warehouse to run against (default: the org's default)"
+    "--db", "db", default=None, metavar="DB_UUID", help="the project's own warehouse, which it runs on anyway"
 )
 @click.option(
     "--include-deleted",

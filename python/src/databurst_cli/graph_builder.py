@@ -289,16 +289,13 @@ class GraphBuilder:
         *,
         proposal: str | None = None,
         project: str | None = None,
-        warehouse: str | None = None,
     ) -> GraphBuilder:
         """The live graph as the caller reads it, or with ``proposal`` on it; ``save`` makes or replaces a proposal."""
         # Before the file: a change between the two reads makes the digest old, and the save is refused.
         opened = None
         if proposal is not None:
-            where = {} if warehouse is None else {"warehouse": warehouse}
-            opened = wire_value(client.graph_proposal.get(proposal_id=proposal, project=project, **where))
-        arguments = {"proposal": proposal, "warehouse": warehouse}
-        values = call_values(_RAW_FILE, arguments, project=project, idempotency_key=None)
+            opened = wire_value(client.graph_proposal.get(proposal_id=proposal, project=project))
+        values = call_values(_RAW_FILE, {"proposal": proposal}, project=project, idempotency_key=None)
         result = client.graph._session.call(_RAW_FILE, values)  # noqa: SLF001 — the file's JSON, before it parses
         return cls(client, file=result.raw, project=result.project, opened=opened)
 
@@ -591,15 +588,16 @@ class GraphBuilder:
         given = _given(title=title, sources=sources and [sourced(wire_value(each)) for each in sources], note=note)
         given |= _given(known_figures=known_figures, study_part=study_part)
         proposals = self._client.graph_proposal
-        where = {"project": self.project, "warehouse": self.warehouse}
         file = {"token": self._token, "document": self.document()}
         if self._opened is None:
             if not title or not sources:
                 raise DataburstUsageError("a new proposal needs a title and sources: say what changes, and who said so")
-            saved = proposals.save(file=file, **given, **where)
+            saved = proposals.save(file=file, **given, project=self.project)
         else:
             stays = without(self._opened, {*self._read} - {*self._nodes, *self._edges})
-            saved = proposals.replace(proposal_id=stays["id"], file=file, **replacement(stays, given), **where)
+            saved = proposals.replace(
+                proposal_id=stays["id"], file=file, **replacement(stays, given), project=self.project
+            )
         self._saved = True
         self.proposal = saved.id
         return saved

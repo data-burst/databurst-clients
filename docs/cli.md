@@ -18,6 +18,20 @@ uv tool upgrade databurst-cli   # later
 
 Once it is published, `pip install databurst-cli` installs it and `pip install -U databurst-cli` upgrades it.
 
+### Upgrading from 0.25
+
+A project is its own environment: it has one warehouse, made with it, and its own sources. The project decides the
+warehouse, so nothing picks one any more:
+
+- **`--warehouse` is gone** from `graph lookup`, `graph pull`, `graph study`, `graph-proposal save`, `count` and `publish`,
+  and `metrics query`: pass `--project` to read another project.
+- **`--sink-db-uuid` is gone** from `pipe create` and the `pipe-destination` checks. `pipe list` keeps it as a filter.
+- **`provision ensure-defaults` is gone:** creating a project makes its warehouse.
+- **`project delete`** deletes what the project holds for good, its warehouse's data included. `--force` takes
+  `--project-name` with `--manifest-version`; `--target-project-id` is refused, because nothing moves to another project.
+- **`pipe wait --until data`** answers a `next` with no `--db` and no database before the table's name.
+- **SDK:** `GraphBuilder.propose()` takes no `warehouse`, and `client.pipe.create()` no `sink_db_uuid`.
+
 ### Upgrading from 0.24 or earlier
 
 The server says warehouse where it said data hub, so a client older than 0.25 fails on most calls. Upgrade, then change
@@ -74,11 +88,11 @@ whoever runs the server can end the session from the identity provider's list of
 ## Querying with SQL
 
 ```bash
-databurst sql --db <db_uuid> "select count(*) from analytics.orders"
-databurst sql --db <db_uuid> --include-deleted "select id from analytics.orders where __deleted = 'true'"
+databurst sql "select count(*) from orders"
+databurst sql --include-deleted "select id from orders where __deleted = 'true'"
 ```
 
-A warehouse can be set to leave out the rows deleted in the source, in one table or more; `databurst db list` then shows it
+The statement runs on the warehouse of the active project, or of the one `--project` names. A warehouse can be set to leave out the rows deleted in the source, in one table or more; `databurst db list` then shows it
 with `live_rows`. `--include-deleted`, or `include_deleted=True` on `client.sql.execute`, reads them too, and a table that
 keeps them marks them `__deleted = 'true'`. Elsewhere a query reads them anyway, and the flag changes nothing.
 
@@ -149,7 +163,7 @@ with Databurst.from_profile() as client:
   `get_node(id)` and `get_statement(id)` answer the generated class, whose fields you set;
   `get_entity(id).mappings[id].update(key=[...])` changes a mapping and keeps its rules. Handles look their
   item up each time they are used.
-- Every call names the project and warehouse the builder was opened on.
+- Every call names the project the builder was opened on.
 - What a builder reads is checked before it parses: an item or a value this client does not know stops it with
   `response_invalid`, listing every problem in `details.problems`. Upgrade the client then.
 - The builder asks nothing again on its own. A refusal is raised as the server answered it: its code, its hint and its

@@ -22,8 +22,7 @@ SINK = "22222222-3333-4444-5555-666666666666"
 STATUS = f"/api/cdc/pipe/{PIPE}/status"
 DETAIL = f"/api/cdc/pipe/{PIPE}"
 DESTINATION = f"/api/cdc/pipe/{PIPE}/destination"
-WAREHOUSE = f"/api/configstore/databases/{SINK}"
-QUERY = f"databurst sql --db {SINK} 'select count(*) from analytics.orders'"  # noqa: S608 — a command line
+QUERY = "databurst sql 'select count(*) from orders'"
 
 
 def _status(value: str = "active", **extra: object) -> httpx.Response:
@@ -74,22 +73,6 @@ def _unavailable(code: str, *, retriable: bool | None, **fields: object) -> http
         destination_table_exists=None,
         stored_rows=None,
         **fields,
-    )
-
-
-def _warehouse(db_name: str | None = "analytics") -> httpx.Response:
-    return answer(
-        200,
-        {
-            "uuid": SINK,
-            "name": "w",
-            "host": "h",
-            "port": 1,
-            "type": "clickhouse",
-            "username": "u",
-            "db_name": db_name,
-            "access_capabilities": {"column_grants": False, "row_filters": False, "logins": False},
-        },
     )
 
 
@@ -236,7 +219,6 @@ def test_a_status_this_client_does_not_know_stops_the_data_wait(server):
 def test_rows_in_the_table_end_the_wait_while_freshness_is_still_behind(cli, server):
     _active(server, _pipe("behind"))
     server.on("GET", DESTINATION, _destination(stored_rows=42))
-    server.on("GET", WAREHOUSE, _warehouse())
 
     run = cli("pipe", "wait", PIPE, "--until", "data")
 
@@ -265,7 +247,6 @@ NOT_SUPPORTED = _unavailable("not_supported", retriable=False)
 def test_a_table_that_cannot_be_measured_ends_on_the_healthy_verdict(cli, server, freshness, health):
     _active(server, _pipe(freshness, health))
     server.on("GET", DESTINATION, NOT_SUPPORTED)
-    server.on("GET", WAREHOUSE, _warehouse())
 
     run = cli("pipe", "wait", PIPE, "--until", "data")
 
@@ -357,7 +338,6 @@ def test_an_empty_table_times_out_saying_the_pipe_is_healthy_and_can_resume(cli,
     assert run.code == 4
     assert "still healthy but no rows have landed after" in run.error()["message"]
     assert run.json()["next"] == f"databurst pipe wait {PIPE} --until data --timeout 0.001"
-    assert server.calls("GET", WAREHOUSE) == []
 
 
 def test_an_empty_table_says_healthy_only_when_health_is(cli, server):
@@ -558,7 +538,6 @@ def test_a_timed_out_data_wait_exits_4_and_its_next_resumes_it(cli, server):
     server.on("GET", STATUS, _status("active"))
     server.on("GET", DETAIL, _pipe())
     server.on("GET", DESTINATION, _destination(stored_rows=2))
-    server.on("GET", WAREHOUSE, _warehouse())
 
     second = cli(*resume.split()[1:])
 
@@ -580,7 +559,6 @@ def test_the_resume_keeps_the_profile(cli, server, profile_env):
 def test_each_state_change_is_one_event_on_stderr(cli, server):
     _active(server, _pipe())
     server.on("GET", DESTINATION, _destination(), _destination(stored_rows=1))
-    server.on("GET", WAREHOUSE, _warehouse())
 
     run = cli("pipe", "wait", PIPE, "--until", "data", "--timeout", "1")
 
@@ -591,46 +569,11 @@ def test_each_state_change_is_one_event_on_stderr(cli, server):
 def test_the_sql_next_names_the_pipes_project_when_it_is_not_the_active_one(cli, server):
     _active(server, _pipe(project_id="proj-other"))
     server.on("GET", DESTINATION, _destination(stored_rows=1))
-    server.on("GET", WAREHOUSE, _warehouse())
 
     run = cli("pipe", "wait", PIPE, "--until", "data")
 
     assert run.code == 0, run.stderr
-    assert server.calls("GET", WAREHOUSE)[0].headers["x-databay-project-id"] == "proj-other"
-    assert run.json()["next"] == QUERY.replace(f"{SINK} ", f"{SINK} --project proj-other ")
-
-
-@pytest.mark.parametrize(
-    ("warehouse", "code"),
-    [
-        (answer(403, {"detail": "no", "code": "permission_denied"}), "permission_denied"),
-        (_warehouse(db_name=None), "db_name_missing"),
-    ],
-    ids=["refused", "no-name"],
-)
-def test_a_ready_table_whose_warehouse_cannot_be_read_still_succeeds(cli, server, warehouse, code):
-    _active(server, _pipe())
-    server.on("GET", DESTINATION, _destination(stored_rows=1))
-    server.on("GET", WAREHOUSE, warehouse)
-
-    run = cli("pipe", "wait", PIPE, "--until", "data")
-
-    assert run.code == 0, run.stderr
-    assert run.json()["wait"]["reason"] == "rows_landed"
-    assert run.json()["next"] == f"databurst warehouse get {SINK}"
-    assert run.events("warehouse_unread") == [{"event": "warehouse_unread", "sink_db_uuid": SINK, "code": code}]
-
-
-def test_the_warehouse_name_is_asked_for_once_after_the_wait_succeeds(cli, server):
-    _active(server, _pipe())
-    server.on("GET", DESTINATION, _destination(stored_rows=1))
-    server.on("GET", WAREHOUSE, answer(503, {"detail": "busy", "code": "auth_unavailable"}))
-
-    run = cli("pipe", "wait", PIPE, "--until", "data")
-
-    assert run.code == 0, run.stderr
-    assert run.json()["next"] == f"databurst warehouse get {SINK}"
-    assert len(server.calls("GET", WAREHOUSE)) == 1
+    assert run.json()["next"] == "databurst sql --project proj-other 'select count(*) from orders'"
 
 
 def test_a_tick_that_runs_past_the_limit_sends_no_further_request(server):
@@ -720,7 +663,6 @@ def test_a_transient_stop_offers_the_resume(cli, server):
 def test_table_output_names_the_reason(cli, server):
     _active(server, _pipe())
     server.on("GET", DESTINATION, _destination(stored_rows=2))
-    server.on("GET", WAREHOUSE, _warehouse())
 
     run = cli("pipe", "wait", PIPE, "--until", "data", "--output", "table")
 
@@ -732,7 +674,6 @@ def test_table_output_names_the_reason(cli, server):
 def test_json_output_carries_only_the_fields_that_decide_the_wait(cli, server):
     _active(server, _pipe("fresh", last_error=None))
     server.on("GET", DESTINATION, _destination(stored_rows=3, compressed_bytes=99))
-    server.on("GET", WAREHOUSE, _warehouse())
 
     run = cli("pipe", "wait", PIPE, "--until", "data", "--output", "json")
 

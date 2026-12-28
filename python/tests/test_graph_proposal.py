@@ -29,12 +29,6 @@ DONE = ANSWERS["count"]
 COUNTS = f"{PROPOSALS}/counts/{DONE['id']}"
 RUNNING = {**DONE, "status": "running", "complete": False, "finished_at": None, "metrics": [], "records": []}
 SOURCE = '{"kind": "person", "words": "We call it turnover"}'
-STUDY_OF_THE_HUB = {
-    "study": f"gs_{'0' * 32}", "warehouse": "hub-2", "state": "open", "started_at": "2026-12-26T09:00:00Z",
-    "ended_at": None, "ended_how": None, "kept_until": None, "parts": [], "part": None, "gone": [], "old_tests": [],
-    "counts": {"to_do": 0, "saved": 0, "nothing_to_add": 0, "later": 0}, "tests_not_shown": 0, "new_tables": 0,
-    "needs_someone_else": [], "others": [], "member_names": None, "next": "Count it.",
-}  # fmt: skip
 SAID = ("--title", "Turnover means revenue", "--source", SOURCE)
 VERSION = {
     "cause": None,
@@ -106,7 +100,7 @@ def test_a_save_sends_the_file_with_its_source_and_says_what_goes_and_what_comes
     assert said["result"]["link"] == (
         f"{SERVER}/business-graph/proposals?show=all&proposal=gp_7f3a&hub=public&project={PROJECT}"
     )
-    assert said["next"] == f"databurst graph-proposal count gp_7f3a --project {PROJECT} --warehouse public"
+    assert said["next"] == f"databurst graph-proposal count gp_7f3a --project {PROJECT}"
 
 
 def test_a_save_as_a_table_names_everything_it_takes_away_whole(cli, server, profile_env):
@@ -257,12 +251,6 @@ def test_proposals_counted_together_are_sent_next_in_one_call(cli, server):
     assert "next" not in refused
 
 
-@pytest.fixture
-def _study_of_the_hub(server) -> None:
-    server.on("GET", f"{GRAPH}/studies/own", answer(200, STUDY_OF_THE_HUB))
-
-
-@pytest.mark.usefixtures("_study_of_the_hub")
 def test_a_study_is_counted_by_its_id_and_its_own_proposals_are_sent_next(cli, server):
     study, away = f"gs_{'0' * 32}", {"part": "gs/src_3/1", "name": "Luma", "why": "asked", "needs": []}
     server.on("GET", ONE, answer(200, {**OPEN, "study_part": f"{study}/src_2/1"}))
@@ -276,13 +264,9 @@ def test_a_study_is_counted_by_its_id_and_its_own_proposals_are_sent_next(cli, s
     assert _sent(server, "POST", COUNT) == {"study": study, "without": ["src_3/1"], "choices": []}
     assert said["result"]["left_out_parts"] == [away]
     assert [each["id"] for each in _next_send(said)[1]] == ["gp_7f3a"]
-    (asked,) = server.calls("GET", f"{GRAPH}/studies/own")
-    assert dict(asked.url.params) == {"study": study}
-    assert dict(server.calls("POST", COUNT)[0].url.params) == {"warehouse": "hub-2"}, "the study says which warehouse"
-    assert said["next"].endswith("--warehouse hub-2")
+    assert dict(server.calls("POST", COUNT)[0].url.params) == {}, "the project decides the warehouse"
 
 
-@pytest.mark.usefixtures("_study_of_the_hub")
 @pytest.mark.parametrize(
     ("failed", "left_out"),
     [
@@ -314,7 +298,6 @@ def test_a_count_without_a_whole_part_nobody_left_out_names_it_and_no_send(cli, 
     )
 
 
-@pytest.mark.usefixtures("_study_of_the_hub")
 def test_a_study_with_a_part_that_cannot_go_with_the_rest_is_not_waited_for(cli, server):
     failed = {
         "part": f"gs_{'0' * 32}/src_2/1", "name": "Stripe", "why": "clash", "problems": [], "clashes_with": [],

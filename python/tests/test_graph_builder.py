@@ -450,7 +450,7 @@ class TestTheGraphAsTheServerAnswersIt:
 
         (sent,) = server.calls("POST", PROPOSALS)
         assert json.loads(sent.content)["file"]["document"] == _file(read)["document"]
-        assert sent.url.params["warehouse"] == "hub-1", "the warehouse the pull resolved"
+        assert dict(sent.url.params) == {}, "the project decides the warehouse, not the file"
 
     def test_a_saved_builder_refuses_every_further_write(self, server):
         server.on("GET", FILE, answer(200, _file(READ)))

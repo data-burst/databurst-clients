@@ -63,8 +63,10 @@ instead of guessing a flag.
    databurst org switch <organization> --output json
    ```
 
-2. Set the project. Most commands act in the profile's active project. If `status` shows
-   none, list the projects, ask the user which one, and set it by id:
+2. Set the project. A project is its own environment: one warehouse, made with it, and its own sources.
+   Nothing is shared between projects, and the project decides the warehouse. Most commands act in the
+   profile's active project. If `status` shows none, list the projects, ask the user which one, and set it by
+   id:
 
    ```
    databurst project list --output json
@@ -83,7 +85,7 @@ instead of guessing a flag.
 Run the steps in this order. Each step's check must pass before the next.
 
 1. **Find the source.** Look for the database in `databurst source list --output json`. A row has
-   no host or database and the list shows only sources this project can use, so compare a likely
+   no host or database and the list shows only this project's sources, so compare a likely
    row's `config` in `databurst source get <source_uuid> --output json`, and ask the user when you
    cannot tell: a wrong miss makes a second source for the same database. For a match, run
    `databurst source recheck <source_uuid> --output json`, then go to step 3 if it passes:
@@ -96,8 +98,9 @@ Run the steps in this order. Each step's check must pass before the next.
      `databurst source-readiness-override set <source_uuid> --reason "<what they checked>" --output json`.
      PostgreSQL has guided setup and takes no override (`source_override_not_offered`): the
      check has to pass.
-2. **Add the source.** Precheck the connection first (the password comes from a variable the
-   user set). Exit 9 with a `fail` item means the same as in step 1. With only `unknown` or
+2. **Add the source.** Its name must be new in this project. A database that another project
+   already uses is connected here again, as a source of this project. Precheck the connection first
+   (the password comes from a variable the user set). Exit 9 with a `fail` item means the same as in step 1. With only `unknown` or
    `not_run` items, ask the user whether to save it anyway. Then create it:
 
    ```
@@ -152,12 +155,12 @@ Run the steps in this order. Each step's check must pass before the next.
    command it prints, which counts the rows:
 
    ```
-   databurst sql --db <sink_db_uuid> "select count(*) from <db_name>.<dest_table_name>" --output json
+   databurst sql "select count(*) from <dest_table_name>" --output json
    ```
 
    After `healthy_unmeasured`, 0 rows or a table that does not exist yet means nothing has
-   landed yet. Always pass `--db`: without it the statement runs on the org's default warehouse,
-   which may not be the pipe's. `sql` runs one read-only statement; it can also read
+   landed yet. `sql` runs on the active project's warehouse, so pass `--project <project_id>` when
+   the pipe is in another one; `next` already does. It runs one read-only statement; it can also read
    `--file <path>`. A warehouse may leave out the rows deleted in the source: `--include-deleted` reads them too.
 
 ## Look up a business word
@@ -197,8 +200,7 @@ SQL: a metric is defined once, so its answer matches the dashboards. Work in thi
    it is counted apart from a person's. `--by` groups by a dimension (repeat it), `--grain` by
    the time dimension, `--last 30d` or `--from`/`--to` sets the range, and `--where` filters (`channel=paid`; also
    `!=`, `>`, `>=`, `<`, `<=`; repeat it and every filter must hold), and `--order <member>:desc` with
-   `--limit 10` answers a top 10. Pass `--warehouse` only
-   when the metric is in several warehouses (`ambiguous_warehouse` names them).
+   `--limit 10` answers a top 10.
 4. **Explain** when the user asks how a number was made, or before you rely on a surprising
    one: the same query, still with `--caller agent`, plus `--explain` adds the metric's
    definition, the SQL it ran and the tables it read. `--dry-run` answers that without running the query.
@@ -226,7 +228,7 @@ with its `model_version`).
 
 `metric_not_found` means the metric is not in this project's model; its `did_you_mean` lists
 close names you can query. If none of them fits, you may answer with `databurst sql` against the
-warehouse instead (step 5 of "Replicate a database table" shows `--db`). Label that answer `answer_path: raw_sql` when
+warehouse instead (as in step 5 of "Replicate a database table"). Label that answer `answer_path: raw_sql` when
 you report it, and say it is your own query, not a defined metric, so the user knows it may
 not match the dashboards. Never use SQL to get around `permission_denied` or a metric the user
 cannot see: the SQL console applies the user's own grants and refuses the same columns.
@@ -437,18 +439,18 @@ what somebody reported: say it as reported, with its `reason`, `said` and `settl
 ## Dashboards
 
 Use the `dashboards`, `dashboards-card`, `dashboards-placement`, `dashboards-folder` and
-`dashboards-dataset` nouns. A card belongs to the project and runs in a warehouse of it (for a pipe's
-table, its `sink_db_uuid`); a dashboard shows the cards placed on it. Create a dashboard, create a card
-placed on it, then run it:
+`dashboards-dataset` nouns. A card belongs to the project and runs in its warehouse, whose id a card
+takes (`uuid` in `databurst warehouse list --output json`); a dashboard shows the cards placed on it. Create a
+dashboard, create a card placed on it, then run it:
 
 ```
 databurst dashboards create --name <name> --output json
-databurst dashboards-card create --board-id <board_id> --warehouse-id <sink_db_uuid> --title <title> --spec '{"spec_version": 1, "query": {"sql": "select count(*) as n from <dest_table_name>"}, "chart": {"type": "kpi", "y": ["n"]}}' --output json
+databurst dashboards-card create --board-id <board_id> --warehouse-id <warehouse_id> --title <title> --spec '{"spec_version": 1, "query": {"sql": "select count(*) as n from <dest_table_name>"}, "chart": {"type": "kpi", "y": ["n"]}}' --output json
 databurst dashboards run <board_id> --output json
 ```
 
 A metric card shows metrics of the project's model instead of SQL, so its numbers match `metrics
-query`. Its spec is `spec_version` 2, and its `warehouse-id` must be one of the metric's `warehouses`:
+query`. Its spec is `spec_version` 2:
 
 ```
 databurst dashboards-card create --board-id <board_id> --warehouse-id <warehouse_id> --title "Net sales by channel" --spec '{"spec_version": 2, "query": {"metrics": ["net_sales"], "dimensions": ["channel"], "time": {"grain": "week", "default": "last_90_days"}, "order": [{"member": "net_sales", "direction": "desc"}], "limit": 10}, "chart": {"type": "bar", "x": "channel", "y": ["net_sales"]}}' --output json
@@ -459,8 +461,8 @@ variables. `metric_card_invalid` names the part of the spec to fix.
 
 - **`run` exits 0 even when a card fails.** Check `error` on every entry of `cards`, and report
   any that is set instead of saying the dashboard works.
-- A card's SQL names a table of that warehouse without its database, or a dataset as `ds.<name>`
-  (`databurst dashboards-dataset list --warehouse-id <sink_db_uuid> --output json` lists them).
+- A card's SQL names a table of the warehouse without its database, or a dataset as `ds.<name>`
+  (`databurst dashboards-dataset list --warehouse-id <warehouse_id> --output json` lists them).
 - A create is safe to repeat only with the `--idempotency-key` it printed.
 - Each change to a dashboard or a card takes the `--revision` its last answer gave. `revision_conflict`
   means it changed since: run `databurst dashboards get <board_id> --output json` (or

@@ -228,3 +228,24 @@ def test_sql_says_when_the_rows_were_truncated(cli, server):
 
     assert run.code == 0, run.stderr
     assert run.events("truncated")
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        ("graph", "lookup", "revenue"),
+        ("graph", "pull", "--file", "g.yaml"),
+        ("graph", "study"),
+        ("graph-proposal", "save", "--note", "Turnover means revenue"),
+        ("graph-proposal", "count", "gp_7f3a"),
+        ("graph-proposal", "publish", "--count-id", "ct_23"),
+        ("metrics", "query", "net_sales"),
+    ],
+    ids=lambda words: " ".join(words[:2]),
+)
+def test_no_command_takes_a_warehouse_since_the_project_decides_it(cli, server, words):
+    run = cli(*words, "--warehouse", "wh-1")
+
+    assert run.code == 2, run.stderr
+    assert "--warehouse" in run.error()["message"]
+    assert not server.requests
